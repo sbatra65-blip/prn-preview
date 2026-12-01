@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.8 · **Last updated:** 26 November 2026
+**Guide version:** 1.8.1 · **Last updated:** 26 November 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -224,6 +224,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.8.1 | 1 Dec 2026 | No step changes; print window wording updated (see manual 1.8.1) |
 | 1.8 | 26 Nov 2026 | Guide 10: new LabelDesk.exe for Windows with the Print Agent built in |
 | 1.7 | 26 Nov 2026 | Print Agent: install, network printers, phone printing with the browser closed (Guide 10); Before you start and Guide 9 mention it |
 | 1.6 | 26 Nov 2026 | Guide 10: install the Android, iPhone and Windows apps; saving from the phone apps |
