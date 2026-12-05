@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.17 · **Last updated:** 5 December 2026
+**Guide version:** 1.17.1 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -142,6 +142,8 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 ## Guide 6: Labels from Excel (one label per row)
 
+**Needs:** LabelDesk Pro (or the 14-day trial). Connecting to any file or database is a Pro feature.
+
 1. **Prepare the sheet.** The first row holds column names (e.g. Product, MRP, Batch, EAN); one row per label.
 2. **Data → Connect ▾ → CSV / Excel / JSON / XML file…** and choose the file.
 3. **Link objects to columns.** Select an object → **Content comes from → field** → pick the column. The label shows the first row as a sample.
@@ -268,6 +270,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.17.1 | 5 Dec 2026 | Guide 6: needs LabelDesk Pro |
 | 1.17 | 5 Dec 2026 | Guide 11: buy LabelDesk Pro, add users, renew, redeem a code |
 | 1.16 | 5 Dec 2026 | Guide 1 step 8: pick an object from the properties panel drop-down |
 | 1.15 | 5 Dec 2026 | Guide 1: floating bar; Guide 10: print from the phone to a Wi-Fi printer, work offline |

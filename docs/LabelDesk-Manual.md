@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.17 · **Last updated:** 5 December 2026
+**Manual version:** 1.17.1 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -245,6 +245,8 @@ The Zebra printer clock knows only YYYY, YY, MMM, MM, DD, HH, hh, mm, ss and A. 
 - **Disconnect:** objects keep their field links and show sample values.
 
 After connecting, link an object to a column with **Content comes from → field**.
+
+Connecting to any data (files, business software or databases) is part of **LabelDesk Pro** once licensing is switched on (see [section 20](#labeldesk-pro-licence-users-and-invoices)). Designs that already hold data keep it.
 
 ### Pick records to print
 
@@ -504,7 +506,7 @@ Switched on once the administrator turns on licensing. Prices: https://labeldesk
 | Price | ₹0 | ₹6,999 + GST per user per year |
 | Designer, barcodes, PRN files, printing (Print Agent, QZ Tray, PDF, Wi-Fi) | ✓ | ✓ |
 | Calibrate label sensor | ✓ | ✓ |
-| Labels from Excel/CSV, Tally, Zoho, SAP and other ERPs | | ✓ |
+| Connecting to data: CSV, Excel, JSON, XML files, Tally, Zoho, SAP and other ERPs, ODBC/SQL databases | | ✓ |
 | GS1 Sunrise 2D codes and check | | ✓ |
 | Wristbands | | ✓ |
 | Print station (phones print on the office printer) | | ✓ |
@@ -594,6 +596,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.17.1 | 5 Dec 2026 | Every data connection is Pro: CSV, Excel, JSON and XML files as well as Tally, Zoho, ERPs and ODBC/SQL |
 | 1.17 | 5 Dec 2026 | LabelDesk Pro licensing: Free and Pro, ₹6,999 + GST per user per year; buy, add users (charged for the days left), renew, Razorpay payment, GST invoices, bank transfers, licence codes with credit, 7-day grace, renewal reminders, 3 devices per user, offline pass; pricing and redeem pages. All switched on with licensing |
 | 1.16 | 5 Dec 2026 | Properties panel: object drop-down in the header to switch the object being edited (also with nothing or several selected); Alt+↓ / Alt+↑ steps through objects; GS1 Sunrise codes named as such in lists |
 | 1.15 | 5 Dec 2026 | Properties panel: Properties / Objects tabs, header with Duplicate and Delete, folding sections; floating bar on the selected object; 44-point touch controls and 16 px text on touch screens; side panel kept on tablets. Phone apps: print straight to Wi-Fi printers, Work offline copy. Accounts: Delete my account in the app and on the web; privacy policy page |

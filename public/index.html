@@ -4981,7 +4981,7 @@ function dzRibbonDef() {
   const curveDD = D_("arcup", "Curve", [M("Straight", () => dzCurveTo(0), isText, () => isText() && !dzCurve(sel()) && !dzOnPath(sel())), M("Arch up", () => dzCurveTo(180), isText, () => isText() && dzCurve(sel()) > 0), M("Arch down", () => dzCurveTo(-180), isText, () => isText() && dzCurve(sel()) < 0), "#Along an outline", ...["circle", "rect", "ellipse", "star", "hexagon", "triangle", "wave"].map(k => M(DZ_PATHS[k] || "Circle", () => dzPathTo(k), isText, () => isText() && sel().path === k))]);
   const showDD = D_("fit", "Show", [M("As designed", view("auto"), null, () => (dz.D.viewMode || "auto") === "auto"), M("Portrait", view("portrait"), null, () => dz.D.viewMode === "portrait"), M("Landscape", view("landscape"), null, () => dz.D.viewMode === "landscape"), "-", M("Grid", () => { $("dzGrid").checked = !$("dzGrid").checked; dzDraw(); }, null, () => $("dzGrid").checked), "#Snap", ...[["0", "No snap"], ["0.5", "0.5 mm"], ["1", "1 mm"]].map(([v, n]) => M(n, () => { $("dzSnap").value = v; }, null, () => $("dzSnap").value === v))]);
   const serial = () => { let it = dz.D.items.find(i => i.id === dz.sel && (i.type === "text" || i.type === "barcode")); if (!it) { dzAdd("text"); it = dz.D.items[dz.D.items.length - 1]; it.text = "SN000001"; } const sl = document.querySelector("#dzSrc"); if (sl) { sl.value = "serial"; sl.dispatchEvent(new Event("change")); } };
-  const connectDD = D_("folder", "Connect", [M("CSV / Excel / JSON / XML file…", () => ldPro("Labels from Excel and databases") && $("dzDbFile").click()), M("Business software", [M("Tally", () => ldPro("Tally and ERP data") && dzTally()), M("Zoho Inventory", () => ldPro("Tally and ERP data") && dzZoho()), M("SAP / Oracle / other ERP…", () => ldPro("Tally and ERP data") && ldConnOpen()), M("ODBC / SQL", () => ldPro("Tally and ERP data") && dzDbLiveInfo())]), "-", M("Disconnect", () => dzDbOff(), () => !!(dz.D && dz.D.db))]);
+  const connectDD = D_("folder", "Connect", [M("CSV / Excel / JSON / XML file…", () => ldPro("Connecting to data (CSV, Excel, databases)") && $("dzDbFile").click()), M("Business software", [M("Tally", () => ldPro("Connecting to data (CSV, Excel, databases)") && dzTally()), M("Zoho Inventory", () => ldPro("Connecting to data (CSV, Excel, databases)") && dzZoho()), M("SAP / Oracle / other ERP…", () => ldPro("Connecting to data (CSV, Excel, databases)") && ldConnOpen()), M("ODBC / SQL", () => ldPro("Connecting to data (CSV, Excel, databases)") && dzDbLiveInfo())]), "-", M("Disconnect", () => dzDbOff(), () => !!(dz.D && dz.D.db))]);
   const filesDD = D_("openf", "Printer files", [M("Open .prn…", () => $("fileIn").click()), M("Paste printer code…", () => { dzShowViewer(); $("pasteBtn").click(); }), M("Picture to PRN…", () => dzPicOpen(true))]);
   const checkDD = D_("check", "Check", [M("LMPC check", () => lmpcCheck(false, $("dzDlg").classList.contains("viewing") ? "viewer" : "design")), M("GS1 Sunrise 2027 check", () => sunCheck()), M("GS1 guide", () => window.open("gs1.html", "_blank"))]);
   const textDD = D_("text", "Text", [M("Text", add("text")), M("Paragraph (wraps in a box)", add("para"))]);
@@ -6790,12 +6790,14 @@ function dzDbRestore() { // rows stay in this browser; the design keeps the file
   try { const j = JSON.parse(localStorage.getItem("ld-db-rows") || "null"); if (j && dz.D && dz.D.db && j.name === dz.D.db.name) dz.db = j; } catch (e) {}
 }
 async function dzDbConnect(file, kind) {
+  if (typeof ldPro === "function" && !ldPro("Connecting to data (CSV, Excel, databases)")) return; // every file import comes through here
   try {
     const rows = await ldReadTable(file); if (!rows.length) throw new Error("No records found in " + file.name);
     dzDbUse(rows, file.name, kind || (/\.(xlsx|xls|ods)$/i.test(file.name) ? "Excel" : /\.json$/i.test(file.name) ? "JSON" : /\.xml$/i.test(file.name) ? (rows[0] && rows[0].unit !== undefined && rows[0].group !== undefined ? "Tally" : "XML") : "CSV"));
   } catch (e) { toast(e.message); }
 }
 function dzDbUse(rows, name, kind) {
+  if (typeof ldPro === "function" && !ldPro("Connecting to data (CSV, Excel, databases)")) return false; // and every ERP / API load
   {
     const columns = [...new Set(rows.slice(0, 200).flatMap(r => Object.keys(r)))].filter(Boolean);
     dz.db = { name, columns, rows }; dz.recIdx = 0;
@@ -6969,6 +6971,7 @@ function dzSrcWire(it) {
 }
 $("dzDbFile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) dzDbConnect(f); });
 function dzDbLiveInfo() {
+  if (typeof ldPro === "function" && !ldPro("Connecting to data (CSV, Excel, databases)")) return;
   alert("Live databases (SQL Server, MySQL, PostgreSQL, Oracle, Access, Tally and any ODBC source) connect through the LabelDesk agent: a small program for Windows or Mac on a computer in your network. It reads the database locally and prints, so the data never has to leave your network.\n\nUntil the agent is ready: export the table or query to CSV/Excel (or schedule your ERP to save one) and use Connect file. The field links you make now keep working when you switch to the live database.");
 }
 // Ribbon: database status and record browser
@@ -7018,6 +7021,7 @@ const LD_CONN_FORMS = {
     f: [["url", "Address (returns JSON)", "https://api.example.com/v1/items"], ["auth", "Sign-in", "none", "select:none=None,basic=User and password (Basic),bearer=Bearer token,header=API key in a header"], ["user", "User"], ["pass", "Password", "", "password"], ["token", "Bearer token", "", "password"], ["header", "Header name", "x-api-key"], ["value", "Header value", "", "password"], ["path", "Records are at (optional)", "data.items"]] },
 };
 async function ldConnOpen() {
+  if (typeof ldPro === "function" && !ldPro("Connecting to data (CSV, Excel, databases)")) return;
   const dlg = $("ldConn"), body = $("ldConnBody"); if (!dlg.open) dlg.showModal();
   if (typeof LD === "undefined" || !LD.company) { body.innerHTML = `<p><b>Sign in and open a company first.</b> Connections are kept per company, encrypted, so everyone in the company can load the item master without knowing the ERP password.</p>${LD && LD.off ? '<p class="dz-cap">Sign-in is not switched on yet on this server (DESIGN_KEY secret). Until then, export the item master from your ERP as CSV, Excel, JSON or XML and use Connect file.</p>' : ""}`; return; }
   body.innerHTML = '<p class="dz-empty">Loading…</p>';
@@ -7057,6 +7061,7 @@ function dzZoho() { ldConnOpen().then(() => { const k = $("ldConnKind"); if (k) 
   setTimeout(() => { toast(z === "connected" ? "Zoho Inventory connected: open Data → Zoho Inventory → Load items" : z); if (z === "connected") { const w = () => (typeof LD !== "undefined" && LD.company) ? ldConnOpen() : setTimeout(w, 500); w(); } }, 800); })();
 // Tally: export now, live through the agent later
 function dzTally() {
+  if (typeof ldPro === "function" && !ldPro("Connecting to data (CSV, Excel, databases)")) return;
   let d = $("dzTallyDlg");
   if (!d) { d = document.createElement("dialog"); d.id = "dzTallyDlg"; d.style.cssText = "width:min(640px,96vw);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)"; document.body.append(d); }
   d.innerHTML = `<div class="dlg-head"><div><h2>TallyPrime stock items</h2><div class="sub">Item name, group, unit, HSN, GST rate, MRP and price from your Tally company.</div></div><button type="button" class="x" aria-label="Close">×</button></div>
