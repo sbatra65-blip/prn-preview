@@ -2150,8 +2150,9 @@ function layoutPRN(L, lang, dpi) {
     if (rot && lang === "PGL" && e.type !== "image") warn.push("Turned text and barcodes are written at 0° in PGL here; use TSPL or ZPL for rotation.");
     if (e.type === "text") {
       const s = String(e.text || "").replace(/[\r\n]+/g, " ").trim(); if (!s) continue;
-      const em = Math.max(8, Math.round(h * 1.2)); // box_2d hugs the glyphs; the em square is taller
-      const sx = w ? Math.min(1, Math.max(0.55, w / Math.max(1, measureEm(e.mtext || s, em)))) : 1;
+      // designer text: h is the font size (em). AI/photo layouts: box_2d hugs the glyphs, so the em square is taller
+      const em = Math.max(8, Math.round(e.em1 ? h : h * 1.2));
+      const sx = e.em1 ? 1 : w ? Math.min(1, Math.max(0.55, w / Math.max(1, measureEm(e.mtext || s, em)))) : 1;
       if (lang === "TSPL") { const pt = Math.max(4, Math.round(em / dpi * 72)), [ax, ay] = mp(0, 0); out.push(`TEXT ${ax},${ay},"0",${rot},${Math.max(4, Math.round(pt * sx))},${pt},"${tsplQ(s)}"`); }
       else if (lang === "ZPL") { const [fx, fy] = zo(0, 0, w, h); out.push(`^FO${fx},${fy}^A0${ZR},${em},${Math.round(em * sx)}${e.clk ? "^FC%" : ""}^FD${s.replace(/[\^~]/g, " ")}^FS`); }
       else if (lang === "EPL2") {
@@ -2896,6 +2897,10 @@ if (document.fonts) document.fonts.ready.then(draw);
 // Typical specs from maker datasheets (print width = printhead width). "custom" lets the user type their own.
 const DZ_PRINTERS = [
   ["TSC", "TE244", [203], ["TSPL", "ZPL", "EPL2", "DPL"], 108, 112, "Desktop"],
+  ["TSC", "TTP-244 Plus / TTP-244 Pro", [203], ["TSPL", "ZPL", "EPL2", "DPL"], 104, 110, "Desktop"],
+  ["TSC", "TE200", [203], ["TSPL", "ZPL", "EPL2", "DPL"], 108, 112, "Desktop"],
+  ["TSC", "TTP-247", [203], ["TSPL", "ZPL", "EPL2", "DPL"], 108, 116, "Desktop"],
+  ["TSC", "TTP-345", [300], ["TSPL", "ZPL", "EPL2", "DPL"], 105.7, 116, "Desktop"],
   ["TSC", "TE344", [300], ["TSPL", "ZPL", "EPL2", "DPL"], 106, 112, "Desktop"],
   ["TSC", "TX210", [203], ["TSPL", "ZPL", "EPL2", "DPL"], 108, 118, "Desktop"],
   ["TSC", "TX310", [300], ["TSPL", "ZPL", "EPL2", "DPL"], 106, 118, "Desktop"],
@@ -2949,7 +2954,8 @@ const dzLiner = s => r1(s[2] * s[0] + (s[2] - 1) * s[3] + 2 * s[4]);
 const dzDots = (mm, dpi) => Math.round(mm / 25.4 * dpi);
 function dzSizes() {
   const D = dz.D, sel = $("dzSize"); if (!sel || !D) return;
-  const ok = DZ_SIZES.filter(s => dzLiner(s) <= D.mw + 0.01 && dzLiner(s) - s[4] <= D.pw + 0.01);
+  // sizes that fit the printer's media; ones a little wider than the print head stay listed with a note (the edge labels lose a few mm)
+  const ok = DZ_SIZES.filter(s => dzLiner(s) <= D.mw + 0.01 && dzLiner(s) - s[4] <= D.pw + 6), wide = s => dzLiner(s) - s[4] > D.pw + 0.01;
   const dpi = D.lang === "EPL2" ? 203 : D.dpi, groups = [[1, "One label across"], [2, "Two across"], [3, "Three across"], [4, "Four or more across"]];
   sel.replaceChildren(new Option("Custom size (type below)", ""));
   for (const [n, name] of groups) {
@@ -2957,7 +2963,7 @@ function dzSizes() {
     const g = document.createElement("optgroup"); g.label = name;
     for (const s of list) {
       const inch = s[0] % 25.4 < 0.6 || 25.4 - (s[0] % 25.4) < 0.6 ? ` (${(s[0] / 25.4).toFixed(0)}×${(s[1] / 25.4).toFixed(s[1] % 25.4 < 0.6 || 25.4 - (s[1] % 25.4) < 0.6 ? 0 : 1)} in)` : "";
-      g.append(new Option(`${s[0]} × ${s[1]} mm${s[2] > 1 ? `, ${s[2]} across` : ""}${inch} · ${dzDots(s[0], dpi)} × ${dzDots(s[1], dpi)} dots · liner ${dzLiner(s)} mm`, DZ_SIZES.indexOf(s)));
+      g.append(new Option(`${s[0]} × ${s[1]} mm${s[2] > 1 ? `, ${s[2]} across` : ""}${inch} · ${dzDots(s[0], dpi)} × ${dzDots(s[1], dpi)} dots · liner ${dzLiner(s)} mm${wide(s) ? " · wider than the print head" : ""}`, DZ_SIZES.indexOf(s)));
     }
     sel.append(g);
   }
@@ -4141,7 +4147,7 @@ function dzLayout() {
     const ox = D.edge + c * (lw + D.hgap);
     for (const it of dzResolveCol(c)) {
       if (!dzPrints(it)) continue; // guides and parked objects stay in the design only
-      const o = Object.assign({}, it, { x: r1(it.x + ox), y: r1(it.y) });
+      const o = Object.assign({}, it, { x: r1(it.x + ox), y: r1(it.y) }, it.type === "text" ? { em1: true } : {});
       if (it.type === "shape" && !dzRot(it) && !it.fill && !it.font && !dzNonLatin(it)) {
         const th = +it.thickness || 0;
         if (th > 0 && it.kind === "rect") items.push({ type: "box", x: o.x, y: o.y, w: it.w, h: it.h, thickness: th });
@@ -4157,10 +4163,10 @@ function dzLayout() {
       }
       if (o.type === "image") { o.imgEl = dzImg(it); delete o.src; }
       if (o.qrKind === "contact" && o.symbology === "qrcode") o.data = dzContact(it, D.lang === "TSPL" || D.lang === "ZPL" ? "vcard" : "mecard");
-      if (o.type === "barcode" && !dzIs2D(it) && dzNative(it) && !dzRot(it) && ((it.hri && it.hri !== "below") || it.hriFont || it.hriSize > 0)) {
+      if (o.type === "barcode" && !dzIs2D(it) && dzNative(it) && !dzRot(it)) { // digits printed as text at the designed size; the printer's own digit font is fixed and too big on small labels
         o.hriOff = true; const hri = it.hri || "below";
         if (hri !== "none") { // the digits become a text object of their own, centred on the bars
-          const th = it.hriSize > 0 ? it.hriSize : it.h * 0.2, bh = it.h - th * 1.1, txt = dzHriText(it), t = { type: "text", text: txt, h: r1(th * 0.82), font: it.hriFont, bold: it.hriBold };
+          const th = it.hriSize > 0 ? it.hriSize : it.h * 0.2, bh = it.h - th * 1.1, txt = dzHriText(it), t = { type: "text", text: txt, h: r1(th * 0.82), font: it.hriFont, bold: it.hriBold, em1: true };
           const tw = dzMeasure(t, txt, t.h); t.x = r1(o.x + it.w / 2 - tw / 2); t.w = tw;
           if (hri === "above") { t.y = r1(o.y); o.y = r1(o.y + it.h - bh); } else t.y = r1(o.y + bh + th * 0.12);
           o.h = r1(bh / 0.78);
@@ -5555,8 +5561,13 @@ async function ldPrintOpen() {
       <label class="ld-f" id="ldCutNL" hidden>Labels per cut<input id="ldCutN" type="number" min="2" max="9999" value="10" inputmode="numeric"></label>
     </div>
     <p class="dz-cap" id="ldAfterNote" hidden></p>
+    <div class="ld-grid2" id="ldPosRow">
+      <label class="ld-f">Move print right, mm<input id="ldPosX" type="number" min="-20" max="20" step="0.5" value="0" inputmode="decimal" title="Negative moves left"></label>
+      <label class="ld-f">Move print down, mm<input id="ldPosY" type="number" min="-10" max="10" step="0.5" value="0" inputmode="decimal" title="Negative moves up"></label>
+    </div>
+    <p class="dz-cap" id="ldPosNote" hidden></p>
     <p class="ld-err" id="ldPrErr" role="alert"></p>
-    <div class="ld-row"><button type="button" class="btn primary" id="ldPrGo"${LDQ.printers.length ? "" : " disabled"}>Print</button><button type="button" class="btn" id="ldPrTest"${LDQ.printers.length ? "" : " disabled"}>Print 1 test label</button><button type="button" class="btn" id="ldPrPrev">Preview labels</button>${dzVarNeeds().fields.some(f => f.ask) ? `<button type="button" class="btn primary" id="ldPrNext"${LDQ.printers.length ? "" : " disabled"} title="Print, then clear the form for the next label (Enter in the last box)">Print and next</button>` : ""}
+    <div class="ld-row"><button type="button" class="btn primary" id="ldPrGo"${LDQ.printers.length ? "" : " disabled"}>Print</button><button type="button" class="btn" id="ldPrTest"${LDQ.printers.length ? "" : " disabled"}>Print 1 test label</button><button type="button" class="btn" id="ldPrCal"${LDQ.printers.length ? "" : " disabled"} title="The printer feeds a few labels to measure the label and gap. Do this after loading a new roll">Calibrate label sensor</button><button type="button" class="btn" id="ldPrPrev">Preview labels</button>${dzVarNeeds().fields.some(f => f.ask) ? `<button type="button" class="btn primary" id="ldPrNext"${LDQ.printers.length ? "" : " disabled"} title="Print, then clear the form for the next label (Enter in the last box)">Print and next</button>` : ""}
       <span style="flex:1"></span>
       <select id="ldPdfMode" aria-label="PDF pages" style="font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px"><option value="row">PDF: labels as on the roll</option><option value="label">PDF: one label per page</option><option value="a4">PDF: A4 sheet of labels</option></select>
       ${ldOutlineSelect()}
@@ -5581,6 +5592,8 @@ async function ldPrintOpen() {
     if (raw && lang !== D.lang) msg.push(`Commands will be ${DZ_LANG_NAME[lang]} instead of the design's ${DZ_LANG_NAME[D.lang]}.`);
     n.hidden = !msg.length; n.textContent = msg.join(" "); };
   $p("ldPrName").onchange = () => { fit(); ldAfterLoad(); }; $p("ldPrDpi").onchange = note; $p("ldPrLang").onchange = () => { note(); ldAfterSync(); }; $p("ldPrMode").onchange = () => { note(); ldAfterSync(); }; fit();
+  for (const id of ["ldPosX", "ldPosY"]) $p(id).onchange = () => { const e = $p(id), lim = id === "ldPosX" ? 20 : 10; e.value = Math.max(-lim, Math.min(lim, Math.round((+e.value || 0) * 2) / 2)); ldAfterKeep(); ldAfterSync(); };
+  $p("ldPrCal").onclick = ldCalibrate;
   $p("ldAfter").onchange = () => { ldAfterSync(); ldAfterKeep(); }; $p("ldCutN").onchange = () => { const e = $p("ldCutN"); e.value = Math.max(2, Math.min(9999, Math.round(+e.value) || 10)); ldAfterKeep(); }; ldAfterLoad();
   document.getElementById("ldPrGo").onclick = () => ldPrintRun(false);
   document.getElementById("ldPdfGo").onclick = () => ldPrintPDF(); document.getElementById("ldOutline").onchange = e => store.set("ld-outline", e.target.value);
@@ -5615,7 +5628,7 @@ async function ldPrintRun(test, to, keepOpen) {
         if (!test && labels.length > 2000 && !await ldConfirm({ title: `Print ${labels.length} labels on ${name}?`, verb: "Print labels" })) return;
         const v = ldVarPRN(labels, lang, dpi); q = { prn: v.prn, done: true }; if (!test) printed = labels; toast(`${labels.filter(l => !l.blank).length} label(s) prepared`);
       } else { const { prn } = layoutPRN(dzLayoutFor(lang), lang, dpi); q = ldWithQty(prn, lang, rows); }
-      q.prn = ldAfterApply(q.prn, lang);
+      q.prn = ldPosApply(ldAfterApply(q.prn, lang), lang, dpi);
       if (to === "file") { const a = document.createElement("a"); a.href = URL.createObjectURL(prnBytes(q.prn)); a.download = `labels_${lang}_${dpi}dpi.prn`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); if (printed) ldSerialSave(printed); toast("Printer file downloaded"); return; }
       const data = [{ type: "raw", format: "command", flavor: "base64", data: await ldB64(prnBytes(q.prn)) }];
       await qz.print(qz.configs.create(name, { copies: q.done ? 1 : rows }), data);
@@ -7291,6 +7304,12 @@ function ldAfterSync() {
   const g = id => document.getElementById(id), sel = g("ldAfter"); if (!sel) return;
   const lang = g("ldPrLang") ? g("ldPrLang").value : dz.D.lang, raw = g("ldPrMode") ? g("ldPrMode").value === "raw" : true, m = sel.value, note = g("ldAfterNote");
   g("ldAfterRow").hidden = !raw; g("ldCutNL").hidden = !raw || m !== "cutn";
+  if (g("ldPosRow")) {
+    g("ldPosRow").hidden = !raw; if (g("ldPrCal")) g("ldPrCal").hidden = !raw;
+    const D = dz.D, over = D.paper - D.pw, pn = g("ldPosNote");
+    pn.textContent = raw && over > 0.4 ? `This ${D.paper} mm liner is ${r1(over)} mm wider than the ${D.pw} mm print head, so the right edge of the last label won't print. If your printer centres the roll, try Move print right −${r1(over / 2)} mm and narrow the edge objects; check with Print 1 test label.` : "";
+    pn.hidden = !pn.textContent;
+  }
   let t = "";
   if (raw && m && !ldAfterOK(lang)) t = `For ${lang} printers, choose tear off, peel off or the cutter on the printer itself (its menu or settings tool). LabelDesk sends it for TSPL (TSC) and ZPL (Zebra).`;
   else if (raw && m === "peel") t = "Needs the peeler (label dispenser) fitted. The next label prints when the last one is taken.";
@@ -7298,11 +7317,29 @@ function ldAfterSync() {
   else if (!raw && m) t = "In Image and PDF modes, set tear, peel or cut in the printer driver (Printing preferences).";
   note.textContent = t; note.hidden = !t;
 }
-function ldAfterKeep() { const g = id => document.getElementById(id), name = g("ldPrName") ? g("ldPrName").value : ""; store.set("ld-after:" + (name || "-"), JSON.stringify({ m: g("ldAfter").value, n: +g("ldCutN").value || 10 })); }
+function ldAfterKeep() { const g = id => document.getElementById(id), name = g("ldPrName") ? g("ldPrName").value : ""; store.set("ld-after:" + (name || "-"), JSON.stringify({ m: g("ldAfter").value, n: +g("ldCutN").value || 10, x: +(g("ldPosX") || {}).value || 0, y: +(g("ldPosY") || {}).value || 0 })); }
+// Fine-tune where the printer puts the label (per printer): TSPL SHIFT, ZPL ^LS/^LT
+function ldPosApply(prn, lang, dpi) {
+  const g = id => document.getElementById(id); if (!g("ldPosX")) return prn;
+  const dx = Math.round((+g("ldPosX").value || 0) / 25.4 * dpi), dy = Math.round((+g("ldPosY").value || 0) / 25.4 * dpi);
+  if (!dx && !dy) return prn;
+  if (lang === "TSPL") { const nl = /\r\n/.test(prn) ? "\r\n" : "\n"; return prn.replace(/^(SIZE [^\r\n]*\r?\n)/gm, `$1SHIFT ${dx},${dy}${nl}`); }
+  if (lang === "ZPL") return prn.replace(/\^XA/g, `^XA^LS${-dx}^LT${Math.max(-120, Math.min(120, dy))}`);
+  if (lang === "EPL2") return prn.replace(/^(q\d+[^\r\n]*\r?\n)/m, `$1R${Math.max(0, dx)},${Math.max(0, dy)}\n`);
+  return prn;
+}
+// Feed a few labels so the printer measures label length and gap (after a new roll, or when it skips labels)
+async function ldCalibrate() {
+  const g = id => document.getElementById(id), name = g("ldPrName").value, lang = g("ldPrLang").value, err = g("ldPrErr");
+  const cmd = { TSPL: "GAPDETECT\r\n", ZPL: "~JC\r\n", EPL2: "\r\nxa\r\n", DPL: "\x02e\r\n" }[lang];
+  if (!cmd) { err.textContent = `Calibrate ${lang} printers from their own menu or buttons.`; return; }
+  try { await ldQzConnect(); await qz.print(qz.configs.create(name, { copies: 1 }), [{ type: "raw", format: "command", flavor: "base64", data: btoa(cmd) }]); err.textContent = ""; toast(`${name} is measuring the labels; a few blank labels will feed`, 3200); }
+  catch (e) { err.textContent = "Could not reach the printer: " + (e.message || e); }
+}
 function ldAfterLoad() {
   const g = id => document.getElementById(id); if (!g("ldAfter")) return; let v = {};
   try { v = JSON.parse(store.get("ld-after:" + ((g("ldPrName") && g("ldPrName").value) || "-")) || "{}"); } catch (_) {}
-  g("ldAfter").value = v.m || ""; g("ldCutN").value = v.n || 10; ldAfterSync();
+  g("ldAfter").value = v.m || ""; g("ldCutN").value = v.n || 10; if (g("ldPosX")) { g("ldPosX").value = v.x || 0; g("ldPosY").value = v.y || 0; } ldAfterSync();
 }
 function ldAfterApply(prn, lang) {
   const g = id => document.getElementById(id); if (!g("ldAfter")) return prn;

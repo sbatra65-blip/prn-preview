@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.10 · **Last updated:** 5 December 2026
+**Manual version:** 1.11 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -120,7 +120,7 @@ Open with **File → Label setup…** or click the size tag on the canvas.
 - The note under the printer shows its print width and what it can do.
 
 **Label and media**
-- **Stock size:** common sizes that fit the printer, grouped by labels across, plus a **Wristbands** group.
+- **Stock size:** common sizes that fit the printer, grouped by labels across, plus a **Wristbands** group. Sizes a little wider than the print head are listed with "wider than the print head" (the outer edge of the last label won't print).
 - **Label width** and **height** in mm, **labels across**, **gap** between labels, **edge** margin, and the **liner** width.
 - Type the width of **one label** (for example 25). Changing labels across, the gap or the edge keeps each label's width and works out the liner, e.g. 25 × 15 mm, 4 across, 2 mm gap, 1.5 mm edges → 109 mm liner. Typing the liner width instead shares it between the labels.
 - **Turn label 90°** switches portrait and landscape.
@@ -326,7 +326,12 @@ Click **Print** at the start of the **Edit** tab (the ribbon shown when LabelDes
   | Cut after every … labels | Cuts after the number of labels you set (e.g. every 10) | Cutter |
   | Cut once at the end of the job | One cut after the last label | Cutter |
 
-  The choice is remembered for each printer. The printer keeps tear, peel or cut settings for later jobs until changed. For other printer languages, and in Image or PDF mode, set tear, peel or cut on the printer or in its driver.
+  The choice is remembered for each printer.
+- **Move print right / down** (Printer commands mode): nudges everything on the label, in mm, for this printer (negative = left / up). Use it when print sits off-centre or too low; check with **Print 1 test label**. Remembered for each printer.
+- **Calibrate label sensor**: the printer feeds a few labels to measure the label and gap. Do it after loading a new roll, or when blank labels come out between labels.
+- **Barcode digits** print as text at the size set in the designer (Digits size), not in the printer's own fixed digit font.
+
+  The printer keeps tear, peel or cut settings for later jobs until changed. For other printer languages, and in Image or PDF mode, set tear, peel or cut on the printer or in its driver.
 
 ### LabelDesk Print Agent (direct printing from a computer)
 
@@ -457,7 +462,9 @@ These are switched on once the administrator has set up the server keys.
 | "Network printers take printer commands only" | Choose **Printer commands** in the print window, or print through an installed printer |
 | "No printer found on this computer" | Check the printer is installed in Windows/Mac and switched on |
 | Print is blurred or text is the wrong size | Use **Printer commands** mode and a printer font; check language and dpi in Label setup |
-| Label prints offset | Check label size, gap and edge in Label setup; calibrate the printer's media sensor |
+| Label prints offset | Check label size, gap and edge in Label setup; press **Calibrate label sensor** in the print window, then fine-tune with **Move print right / down** |
+| Blank labels between printed ones | Set **Gap below** to the real gap on the roll (measure it), then **Calibrate label sensor** |
+| Right edge of the last label missing | The liner is wider than the print head (e.g. 109 mm roll on a 104 mm TTP-244 Plus): move objects in from the edge, or try **Move print right** with a negative value |
 | Date shows the wrong time | Check the "Takes the date and time" setting; for the printer clock, set the printer's clock |
 | "Cloud storage is not switched on here yet" | Sign-in is not set up yet; use Save as .ldl |
 | "Could not reach LabelDesk" | Check the internet. Designing and printing still work offline; AI and cloud need internet |
@@ -493,6 +500,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.11 | 5 Dec 2026 | Printing: barcode digits and text print at the designed size (digits no longer use the printer's big built-in font; text no longer 20% larger or squeezed); print window gets Move print right/down per printer and Calibrate label sensor; TSC TTP-244 Plus/Pro, TE200, TTP-247, TTP-345 added; sizes slightly wider than the print head stay listed with a note |
 | 1.10 | 5 Dec 2026 | Label setup: label width can be typed; labels across, gap and edge keep the label width and work out the liner (fixes squeezed multi-up labels such as 25 × 15 mm, 4 across); new stock size 25 × 15 mm, 4 across |
 | 1.9 | 5 Dec 2026 | PRN import: BarTender/Seagull XPML files no longer come in empty; resolution guessed from label size; rotated text, boxes, circles (^GC/^GE) and printer-stored logo placeholders come into the designer; printer bitmap fonts (.FNT) and named TSPL TrueType fonts keep normal width |
 | 1.8.1 | 1 Dec 2026 | Print window subtitle now names the LabelDesk Print Agent (QZ Tray as alternative) |
