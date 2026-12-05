@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.11 · **Last updated:** 5 December 2026
+**Manual version:** 1.12 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -330,6 +330,8 @@ Click **Print** at the start of the **Edit** tab (the ribbon shown when LabelDes
 - **Move print right / down** (Printer commands mode): nudges everything on the label, in mm, for this printer (negative = left / up). Use it when print sits off-centre or too low; check with **Print 1 test label**. Remembered for each printer.
 - **Calibrate label sensor**: the printer feeds a few labels to measure the label and gap. Do it after loading a new roll, or when blank labels come out between labels.
 - **Barcode digits** print as text at the size set in the designer (Digits size), not in the printer's own fixed digit font.
+- **Text** prints at the same size and height on the label as in the designer.
+- **Near the top or bottom:** the print window warns when objects are closer than 1 mm to the top or bottom edge. Labels shift by up to 1 mm as they feed, so such text can come out trimmed: move it in or make it smaller.
 
   The printer keeps tear, peel or cut settings for later jobs until changed. For other printer languages, and in Image or PDF mode, set tear, peel or cut on the printer or in its driver.
 
@@ -463,6 +465,7 @@ These are switched on once the administrator has set up the server keys.
 | "No printer found on this computer" | Check the printer is installed in Windows/Mac and switched on |
 | Print is blurred or text is the wrong size | Use **Printer commands** mode and a printer font; check language and dpi in Label setup |
 | Label prints offset | Check label size, gap and edge in Label setup; press **Calibrate label sensor** in the print window, then fine-tune with **Move print right / down** |
+| Top or bottom text trimmed | Keep text at least 1 mm (better 1.5 mm) from the top and bottom edges; the designer marks closer objects amber. Then **Calibrate label sensor**, and use **Move print down** (negative = up) if the whole print sits high or low |
 | Blank labels between printed ones | Set **Gap below** to the real gap on the roll (measure it), then **Calibrate label sensor** |
 | Right edge of the last label missing | The liner is wider than the print head (e.g. 109 mm roll on a 104 mm TTP-244 Plus): move objects in from the edge, or try **Move print right** with a negative value |
 | Date shows the wrong time | Check the "Takes the date and time" setting; for the printer clock, set the printer's clock |
@@ -500,6 +503,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.12 | 5 Dec 2026 | Printing: text prints at the designer size and height (was slightly smaller and lower); print window warns about objects within 1 mm of the top or bottom edge; troubleshooting row for trimmed text |
 | 1.11 | 5 Dec 2026 | Printing: barcode digits and text print at the designed size (digits no longer use the printer's big built-in font; text no longer 20% larger or squeezed); print window gets Move print right/down per printer and Calibrate label sensor; TSC TTP-244 Plus/Pro, TE200, TTP-247, TTP-345 added; sizes slightly wider than the print head stay listed with a note |
 | 1.10 | 5 Dec 2026 | Label setup: label width can be typed; labels across, gap and edge keep the label width and work out the liner (fixes squeezed multi-up labels such as 25 × 15 mm, 4 across); new stock size 25 × 15 mm, 4 across |
 | 1.9 | 5 Dec 2026 | PRN import: BarTender/Seagull XPML files no longer come in empty; resolution guessed from label size; rotated text, boxes, circles (^GC/^GE) and printer-stored logo placeholders come into the designer; printer bitmap fonts (.FNT) and named TSPL TrueType fonts keep normal width |

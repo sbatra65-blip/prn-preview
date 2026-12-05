@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.11 · **Last updated:** 5 December 2026
+**Guide version:** 1.12 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -182,6 +182,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
    **After printing:** choose **Tear off**, **Peel off each label**, **Cut after every label**, **Cut after every … labels** (type the number) or **Cut once at the end of the job**. Peel and cut need the peeler or cutter fitted on the printer.
 4. Press **Print 1 test label** first. Check alignment, then print the full job.
    - New roll, or blank labels coming out between printed ones? Press **Calibrate label sensor** (a few labels feed), and check **Gap below** in Label setup matches the roll.
+   - Top or bottom text trimmed? Keep text at least 1 mm from the top and bottom edges (the print window lists objects closer than that; they are amber in the designer).
    - Print a little off-centre or too low? Set **Move print right** / **Move print down** in mm (negative moves left / up) and print another test label. LabelDesk remembers it for that printer.
 
 ### Save
@@ -226,6 +227,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.12 | 5 Dec 2026 | Guide 9: keep text 1 mm from the top and bottom edges |
 | 1.11 | 5 Dec 2026 | Guide 9: calibrate label sensor and move print |
 | 1.10 | 5 Dec 2026 | Guide 1: labels across keeps the label width |
 | 1.9 | 5 Dec 2026 | Guide 3: resolution check and printer-stored logos |

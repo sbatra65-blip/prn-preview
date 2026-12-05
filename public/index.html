@@ -2151,10 +2151,11 @@ function layoutPRN(L, lang, dpi) {
     if (e.type === "text") {
       const s = String(e.text || "").replace(/[\r\n]+/g, " ").trim(); if (!s) continue;
       // designer text: h is the font size (em). AI/photo layouts: box_2d hugs the glyphs, so the em square is taller
-      const em = Math.max(8, Math.round(e.em1 ? h : h * 1.2));
-      const sx = e.em1 ? 1 : w ? Math.min(1, Math.max(0.55, w / Math.max(1, measureEm(e.mtext || s, em)))) : 1;
-      if (lang === "TSPL") { const pt = Math.max(4, Math.round(em / dpi * 72)), [ax, ay] = mp(0, 0); out.push(`TEXT ${ax},${ay},"0",${rot},${Math.max(4, Math.round(pt * sx))},${pt},"${tsplQ(s)}"`); }
-      else if (lang === "ZPL") { const [fx, fy] = zo(0, 0, w, h); out.push(`^FO${fx},${fy}^A0${ZR},${em},${Math.round(em * sx)}${e.clk ? "^FC%" : ""}^FD${s.replace(/[\^~]/g, " ")}^FS`); }
+      // dz: designer text, drawn on screen at 1.2 × h with baseline 0.91 h below the box top; the printer cell puts the baseline 0.8 em below its top
+      const em = Math.max(8, Math.round(e.em1 && !e.dz ? h : h * 1.2)), dy = e.dz ? Math.round(h * 0.842 - em * 0.8) : 0;
+      const sx = e.em1 || e.dz ? 1 : w ? Math.min(1, Math.max(0.55, w / Math.max(1, measureEm(e.mtext || s, em)))) : 1;
+      if (lang === "TSPL") { const pt = Math.max(4, Math.round(em / dpi * 72)), [ax, ay] = mp(0, dy); out.push(`TEXT ${ax},${ay},"0",${rot},${Math.max(4, Math.round(pt * sx))},${pt},"${tsplQ(s)}"`); }
+      else if (lang === "ZPL") { const [fx, fy] = zo(0, dy, w, em); out.push(`^FO${fx},${fy}^A0${ZR},${em},${Math.round(em * sx)}${e.clk ? "^FC%" : ""}^FD${s.replace(/[\^~]/g, " ")}^FS`); }
       else if (lang === "EPL2") {
         // EPL2 fonts are fixed-pitch: pick font + multipliers closest in height that still fit the width
         let best = [2, 1, 1], score = 1e9;
@@ -4147,7 +4148,7 @@ function dzLayout() {
     const ox = D.edge + c * (lw + D.hgap);
     for (const it of dzResolveCol(c)) {
       if (!dzPrints(it)) continue; // guides and parked objects stay in the design only
-      const o = Object.assign({}, it, { x: r1(it.x + ox), y: r1(it.y) }, it.type === "text" ? { em1: true } : {});
+      const o = Object.assign({}, it, { x: r1(it.x + ox), y: r1(it.y) }, it.type === "text" ? { dz: true } : {});
       if (it.type === "shape" && !dzRot(it) && !it.fill && !it.font && !dzNonLatin(it)) {
         const th = +it.thickness || 0;
         if (th > 0 && it.kind === "rect") items.push({ type: "box", x: o.x, y: o.y, w: it.w, h: it.h, thickness: th });
@@ -7307,7 +7308,9 @@ function ldAfterSync() {
   if (g("ldPosRow")) {
     g("ldPosRow").hidden = !raw; if (g("ldPrCal")) g("ldPrCal").hidden = !raw;
     const D = dz.D, over = D.paper - D.pw, pn = g("ldPosNote");
-    pn.textContent = raw && over > 0.4 ? `This ${D.paper} mm liner is ${r1(over)} mm wider than the ${D.pw} mm print head, so the right edge of the last label won't print. If your printer centres the roll, try Move print right −${r1(over / 2)} mm and narrow the edge objects; check with Print 1 test label.` : "";
+    const edge = D.items.filter(it => { const f = dzFit2Label(it, 0); return (f.state === "edge" || f.state === "off") && f.sides.some(x => x === "t" || x === "b"); }).length;
+    pn.textContent = [raw && over > 0.4 ? `This ${D.paper} mm liner is ${r1(over)} mm wider than the ${D.pw} mm print head, so the right edge of the last label won't print. If your printer centres the roll, try Move print right −${r1(over / 2)} mm and narrow the edge objects; check with Print 1 test label.` : "",
+      edge ? `${edge} object${edge > 1 ? "s are" : " is"} closer than 1 mm to the top or bottom of the label (amber in the designer). Labels shift up or down by up to 1 mm as they feed, so that text can come out trimmed: move it in, make it a little smaller, or press Calibrate label sensor and use Move print down.` : ""].filter(Boolean).join(" ");
     pn.hidden = !pn.textContent;
   }
   let t = "";
