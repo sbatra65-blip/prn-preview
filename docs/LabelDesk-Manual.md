@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.29 · **Last updated:** 5 December 2026
+**Manual version:** 1.30 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -93,7 +93,7 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
 | **Ribbon** | Buttons for the chosen tab. Buttons with ▾ open a menu; ▸ in a menu opens a sub-menu |
 | **Describe bar** | Type or speak a label description (English or Hindi), then **Design it**. Tick **change current** to edit the open design instead of starting a new one. On phones it is behind the ✨ button |
 | **View controls** | Show (As designed / Portrait / Landscape), Grid, Snap, Zoom −, Fit, 1:1, + |
-| **Canvas** | The label on its liner, with rulers in mm. The size tag in the corner opens **Label setup** |
+| **Canvas** | The label on its liner, with rulers in mm. Label size, printer and dpi are in **File → Label setup** |
 | **Properties panel** | Two tabs. **Properties**: a header with the object's name (repeated names are numbered: Box 1, Box 2), **Duplicate** and **Delete**, then sections you can fold: Position, the object's own settings (Text, Barcode, 2D code…), Digits under the bars, Data source, Colour and Rotation. **Objects**: every object, top first; tap one to edit it (Alt+↓ / Alt+↑ steps through them). On phones it is the bottom sheet |
 | **Floating bar** | Appears above the selected object with the everyday settings: text and size for text; type, data and digit size for barcodes; turn 90°; **All settings** opens the full section in the panel. On phones it sits at the foot of the label area |
 
@@ -122,7 +122,7 @@ Hover over a button to see its name and shortcut. With the keyboard, Tab to a bu
 
 ## 4. Label setup: printer, size and colours
 
-Open with **File → Label setup…** or click the size tag on the canvas.
+Open with **File → Label setup…**.
 
 **Printer**
 - **Printer:** TSC, Zebra, Honeywell, Printronix, SATO, Citizen, Godex and others, including wristband printers.
@@ -174,7 +174,7 @@ Tip: when a PRN file or picture is brought in, "MRP: 120.00" is split into two o
 
 - **Select:** click or tap. Shift+click to select several, Ctrl+A for all. Tab moves to the next object. Or pick it in the **Objects** tab of the properties panel; objects under others or very small are easy to reach this way.
 - **Move:** drag, or use arrow keys (Shift+arrow for bigger steps). **Snap** in View controls step size.
-- **Resize:** drag the corner handles.
+- **Resize:** drag the round handle at the bottom-right corner. On phones and tablets the handle is large, and the bar under the label has **Size − / +** (10% a tap); pinching on the selected object also resizes it.
 - **Edit text:** double-click (double-tap on phones).
 - **Font and size:** Edit tab → Font and pt box, or right-click → Font.
 - **Bold, Italic:** work with screen fonts. Printer fonts use their own weight.
@@ -473,7 +473,7 @@ LabelDesk still works with QZ Tray when the Print Agent is not running.
 | Two-finger tap | Undo |
 | Three-finger swipe up | Print |
 | ✨ button | Describe bar |
-| Size tag (top left) | Label setup |
+| Drag the round corner handle | Resize the selected object (or **Size − / +** in the bar) |
 | Floating bar | Zoom −, Fit, +, 1:1, ? (gesture help) |
 
 ---
@@ -621,6 +621,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.30 | 5 Dec 2026 | Label-size tag removed from the canvas (size is in File → Label setup); phones and tablets: larger resize handle that no longer opens the long-press menu, and Size − / + in the bar under the label |
 | 1.29 | 5 Dec 2026 | Barcodes: each printer language uses its own barcode commands for many more types (TSPL: MicroPDF417, PDF417, Aztec, MaxiCode, GS1 DataBar, EAN-8, ITF-14, Code 93, Codabar and more; ZPL likewise; EPL2 more 1D types); QR / DataMatrix are no longer dropped in EPL2, PGL and CPCL (sent as a graphic); the preview reads the new commands. Boxes: Fill (colour or gradient). Properties header shows the object name (pick objects in the Objects tab; repeated names numbered). Background: a picture starts at 35% strength |
 | 1.28 | 5 Dec 2026 | Highlights: only the open menu (File or a ▾ button) is highlighted while it is open, then the current tab again; choosing a tool or menu item closes the menu and the phone tools panel and shows the new object selected on the label; menu shortcuts show ⌘ ⇧ ⌥ on Mac and are hidden on phones; the website marks the page you are on; on phones the label sits below the label-size box instead of under it |
 | 1.27 | 5 Dec 2026 | iPhone and small phones: the top menu sits in two fixed lines (LabelDesk and light/dark on top; File, Edit, Insert, Data, View, Tools in large text below) with no sideways scrolling; tapping a tab opens its tools as a panel of large tiles over the label, which closes after a tool is used, on a tap outside, or by tapping the tab again |

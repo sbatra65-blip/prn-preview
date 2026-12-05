@@ -339,6 +339,11 @@ dialog.dz { width: 100vw; height: 100vh; height: 100dvh; max-width: 100vw; max-h
 .dz-o canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 .dz-o .h { position: absolute; right: -5px; bottom: -5px; width: 9px; height: 9px; background: var(--accent); border: 1.5px solid #fff; border-radius: 0; cursor: nwse-resize; display: none; }
 .dz-o.sel .h { display: block; }
+#dzInfo { display: none !important; } /* label size lives in File → Label setup */
+@media (pointer: coarse) {
+  .dz-o .h { width: 20px; height: 20px; right: -11px; bottom: -11px; border-radius: 50%; border-width: 2px; touch-action: none; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+  .dz-o .h::after { content: ""; position: absolute; inset: -12px; }
+}
 body.appmode > .topbar, body.appmode > .wrap { display: none !important; }
 body.appmode dialog.dz[open] { position: fixed; inset: 0; z-index: 40; border: 0; }
 body.appmode #dzClose { display: none; }
@@ -693,9 +698,10 @@ body.appmode dialog.dz { background: var(--bg); color: var(--ink); font-family: 
   .dz-main > .dz-bar { position: static; height: 0; min-height: 0; padding: 0 !important; border: 0 !important; overflow: visible; }
   .dz-main > .dz-bar > :not(#dzInfo):not(#dzWarn) { display: none !important; }
   #dzInfo { top: 8px; bottom: auto; left: 8px; min-height: 44px !important; }
-  #dzWarn { position: absolute; top: 48px; left: 8px; right: 8px; z-index: 4; font-size: 12px !important; color: #fde68a !important; }
+  #dzWarn { position: absolute; top: 6px; left: 8px; right: auto; max-width: calc(100% - 16px); z-index: 4; font-size: 12px !important; color: #fde68a !important; background: rgba(15, 23, 42, .85); border-radius: 8px; padding: 3px 8px; }
   #dzWarn:empty { display: none; }
-  .dz-main > .dz-stage { padding-top: 88px !important; }
+  .dz-main > .dz-stage { padding-top: 40px !important; }
+  body.ld-floaton .dz-main > .dz-stage { padding-bottom: 96px !important; }
   .dz-main.ask-open > .dz-stage { padding-top: 32px !important; }
   .dz-main:not(.ask-open) > .dz-ask { display: none !important; }
   .dz-main.ask-open #dzInfo, .dz-main.ask-open #dzWarn { display: none; }
@@ -3568,8 +3574,9 @@ addEventListener("keydown", e => { // Del / Backspace deletes the selection even
     const p = pts(e.touches), n = p.length; cancelLP(); dzMenuOff();
     if (n === 1) {
       const it = objAt(p[0][0], p[0][1]), now = Date.now();
-      if (it) lp = setTimeout(() => { lp = 0; if (dz.grabUndo) dz.grabUndo(); dzSelect(it.id); buzz(20); dzObjMenu(it, p[0][0], p[0][1]); }, 550);
-      else lp = setTimeout(() => { lp = 0; buzz(20); dzInsertMenu(p[0][0], p[0][1]); }, 600);
+      const onH = e.target.closest && e.target.closest(".h, .rh");
+      if (it && !onH) lp = setTimeout(() => { lp = 0; if (dz.grabUndo) dz.grabUndo(); dzSelect(it.id); buzz(20); dzObjMenu(it, p[0][0], p[0][1]); }, 550);
+      else if (!it) lp = setTimeout(() => { lp = 0; buzz(20); dzInsertMenu(p[0][0], p[0][1]); }, 600);
       if (now - lastTap.t < 320 && Math.hypot(p[0][0] - lastTap.x, p[0][1] - lastTap.y) < 30) { // double-tap
         e.preventDefault(); cancelLP(); lastTap.t = 0;
         if (it) { if (dz.grabUndo) dz.grabUndo(); dzSelect(it.id); dzEditObj(it); } else dz.zoom > 1.05 ? dzFit() : dzZoomAt(2, p[0][0], p[0][1]);
@@ -4832,7 +4839,8 @@ function dzFloat() {
       if (dzIsBars(it) && (it.hri || "below") !== "none") h += `<label class="fl"><span>Digits</span><input data-f="hri" type="number" min="0" step="0.5" value="${+it.hriSize > 0 ? dzToPt(it.hriSize / 0.86) : 0}" aria-label="Digits size, pt (0 = automatic)" style="width:58px"><span>pt</span></label>`;
     }
     if (it.type !== "text" && it.type !== "barcode") h += `<button type="button" data-f="dup" title="Duplicate" aria-label="Duplicate"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 11V3h8"/></svg></button>`;
-    bar.innerHTML = h + rot + `<button type="button" class="more" data-f="more">All settings</button>`;
+    const sz = it.type !== "text" && matchMedia("(pointer: coarse)").matches ? `<button type="button" data-f="smaller" title="Smaller" aria-label="Make smaller">−</button><span class="fl">Size</span><button type="button" data-f="bigger" title="Bigger" aria-label="Make bigger">+</button>` : "";
+    bar.innerHTML = sz + h + rot + `<button type="button" class="more" data-f="more">All settings</button>`;
     const val = k => bar.querySelector(`[data-f="${k}"]`);
     const on = (k, ev, fn) => { const e = val(k); if (e) e.addEventListener(ev, fn); };
     on("text", "input", e => { it.text = e.target.value; dzRefresh(it); dzSyncLinks(); dzSave(); });
@@ -4845,6 +4853,8 @@ function dzFloat() {
     on("rot", "click", () => { dzTurn(it, 90); dzRefresh(it); dzProps(); dzSave(); });
     on("dup", "click", () => dzDuplicate());
     on("more", "click", () => dzAllSettings("main"));
+    const scale = f => { if (it.type === "line") { if (it.w >= it.h) it.w = Math.max(1, r1(it.w * f)); else it.h = Math.max(1, r1(it.h * f)); } else { const w = Math.max(1, r1(it.w * f)); it.h = it.type === "image" && it.ratio ? r1(w * it.ratio) : Math.max(1, r1(it.h * f)); it.w = w; } dzRefresh(it); dzSave(); dzProps(); dzFloat(); };
+    on("smaller", "click", () => scale(1 / 1.1)); on("bigger", "click", () => scale(1.1));
     for (const x of bar.querySelectorAll("input")) x.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") { x.blur(); dzProps(); } if (e.key === "Escape") x.blur(); });
   }
   bar.hidden = false; document.body.classList.add("ld-floaton");

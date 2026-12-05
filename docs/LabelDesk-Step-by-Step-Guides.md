@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.29 · **Last updated:** 5 December 2026
+**Guide version:** 1.30 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -63,7 +63,7 @@ See also: **LabelDesk-Manual.md** for every feature in detail.
 7. **Add the barcode.**
    1. **Insert → Barcodes ▾ → 1D ▸ EAN-13** (the same **Barcodes ▾** button is also on the Edit tab).
    2. In properties, type the 12 or 13 digits; the check digit is worked out.
-   3. Drag the corner handle to size it. Keep the white space at both sides (quiet zone).
+   3. Drag the round corner handle to size it (on a phone, or tap **Size − / +** in the bar under the label). Keep the white space at both sides (quiet zone).
 8. **Tidy up.**
    1. Select several objects (Shift+click), then **Align ▾ → Left**.
    2. **Insert → Line or box ▾ → Line** for a divider.
@@ -321,6 +321,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.30 | 5 Dec 2026 | Guide 1 step 7: resize on a phone with the large handle or Size − / + |
 | 1.29 | 5 Dec 2026 | Guide 1 step 8: pick objects in the Objects tab; fill a box with a colour or gradient |
 | 1.28 | 5 Dec 2026 | No step changes; menus and the phone tools panel close by themselves after you add an object (see manual 1.28) |
 | 1.27 | 5 Dec 2026 | Before you start: on a phone, tap a tab (Edit, Insert…) to open its tools as tiles |
