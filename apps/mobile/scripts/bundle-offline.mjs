@@ -1,7 +1,7 @@
 // Builds the offline copy of LabelDesk that ships inside the phone apps (www/app.html).
 // The apps open labeldesk.app when online; without internet, the "Work offline" button opens this copy:
 // designing, PRN preview and Wi-Fi printing work; AI, cloud and sign-in need the internet.
-// Run: npm run offline   (after building public/index.html)
+// Run: npm run offline   (after building public/app/index.html)
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,7 +14,7 @@ const vendor = {
   "https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.1/umd/zxing-browser.min.js": ["@zxing/browser/umd/zxing-browser.min.js", "zxing-browser.min.js"],
 };
 mkdirSync(join(www, "vendor"), { recursive: true });
-let html = readFileSync(join(app, "..", "..", "public", "index.html"), "utf8");
+let html = readFileSync(join(app, "..", "..", "public", "app", "index.html"), "utf8");
 for (const [url, [src, name]] of Object.entries(vendor)) {
   copyFileSync(join(nm, src), join(www, "vendor", name));
   html = html.split(url).join("./vendor/" + name);

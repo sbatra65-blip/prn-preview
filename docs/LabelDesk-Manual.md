@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.18 · **Last updated:** 5 December 2026
+**Manual version:** 1.19 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -54,7 +54,8 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
 
 ## 2. Getting started
 
-1. Open **https://labeldesk.app** in Chrome, Edge, Safari or Firefox.
+1. Open **https://labeldesk.app** in Chrome, Edge, Safari or Firefox and press **Open LabelDesk** (the designer itself is at **https://labeldesk.app/app/**). Once you have used LabelDesk on a device, labeldesk.app opens the designer straight away; **File → LabelDesk home page** shows the home page again.
+   - **Apps:** https://labeldesk.app/download lists every option (browser, Windows app, Print Agent, Android, iPhone, Mac) and puts the one for your device first. Android and iPhone users can ask for early access there.
 2. The welcome screen offers:
    - **Continue my last design**: reopens the draft kept in this browser.
    - **Describe it, get a design**: type or speak what the label should show.
@@ -100,7 +101,7 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
 
 | Tab | Buttons |
 |---|---|
-| **File** (menu) | New design · New wristband ▸ · Label setup… · Open ▸ (Recent, My designs, .ldl file, paste code) · Save ▸ (cloud, .ldl, .prn, PNG) · Print label… · Print more ▸ · Settings ▸ · About |
+| **File** (menu) | New design · New wristband ▸ · Label setup… · Open ▸ (Recent, My designs, .ldl file, paste code) · Save ▸ (cloud, .ldl, .prn, PNG) · Print label… · Print more ▸ · Settings ▸ · LabelDesk home page · Download the apps · Privacy policy |
 | **Edit** (opens first) | Quick insert: **Text** · **Barcodes ▾** · **Image** · **Database ▾** (CSV/Excel/JSON/XML, business software, records) · **Print** · Clipboard ▾ (paste, copy, duplicate, delete) · Undo · Redo · Font · Size (pt) · Bold · Italic · Curve ▾ · Don't print · Align ▾ · Order ▾ · Rotate ▾ |
 | **Insert** | Text ▾ · Date & time ▾ · Barcodes ▾ · Image · Line or box ▾ · Shapes ▾ · Picture ▾ (Picture to label, Picture to PRN) · Background |
 | **Data** | Connect ▾ (CSV/Excel/JSON/XML, Tally, Zoho Inventory, SAP/Oracle/ERP, ODBC/SQL) · data source info · Records · fields · Serial number |
@@ -597,6 +598,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.19 | 5 Dec 2026 | New home page at labeldesk.app (browser or app choice, features, pricing); the designer moved to labeldesk.app/app/ (old links, invites, installed apps and the phone print screen still work); download page at labeldesk.app/download with the right option for each device and early-access requests for Android and iPhone; File → LabelDesk home page, Download the apps |
 | 1.18 | 5 Dec 2026 | Data → Connect → Step-by-step help: a guide for each data source, shown the first time a source is picked; Tally steps updated for TallyPrime (Ctrl+H Change View); sample sheet download. Trial: Excel, CSV, JSON/XML, Tally and Zoho; cloud ERPs and databases need paid Pro |
 | 1.17.1 | 5 Dec 2026 | Every data connection is Pro: CSV, Excel, JSON and XML files as well as Tally, Zoho, ERPs and ODBC/SQL |
 | 1.17 | 5 Dec 2026 | LabelDesk Pro licensing: Free and Pro, ₹6,999 + GST per user per year; buy, add users (charged for the days left), renew, Razorpay payment, GST invoices, bank transfers, licence codes with credit, 7-day grace, renewal reminders, 3 devices per user, offline pass; pricing and redeem pages. All switched on with licensing |

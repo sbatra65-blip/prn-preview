@@ -16,7 +16,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 <main id="wait"><p>Opening LabelDesk…</p></main>
 <main id="off"><h1>LabelDesk can't reach the internet</h1><p>Check Wi-Fi or the network cable, then try again. Printing through the built-in Print Agent keeps working for other programs.</p><button type="button" id="again">Try again</button></main>
 <script>
-const SITE = "https://labeldesk.app/?app=wingo";
+const SITE = "https://labeldesk.app/app/?app=wingo";
 function go() {
   document.getElementById("off").style.display = "none"; document.getElementById("wait").style.display = "block";
   const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);

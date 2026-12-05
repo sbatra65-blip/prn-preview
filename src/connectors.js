@@ -182,7 +182,7 @@ export async function connectors(request, env, url) {
 }
 
 async function zohoCallback(request, env, url, k) {
-  const back = msg => Response.redirect(`https://${url.host}/?zoho=${encodeURIComponent(msg)}`, 302);
+  const back = msg => Response.redirect(`https://${url.host}/app/?zoho=${encodeURIComponent(msg)}`, 302);
   const st = String(url.searchParams.get("state") || ""), parts = st.split("."), sig = parts.pop(), raw = parts.join(".");
   if (!sig || sig !== await hmac(env, raw)) return back("Zoho sign-in could not be verified. Try again.");
   const [cid, ts, dc] = raw.split("."); if (Date.now() - +ts > 15 * 60e3) return back("Zoho sign-in took too long. Try again.");

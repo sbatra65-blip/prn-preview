@@ -492,7 +492,7 @@ export async function accounts(request, env, url) {
     await env.LEADS.prepare("INSERT INTO invites (id, company_id, role, email, created, expires, created_by) VALUES (?1,?2,?3,?4,?5,?6,?7)")
       .bind(await sha256hex("inv:" + tok), cid, role, email || null, now(), now() + 7 * 86400, s.user_id).run();
     await audit(env, request, cid, s.user_id, "invite made", role + (email ? " for " + email : ""));
-    return J({ token: tok, link: `https://${url.host}/#join=${tok}`, role, expires_days: 7 });
+    return J({ token: tok, link: `https://${url.host}/app/#join=${tok}`, role, expires_days: 7 });
   }
   if (p === "/api/company/member") {
     const t = await env.LEADS.prepare("SELECT role FROM members WHERE company_id = ?1 AND user_id = ?2").bind(cid, String(b.user || "")).first();

@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.18 · **Last updated:** 5 December 2026
+**Guide version:** 1.19 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -28,7 +28,7 @@ See also: **LabelDesk-Manual.md** for every feature in detail.
 
 ## Before you start (all guides)
 
-1. Open **https://labeldesk.app**.
+1. Open **https://labeldesk.app** and press **Open LabelDesk** (or go straight to **https://labeldesk.app/app/**). To install an app instead, see **https://labeldesk.app/download** (Guide 10).
 2. Know your **printer model**, its **language** (TSC = TSPL, Zebra = ZPL) and **dpi** (on the printer's sticker or self-test print), and your **label size** in mm (width × height, gap between labels).
 3. To print straight to a thermal printer from a computer, run the **LabelDesk Print Agent** once (Guide 10). QZ Tray also works.
 
@@ -242,6 +242,8 @@ SQL Server, MySQL, PostgreSQL, Oracle, Access, live Tally, Busy, Marg and system
 
 ## Guide 10: Install the app (Android, iPhone, Windows)
 
+All options are on **https://labeldesk.app/download**, with the one for your device shown first. Android and iPhone users can request early access there until the apps are in the stores.
+
 ### Android
 1. Copy **LabelDesk.apk** to the phone (WhatsApp to yourself, Drive or USB) and tap it.
 2. If Android asks, allow **Install unknown apps** for the app you opened it from (Files, Chrome or WhatsApp), then tap **Install**.
@@ -309,6 +311,7 @@ SQL Server, MySQL, PostgreSQL, Oracle, Access, live Tally, Busy, Marg and system
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.19 | 5 Dec 2026 | Before you start and Guide 10: home page, designer at /app/, download page |
 | 1.18 | 5 Dec 2026 | Guide 6 rewritten: step by step for Excel/CSV, JSON/XML, Tally, Zoho, cloud ERPs and office databases, matching Data → Connect → Step-by-step help in the app; trial vs paid Pro |
 | 1.17.1 | 5 Dec 2026 | Guide 6: needs LabelDesk Pro |
 | 1.17 | 5 Dec 2026 | Guide 11: buy LabelDesk Pro, add users, renew, redeem a code |

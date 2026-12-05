@@ -3,7 +3,7 @@
   "appName": "LabelDesk",
   "webDir": "www",
   "server": {
-    "url": "https://labeldesk.app/?app=1",
+    "url": "https://labeldesk.app/app/?app=1",
     "errorPath": "offline.html",
     "allowNavigation": ["labeldesk.app", "www.labeldesk.app"]
   },

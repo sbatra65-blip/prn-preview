@@ -2,7 +2,7 @@
   "name": "LabelDesk",
   "short_name": "LabelDesk",
   "description": "Cloud label designer and printing",
-  "start_url": "/",
+  "start_url": "/app/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#111827",
