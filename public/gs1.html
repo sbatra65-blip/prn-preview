@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GS1 barcodes in India: GTIN, SSCC, GS1-128, DataMatrix and Sunrise 2027 | LabelDesk</title>
+<link rel="stylesheet" href="/theme.css">
+<script src="/theme.js"></script>
 <meta name="description" content="Plain-language guide to GS1 barcodes in India: getting 890 barcodes from GS1 India, GTIN, GLN and SSCC, which barcode to use, GS1 logistic labels, Application Identifiers and Sunrise 2027. With a free check-digit calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root { --bg: #f5f6f8; --surface: #fff; --ink: #101828; --muted: #5b6475; --line: #e3e6ec; --accent: #0071e3; --accent-ink: #0058b9; --accent-soft: #e8f2fd; --good: #1b6b3a; --bad: #b42318; color-scheme: light dark; }
-@media (prefers-color-scheme: dark) { :root { --bg: #0f141a; --surface: #161d25; --ink: #e8edf2; --muted: #a2adba; --line: #2a3542; --accent: #ff7a3d; --accent-ink: #ffa070; --accent-soft: #3a2418; --good: #6fd39c; --bad: #ff9b8a; } }
+:root { --bg: #f5f6f8; --surface: #fff; --ink: #101828; --muted: #5b6475; --line: #e3e6ec; --accent: #0071e3; --accent-ink: #0058b9; --accent-soft: #e8f2fd; --good: #1b6b3a; --bad: #b42318; color-scheme: light; }
 * { box-sizing: border-box; }
 html, body { overflow-x: hidden; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
@@ -40,7 +41,7 @@ th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--lin
 th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 code, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.92em; }
 .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid transparent; background: var(--accent); color: #fff; font: 600 14px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
-.btn.ghost { background: #e8e8ed; color: var(--ink); border-color: transparent; }
+.btn.ghost { background: var(--w-fill); color: var(--ink); border-color: transparent; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .calc input { height: 42px; width: min(360px, 100%); border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; font: 16px "JetBrains Mono", monospace; background: var(--surface); color: var(--ink); }
 .calc output { display: block; margin-top: 10px; font-size: 15px; min-height: 1.5em; }
@@ -50,6 +51,7 @@ code, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size:
 .foot { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; }
 /* One button size (Apple HIG): 44 high, same minimum width */
 .btn{height:auto;min-height:44px;min-width:220px;max-width:100%;padding:10px 20px;box-sizing:border-box;line-height:1.25;white-space:normal;text-align:center}header .btn,nav .btn{min-width:0}.cta{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:max-content;max-width:100%;gap:12px}.card .btn{width:100%}@media(max-width:600px){.cta{grid-auto-flow:row;width:100%}.cta .btn,.hero .btn{width:100%}header .btn{width:auto}}
+html[data-theme="dark"] .btn:not(.ghost){background:#0071e3}
 </style>
 </head>
 <body>

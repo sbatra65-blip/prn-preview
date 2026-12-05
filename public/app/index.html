@@ -52,6 +52,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=IBM+Plex+Mono:wght@500;600&family=Roboto+Condensed:wght@700&display=swap" rel="stylesheet">
+<script>/* Appearance: "auto" follows the device, or the user's choice (localStorage ld-theme). Sets html[data-theme] before paint */
+(function(){var d=document.documentElement,m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");
+function pick(){var t="auto";try{t=localStorage.getItem("ld-theme")||"auto"}catch(e){}return t==="auto"?(m&&m.matches?"dark":"light"):t}
+function apply(){d.setAttribute("data-theme",pick())}apply();if(m&&m.addEventListener)m.addEventListener("change",apply);
+window.ldTheme={get:function(){try{return localStorage.getItem("ld-theme")||"auto"}catch(e){return"auto"}},set:function(t){try{t==="auto"?localStorage.removeItem("ld-theme"):localStorage.setItem("ld-theme",t)}catch(e){}apply();document.dispatchEvent(new Event("ld-theme"))},now:function(){return d.getAttribute("data-theme")}};})();
+</script>
 <style>
 /* Pic2Label PRN Studio: showcase header, start cards, then the viewer (preview + settings column).
    Palette: slate ink on a cool grey ground, Apple system blue for actions (Human Interface Guidelines); the label itself is always white. */
@@ -60,20 +66,19 @@
   --accent: #0071e3; --accent-ink: #0058b9; --accent-soft: #e8f2fd; --accent-line: #c3dcf9;
   --fill: #e8e8ed; --fill-hover: #dcdce1; --danger: #d70015; --danger-ink: #b50012;
   --good: #1b6b3a; --good-soft: #e7f5ec; --warn: #7a4f00; --warn-soft: #fff4d6; --bad: #b42318; --bad-soft: #fde8e2;
-  --code-bg: #fbfbfc; --stage: #1e2633;
+  --code-bg: #fbfbfc; --stage: #1e2633; --hover: #f1f5f9;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, system-ui, sans-serif;
   --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, "JetBrains Mono", Consolas, monospace;
-  color-scheme: light dark;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f141a; --surface: #161d25; --ink: #e8edf2; --muted: #a2adba; --line: #2a3542;
-    --accent: #0a84ff; --accent-ink: #5eb0ff; --accent-soft: #0f2540; --accent-line: #1d3f66;
-    --fill: #3a3a3c; --fill-hover: #48484a; --danger: #ff453a; --danger-ink: #ff6961;
-    --good: #6fd39c; --good-soft: #17301f; --warn: #f2c96b; --warn-soft: #3a2f12; --bad: #ff9b8a; --bad-soft: #3d1c17;
-    --code-bg: #121820; --stage: #0b1016;
-  }
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #161618; --surface: #1e1e20; --ink: #f5f5f7; --muted: #a1a1a6; --line: #38383a;
+  --accent: #0a84ff; --accent-ink: #409cff; --accent-soft: #0b2a4a; --accent-line: #17477a;
+  --fill: #3a3a3c; --fill-hover: #48484a; --danger: #ff453a; --danger-ink: #ff6961;
+  --good: #30d158; --good-soft: #10301b; --warn: #ffd60a; --warn-soft: #33290a; --bad: #ff6961; --bad-soft: #3a1714;
+  --code-bg: #121214; --stage: #0c0c0d; --hover: rgba(255,255,255,.06);
 }
 * { box-sizing: border-box; }
 html, body { max-width: 100%; overflow-x: hidden; }
@@ -115,6 +120,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn:active { filter: brightness(.94); }
 .btn.primary, .btn.dark { background: var(--accent); border-color: transparent; color: #fff; }
 .btn.primary:hover, .btn.dark:hover { background: var(--accent-ink); }
+html[data-theme="dark"] .btn.primary, html[data-theme="dark"] .btn.dark, html[data-theme="dark"] .dz-ask #dzAskGo, html[data-theme="dark"] #ldQP .qp-btn.pri { background: #0071e3; } html[data-theme="dark"] .btn.primary:hover, html[data-theme="dark"] .btn.dark:hover { background: #0077ed; } html[data-theme="dark"] .btn.danger { background: #d70015; }
 .btn.soft { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
 .btn.soft:hover { background: var(--accent-line); }
 .btn.sm { height: 30px; min-width: 64px; padding: 0 12px; font-size: 13px; }
@@ -154,7 +160,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .vbar .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .stage { min-height: 380px; padding: 40px 16px 28px; background: var(--stage); background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px); background-size: 18px 18px; display: flex; align-items: center; justify-content: center; }
 .label-wrap { position: relative; display: inline-block; max-width: 100%; }
-.label-wrap canvas { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 4px; box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+.label-wrap canvas { display: block; max-width: 100%; height: auto; background: var(--surface); border-radius: 4px; box-shadow: 0 18px 40px rgba(0,0,0,.35); }
 .dim { position: absolute; font: 12px var(--font-mono); color: #aeb6c4; white-space: nowrap; }
 .dim.w { top: -24px; left: 50%; transform: translateX(-50%); }
 .dim.h { left: -28px; top: 50%; transform: translateY(-50%) rotate(-90deg); }
@@ -240,7 +246,7 @@ img.mark.logo { background: none !important; padding: 0; object-fit: contain; bo
 .create .form { display: grid; gap: 12px; }
 .create .ai { font-weight: 600; }
 .create.ai-on .bmonly { display: none; }
-.thumb { height: 44px; max-width: 96px; object-fit: contain; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.thumb { height: 44px; max-width: 96px; object-fit: contain; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
 .status { font-size: 13px; color: var(--muted); }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; min-width: 3ch; }
 .create input[type=range] { width: 130px; accent-color: var(--accent); }
@@ -266,7 +272,7 @@ dialog.dz { width: 100vw; height: 100vh; height: 100dvh; max-width: 100vw; max-h
 .dz-f { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
 .dz-f label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
 .dz-f label.full { grid-column: 1 / -1; }
-.dz-f input, .dz-f select, .dz-f textarea { font: 14px var(--font); padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); width: 100%; min-width: 0; }
+.dz-f input, .dz-f select, .dz-f textarea { font: 14px var(--font); padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); width: 100%; min-width: 0; }
 .dz-f textarea { min-height: 54px; resize: vertical; font-family: var(--font-mono); font-size: 13px; }
 .dz-f input[readonly] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); font-weight: 600; }
 .dz-cap { font-size: 12.5px; color: var(--muted); background: var(--bg); border-radius: 8px; padding: 8px 10px; margin-top: 8px; line-height: 1.5; }
@@ -275,16 +281,16 @@ dialog.dz { width: 100vw; height: 100vh; height: 100dvh; max-width: 100vw; max-h
 .dz-tools { display: flex; gap: 6px; flex-wrap: wrap; }
 .dz-tools .btn { padding: 6px 10px; font-size: 13px; }
 .dz-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--stage); }
-.dz-bar { display: flex; gap: 6px; align-items: center; padding: 8px 12px; background: #fff; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.dz-bar { display: flex; gap: 6px; align-items: center; padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .dz-bar .sp { flex: 1; }
 .dz-bar .btn { padding: 6px 10px; font-size: 13px; }
 .dz-bar select { font: 13px var(--font); padding: 5px 6px; border: 1px solid var(--line); border-radius: 8px; }
 .dz-stage { flex: 1; overflow: auto; position: relative; padding: 40px; }
-.dz-zf { display: none; position: absolute; right: 10px; bottom: 10px; z-index: 5; gap: 0; background: #fff; border: 1px solid #d5dae2; border-radius: 12px; box-shadow: 0 4px 14px rgba(15,23,42,.18); overflow: hidden; }
-.dz-zf button { font: 600 18px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; min-width: 46px; height: 44px; border: 0; background: none; color: #0f172a; } .dz-zf button + button { border-left: 1px solid #e3e6ec; } .dz-zf button:nth-child(2), .dz-zf button:nth-child(4), .dz-zf button:nth-child(5) { font-size: 14px; }
+.dz-zf { display: none; position: absolute; right: 10px; bottom: 10px; z-index: 5; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 14px rgba(15,23,42,.18); overflow: hidden; }
+.dz-zf button { font: 600 18px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; min-width: 46px; height: 44px; border: 0; background: none; color: var(--ink); } .dz-zf button + button { border-left: 1px solid var(--line); } .dz-zf button:nth-child(2), .dz-zf button:nth-child(4), .dz-zf button:nth-child(5) { font-size: 14px; }
 @media (pointer: coarse) { .dz-zf { display: flex; } .dz-stage { touch-action: pan-x pan-y; } }
-.dz-objmenu { position: fixed; z-index: 90; background: #fff; border: 1px solid #d5dae2; border-radius: 12px; box-shadow: 0 10px 30px rgba(15,23,42,.25); padding: 4px; display: grid; min-width: 190px; }
-.dz-objmenu button { font: 500 15px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; text-align: left; padding: 11px 14px; border: 0; background: none; border-radius: 8px; color: #0f172a; } .dz-objmenu button:active { background: #f1f5f9; } .dz-objmenu button.bad { color: #b91c1c; } .dz-objmenu kbd { float: right; font: 12px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: #94a3b8; margin-left: 18px; } .dz-objmenu.mouse button { padding: 7px 12px; font-size: 14px; } .dz-objmenu.mouse { min-width: 200px; } #ldPkBody tr { cursor: pointer; } #ldPkBody tr.cur td { background: var(--accent-soft, #f2f7fe); } .dz-objmenu { max-height: calc(100dvh - 16px); overflow: auto; } .dz-objmenu .grp { font: 600 11px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #64748b; padding: 8px 12px 2px; }
+.dz-objmenu { position: fixed; z-index: 90; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(15,23,42,.25); padding: 4px; display: grid; min-width: 190px; }
+.dz-objmenu button { font: 500 15px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; text-align: left; padding: 11px 14px; border: 0; background: none; border-radius: 8px; color: var(--ink); } .dz-objmenu button:active { background: var(--hover); } .dz-objmenu button.bad { color: #b91c1c; } .dz-objmenu kbd { float: right; font: 12px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: var(--muted); margin-left: 18px; } .dz-objmenu.mouse button { padding: 7px 12px; font-size: 14px; } .dz-objmenu.mouse { min-width: 200px; } #ldPkBody tr { cursor: pointer; } #ldPkBody tr.cur td { background: var(--accent-soft, var(--accent-soft)); } .dz-objmenu { max-height: calc(100dvh - 16px); overflow: auto; } .dz-objmenu .grp { font: 600 11px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding: 8px 12px 2px; }
 .dz-paper { position: relative; background: #d9d4c7; margin: 0 auto; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
 .dz-ruler { position: absolute; left: 0; right: 0; top: -22px; height: 18px; color: #cbd5e1; font: 12px var(--font-mono); }
 .dz-ruler span { position: absolute; top: 0; transform: translateX(-50%); }
@@ -311,7 +317,7 @@ dialog.dz { width: 100vw; height: 100vh; height: 100dvh; max-width: 100vw; max-h
 .dz-label.multi .dz-o.sel.anchor::before { content: "1st"; position: absolute; left: -2px; top: -16px; font: 700 10px var(--font); color: #fff; background: var(--accent); border-radius: 4px; padding: 1px 4px; z-index: 4; }
 .dz-marq { position: absolute; border: 1px dashed var(--accent); background: rgba(194, 65, 12, .08); pointer-events: none; z-index: 5; }
 .dz-mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-.dz-mgrid .rb { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 1px solid #eef0f3; border-radius: 8px; background: #fff; padding: 6px 2px; font: 11.5px var(--font); color: #334155; cursor: pointer; }
+.dz-mgrid .rb { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 1px solid #eef0f3; border-radius: 8px; background: var(--surface); padding: 6px 2px; font: 11.5px var(--font); color: var(--ink); cursor: pointer; }
 .dz-mgrid .rb:hover { background: var(--accent-soft); border-color: var(--accent-line); }
 .dz-o .em { position: absolute; pointer-events: none; z-index: 3; }
 .dz-o.over .em { background: #dc2626; } .dz-o.head .em { background: #7c3aed; } .dz-o.edge .em { background: #d97706; }
@@ -338,6 +344,7 @@ body.appmode dialog.dz[open] { position: fixed; inset: 0; z-index: 40; border: 0
 body.appmode #dzClose { display: none; }
 .dz-apponly { display: none; } body.appmode .dz-apponly { display: inline-flex; }
 .toast { z-index: 2000; }
+html[data-theme="dark"] .toast { background: #3a3a3c; color: #f5f5f7; box-shadow: 0 6px 24px rgba(0,0,0,.5); }
 .dz-head > .btn, .dz-head > label.btn { display: none !important; }
 body.appmode .dz-head { display: none; }
 .dz-ribbon .rt .rbrand { display: none; text-decoration: none; align-items: center; gap: 8px; margin-right: 10px; padding-bottom: 5px; font: 700 14px var(--font-head); color: var(--ink); white-space: nowrap; }
@@ -364,9 +371,9 @@ body.appmode .dz-ribbon .rt .rbrand { display: flex; }
 .dz-welcome button b { font: 600 15px var(--font-head); }
 .dz-welcome button span { color: var(--muted); }
 .dz-stage { position: relative; }
-.dz-ask { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 12px; background: linear-gradient(90deg, var(--accent-soft), #fff); border-bottom: 1px solid var(--line); }
+.dz-ask { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 12px; background: linear-gradient(90deg, var(--accent-soft), var(--surface)); border-bottom: 1px solid var(--line); }
 .dz-ask .ai { font: 700 11px var(--font); color: #fff; background: var(--accent); border-radius: 6px; padding: 4px 6px; }
-.dz-ask input#dzAskIn { flex: 1 1 320px; min-width: 0; font: 14px var(--font); padding: 8px 10px; border: 1px solid var(--accent-line); border-radius: 8px; background: #fff; }
+.dz-ask input#dzAskIn { flex: 1 1 320px; min-width: 0; font: 14px var(--font); padding: 8px 10px; border: 1px solid var(--accent-line); border-radius: 8px; background: var(--surface); }
 .dz-ask select { font: 13px var(--font); padding: 6px; border: 1px solid var(--line); border-radius: 8px; }
 .dz-ask .ed { font-size: 12.5px; color: var(--muted); display: flex; gap: 5px; align-items: center; }
 .dz-ask #dzMic.on { background: var(--bad); color: #fff; border-color: var(--bad); }
@@ -391,20 +398,20 @@ body.appmode .dz-ribbon .rt .rbrand { display: flex; }
 .dz-ribbon .rb[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
 .dz-ribbon .rb:disabled { color: #b3b9c4; cursor: default; }
 .dz-ribbon .rsize { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); margin-right: 6px; }
-.dz-ribbon .rsize input { width: 64px; font: 13px var(--font); padding: 6px 8px; border: 1px solid #e2e8f0; border-radius: 8px; }
+.dz-ribbon .rsize input { width: 64px; font: 13px var(--font); padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
 .dz-ribbon .rfont { font: 13px var(--font); padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; max-width: 220px; margin-right: 4px; }
-.dz-ribbon .rfontbtn { display: inline-flex; align-items: center; gap: 8px; min-width: 170px; background: #fff; color: var(--ink); cursor: pointer; text-align: left; }
+.dz-ribbon .rfontbtn { display: inline-flex; align-items: center; gap: 8px; min-width: 170px; background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; }
 .dz-ribbon .rfontbtn span { flex: 1; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dz-ribbon .rfontbtn b { font-size: 10px; color: var(--muted); } .dz-ribbon .rfontbtn:disabled { opacity: .5; cursor: default; }
-.dz-fontpick { position: fixed; z-index: 95; background: #fff; border: 1px solid #d5dae2; border-radius: 12px; box-shadow: 0 12px 34px rgba(15,23,42,.25); display: flex; flex-direction: column; overflow: hidden; }
-.dz-fontpick input { margin: 8px; padding: 9px 10px; border: 1px solid #d5dae2; border-radius: 8px; font: 15px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
-.dz-fontpick .fl { overflow: auto; padding: 0 4px 6px; } .dz-fontpick .fg { font: 600 11px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #64748b; padding: 10px 10px 4px; }
-.dz-fontpick button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; font-size: 19px; line-height: 1.25; color: #0f172a; border-radius: 8px; cursor: pointer; }
-.dz-fontpick button:hover, .dz-fontpick button:focus-visible { background: #f1f5f9; } .dz-fontpick button[aria-selected="true"] { background: #f2f7fe; box-shadow: inset 3px 0 0 var(--accent); }
+.dz-fontpick { position: fixed; z-index: 95; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 34px rgba(15,23,42,.25); display: flex; flex-direction: column; overflow: hidden; }
+.dz-fontpick input { margin: 8px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; font: 15px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+.dz-fontpick .fl { overflow: auto; padding: 0 4px 6px; } .dz-fontpick .fg { font: 600 11px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding: 10px 10px 4px; }
+.dz-fontpick button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; font-size: 19px; line-height: 1.25; color: var(--ink); border-radius: 8px; cursor: pointer; }
+.dz-fontpick button:hover, .dz-fontpick button:focus-visible { background: var(--hover); } .dz-fontpick button[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
 .dz-setup { display: flex; align-items: stretch; overflow-x: auto; padding: 6px 8px 2px; min-height: 84px; }
 .dz-setup[hidden] { display: none; }
 .dz-setup .sf { gap: 8px; align-items: end; padding-top: 2px; }
 .dz-setup label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); }
-.dz-setup input, .dz-setup select { font: 13px var(--font); padding: 5px 6px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); width: 92px; }
+.dz-setup input, .dz-setup select { font: 13px var(--font); padding: 5px 6px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); width: 92px; }
 .dz-setup .w2 select { width: 190px; }
 .dz-setup input[type=color] { width: 56px; height: 31px; padding: 2px; }
 .dz-setup input[readonly] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); font-weight: 600; }
@@ -418,7 +425,7 @@ body.appmode .dz-ribbon .rt .rbrand { display: flex; }
 .dz-menubar > div { position: relative; }
 .dz-menubar .mb { border: 0; background: none; font: 600 13px var(--font); color: var(--ink); padding: 6px 10px; border-radius: 6px; cursor: pointer; }
 .dz-menubar .mb:hover, .dz-menubar .mb[aria-expanded="true"] { background: var(--bg); }
-.dz-drop { position: absolute; top: 100%; left: 0; min-width: 240px; max-height: 70vh; overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 16px 40px rgba(0,0,0,.18); padding: 6px; z-index: 60; }
+.dz-drop { position: absolute; top: 100%; left: 0; min-width: 240px; max-height: 70vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 16px 40px rgba(0,0,0,.18); padding: 6px; z-index: 60; }
 .dz-drop button { display: flex; width: 100%; align-items: center; gap: 10px; border: 0; background: none; text-align: left; font: 13.5px var(--font); color: var(--ink); padding: 7px 10px; border-radius: 6px; cursor: pointer; }
 .dz-drop button:hover:not(:disabled) { background: var(--accent-soft); }
 .dz-drop button:disabled { color: #a3a9b5; cursor: default; }
@@ -451,24 +458,24 @@ body.appmode .dz-ribbon .rt .rbrand { display: flex; }
 }
 
 /* ---------- properties panel: tabs, header, folding sections; floating bar on the label ---------- */
-.dz-ptabs { display: flex; gap: 4px; padding: 4px; margin: 0 0 12px; background: #f1f5f9; border-radius: 10px; position: sticky; top: 0; z-index: 3; }
-.dz-ptabs button { flex: 1; min-height: 34px; border: 0; border-radius: 7px; background: transparent; font: 500 13px var(--font); color: #475569; cursor: pointer; }
-.dz-ptabs button[aria-selected="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(15, 23, 42, .1); }
+.dz-ptabs { display: flex; gap: 4px; padding: 4px; margin: 0 0 12px; background: var(--hover); border-radius: 10px; position: sticky; top: 0; z-index: 3; }
+.dz-ptabs button { flex: 1; min-height: 34px; border: 0; border-radius: 7px; background: transparent; font: 500 13px var(--font); color: var(--muted); cursor: pointer; }
+.dz-ptabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(15, 23, 42, .1); }
 .dz-ptabs button:focus-visible, .dz-sec summary:focus-visible, .dz-ib:focus-visible, .dz-float button:focus-visible, .dz-float input:focus-visible, .dz-float select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .dz-ph { display: flex; align-items: center; gap: 10px; padding: 2px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
-.dz-phi { width: 36px; height: 36px; flex: none; border-radius: 8px; background: #f2f7fe; color: #0071e3; display: grid; place-items: center; }
+.dz-phi { width: 36px; height: 36px; flex: none; border-radius: 8px; background: var(--accent-soft); color: #0071e3; display: grid; place-items: center; }
 .dz-pht { flex: 1; min-width: 0; display: grid; line-height: 1.3; }
 .dz-pht b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dz-pick { width: 100%; min-width: 0; font: 600 14px var(--font); color: var(--ink); border: 1px solid transparent; border-radius: 6px; background: transparent; padding: 3px 22px 3px 4px; margin-left: -5px; cursor: pointer; text-overflow: ellipsis; }
-.dz-pick:hover { border-color: var(--line); background: #fff; }
-.dz-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; background: #fff; }
+.dz-pick:hover { border-color: var(--line); background: var(--surface); }
+.dz-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--surface); }
 .dz-pickbar { display: flex; align-items: center; gap: 8px; padding: 2px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
-.dz-pickbar .dz-pick { border-color: var(--line); background: #fff; font-weight: 500; padding: 6px 24px 6px 8px; margin: 0; }
-.dz-pht small { font-size: 12px; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dz-ib { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: #374151; cursor: pointer; }
+.dz-pickbar .dz-pick { border-color: var(--line); background: var(--surface); font-weight: 500; padding: 6px 24px 6px 8px; margin: 0; }
+.dz-pht small { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dz-ib { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--muted); cursor: pointer; }
 .dz-ib:hover { border-color: #94a3b8; } .dz-ib.bad { color: #b91c1c; }
 details.dz-sec { border-bottom: 1px solid var(--line); }
-details.dz-sec > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; font: 600 12px var(--font); letter-spacing: .05em; text-transform: uppercase; color: #374151; }
+details.dz-sec > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; font: 600 12px var(--font); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 details.dz-sec > summary::-webkit-details-marker { display: none; }
 details.dz-sec > summary::before { content: ""; width: 7px; height: 7px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(-45deg); transition: transform .15s; margin: 0 2px; }
 details.dz-sec[open] > summary::before { transform: rotate(45deg); }
@@ -541,49 +548,49 @@ body.appmode { background: #eef0f4; overflow: hidden; overscroll-behavior: none;
   .dz-welcome .wg { grid-template-columns: 1fr !important; width: calc(100vw - 28px) !important; gap: 8px !important; }
   .dz-foot { display: none; }
 }
-body.appmode dialog.dz { background: #f6f7f9; color: #0f172a; font-family: var(--font); }
-.dz-ribbon { box-shadow: 0 1px 0 #e5e7eb, 0 4px 14px rgba(15, 23, 42, .05); }
-.dz-ribbon .rt { background: #fff; border-bottom: 1px solid #eceef2; padding: 6px 14px 0; gap: 4px; align-items: flex-end; }
-.dz-ribbon .rt button { border: 0; border-radius: 0; padding: 9px 12px 10px; color: #64748b; font-weight: 600; position: relative; background: none; }
-.dz-ribbon .rt button:hover { color: #0f172a; }
-.dz-ribbon .rt button[aria-selected="true"] { color: #0f172a; background: none; }
+body.appmode dialog.dz { background: var(--bg); color: var(--ink); font-family: var(--font); }
+.dz-ribbon { box-shadow: 0 1px 0 var(--line), 0 4px 14px rgba(15, 23, 42, .05); }
+.dz-ribbon .rt { background: var(--surface); border-bottom: 1px solid var(--line); padding: 6px 14px 0; gap: 4px; align-items: flex-end; }
+.dz-ribbon .rt button { border: 0; border-radius: 0; padding: 9px 12px 10px; color: var(--muted); font-weight: 600; position: relative; background: none; }
+.dz-ribbon .rt button:hover { color: var(--ink); }
+.dz-ribbon .rt button[aria-selected="true"] { color: var(--ink); background: none; }
 .dz-ribbon .rt button[aria-selected="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2.5px; border-radius: 2px; background: var(--accent); }
 .dz-ribbon .rt .rfile { color: #fff; background: var(--accent); border-radius: 8px; padding: 6px 14px; margin: 0 8px 6px 0; }
 .dz-ribbon .rt .rfile:hover { color: #fff; }
-.dz-ribbon .rbody, .dz-setup { background: #fff; padding: 8px 10px 4px; min-height: 88px; }
+.dz-ribbon .rbody, .dz-setup { background: var(--surface); padding: 8px 10px 4px; min-height: 88px; }
 .dz-ribbon .rg { border-right: 1px solid #eef0f3; padding: 0 10px; }
-.dz-ribbon .rb { color: #334155; border-radius: 10px; min-width: 56px; padding: 6px 6px 5px; }
-.dz-ribbon .rb svg { color: #475569; transition: transform .12s ease; }
-.dz-ribbon .rb:hover:not(:disabled) { background: #f1f5f9; border-color: transparent; color: #0f172a; }
+.dz-ribbon .rb { color: var(--ink); border-radius: 10px; min-width: 56px; padding: 6px 6px 5px; }
+.dz-ribbon .rb svg { color: var(--muted); transition: transform .12s ease; }
+.dz-ribbon .rb:hover:not(:disabled) { background: var(--hover); border-color: transparent; color: var(--ink); }
 .dz-ribbon .rb:hover:not(:disabled) svg { color: var(--accent); transform: translateY(-1px); }
 .dz-ribbon .rb[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent-line); }
 .dz-ribbon .rb[aria-pressed="true"] svg { color: var(--accent); }
-.dz-ribbon .rl { color: #94a3b8; font-size: 12px; letter-spacing: .02em; }
-.dz-ask { background: #fff; border-bottom: 1px solid #eceef2; padding: 10px 14px; }
-.dz-ask input#dzAskIn { border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+.dz-ribbon .rl { color: var(--muted); font-size: 12px; letter-spacing: .02em; }
+.dz-ask { background: var(--surface); border-bottom: 1px solid var(--line); padding: 10px 14px; }
+.dz-ask input#dzAskIn { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
 .dz-ask input#dzAskIn:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .dz-ask .ai { background: linear-gradient(135deg, #0071e3, #0071e3); border-radius: 7px; padding: 5px 7px; }
-.dz-bar { background: #fff; border-bottom: 1px solid #eceef2; padding: 7px 14px; }
+.dz-bar { background: var(--surface); border-bottom: 1px solid var(--line); padding: 7px 14px; }
 .dz-main { background: #1b2230; }
 .dz-stage { background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, .06) 1px, transparent 0) 0 0 / 18px 18px; }
 .dz-paper { border-radius: 4px; box-shadow: 0 18px 50px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .04); }
-.dz-props { background: #fff; border-left: 1px solid #eceef2; }
-.dz-side h3 { color: #94a3b8; font-size: 12px; letter-spacing: .08em; }
-.dz-f input, .dz-f select, .dz-f textarea { border-color: #e2e8f0; border-radius: 8px; }
+.dz-props { background: var(--surface); border-left: 1px solid var(--line); }
+.dz-side h3 { color: var(--muted); font-size: 12px; letter-spacing: .08em; }
+.dz-f input, .dz-f select, .dz-f textarea { border-color: var(--line); border-radius: 8px; }
 .dz-f input:focus, .dz-f select:focus, .dz-f textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .dz-objs button { border-radius: 8px; }
-.dz-foot { background: #fff; border-top: 1px solid #eceef2; padding: 7px 16px; font-size: 12px; }
-.dz-setup input, .dz-setup select { border-color: #e2e8f0; border-radius: 8px; }
-.dz-drop { border-radius: 12px; border-color: #e5e7eb; box-shadow: 0 20px 50px rgba(15, 23, 42, .18); }
+.dz-foot { background: var(--surface); border-top: 1px solid var(--line); padding: 7px 16px; font-size: 12px; }
+.dz-setup input, .dz-setup select { border-color: var(--line); border-radius: 8px; }
+.dz-drop { border-radius: 12px; border-color: var(--line); box-shadow: 0 20px 50px rgba(15, 23, 42, .18); }
 .dz-welcome { background: rgba(15, 23, 42, .92); backdrop-filter: blur(3px); }
 .dz-welcome button { border-radius: 14px; border: 1px solid transparent; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); transition: transform .12s ease; }
 .dz-welcome button:hover { transform: translateY(-2px); border-color: var(--accent); }
-.dz-welcome button[data-w="ai"] { background: linear-gradient(135deg, #f2f7fe, #fff); border-color: var(--accent-line); }
-.dz-viewhost { background: #eef0f4; }
+.dz-welcome button[data-w="ai"] { background: linear-gradient(135deg, var(--accent-soft), var(--surface)); border-color: var(--accent-line); }
+.dz-viewhost { background: var(--bg); }
 @media (prefers-reduced-motion: reduce) { .dz-ribbon .rb svg, .dz-welcome button { transition: none; } }
 
 /* UX audit: confirm dialog, tooltips, touch targets, reduced motion */
-.ld-cf { border: 1px solid var(--line); border-radius: 12px; padding: 20px; width: min(420px, 92vw); box-shadow: 0 8px 24px rgba(15, 23, 42, .07); color: var(--ink, #0f172a); }
+.ld-cf { border: 1px solid var(--line); border-radius: 12px; padding: 20px; width: min(420px, 92vw); box-shadow: 0 8px 24px rgba(15, 23, 42, .07); color: var(--ink, var(--ink)); }
 .ld-cf::backdrop { background: rgba(15, 23, 42, .45); }
 .ld-cf h2 { font-size: 17px; line-height: 1.25; margin: 0 0 8px; font-weight: 600; }
 .ld-cf p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0 0 16px; }
@@ -600,10 +607,10 @@ body.appmode dialog.dz { background: #f6f7f9; color: #0f172a; font-family: var(-
 
 /* Label setup: File → Label setup… opens this form */
 .dz-infobtn { font: 13px var(--font); color: var(--muted); background: none; border: 1px solid transparent; border-radius: 8px; padding: 4px 8px; cursor: pointer; text-align: left; }
-.dz-infobtn:hover { border-color: var(--line); color: var(--ink); background: #fff; }
-.dz-setupdlg { border: 1px solid var(--line); border-radius: 12px; padding: 0; width: min(760px, 94vw); max-height: 90dvh; overflow: auto; box-shadow: 0 8px 24px rgba(15, 23, 42, .07); color: var(--ink); background: #fff; }
+.dz-infobtn:hover { border-color: var(--line); color: var(--ink); background: var(--surface); }
+.dz-setupdlg { border: 1px solid var(--line); border-radius: 12px; padding: 0; width: min(760px, 94vw); max-height: 90dvh; overflow: auto; box-shadow: 0 8px 24px rgba(15, 23, 42, .07); color: var(--ink); background: var(--surface); }
 .dz-setupdlg::backdrop { background: rgba(15, 23, 42, .45); }
-.dz-setupdlg .sh { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: #fff; z-index: 1; }
+.dz-setupdlg .sh { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); z-index: 1; }
 .dz-setupdlg h2 { font-size: 17px; line-height: 1.25; margin: 0; font-weight: 600; }
 .dz-setupdlg .sb { padding: 0 16px; }
 .dz-setupdlg .dz-setup { display: block !important; overflow: visible; min-height: 0 !important; padding: 0 !important; background: none; }
@@ -625,7 +632,7 @@ body.appmode dialog.dz { background: #f6f7f9; color: #0f172a; font-family: var(-
 .dz-setupdlg .dz-setup .rl { font-size: 13px; line-height: 1.5; color: var(--muted); margin-top: 8px; max-width: 65ch; white-space: normal; }
 .dz-setupdlg .dz-setup .rg:nth-of-type(3) .rl { display: none; }
 .dz-setupdlg #dzSizeNote, .dz-setupdlg #dzCaps { display: block !important; }
-.dz-setupdlg .sf2 { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); position: sticky; bottom: 0; background: #fff; }
+.dz-setupdlg .sf2 { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); position: sticky; bottom: 0; background: var(--surface); }
 @media (max-width: 600px) {
   .dz-setupdlg { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 14px 14px 0 0; max-height: 92dvh; }
   .dz-setupdlg .dz-setup .rr.sf { grid-template-columns: 1fr 1fr; }
@@ -634,22 +641,26 @@ body.appmode dialog.dz { background: #f6f7f9; color: #0f172a; font-family: var(-
 
 /* Quieter pass: one orange per view (Print + selection), lighter chrome */
 .dz-ribbon .rt .rfile { background: none; color: var(--ink); font-weight: 600; border-radius: 8px 8px 0 0; margin: 0 4px 0 0; padding: 9px 12px 10px; }
-.dz-ribbon .rt .rfile:hover, .dz-ribbon .rt .rfile[aria-expanded="true"] { background: #f1f5f9; color: var(--ink); }
+.dz-ribbon .rt .rfile:hover, .dz-ribbon .rt .rfile[aria-expanded="true"] { background: var(--hover); color: var(--ink); }
 .dz-ask #dzAskGo { background: var(--accent); color: #fff; border-color: transparent; }
 .dz-ask #dzAskGo:hover { background: var(--accent-ink); }
 .dz-label.edit { outline: 1px solid rgba(100, 116, 139, .45); }
-.dz-f input[readonly], .dz-setup input[readonly] { background: #f1f5f9; border-color: var(--line); color: var(--muted); font-weight: 500; }
+.dz-f input[readonly], .dz-setup input[readonly] { background: var(--hover); border-color: var(--line); color: var(--muted); font-weight: 500; }
 .dz-ribbon .rt .rbrand, .dz-ribbon .rt .rbrand b, .dz-props b { font-weight: 600; }
 .dz-ribbon .rfontbtn b { font-weight: 400; }
 .dz-ribbon .rt button.ldchip { border-color: transparent; background: none; padding: 4px 10px; }
-.dz-ribbon .rt button.ldchip:hover { background: #f1f5f9; }
-.dz-ribbon .ldchip .code { background: #f1f5f9; color: var(--ink); font-weight: 600; }
+.dz-ribbon .rt .ldtheme { margin-left: auto; align-self: center; width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.dz-ribbon .rt .ldtheme:hover { background: var(--hover); color: var(--ink); }
+.dz-ribbon .rt .ldtheme + .ldchip { margin-left: 6px; }
+@media (pointer: coarse) { .dz-ribbon .rt .ldtheme { width: 44px; height: 44px; } }
+.dz-ribbon .rt button.ldchip:hover { background: var(--hover); }
+.dz-ribbon .ldchip .code { background: var(--hover); color: var(--ink); font-weight: 600; }
 .dz-ribbon .rbody { min-height: 64px; padding-top: 4px; padding-bottom: 2px; }
 .dz-ribbon .rb { padding-top: 4px; padding-bottom: 4px; gap: 2px; }
 .dz-ribbon .rsize input { width: 76px; }
 .dz-ask { padding-top: 6px; padding-bottom: 6px; border-bottom: 0; }
 .dz-bar { padding-top: 4px; padding-bottom: 4px; }
-.dz-side h3, .dz-ribbon .rl { color: #64748b; }
+.dz-side h3, .dz-ribbon .rl { color: var(--muted); }
 #dzAngleR { display: none; }
 .dz-setupdlg .sf2 { justify-content: space-between; align-items: center; }
 .dz-setupdlg .sf2 .nt { color: var(--muted); font-size: 12px; }
@@ -668,10 +679,10 @@ body.appmode dialog.dz { background: #f6f7f9; color: #0f172a; font-family: var(-
 .dz-zf .zask { display: none; }
 @media (min-width: 1420px) {
   .dz-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; }
-  .dz-main > .dz-ask { grid-column: 1; grid-row: 1; border-bottom: 1px solid #eceef2; }
+  .dz-main > .dz-ask { grid-column: 1; grid-row: 1; border-bottom: 1px solid var(--line); }
   .dz-main > .dz-ask input#dzAskIn { flex: 1 1 160px; }
   .dz-main > .dz-ask, .dz-main > .dz-bar { align-self: stretch; align-content: center; }
-  .dz-main > .dz-bar { grid-column: 2; grid-row: 1; flex-wrap: nowrap; border-left: 1px solid #eceef2; }
+  .dz-main > .dz-bar { grid-column: 2; grid-row: 1; flex-wrap: nowrap; border-left: 1px solid var(--line); }
   .dz-main > .dz-bar .sp { display: none; }
   .dz-main > .dz-stage { grid-column: 1 / -1; grid-row: 2; }
   .dz-main > .dz-viewhost { grid-column: 1 / -1; grid-row: 3; }
@@ -688,24 +699,13 @@ body.appmode dialog.dz { background: #f6f7f9; color: #0f172a; font-family: var(-
   .dz-main:not(.ask-open) > .dz-ask { display: none !important; }
   .dz-main.ask-open #dzInfo, .dz-main.ask-open #dzWarn { display: none; }
   .dz-zf .zask { display: block; }
-  .dz-zf .zask[aria-expanded="true"] { background: #f1f5f9; }
+  .dz-zf .zask[aria-expanded="true"] { background: var(--hover); }
 }
 
 .dz-clampnote { margin: 12px 0 0; padding: 8px 12px; border-radius: 8px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-size: 13px; }
 .dz-clampnote[hidden] { display: none; }
 .dz-ask .msg .ld-link { margin-left: 4px; }
 
-/* The designer and everything it opens is drawn on light surfaces: keep light text tokens there even when the phone is in dark mode */
-@media (prefers-color-scheme: dark) {
-  html.dz-on {
-    color-scheme: light;
-    --bg: #f5f6f8; --surface: #ffffff; --ink: #101828; --muted: #5b6475; --line: #e3e6ec;
-    --accent: #0071e3; --accent-ink: #0058b9; --accent-soft: #e8f2fd; --accent-line: #c3dcf9;
-    --fill: #e8e8ed; --fill-hover: #dcdce1; --danger: #d70015; --danger-ink: #b50012;
-    --good: #1b6b3a; --good-soft: #e7f5ec; --warn: #7a4f00; --warn-soft: #fff4d6; --bad: #b42318; --bad-soft: #fde8e2;
-    --code-bg: #fbfbfc; --stage: #1e2633;
-  }
-}
 
 .dz-recentw { margin-top: 24px; }
 .dz-recentw h3 { font-size: 14px; font-weight: 600; color: #cbd5e1; margin: 0 0 8px; }
@@ -717,7 +717,7 @@ body.appmode dialog.dz { background: #f6f7f9; color: #0f172a; font-family: var(-
 .dz-welcome .dz-recentw button b { color: #f8fafc; }
 
 .lv-l { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); margin: 0 0 12px; }
-.lv-l input, .lv-l select { font-size: 16px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: #fff; min-height: 44px; }
+.lv-l input, .lv-l select { font-size: 16px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--surface); min-height: 44px; }
 .lv-g { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .lv-c { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 0 0 12px; }
 .lv-err { color: var(--bad); font-size: 13px; margin: 0 0 12px; }
@@ -727,7 +727,7 @@ body.appmode dialog.dz { background: #f6f7f9; color: #0f172a; font-family: var(-
 
 /* Print: an icon in the tab row (also File → Print label…) */
 .dz-ribbon .rt .rpicon { align-self: center; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: 0 0 4px 4px; padding: 0; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--ink); cursor: pointer; }
-.dz-ribbon .rt .rpicon:hover { background: #f1f5f9; border-color: var(--line); color: var(--accent); }
+.dz-ribbon .rt .rpicon:hover { background: var(--hover); border-color: var(--line); color: var(--accent); }
 .dz-ribbon .rt .rpicon:active { background: #e2e8f0; }
 @media (pointer: coarse) { .dz-ribbon .rt .rpicon { width: 44px; height: 44px; min-width: 44px; } }
 .dz-drop button .ck svg { display: block; color: var(--muted); }
@@ -3336,7 +3336,7 @@ function dzActual() {
   toast(`Actual size · ${store.get("ld-pxmm") ? "calibrated screen" : g.how}`);
 }
 function dzCalibrate(thenActual) {
-  let d = $("dzCalDlg"); if (!d) { d = document.createElement("dialog"); d.id = "dzCalDlg"; d.style.cssText = "width:min(560px,96vw);max-height:92dvh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:16px;background:#fff;color:#0f172a"; document.body.append(d); }
+  let d = $("dzCalDlg"); if (!d) { d = document.createElement("dialog"); d.id = "dzCalDlg"; d.style.cssText = "width:min(560px,96vw);max-height:92dvh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink)"; document.body.append(d); }
   let v = dzPxPerMm();
   d.innerHTML = `<div class="dlg-head"><div><h2>Calibrate screen size</h2><div class="sub">So “Actual size” shows labels at their real size on this screen.</div></div><button type="button" class="x" aria-label="Close">×</button></div>
     <div style="padding:16px 20px"><div id="dzCalScr" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:14px"></div>
@@ -3357,7 +3357,7 @@ function dzCalibrate(thenActual) {
   d.querySelector(".x").onclick = () => { d.close(); if (thenActual) { store.set("ld-pxmm", store.get("ld-pxmm") || ""); const base = dzScale() / dz.zoom; dzZoomAt(dzPxPerMm() / base); toast("Actual size (approximate)"); } };
   const scr = () => { const si = dzScreenInfo(), g = dzScreenGuess(), box = d.querySelector("#dzCalScr"), sizes = [10.1, 11.6, 12.5, 13.3, 14, 15.6, 16, 17.3, 18.5, 19.5, 21.5, 23.8, 24, 27, 32, 34, 43];
     box.innerHTML = `<div><b>This screen:</b> ${si.physW} × ${si.physH} pixels${si.dpr !== 1 ? ` · ${Math.round(si.dpr * 100)}% scaling` : ""}</div>
-      ${si.apple ? `<div style="margin-top:4px;color:#15803d">Recognised as <b>${si.apple[4]}</b>: actual size is exact, no card needed.</div>`
+      ${si.apple ? `<div style="margin-top:4px;color:var(--good)">Recognised as <b>${si.apple[4]}</b>: actual size is exact, no card needed.</div>`
       : si.touch ? `<div style="margin-top:4px;color:var(--muted)">Phones and tablets other than iPhone/iPad do not report their screen size: use the card below once.</div>`
       : `<label style="display:flex;gap:8px;align-items:center;margin-top:6px">Screen size (diagonal)<select id="dzCalIn" style="font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:8px"><option value="">Choose…</option>${sizes.map(n => `<option value="${n}"${+store.get("ld-screen-in") === n ? " selected" : ""}>${n} inch</option>`).join("")}<option value="other">Other…</option></select></label>
          <div class="dz-cap" style="margin:4px 0 0">Laptops: usually 13.3, 14 or 15.6 inch. Monitors: printed on the box or in the model name (e.g. “24” in E2422H).</div>`}`;
@@ -3486,7 +3486,7 @@ function dzObjMenu(it, x, y, mouse) {
 function dzMenuOff() { dzMenuClose(); }
 
 function dzGestureHelp() {
-  let d = $("dzGestDlg"); if (!d) { d = document.createElement("dialog"); d.id = "dzGestDlg"; d.style.cssText = "width:min(460px,94vw);padding:0;border:1px solid var(--line);border-radius:16px;background:#fff;color:#0f172a"; document.body.append(d); }
+  let d = $("dzGestDlg"); if (!d) { d = document.createElement("dialog"); d.id = "dzGestDlg"; d.style.cssText = "width:min(460px,94vw);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink)"; document.body.append(d); }
   const row = (g, t) => `<tr><td style="padding:8px 10px;font-weight:700;white-space:nowrap;vertical-align:top">${g}</td><td style="padding:8px 10px">${t}</td></tr>`;
   d.innerHTML = `<div class="dlg-head"><div><h2>Touch gestures</h2><div class="sub">Phones and tablets</div></div><button type="button" class="x" aria-label="Close">×</button></div>
     <table style="width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 12px">
@@ -3633,7 +3633,7 @@ function dzWarnCount() { // summary in the canvas bar
     if (!dz.D || !$("dzWarn")) return; const n = { off: 0, head: 0, edge: 0, np: 0, parked: 0 };
     for (const it of dz.D.items) for (let c = 0; c < dz.D.across; c++) { const st = dzFit2Label(it, c).state; if (st !== "ok") { n[st]++; break; } }
     const parts = []; if (n.off) parts.push(`<span class="wk off">●</span> ${n.off} off the label`); if (n.head) parts.push(`<span class="wk head">●</span> ${n.head} beyond printhead`); if (n.edge) parts.push(`<span class="wk edge">●</span> ${n.edge} within 1 mm of edge`);
-    if (n.np + n.parked) parts.push(`<span class="wk" style="color:#64748b">●</span> ${n.np + n.parked} not printed`);
+    if (n.np + n.parked) parts.push(`<span class="wk" style="color:var(--muted)">●</span> ${n.np + n.parked} not printed`);
     $("dzWarn").innerHTML = parts.join(" · ");
     for (const b of document.querySelectorAll("#dzProps [data-obj]")) { const it = dz.D.items.find(i => i.id === +b.dataset.obj); if (!it) continue; let st = "ok"; for (let c = 0; c < dz.D.across && st === "ok"; c++) st = dzFit2Label(it, c).state; b.dataset.st = st; }
   }, 30);
@@ -3858,10 +3858,10 @@ function dzCheckFull(sym, raw) { // { full, cd, typed, ok, err }
 }
 function dzCheckInfo(it) {
   const r = dzCheckFull(it.symbology, it.data); if (!r) return "";
-  if (r.err) return `<span style="color:#b42318">${r.err}</span>`;
+  if (r.err) return `<span style="color:var(--bad)">${r.err}</span>`;
   const name = (DZ_SYM[it.symbology] || { name: "" }).name;
   return `<b>Check digit ${r.cd}</b> · ${name} encodes <b style="font-family:var(--font-mono,monospace);letter-spacing:.05em">${r.full.slice(0, -1)}<span style="color:var(--accent);text-decoration:underline">${r.cd}</span></b>`
-    + (r.typed !== null && !r.ok ? `<br><span style="color:#b42318">You typed ${r.typed} as the last digit, but the check digit is ${r.cd}. The barcode uses ${r.cd}; check the number.</span>` : r.typed !== null ? " · matches the digit you typed" : "");
+    + (r.typed !== null && !r.ok ? `<br><span style="color:var(--bad)">You typed ${r.typed} as the last digit, but the check digit is ${r.cd}. The barcode uses ${r.cd}; check the number.</span>` : r.typed !== null ? " · matches the digit you typed" : "");
 }
 // Wrong check digit typed: tell the user once per value, with a one-click fix
 function dzCdPop(it) {
@@ -3870,9 +3870,9 @@ function dzCdPop(it) {
   let d = $("dzCdDlg");
   if (!d) { d = document.createElement("dialog"); d.id = "dzCdDlg"; d.setAttribute("aria-labelledby", "dzCdH"); d.style.cssText = "max-width:440px;border:1px solid var(--line);border-radius:14px;padding:0;background:var(--surface);color:var(--ink)"; document.body.append(d); }
   const body = String(it.data).replace(/\D/g, "").slice(0, DZ_CD[it.symbology]);
-  d.innerHTML = `<div style="padding:20px 22px"><div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><span style="width:30px;height:30px;border-radius:50%;background:#fee4e2;color:#b42318;display:grid;place-items:center;font-weight:700">!</span><h2 id="dzCdH" style="font:600 18px var(--font-head);margin:0">${name} checksum error</h2></div>
-    <p style="margin:0 0 10px;font-size:14px;line-height:1.5">The last digit you typed is <b style="color:#b42318">${r.typed}</b>, but for <b>${body}</b> the check digit must be <b style="color:var(--accent)">${r.cd}</b>.</p>
-    <div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font:15px var(--font-mono,monospace);background:var(--bg);border-radius:8px;padding:10px 12px;margin-bottom:12px"><span style="color:var(--muted);font:12px var(--font)">Typed</span><span>${body}<b style="color:#b42318;text-decoration:line-through">${r.typed}</b></span><span style="color:var(--muted);font:12px var(--font)">Correct</span><span>${body}<b style="color:var(--accent)">${r.cd}</b></span></div>
+  d.innerHTML = `<div style="padding:20px 22px"><div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><span style="width:30px;height:30px;border-radius:50%;background:var(--bad-soft);color:var(--bad);display:grid;place-items:center;font-weight:700">!</span><h2 id="dzCdH" style="font:600 18px var(--font-head);margin:0">${name} checksum error</h2></div>
+    <p style="margin:0 0 10px;font-size:14px;line-height:1.5">The last digit you typed is <b style="color:var(--bad)">${r.typed}</b>, but for <b>${body}</b> the check digit must be <b style="color:var(--accent)">${r.cd}</b>.</p>
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font:15px var(--font-mono,monospace);background:var(--bg);border-radius:8px;padding:10px 12px;margin-bottom:12px"><span style="color:var(--muted);font:12px var(--font)">Typed</span><span>${body}<b style="color:var(--bad);text-decoration:line-through">${r.typed}</b></span><span style="color:var(--muted);font:12px var(--font)">Correct</span><span>${body}<b style="color:var(--accent)">${r.cd}</b></span></div>
     <p class="dz-cap" style="margin:0 0 14px">A wrong check digit usually means a mistyped number, so check it against the product master. Printers always encode the correct check digit, so the printed barcode would not match the number you typed.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="dzCdFix">Use ${body}${r.cd}</button><button type="button" class="btn" id="dzCdKeep">I'll check the number</button></div></div>`;
   d.querySelector("#dzCdFix").onclick = () => { it.data = body + r.cd; d.close(); dzRefresh(it); dzSave(); dzProps(); toast("Check digit corrected"); };
@@ -4476,7 +4476,7 @@ function dzPaintBg(x, ox, oy, w, h) {
 }
 function dzBgDialog() {
   const D = dz.D; D.bg = D.bg || { type: "none" }; const b = D.bg;
-  let d = $("dzBgDlg"); if (!d) { d = document.createElement("dialog"); d.id = "dzBgDlg"; d.style.cssText = "width:min(520px,96vw);max-height:94dvh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)"; document.body.append(d); }
+  let d = $("dzBgDlg"); if (!d) { d = document.createElement("dialog"); d.id = "dzBgDlg"; d.style.cssText = "width:min(520px,96vw);max-height:94dvh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)"; document.body.append(d); }
   const draw = () => {
     d.innerHTML = `<div class="dlg-head"><div><h2>Label background</h2><div class="sub">Prints on colour label printers, PDF, laser and inkjet. Thermal printer files leave it out.</div></div><button type="button" class="x" aria-label="Close">×</button></div>
     <div style="padding:14px 20px;display:grid;gap:12px">
@@ -4769,17 +4769,17 @@ function ldFontJudge(info, fileName) {
 }
 function ldFontConfirm(file, info, verdict) { // the uploader must confirm the company holds a licence
   return new Promise(done => {
-    let d = $("ldFontLic"); if (!d) { d = document.createElement("dialog"); d.id = "ldFontLic"; d.style.cssText = "width:min(560px,96vw);max-height:92dvh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:16px;background:#fff;color:#0f172a"; document.body.append(d); }
-    const row = (k, v) => v ? `<tr><td style="padding:4px 10px 4px 0;color:#64748b;vertical-align:top;white-space:nowrap">${k}</td><td style="padding:4px 0;word-break:break-word">${ldEsc(String(v).slice(0, 400))}</td></tr>` : "";
+    let d = $("ldFontLic"); if (!d) { d = document.createElement("dialog"); d.id = "ldFontLic"; d.style.cssText = "width:min(560px,96vw);max-height:92dvh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink)"; document.body.append(d); }
+    const row = (k, v) => v ? `<tr><td style="padding:4px 10px 4px 0;color:var(--muted);vertical-align:top;white-space:nowrap">${k}</td><td style="padding:4px 0;word-break:break-word">${ldEsc(String(v).slice(0, 400))}</td></tr>` : "";
     const head = { stop: ["#b91c1c", "#fef2f2", "This font looks proprietary and restricted"], warn: ["#b45309", "#fffbeb", "This font may be proprietary"], open: ["#15803d", "#f0fdf4", "Open licence font"], unknown: ["#475569", "#f8fafc", "Licence not stated in the font"] }[verdict.level];
     d.innerHTML = `<div class="dlg-head"><div><h2>Add font: ${ldEsc(info.family || file.name)}</h2><div class="sub">${ldEsc(file.name)} · ${(file.size / 1024).toFixed(0)} KB</div></div><button type="button" class="x" aria-label="Cancel">×</button></div>
       <div style="padding:14px 20px">
       <div style="border:1px solid ${head[0]}33;background:${head[1]};color:${head[0]};border-radius:10px;padding:10px 12px;margin-bottom:12px"><b>${head[2]}.</b>
-        ${verdict.reasons.length ? `<ul style="margin:6px 0 0 18px;padding:0;color:#334155">${verdict.reasons.map(r => `<li>${ldEsc(r)}</li>`).join("")}</ul>` : ""}
-        ${verdict.level === "open" ? '<div style="color:#334155;margin-top:4px">Open licences generally allow use on labels. Keep the licence file with your records.</div>' : ""}
-        ${verdict.level === "unknown" ? `<div style="color:#334155;margin-top:4px">${info.fmt === "woff2" ? "WOFF2 files are compressed, so their licence data cannot be read here." : "The file does not say how it is licensed."} Check the licence that came with it.</div>` : ""}</div>
+        ${verdict.reasons.length ? `<ul style="margin:6px 0 0 18px;padding:0;color:var(--muted)">${verdict.reasons.map(r => `<li>${ldEsc(r)}</li>`).join("")}</ul>` : ""}
+        ${verdict.level === "open" ? '<div style="color:var(--muted);margin-top:4px">Open licences generally allow use on labels. Keep the licence file with your records.</div>' : ""}
+        ${verdict.level === "unknown" ? `<div style="color:var(--muted);margin-top:4px">${info.fmt === "woff2" ? "WOFF2 files are compressed, so their licence data cannot be read here." : "The file does not say how it is licensed."} Check the licence that came with it.</div>` : ""}</div>
       <table style="font-size:13px;border-collapse:collapse;width:100%;margin-bottom:12px">${row("Copyright", info.copyright)}${row("Maker", info.maker)}${row("Trademark", info.trademark)}${row("Licence", info.license)}${row("Licence link", info.licenseUrl)}${row("Vendor ID", info.vendor)}</table>
-      <p style="font-size:13px;color:#334155;margin:0 0 10px">Fonts are software. Uploading one copies it to your company's LabelDesk space and prints it on labels, which many commercial font licences (including fonts that came with Windows or macOS) do not allow. The font stays your company's property: only your company's users can see or use it, and LabelDesk does not share it.</p>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 10px">Fonts are software. Uploading one copies it to your company's LabelDesk space and prints it on labels, which many commercial font licences (including fonts that came with Windows or macOS) do not allow. The font stays your company's property: only your company's users can see or use it, and LabelDesk does not share it.</p>
       <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:10px 0 14px"><input type="checkbox" id="ldFontAck" style="margin-top:3px;width:18px;height:18px">
         <span>I confirm that my company owns this font or holds a licence that allows uploading it to a cloud service and using it to print labels, and that we are responsible for that licence.</span></label>
       <div class="ld-row"><button type="button" class="btn primary" id="ldFontYes" disabled>Add font</button><button type="button" class="btn" id="ldFontNo">Cancel</button></div></div>`;
@@ -4822,9 +4822,9 @@ async function ldFontsFor(design) { // company fonts this design uses, for a com
 }
 async function ldFontsImport(list) { const owner = ldFontOwner(); for (const f of list || []) { if (LDF.list.some(x => x.family === f.family)) continue; try { const rec = { key: owner + "|" + f.family, owner, family: f.family, name: f.name, data: ldlUn64(f.b64).buffer }; await ldFontRegister(rec); await ldFontTx("readwrite", st => st.put(rec)); } catch (e) {} } }
 function ldFontsManage() {
-  let d = $("ldFontDlg"); if (!d) { d = document.createElement("dialog"); d.id = "ldFontDlg"; d.style.cssText = "width:min(560px,96vw);padding:0;border:1px solid var(--line);border-radius:16px;background:#fff;color:#0f172a"; document.body.append(d); }
+  let d = $("ldFontDlg"); if (!d) { d = document.createElement("dialog"); d.id = "ldFontDlg"; d.style.cssText = "width:min(560px,96vw);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink)"; document.body.append(d); }
   const co = typeof LD !== "undefined" && LD.company;
-  const tagOf = f => { const l = f.meta && f.meta.licence; return l === "open" ? '<small style="color:#15803d">open licence</small>' : l === "stop" ? '<small style="color:#b91c1c">restricted</small>' : l === "warn" ? '<small style="color:#b45309">check licence</small>' : ""; };
+  const tagOf = f => { const l = f.meta && f.meta.licence; return l === "open" ? '<small style="color:var(--good)">open licence</small>' : l === "stop" ? '<small style="color:var(--bad)">restricted</small>' : l === "warn" ? '<small style="color:var(--warn)">check licence</small>' : ""; };
   const draw = () => { d.innerHTML = `<div class="dlg-head"><div><h2>My fonts</h2><div class="sub">${co ? `Property of ${ldEsc(co.code)} · ${ldEsc(co.name)}: only your company's users can see and use them.` : "Fonts you uploaded. Sign in to keep them in your company's space."}</div></div><button type="button" class="x" aria-label="Close">×</button></div>
     <div style="padding:14px 20px">${LDF.list.length ? LDF.list.map(f => `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:22px '${f.family.replace(/'/g, "")}', sans-serif">${ldEsc(f.family)}</span>${tagOf(f)}<small style="color:var(--muted)">${f.cloud ? "cloud" : "this computer"} · ${(f.size / 1024).toFixed(0)} KB</small><button type="button" class="btn sm" data-rm="${ldEsc(f.family)}">Remove</button></div>`).join("") : '<p class="dz-empty">No fonts uploaded yet.</p>'}
     <div class="ld-row" style="margin-top:12px"><button type="button" class="btn primary" id="ldFontAdd">Upload font…</button><span class="dz-cap" style="margin:0">.ttf, .otf, .woff or .woff2 · only fonts your company is licensed to use</span></div></div>`;
@@ -4899,7 +4899,7 @@ function dzMenus() {
       ["Print label…", () => ldPrintOpen(), "Ctrl+P", null, null, "printer"],
       ["Print more", [["Preview as printed", click("dzToViewer")], ["Phone print screen", () => qpOpen()], ["Print station (receive from phones)…", () => lsOpen()]]],
       "-",
-      ["Settings", [["Privacy and PIN…", () => lvSettings()], ["My fonts…", () => ldFontsManage()], ["Calibrate screen…", () => dzCalibrate()], ["Touch gestures…", () => dzGestureHelp()], ["Completion sounds", () => { const off = !store.get("ld-beep-off"); store.set("ld-beep-off", off ? "1" : ""); toast(off ? "Sounds off" : "Sounds on"); if (!off) ldBeep("done"); }, null, null, () => !store.get("ld-beep-off")]]],
+      ["Settings", [["Appearance", [["Automatic (match this device)", () => ldTheme.set("auto"), null, null, () => ldTheme.get() === "auto"], ["Light", () => ldTheme.set("light"), null, null, () => ldTheme.get() === "light"], ["Dark", () => ldTheme.set("dark"), null, null, () => ldTheme.get() === "dark"]]], ["Privacy and PIN…", () => lvSettings()], ["My fonts…", () => ldFontsManage()], ["Calibrate screen…", () => dzCalibrate()], ["Touch gestures…", () => dzGestureHelp()], ["Completion sounds", () => { const off = !store.get("ld-beep-off"); store.set("ld-beep-off", off ? "1" : ""); toast(off ? "Sounds off" : "Sounds on"); if (!off) ldBeep("done"); }, null, null, () => !store.get("ld-beep-off")]]],
       ...(APP ? [] : [["Close designer", click("dzClose")]]), ["LabelDesk home page", () => { location.href = "/?home=1"; }], ["Download the apps", () => window.open("/download/", "_blank", "noopener")], ["Privacy policy", () => window.open("/privacy.html", "_blank", "noopener")], ["Delete my account…", () => window.open("/delete-account.html", "_blank", "noopener")]],
     Edit: [["Undo", () => dzUndo(-1), "Ctrl+Z"], ["Redo", () => dzUndo(1), "Ctrl+Y"], "-", ["Copy", dzCopy, "Ctrl+C", has], ["Paste", dzPaste, "Ctrl+V", () => !!dz.clip], ["Duplicate", dzDuplicate, "Ctrl+D", has], ["Delete", dzDelete, "Del", has], "-", ["Select next object", () => dzSelNext(), "Tab"], ["Select previous object", () => dzSelNext(true), "Shift+Tab"], ["Select all", () => dzSelectMany(dz.D.items.map(i => i.id)), "Ctrl+A"], ["Select none", () => dzSelect(null), "Esc"]],
     Insert: [["Text", () => dzAdd("text")], ["Paragraph", () => dzAdd("para")], ["Barcode", () => dzAdd("barcode")], ["GS1-128 barcode", () => dzAdd("gs1")], ["QR code", () => dzAdd("qrcode")], ["Contact QR (vCard)", () => dzAdd("vcard")], ["DataMatrix", () => dzAdd("datamatrix")], ["Line", () => dzAdd("line")], ["Box", () => dzAdd("box")], ["Image (BMP, JPG, PNG)…", () => $("dzImgFile").click()], "#Shapes (text fits inside)", ...Object.entries(DZ_SHAPES).map(([k, n]) => [n, () => dzAdd("shape:" + k)]), "#Text shaped like (no outline)", ...Object.entries(DZ_SHAPES).map(([k, n]) => [n, () => dzAdd("tshape:" + k)])],
@@ -5514,7 +5514,7 @@ if (!APP && new URLSearchParams(location.search).has("design")) setTimeout(dzOpe
 .ldh-body { display: grid; grid-template-columns: 250px 1fr; min-height: 0; max-height: calc(92vh - 80px); }
 .ldh-nav { border-right: 1px solid var(--line); padding: 10px; overflow: auto; display: grid; align-content: start; gap: 4px; }
 .ldh-nav button { display: flex; gap: 10px; align-items: flex-start; text-align: left; border: 1px solid transparent; background: none; border-radius: 10px; padding: 9px 10px; min-height: 44px; cursor: pointer; font: inherit; color: inherit; }
-.ldh-nav button:hover { background: var(--bg); } .ldh-nav button[aria-current="true"] { background: #e8f2fd; border-color: #b9d6fb; }
+.ldh-nav button:hover { background: var(--bg); } .ldh-nav button[aria-current="true"] { background: var(--accent-soft); border-color: #b9d6fb; }
 .ldh-nav i { font-style: normal; width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--bg); font-weight: 700; font-size: 13px; }
 .ldh-nav span { display: grid; gap: 2px; } .ldh-nav b { font-size: 14px; }
 .ldh-tag { justify-self: start; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: #f2f4f7; color: #475467; vertical-align: middle; }
@@ -5530,7 +5530,7 @@ if (!APP && new URLSearchParams(location.search).has("design")) setTimeout(dzOpe
 .ld-buy { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); display: grid; gap: 8px; }
 .ld-buy textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
 .ld-quote .ld-tbl td, .ld-quote .ld-tbl th { padding: 4px 6px; }
-.ldchip .tier { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #e8f2fd; color: #0071e3; margin-left: 6px; }
+.ldchip .tier { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: #0071e3; margin-left: 6px; }
 .ldchip .tier.trial { background: #eff8ff; color: #175cd3; } .ldchip .tier.expired, .ldchip .tier.free { background: #f2f4f7; color: #475467; }
 .ld-pill.warn { background: #fffaeb; border-color: #fedf89; color: #b54708; }
 </style>
@@ -5696,9 +5696,19 @@ async function ldAdopt() {
 }
 async function ldSignout() { try { await ldApi("/api/auth/logout", {}); } catch (e) {} LD.me = null; LD.company = null; ldChip(); if (typeof ldFontsBoot === "function") ldFontsBoot(); try { document.getElementById("ldAcct").close(); } catch (e) {} ldSignin("You are signed out."); }
 function ldAiText(ai) { return ai ? `AI ${ai.left} left` : ""; }
+/* Light / dark switch in the top bar: one tap swaps; File → Settings → Appearance also offers Automatic */
+const LD_SUN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const LD_MOON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+function ldThemePaint(b) { const dark = ldTheme.now() === "dark"; b.innerHTML = dark ? LD_SUN : LD_MOON; const l = dark ? "Switch to light mode" : "Switch to dark mode"; b.setAttribute("aria-label", l); b.title = l; b.setAttribute("aria-pressed", dark ? "true" : "false"); }
+function ldThemeBtn(rt) {
+  let b = rt.querySelector(".ldtheme");
+  if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "ldtheme"; b.onclick = () => { ldTheme.set(ldTheme.now() === "dark" ? "light" : "dark"); toast(ldTheme.now() === "dark" ? "Dark mode" : "Light mode"); }; rt.append(b); document.addEventListener("ld-theme", () => ldThemePaint(b)); }
+  ldThemePaint(b);
+}
 function ldChip() {
   const rt = document.querySelector("#dzRibbon .rt"); if (!rt) return;
   let c = rt.querySelector(".ldchip");
+  ldThemeBtn(rt);
   if (!c) { c = document.createElement("button"); c.type = "button"; c.className = "ldchip"; c.onclick = () => LD.company ? ldAccount() : LD.off ? toast("Sign-in is not switched on yet on this server.") : ldSignin(); rt.append(c); }
   const co = LD.company;
   c.hidden = !co && !!LD.off;
@@ -5752,7 +5762,7 @@ async function ldAccount(open) {
   <details class="ld-sec"><summary>New backup codes</summary><form id="ldBk" class="ld-row" style="margin-top:10px;align-items:end"><label class="ld-f" style="margin:0">Authenticator code<input name="code" inputmode="numeric" maxlength="7" required></label><button class="btn sm" type="submit">Make new codes</button></form><div id="ldBkOut"></div></details>
   ${store.get("p2l-owner") && ["owner", "admin", "designer"].includes(co.role) ? `<details class="ld-sec"><summary>Designs saved in this browser before accounts</summary><p class="dz-cap">Move them into ${ldEsc(co.code)} so everyone in the company can open them.</p><button type="button" class="btn sm" id="ldAdopt">Move them now</button></details>` : ""}
   ${manage ? `<details class="ld-sec" id="ldLog"><summary>Activity log</summary><div id="ldLogOut" style="margin-top:10px">Loading…</div></details>` : ""}
-  <details class="ld-sec" id="ldDelSec"><summary style="color:#b42318">Delete my account</summary>
+  <details class="ld-sec" id="ldDelSec"><summary style="color:var(--bad)">Delete my account</summary>
     <p class="dz-cap" style="margin:10px 0 8px">Deletes your LabelDesk account and sign-in. A company where you are the only member is deleted with all its cloud designs, fonts and connections. Companies others still use stay${co.role === "owner" ? "; if you are the only owner, an admin (or the longest-standing member) becomes owner" : ""}. Designs kept in this browser and your .ldl files stay on your devices. This cannot be undone.</p>
     <form id="ldDel" class="ld-grid2"><label class="ld-f">Password<input name="password" type="password" autocomplete="current-password" required></label><label class="ld-f">Authenticator code <small>if two-step sign-in is on</small><input name="code" inputmode="numeric" maxlength="7" autocomplete="one-time-code"></label>
     <label class="ld-f" style="grid-column:1/-1">Type DELETE to confirm<input name="confirm" required autocapitalize="characters" autocomplete="off"></label><p class="ld-err" role="alert" style="grid-column:1/-1"></p>
@@ -6605,7 +6615,7 @@ function ldVarPanel() {
 }
 function ldAskInput(f) {
   const a = f.ask || {}, v = (a.keep && LDV.askLast && LDV.askLast[f.name] != null) ? LDV.askLast[f.name] : a.type === "date" ? new Date().toISOString().slice(0, 10) : "", req = a.required ? " required" : "", mx = +a.max > 0 ? ` maxlength="${+a.max}"` : "";
-  const lab = `${ldEsc(a.prompt || f.name)}${a.required ? ' <b style="color:#b42318">*</b>' : ""}`, attrs = `data-ask="${ldEsc(f.name)}"${req}${mx} placeholder="${ldEsc(f.sample || "")}"`;
+  const lab = `${ldEsc(a.prompt || f.name)}${a.required ? ' <b style="color:var(--bad)">*</b>' : ""}`, attrs = `data-ask="${ldEsc(f.name)}"${req}${mx} placeholder="${ldEsc(f.sample || "")}"`;
   if (a.type === "list") return `<label class="ld-f">${lab}<select ${attrs}><option value="">Choose…</option>${String(a.list || "").split(",").map(x => x.trim()).filter(Boolean).map(x => `<option${x === v ? " selected" : ""}>${ldEsc(x)}</option>`).join("")}</select></label>`;
   const type = a.type === "number" ? "number" : a.type === "date" ? "date" : "text";
   return `<label class="ld-f">${lab}<span style="display:flex;gap:6px"><input type="${type}" ${attrs} value="${ldEsc(v)}" style="flex:1"${a.type === "scan" ? ' autocomplete="off"' : ""}>${a.type === "scan" && typeof qpScan === "function" ? `<button type="button" class="btn sm" data-askscan="${ldEsc(f.name)}" title="Scan with the camera">📷</button>` : ""}</span></label>`;
@@ -6632,7 +6642,7 @@ function ldVarWire(onChange) {
   $("ldVarIn").onchange = async e => { const f = e.target.files[0]; if (!f) return;
     try { LDV.recs = await ldReadTable(f); LDV.file = f.name; const cols = Object.keys(LDV.recs[0] || {}), miss = need.fields.filter(x => !cols.includes(x.name)).map(x => x.name);
       LDV.pick = null; if (LDV.onPick) LDV.onPick();
-      $("ldVarInfo").innerHTML = `<b>${LDV.recs.length} record(s)</b> from ${ldEsc(f.name)}.${miss.length ? ` <span style="color:#b42318">No column for: ${miss.map(ldEsc).join(", ")} (their sample value is used).</span>` : " All fields matched."}`; }
+      $("ldVarInfo").innerHTML = `<b>${LDV.recs.length} record(s)</b> from ${ldEsc(f.name)}.${miss.length ? ` <span style="color:var(--bad)">No column for: ${miss.map(ldEsc).join(", ")} (their sample value is used).</span>` : " All fields matched."}`; }
     catch (x) { LDV.recs = null; $("ldVarInfo").textContent = x.message; } onChange(); };
 }
 // The list of labels to print: [{ rec, n }] in order
@@ -6717,10 +6727,10 @@ function ldPreviewLabels(labels, title) {
   labels = labels || []; if (!labels.length) return toast("Nothing to preview: tick some records first");
   const D = dz.D, per = Math.max(1, D.across), rows = Math.ceil(labels.length / per), phone = matchMedia("(max-width: 760px)").matches, pageSize = phone ? 4 : 9;
   const pages = Math.ceil(rows / pageSize); let pg = 0;
-  let d = $("ldPrevDlg"); if (!d) { d = document.createElement("dialog"); d.id = "ldPrevDlg"; d.style.cssText = "width:min(1100px,98vw);max-height:96dvh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:14px;background:#f4f5f8;color:var(--ink)"; document.body.append(d); }
+  let d = $("ldPrevDlg"); if (!d) { d = document.createElement("dialog"); d.id = "ldPrevDlg"; d.style.cssText = "width:min(1100px,98vw);max-height:96dvh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)"; document.body.append(d); }
   const real = labels.filter(l => !l.blank).length;
-  d.innerHTML = `<div class="dlg-head" style="background:#fff"><div><h2>${ldEsc(title || "Label preview")}</h2><div class="sub">${real} label(s)${labels.length > real ? ` · ${labels.length - real} position(s) skipped` : ""}${per > 1 ? ` · ${per} across` : ""}</div></div><button type="button" class="x" aria-label="Close">×</button></div>
-    <div style="display:flex;align-items:center;gap:8px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2">
+  d.innerHTML = `<div class="dlg-head" style="background:var(--surface)"><div><h2>${ldEsc(title || "Label preview")}</h2><div class="sub">${real} label(s)${labels.length > real ? ` · ${labels.length - real} position(s) skipped` : ""}${per > 1 ? ` · ${per} across` : ""}</div></div><button type="button" class="x" aria-label="Close">×</button></div>
+    <div style="display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2">
       <button type="button" class="btn sm" id="lpFirst" aria-label="First page">⏮</button><button type="button" class="btn sm" id="lpPrev" aria-label="Previous page">◀</button>
       <span style="flex:1;text-align:center;font-weight:600" id="lpInfo"></span>
       <button type="button" class="btn sm" id="lpNext" aria-label="Next page">▶</button><button type="button" class="btn sm" id="lpLast" aria-label="Last page">⏭</button></div>
@@ -6736,7 +6746,7 @@ function ldPreviewLabels(labels, title) {
         for (let col = 0; col < per; col++) { const l = labels[r * per + col]; if (l && !l.blank) ldCanvasOutline(row.getContext("2d"), (D.edge + col * (dzLW() + D.hgap)) * kk, 0, dzLW() * kk, D.h * kk, kk); }
         const cap = labels.slice(r * per, r * per + per).map((l, j) => l.blank ? "skipped" : `#${r * per + j + 1}${recNo(l.rec) ? ` · record ${recNo(l.rec)}` : ""}`).join("  |  ");
         const fig = document.createElement("figure"); fig.style.cssText = "margin:0;background:#fff;border:1px solid #e3e6ec;border-radius:10px;padding:8px;box-shadow:0 2px 6px rgba(15,23,42,.06)";
-        row.style.cssText = "width:100%;height:auto;display:block;border:1px solid #cbd5e1;background:#fff"; const fc = document.createElement("figcaption"); fc.style.cssText = "font-size:12px;color:#64748b;margin-top:6px;text-align:center"; fc.textContent = cap;
+        row.style.cssText = "width:100%;height:auto;display:block;border:1px solid #cbd5e1;background:#fff"; const fc = document.createElement("figcaption"); fc.style.cssText = "font-size:12px;color:var(--muted);margin-top:6px;text-align:center"; fc.textContent = cap;
         fig.append(row, fc); g.append(fig);
       }
     } finally { dz.ctx = null; dz.gfx = null; dz.serialStart = keep; }
@@ -7330,34 +7340,34 @@ document.addEventListener("drop", e => { const f = [...(e.dataTransfer.files || 
 
 <!-- Quick print for phones (installable web app): pick a design, fill or scan the data, send to a print station PC -->
 <style>
-#ldQP { position: fixed; inset: 0; z-index: 70; background: #f4f5f8; color: #0f172a; font-family: var(--font); display: flex; flex-direction: column; overflow: hidden; }
+#ldQP { position: fixed; inset: 0; z-index: 70; background: var(--bg); color: var(--ink); font-family: var(--font); display: flex; flex-direction: column; overflow: hidden; }
 #ldQP[hidden] { display: none; }
 #ldQP .qp-top { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 14px 10px; background: #111827; color: #fff; }
 #ldQP .qp-top img { width: 34px; height: 34px; border-radius: 8px; }
 #ldQP .qp-top b { font-size: 17px; flex: 1; } #ldQP .qp-top b span { color: #94a3b8; font-weight: 500; }
 #ldQP .qp-top button { font: 600 14px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; background: #1f2937; color: #fff; border: 1px solid #374151; border-radius: 10px; padding: 8px 12px; }
 #ldQP .qp-body { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 12px 12px calc(110px + env(safe-area-inset-bottom)); }
-#ldQP .qp-card { background: #fff; border: 1px solid #e3e6ec; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
-#ldQP .qp-card h3 { margin: 0 0 8px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #64748b; }
+#ldQP .qp-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+#ldQP .qp-card h3 { margin: 0 0 8px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 #ldQP .qp-row { display: flex; gap: 8px; align-items: center; }
-#ldQP select, #ldQP input { font: 16px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; padding: 11px 12px; border: 1px solid #d5dae2; border-radius: 10px; background: #fff; color: #0f172a; width: 100%; min-width: 0; box-sizing: border-box; }
-#ldQP .qp-btn { font: 600 15px var(--font, -apple-system, system-ui, sans-serif); height: 44px; min-width: 64px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; border: 0; background: var(--fill, #e8e8ed); color: var(--ink, #101828); white-space: nowrap; }
+#ldQP select, #ldQP input { font: 16px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); width: 100%; min-width: 0; box-sizing: border-box; }
+#ldQP .qp-btn { font: 600 15px var(--font, -apple-system, system-ui, sans-serif); height: 44px; min-width: 64px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; border: 0; background: var(--fill, #e8e8ed); color: var(--ink, var(--ink)); white-space: nowrap; }
 #ldQP .qp-btn.pri { background: var(--accent, #0071e3); color: #fff; }
 #ldQP .qp-btn:disabled { opacity: .5; }
 #ldQP .qp-scan { flex: none; width: 48px; height: 46px; display: grid; place-items: center; padding: 0; }
 #ldQP .qp-prev { display: grid; place-items: center; background: #e7e2d6; border-radius: 10px; padding: 10px; min-height: 120px; }
 #ldQP .qp-prev img { max-width: 100%; max-height: 42vh; box-shadow: 0 2px 10px rgba(0,0,0,.15); background: #fff; }
 #ldQP .qp-f { display: block; margin-bottom: 10px; font-size: 14px; font-weight: 600; } #ldQP .qp-f > span { display: block; margin-bottom: 5px; }
-#ldQP .qp-f small { font-weight: 400; color: #64748b; }
+#ldQP .qp-f small { font-weight: 400; color: var(--muted); }
 #ldQP .qp-dot { width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; flex: none; } #ldQP .qp-dot.on { background: #16a34a; } #ldQP .qp-dot.off { background: #dc2626; }
-#ldQP .qp-st { flex: 1; font-size: 15px; line-height: 1.3; } #ldQP .qp-st small { display: block; color: #64748b; font-size: 13px; }
+#ldQP .qp-st { flex: 1; font-size: 15px; line-height: 1.3; } #ldQP .qp-st small { display: block; color: var(--muted); font-size: 13px; }
 #ldQP .qp-qty { display: flex; align-items: center; gap: 8px; } #ldQP .qp-qty input { text-align: center; font-weight: 700; font-size: 20px; }
 #ldQP .qp-qty button { width: 44px; height: 44px; min-width: 0; padding: 0; font-size: 24px; flex: none; }
-#ldQP .qp-bar { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #e3e6ec; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 8px; }
+#ldQP .qp-bar { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 8px; }
 #ldQP .qp-bar .pri { flex: 1; font-size: 17px; padding: 0 16px; }
-#ldQP .qp-msg { font-size: 14px; color: #64748b; margin: 6px 0 0; } #ldQP .qp-msg.err { color: #b91c1c; } #ldQP .qp-msg.ok { color: #15803d; }
-#ldQP .qp-recs { max-height: 220px; overflow: auto; margin-top: 8px; border: 1px solid #e3e6ec; border-radius: 10px; }
-#ldQP .qp-recs button { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #eef0f4; background: #fff; padding: 10px 12px; font: 14px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: #0f172a; }
+#ldQP .qp-msg { font-size: 14px; color: var(--muted); margin: 6px 0 0; } #ldQP .qp-msg.err { color: #b91c1c; } #ldQP .qp-msg.ok { color: #15803d; }
+#ldQP .qp-recs { max-height: 220px; overflow: auto; margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; }
+#ldQP .qp-recs button { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: var(--surface); padding: 10px 12px; font: 14px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: var(--ink); }
 #ldQPScan { position: fixed; inset: 0; z-index: 80; background: #000; display: flex; flex-direction: column; }
 #ldQPScan[hidden] { display: none; }
 #ldQPScan video { flex: 1; width: 100%; object-fit: cover; }
@@ -7383,7 +7393,7 @@ document.addEventListener("drop", e => { const f = [...(e.dataTransfer.files || 
     <div class="qp-card" id="qpDataCard" hidden><h3>Data</h3><div id="qpRecWrap" hidden><input id="qpRecQ" type="search" placeholder="Find a record…" autocomplete="off"><div class="qp-recs" id="qpRecs" hidden></div><p class="qp-msg" id="qpRecInfo"></p></div><div id="qpFields"></div></div>
     <div class="qp-card"><h3>How many labels</h3>
       <div class="qp-qty"><button type="button" class="qp-btn" id="qpMinus" aria-label="Fewer">−</button><input id="qpQty" type="number" inputmode="numeric" min="1" max="9999" value="1" aria-label="Number of labels"><button type="button" class="qp-btn" id="qpPlus" aria-label="More">+</button></div>
-      <details style="margin-top:10px"><summary style="font-size:14px;color:#64748b">Printer language and resolution</summary>
+      <details style="margin-top:10px"><summary style="font-size:14px;color:var(--muted)">Printer language and resolution</summary>
         <div class="qp-row" style="margin-top:8px"><select id="qpLang" aria-label="Printer language"></select><select id="qpDpi" aria-label="Resolution"><option value="203">203 dpi</option><option value="300">300 dpi</option><option value="600">600 dpi</option></select></div></details>
       <p class="qp-msg" id="qpMsg"></p>
     </div>

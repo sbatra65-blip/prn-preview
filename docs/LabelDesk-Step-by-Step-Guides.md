@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.23 · **Last updated:** 5 December 2026
+**Guide version:** 1.24 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -32,6 +32,7 @@ See also: **LabelDesk-Manual.md** for every feature in detail.
 2. Know your **printer model**, its **language** (TSC = TSPL, Zebra = ZPL) and **dpi** (on the printer's sticker or self-test print), and your **label size** in mm (width × height, gap between labels).
 3. To print straight to a thermal printer from a computer, run the **LabelDesk Print Agent** once (Guide 10). QZ Tray also works.
 4. Button colours mean the same thing everywhere: **blue** is the main next step, **grey** is another choice, **light blue** is a suggested extra, **red** deletes something.
+5. **Light or dark:** tap the moon / sun button at the top right to switch. For "follow my device", choose **File → Settings → Appearance → Automatic**.
 
 ---
 
@@ -318,6 +319,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.24 | 5 Dec 2026 | Before you start: switch light / dark mode with the moon / sun button |
 | 1.23 | 5 Dec 2026 | Guide 10: the download page shows one **Open LabelDesk** button on iPhone, Android and Mac; button sizes made consistent (no step changes) |
 | 1.22 | 5 Dec 2026 | Button colours: the blue button is always the main step; grey buttons are other choices; red buttons delete. Guide 6: cloud ERPs need the ERP add-on |
 | 1.21 | 5 Dec 2026 | Guide 3: open a PRN from the PRN file viewer page; buttons now Apple blue (no step changes) |

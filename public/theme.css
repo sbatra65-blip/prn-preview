@@ -1,0 +1,18 @@
+/* LabelDesk website appearance: light by default, dark when html[data-theme="dark"] (set by /theme.js).
+   Page styles use these --w-* colours; the page's own variables are re-set here for dark mode. */
+:root{--ac:#0071e3;--w-link:#0058b9;--w-bg:#f9fafb;--w-card:#fff;--w-ink:#111827;--w-mu:#4b5563;--w-mu2:#374151;--w-line:#e5e7eb;--w-line2:#d1d5db;--w-soft:#f2f7fe;--w-soft2:#e8f2fd;--w-softline:#b9d6fb;--w-fill:#e8e8ed;--w-fillh:#dcdce1;--w-good:#067647;--w-goodsoft:#ecfdf3;--w-head:rgba(255,255,255,.95);--w-focus:#80b5f7;color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark;
+ --w-bg:#000;--w-card:#1c1c1e;--w-ink:#f5f5f7;--w-mu:#a1a1a6;--w-mu2:#c7c7cc;--w-line:#38383a;--w-line2:#48484a;--w-soft:#0b2a4a;--w-soft2:#0b2a4a;--w-softline:#17477a;--w-fill:#3a3a3c;--w-fillh:#48484a;--w-good:#30d158;--w-goodsoft:#10301b;--w-head:rgba(22,22,24,.9);--w-focus:#409cff;--w-link:#409cff;
+ --ink:#f5f5f7;--mu:#a1a1a6;--mute:#a1a1a6;--muted:#a1a1a6;--line:#38383a;--ac:#0a84ff;--acc:#0a84ff;--accent:#0a84ff;--acd:#409cff;--accent-ink:#409cff;--bg:#000;--card:#1c1c1e;--surface:#1c1c1e;--accent-soft:#0b2a4a;--good:#30d158;--ok:#30d158;--bad:#ff6961;--s:#1c1c1e}
+html[data-theme="dark"] body{background:var(--w-bg);color:var(--w-ink)}
+html[data-theme="dark"] a.btn{color:var(--w-ink)}html[data-theme="dark"] a.btn.p,html[data-theme="dark"] .btn.p{color:#fff}
+html[data-theme="dark"] img[src$=".jpg"],html[data-theme="dark"] img[src$=".png"]{filter:brightness(.92)}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:var(--w-card);color:var(--w-ink);border-color:var(--w-line2)}
+.ld-themebtn{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;color:var(--w-mu);cursor:pointer;flex:none}
+.ld-themebtn:hover{background:var(--w-fill);color:var(--w-ink)}
+.ld-themebtn:focus-visible{outline:3px solid var(--w-focus);outline-offset:2px}
+.ld-themebtn.float{position:fixed;top:12px;right:12px;z-index:50;background:var(--w-card);border:1px solid var(--w-line);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+/* Filled buttons keep the light-mode Apple blue in dark mode so white text stays readable (WCAG AA) */
+html[data-theme="dark"] .btn.p,html[data-theme="dark"] button.p{background:#0071e3;border-color:#0071e3}
+html[data-theme="dark"] .btn.p:hover,html[data-theme="dark"] button.p:hover{background:#0077ed}
+html[data-theme="dark"] :is(p,li,td,th,dd,small,article,.lead,.note,.muted) a:not(.btn){color:var(--w-link)}

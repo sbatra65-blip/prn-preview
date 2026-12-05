@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Download LabelDesk for Windows, Android and iPhone, or use it in your browser</title>
+<link rel="stylesheet" href="/theme.css">
+<script src="/theme.js"></script>
 <meta name="description" content="LabelDesk apps: Windows (Print Agent built in), the LabelDesk Print Agent, Android and iPhone. Or open LabelDesk in your browser with nothing to install.">
 <link rel="canonical" href="https://labeldesk.app/download/">
 <link rel="icon" href="/favicon.ico"><link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
@@ -11,29 +13,29 @@
 <style>
 *{box-sizing:border-box}
 :root{--ink:#111827;--mu:#4b5563;--line:#e5e7eb;--ac:#0071e3;--acd:#0058b9}
-body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;color:var(--ink);background:#f9fafb}
+body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;color:var(--ink);background:var(--w-bg)}
 a{color:var(--ac)}
-header{background:#fff;border-bottom:1px solid var(--line)}header .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
+header{background:var(--w-card);border-bottom:1px solid var(--line)}header .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:var(--ink);text-decoration:none}.brand img{width:32px;height:32px}.brand span{color:var(--ac)}
 nav{margin-left:auto;display:flex;gap:18px;font-size:15px;align-items:center}nav a{color:var(--ink);text-decoration:none}
-main{padding:32px 0 56px}h1{font-size:clamp(28px,3.6vw,40px);line-height:1.15;margin:0 0 8px}.lead{color:#374151;font-size:18px;margin:0 0 24px;max-width:40em}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 18px;border-radius:8px;border:1px solid transparent;background:#e8e8ed;color:var(--ink);font-weight:600;text-decoration:none;cursor:pointer;font:600 16px system-ui,sans-serif}
-.btn:hover{background:#dcdce1}.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}.btn.p:hover{background:var(--acd)}.btn[aria-disabled=true]{opacity:.6;cursor:default}
-.btn:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #80b5f7;outline-offset:2px}
-.mine{background:#fff;border:2px solid var(--ac);border-radius:16px;padding:22px;margin-bottom:24px;display:none}
-.mine h2{margin:0 0 4px;font-size:22px}.mine p{margin:0 0 14px;color:#374151}
+main{padding:32px 0 56px}h1{font-size:clamp(28px,3.6vw,40px);line-height:1.15;margin:0 0 8px}.lead{color:var(--w-mu2);font-size:18px;margin:0 0 24px;max-width:40em}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 18px;border-radius:8px;border:1px solid transparent;background:var(--w-fill);color:var(--ink);font-weight:600;text-decoration:none;cursor:pointer;font:600 16px system-ui,sans-serif}
+.btn:hover{background:var(--w-fillh)}.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}.btn.p:hover{background:var(--acd)}.btn[aria-disabled=true]{opacity:.6;cursor:default}
+.btn:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--w-focus);outline-offset:2px}
+.mine{background:var(--w-card);border:2px solid var(--ac);border-radius:16px;padding:22px;margin-bottom:24px;display:none}
+.mine h2{margin:0 0 4px;font-size:22px}.mine p{margin:0 0 14px;color:var(--w-mu2)}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column}
-.card.on{border-color:#80b5f7;box-shadow:0 0 0 3px #e8f2fd}
+.card{background:var(--w-card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column}
+.card.on{border-color:var(--w-focus);box-shadow:0 0 0 3px var(--w-soft2)}
 .card h3{margin:0 0 2px;font-size:19px}.meta{font-size:14px;color:var(--mu);margin:0 0 10px}
-.card ul{margin:0 0 16px;padding-left:20px;color:#374151;font-size:15px}.card .row{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.tag{display:inline-block;align-self:flex-start;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#ecfdf3;color:#067647;margin-bottom:8px}.tag.soon{background:#f2f4f7;color:#475467}
-.steps{font-size:14.5px;color:#374151;margin:0 0 14px;padding-left:20px}
-form.early{display:grid;gap:8px;margin-top:6px}form.early input{font:inherit;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;min-height:44px}
-.ok{color:#067647;font-weight:600}.err{color:#b42318}
-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px;margin-top:8px}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #f1f5f9;vertical-align:top}th{background:#f8fafc}
+.card ul{margin:0 0 16px;padding-left:20px;color:var(--w-mu2);font-size:15px}.card .row{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tag{display:inline-block;align-self:flex-start;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--w-goodsoft);color:var(--w-good);margin-bottom:8px}.tag.soon{background:var(--w-fill);color:var(--w-mu2)}
+.steps{font-size:14.5px;color:var(--w-mu2);margin:0 0 14px;padding-left:20px}
+form.early{display:grid;gap:8px;margin-top:6px}form.early input{font:inherit;padding:10px 12px;border:1px solid var(--w-line2);border-radius:8px;min-height:44px}
+.ok{color:var(--w-good);font-weight:600}.err{color:#b42318}
+table{width:100%;border-collapse:collapse;background:var(--w-card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px;margin-top:8px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #f1f5f9;vertical-align:top}th{background:var(--w-bg)}
 footer{border-top:1px solid var(--line);padding:24px 0;font-size:14px;color:var(--mu)}footer a{color:var(--mu);margin-right:18px}
 @media (max-width:760px){.grid{grid-template-columns:1fr}nav .hide-s{display:none}}
 /* One button size (Apple HIG): 44 high, same minimum width */
@@ -86,7 +88,7 @@ footer{border-top:1px solid var(--line);padding:24px 0;font-size:14px;color:var(
 <tr><td>Print from the shop floor or warehouse on a phone</td><td>The phone app with a Wi-Fi printer, or the print station</td></tr>
 <tr><td>Use a Mac</td><td>The browser, with PDF printing or QZ Tray</td></tr>
 </tbody></table>
-<p style="margin-top:14px;color:#4b5563;font-size:15px">Every option uses the same LabelDesk account, company library and licence. Step-by-step install help: Guide 10 in the LabelDesk guides.</p>
+<p style="margin-top:14px;color:var(--w-mu);font-size:15px">Every option uses the same LabelDesk account, company library and licence. Step-by-step install help: Guide 10 in the LabelDesk guides.</p>
 </div></main>
 <footer><div class="wrap"><a href="/?home=1">Home</a><a href="/app/">Open LabelDesk</a><a href="/pricing">Pricing</a><a href="/privacy">Privacy</a><span>© Infinite Solutions, New Delhi</span></div></footer>
 <script>
