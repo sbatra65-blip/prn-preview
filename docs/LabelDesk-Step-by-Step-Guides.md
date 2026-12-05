@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.31 · **Last updated:** 5 December 2026
+**Guide version:** 1.32 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -65,7 +65,7 @@ See also: **LabelDesk-Manual.md** for every feature in detail.
    2. In properties, type the 12 or 13 digits; the check digit is worked out.
    3. Drag any round corner handle to size it (on a phone, or tap **Size − / +** in the bar under the label). Keep the white space at both sides (quiet zone).
 8. **Tidy up.**
-   1. Select several objects (Shift+click), then **Align ▾ → Left**.
+   1. Drag an object near another: it snaps into line and a red guide shows (blue = label edge or centre). Or select several objects (Shift+click), then **Align ▾ → Left**.
    2. **Insert → Line or box ▾ → Line** for a divider.
    3. Turn on **Grid** and **Snap 0.5 mm** for neat placement.
    4. To change an object that is hard to click (small, or under another), pick it in the **Objects** tab of the properties panel and change its settings there.
@@ -321,6 +321,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.32 | 5 Dec 2026 | Guide 1 step 8: alignment guides while dragging |
 | 1.31 | 5 Dec 2026 | Guide 1 step 7: resize from any corner |
 | 1.30 | 5 Dec 2026 | Guide 1 step 7: resize on a phone with the large handle or Size − / + |
 | 1.29 | 5 Dec 2026 | Guide 1 step 8: pick objects in the Objects tab; fill a box with a colour or gradient |

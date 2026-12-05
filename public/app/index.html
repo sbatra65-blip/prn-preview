@@ -339,6 +339,9 @@ dialog.dz { width: 100vw; height: 100vh; height: 100dvh; max-width: 100vw; max-h
 .dz-o canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 .dz-o .h { position: absolute; right: -5px; bottom: -5px; width: 9px; height: 9px; background: var(--accent); border: 1.5px solid #fff; border-radius: 0; cursor: nwse-resize; display: none; }
 .dz-o.sel .h { display: block; }
+.dz-guide { position: absolute; z-index: 30; pointer-events: none; background: #ff2d55; }
+.dz-guide.x { width: 2px; margin-left: -1px; } .dz-guide.y { height: 2px; margin-top: -1px; }
+.dz-guide.lab { background: #0a84ff; }
 .dz-o .h-sw { left: -5px; right: auto; cursor: nesw-resize; } .dz-o .h-ne { top: -5px; bottom: auto; cursor: nesw-resize; } .dz-o .h-nw { left: -5px; top: -5px; right: auto; bottom: auto; cursor: nwse-resize; }
 #dzInfo { display: none !important; } /* label size lives in File → Label setup */
 @media (pointer: coarse) {
@@ -4114,7 +4117,7 @@ function dzGrab(e, it, resize) {
     if (resize && !rr) { if (cw) dx = -dx; if (cn) dy = -dy; }
     if (resize && rr % 180 === 90) [dx, dy] = [dy, dx];
     else if (resize && rr % 90) { const b = dzBox(Object.assign({}, it, o)), f = Math.max((b.w + dx) / b.w, (b.h + dy) / b.h); dx = o.w * (f - 1); dy = o.h * (f - 1); }
-    if (!resize) { it.x = sn(o.x + dx); it.y = sn(o.y + dy); }
+    if (!resize) { it.x = sn(o.x + dx); it.y = sn(o.y + dy); if (!ev.altKey) dzAlignSnap(it); }
     else if (it.type === "text" && dzOnPath(it)) { it.pw = Math.max(5, sn(o.pw + dx)); if (it.path !== "circle") it.ph = Math.max(4, sn(o.ph + dy)); }
     else if (it.type === "text" && it.para) it.bw = Math.max(5, sn((+o.bw || o.w) + dx));
     else if (it.type === "text") it.h = Math.max(1, sn(o.h + dy));
@@ -4128,8 +4131,32 @@ function dzGrab(e, it, resize) {
       else { const b = dzBox(it); Object.assign(el.style, { left: it.x * s + "px", top: it.y * s + "px", width: b.w * s + "px", height: b.h * s + "px" }); dzMark(el, it); dzWarnCount(); }
     }
   };
-  const up = () => { dz.grabUndo = null; removeEventListener("pointermove", move); removeEventListener("pointerup", up); if (group) gs.forEach(g => dzRefresh(g.it)); else dzRefresh(it); dzProps(); dzSave(); };
+  const up = () => { dzGuides(null); dz.dz_snapKey = ""; dz.grabUndo = null; removeEventListener("pointermove", move); removeEventListener("pointerup", up); if (group) gs.forEach(g => dzRefresh(g.it)); else dzRefresh(it); dzProps(); dzSave(); };
   addEventListener("pointermove", move); addEventListener("pointerup", up);
+}
+/* smart guides: while dragging, line the object up with other objects and the label (left, centre, right; top, middle, bottom) */
+function dzAlignSnap(it) {
+  const D = dz.D, s = dz.s, thr = 6 / s, b = dzBox(it), lw = dzLW();
+  const xs = [[0, "label"], [lw / 2, "label"], [lw, "label"]], ys = [[0, "label"], [D.h / 2, "label"], [D.h, "label"]];
+  for (const o of D.items) { if (o === it || o.parked) continue; const ob = dzBox(o); xs.push([o.x, o.id], [o.x + ob.w / 2, o.id], [o.x + ob.w, o.id]); ys.push([o.y, o.id], [o.y + ob.h / 2, o.id], [o.y + ob.h, o.id]); }
+  const best = (mine, lines) => { let r = null; for (const m of mine) for (const [v, who] of lines) { const d = v - m; if (Math.abs(d) <= thr && (!r || Math.abs(d) < Math.abs(r.d))) r = { d, v, who }; } return r; };
+  const bx = best([it.x, it.x + b.w / 2, it.x + b.w], xs), by = best([it.y, it.y + b.h / 2, it.y + b.h], ys);
+  if (bx) it.x = r1(it.x + bx.d); if (by) it.y = r1(it.y + by.d);
+  const g = []; // every line the object now touches, so equal edges all light up
+  const nb = dzBox(it), on = (mine, lines, axis) => { for (const m of mine) for (const [v, who] of lines) if (Math.abs(v - m) < 0.05) g.push({ axis, v, who }); };
+  if (bx) on([it.x, it.x + nb.w / 2, it.x + nb.w], xs, "x"); if (by) on([it.y, it.y + nb.h / 2, it.y + nb.h], ys, "y");
+  const key = g.map(q => q.axis + q.v.toFixed(1)).join(); if (key && key !== dz.dz_snapKey) { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} }
+  dz.dz_snapKey = key; dzGuides(g, it);
+}
+function dzGuides(g, it) {
+  for (const el of document.querySelectorAll(".dz-guide")) el.remove(); if (!g || !g.length) return;
+  const host = document.querySelector(`#dzPaperEl .dz-o[data-id="${it.id}"]`)?.parentElement; if (!host) return;
+  const s = dz.s, D = dz.D, lw = dzLW(), seen = new Set();
+  for (const q of g) { const k = q.axis + q.v.toFixed(1); if (seen.has(k)) continue; seen.add(k);
+    const el = document.createElement("div"); el.className = "dz-guide " + q.axis + (q.who === "label" ? " lab" : "");
+    if (q.axis === "x") Object.assign(el.style, { left: q.v * s + "px", top: "0px", height: D.h * s + "px" });
+    else Object.assign(el.style, { top: q.v * s + "px", left: "0px", width: lw * s + "px" });
+    host.append(el); }
 }
 function dzMarquee(e, lab) { // drag on empty label space to select everything the box touches
   if (e.pointerType === "touch") { dzSelectMany([]); return; } // phones: a finger on empty space scrolls instead
