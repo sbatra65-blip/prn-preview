@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.16 · **Last updated:** 5 December 2026
+**Manual version:** 1.17 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -32,6 +32,7 @@
 18. [Keyboard shortcuts](#18-keyboard-shortcuts)
 19. [Settings](#19-settings)
 20. [Accounts and companies](#20-accounts-and-companies)
+    - [LabelDesk Pro: licence, users and invoices](#labeldesk-pro-licence-users-and-invoices)
 21. [Troubleshooting](#21-troubleshooting)
 22. [Glossary](#22-glossary)
 23. [Change log](#23-change-log)
@@ -488,11 +489,52 @@ On a Mac, use ⌘ instead of Ctrl.
 
 These are switched on once the administrator has set up the server keys.
 
-- **Create a free account:** email and password.
+- **Create a free account:** email and password. A new company gets a **14-day Pro trial** for up to 5 users.
 - **Two-step sign-in:** an authenticator app plus one-time backup codes.
 - **Company code:** a company gets a short code. People ask to join with the code; the owner approves them and sets their role (owner, admin, designer, printer).
 - **Shared by a company:** design library, fonts and an AI allowance.
 - **Delete my account:** company menu → **Security → Delete my account**: enter your password (and authenticator code), type DELETE. Your account goes, and any company where you are the only member is deleted with its cloud designs, fonts and connections. Companies others use stay; if you were the only owner, an admin (or the longest-standing member) becomes owner. Without access, request deletion at https://labeldesk.app/delete-account.html. **File → Privacy policy** and **File → Delete my account…** open these pages.
+
+### LabelDesk Pro: licence, users and invoices
+
+Switched on once the administrator turns on licensing. Prices: https://labeldesk.app/pricing.
+
+| | Free | Pro |
+|---|---|---|
+| Price | ₹0 | ₹6,999 + GST per user per year |
+| Designer, barcodes, PRN files, printing (Print Agent, QZ Tray, PDF, Wi-Fi) | ✓ | ✓ |
+| Calibrate label sensor | ✓ | ✓ |
+| Labels from Excel/CSV, Tally, Zoho, SAP and other ERPs | | ✓ |
+| GS1 Sunrise 2D codes and check | | ✓ |
+| Wristbands | | ✓ |
+| Print station (phones print on the office printer) | | ✓ |
+| Printer tools: black-mark calibration, settings print, factory reset | | ✓ |
+| Cloud designs | 3 | Unlimited |
+| AI labels a month | 10 | 200 per user |
+| Users | 1 | As many as bought |
+
+A Pro feature on Free shows what it needs; the owner or admin can buy from there.
+
+**Where:** company menu → **LabelDesk Pro** (in the Account window). It shows the plan, users used out of users bought, the renewal date and any credit.
+
+**Buy, add users, renew** (owner or admin, on the website or the Windows app):
+1. Press **Buy Pro…**, **Add users…** or **Renew…**.
+2. Enter the number of users, your state (needed for GST when the company has no GSTIN) and the billing address. To claim GST input credit, save the GSTIN under **Company** first.
+3. The price, GST (CGST + SGST inside Delhi, IGST elsewhere) and total are shown. Press **Pay ₹…** and pay by UPI, card or net banking on Razorpay's page.
+4. Pro changes as soon as the payment is confirmed, and the invoice appears under **Invoices**. **Print or save as PDF** on the invoice.
+
+- **Users added during the year** pay only for the days left, so every user renews on the same date.
+- **Renew** opens 60 days before the renewal date. You can renew fewer users, but not fewer than the people in the company: remove people first.
+- **Bank transfer:** ask Infinite Solutions for an invoice; the users are added when the payment arrives.
+- The Android and iPhone apps don't sell Pro: buy on the website, and the apps pick it up when you sign in.
+
+**Licence codes** (`LD-XXXXX-XXXXX-XXXXX-XXXXX`, e.g. in a printer box): https://labeldesk.app/redeem, or **LabelDesk Pro → Redeem a licence code**. A code gives one user Pro for a year. On a company that already has Pro it adds the user to the current year, and the part of the code's year after your renewal date becomes **credit**, taken off your next payment. Each code works once. Not in the iPhone app.
+
+**Renewal and lapses:** the owner sees a reminder 15 days before the renewal date. After the date, Pro keeps working for **7 days** (red banner). Then the company is on Free: designs, library, fonts and settings are kept, and Pro comes back the moment you renew.
+
+**Devices:** each user can be signed in on up to 3 devices; signing in on a 4th signs out the oldest.
+
+**Offline:** the Windows app and the offline phone copy keep a pass signed by the server, valid up to 30 days, so Pro works without internet. It renews whenever they are online.
 
 ---
 
@@ -518,6 +560,10 @@ These are switched on once the administrator has set up the server keys.
 | "Logo is stored in the printer" | The file only calls a logo saved in the printer. Add the logo picture with Insert → Image |
 | Sunrise check: "Quiet zone … objects inside it" | Press **Re-size and re-place**, or move text away from the 2D code; on small labels make the EAN a little narrower |
 | Sunrise check: module size too small | The resolution changed or the code was resized: press **Re-size and re-place** |
+| "… is part of LabelDesk Pro" | The company is on Free, or its Pro has ended: the owner buys or renews under **LabelDesk Pro** |
+| "… has used all … user places" when joining | All seats are taken: the owner adds users (**Add users…**) or removes someone |
+| Signed out on another device | A user can be signed in on 3 devices; the 4th sign-in signs out the oldest |
+| Paid but Pro did not change | Wait a minute and reopen the Account window: the payment is confirmed by Razorpay's message. If it still shows the old plan, contact us with the Razorpay payment ID |
 | Object off the label | The properties panel warns "off the label"; drag it back or reduce the size |
 
 Help: **Tools → Talk to us**.
@@ -548,6 +594,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.17 | 5 Dec 2026 | LabelDesk Pro licensing: Free and Pro, ₹6,999 + GST per user per year; buy, add users (charged for the days left), renew, Razorpay payment, GST invoices, bank transfers, licence codes with credit, 7-day grace, renewal reminders, 3 devices per user, offline pass; pricing and redeem pages. All switched on with licensing |
 | 1.16 | 5 Dec 2026 | Properties panel: object drop-down in the header to switch the object being edited (also with nothing or several selected); Alt+↓ / Alt+↑ steps through objects; GS1 Sunrise codes named as such in lists |
 | 1.15 | 5 Dec 2026 | Properties panel: Properties / Objects tabs, header with Duplicate and Delete, folding sections; floating bar on the selected object; 44-point touch controls and 16 px text on touch screens; side panel kept on tablets. Phone apps: print straight to Wi-Fi printers, Work offline copy. Accounts: Delete my account in the app and on the web; privacy policy page |
 | 1.14 | 5 Dec 2026 | GS1 Sunrise 2027: generated designs with an EAN/UPC get a QR Code with GS1 Digital Link or a GS1 DataMatrix whose GTIN, batch and date follow the label (also from Excel); Label setup switch and Digital Link domain; Insert → GS1 Sunrise 2D code; Sunrise check |

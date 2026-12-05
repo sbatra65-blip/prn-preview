@@ -19,10 +19,11 @@ const rand = n => crypto.getRandomValues(new Uint8Array(n));
 const rid = (n = 16) => b64u(rand(n));
 const ALNUM = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const pick = n => [...rand(n)].map(x => ALNUM[x % ALNUM.length]).join("");
+export const rid_ = (n = 16) => rid(n);
 export async function sha256hex(t) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(t)))].map(b => b.toString(16).padStart(2, "0")).join(""); }
 function same(a, b) { a = String(a); b = String(b); if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
-const today = (addDays = 0) => new Date(Date.now() + addDays * 864e5).toISOString().slice(0, 10);
-function addMonths(iso, m) { const d = new Date(iso + "T00:00:00Z"); d.setUTCMonth(d.getUTCMonth() + m); return d.toISOString().slice(0, 10); }
+export const today = (addDays = 0) => new Date(Date.now() + addDays * 864e5).toISOString().slice(0, 10);
+export function addMonths(iso, m) { const d = new Date(iso + "T00:00:00Z"); d.setUTCMonth(d.getUTCMonth() + m); return d.toISOString().slice(0, 10); }
 
 const COOKIE = "ld_s";
 const FULL_TTL = 7 * 86400, TWOFA_TTL = 600, SETUP_TTL = 1800;
@@ -38,24 +39,34 @@ export const PLANS = {
   business: { name: "Business", users: 10, printers: 5, designs: 0, ai: 500 },
   automation: { name: "Automation", users: 25, printers: 15, designs: 0, ai: 2000 },
   enterprise: { name: "Enterprise", users: 500, printers: 500, designs: 0, ai: 10000 },
+  // LabelDesk Pro: ₹6,999 + GST per user per year. users = seats bought (users_max); AI is per seat each month.
+  pro: { name: "Pro", users: 1, printers: 500, designs: 0, ai: 200 },
 };
+export const PRICE_PAISE = 699900, GRACE_DAYS = 7, TRIAL_SEATS = 5;
 export const TRIAL_AI = 50;
 const month = () => new Date().toISOString().slice(0, 7);
+// A paid plan keeps working for GRACE_DAYS after its end date (status "grace"); trials end on the day.
 export function planOf(co) {
-  const live = co.plan && co.plan !== "free" && co.valid_until && co.valid_until >= today();
+  const paid = co.plan && co.plan !== "free" && co.valid_until, end = co.valid_until || "";
+  const live = !!(paid && (co.trial ? end >= today() : end >= today(-GRACE_DAYS))), grace = live && !co.trial && end < today();
   const key = live ? co.plan : "free", p = PLANS[key] || PLANS.free;
-  return { key, name: p.name + (live && co.trial ? " trial" : ""), users: live && co.users_max ? co.users_max : p.users, printers: live && co.printers_max ? co.printers_max : p.printers,
-    designs: p.designs, ai: live && co.trial ? TRIAL_AI : p.ai, trial: !!(live && co.trial), valid_until: co.plan === "free" ? null : co.valid_until, lapsed: !!(co.plan && co.plan !== "free" && !live), bought: co.plan };
+  const users = live && co.users_max ? co.users_max : p.users;
+  const status = !paid ? "free" : !live ? "expired" : co.trial ? "trial" : grace ? "grace" : "active";
+  const days = end ? Math.round((Date.parse(end + "T00:00:00Z") - Date.parse(today() + "T00:00:00Z")) / 864e5) : null;
+  return { key, name: p.name + (live && co.trial ? " trial" : ""), users, seats: users, printers: live && co.printers_max ? co.printers_max : p.printers,
+    designs: p.designs, ai: live && co.trial ? TRIAL_AI : key === "pro" ? p.ai * users : p.ai, trial: !!(live && co.trial), valid_until: co.plan === "free" ? null : co.valid_until,
+    lapsed: !!(paid && !live), bought: co.plan, pro: live, status, days_left: days, grace_until: grace ? addDays(end, GRACE_DAYS) : null };
 }
+const addDays = (iso, n) => new Date(Date.parse(iso + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 
-function J(body, status = 200, cookie) {
+export function J(body, status = 200, cookie) {
   const h = { "content-type": "application/json", "cache-control": "no-store" };
   if (cookie) h["set-cookie"] = cookie;
   return new Response(JSON.stringify(body), { status, headers: h });
 }
 const setCookie = (tok, age) => `${COOKIE}=${tok}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${age}`;
 const clearCookie = () => `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
-const ipOf = r => r.headers.get("cf-connecting-ip") || "local";
+export const ipOf = r => r.headers.get("cf-connecting-ip") || "local";
 
 /* ---------- crypto helpers ---------- */
 async function secretKey(env) {
@@ -93,6 +104,9 @@ async function startSession(env, req, uid, stage, ttl, cid = null) {
   const tok = rid(32), t = now();
   await env.LEADS.prepare("INSERT INTO sessions (id, user_id, stage, company_id, created, expires, ip, ua) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)")
     .bind(await sha256hex("s:" + tok), uid, stage, cid, t, t + ttl, ipOf(req), (req.headers.get("user-agent") || "").slice(0, 160)).run();
+  // With licensing on, one user is signed in on at most 3 devices: a 4th sign-in ends the oldest.
+  if (stage === "full" && env.LICENSING === "on")
+    await env.LEADS.prepare("DELETE FROM sessions WHERE user_id = ?1 AND stage = 'full' AND id NOT IN (SELECT id FROM sessions WHERE user_id = ?1 AND stage = 'full' ORDER BY created DESC, rowid DESC LIMIT 3)").bind(uid).run();
   return setCookie(tok, ttl);
 }
 export async function session(env, req) {
@@ -111,10 +125,10 @@ export async function scope(env, req) {
   if (!m) return null;
   return { uid: s.user_id, cid: s.company_id, role: m.role, plan: planOf(m), owner: "co:" + s.company_id, csrf: req.headers.get("x-ld") === "1" };
 }
-async function audit(env, req, cid, uid, action, detail = "") {
+export async function audit(env, req, cid, uid, action, detail = "") {
   try { await env.LEADS.prepare("INSERT INTO audit (company_id, user_id, action, detail, ip) VALUES (?1,?2,?3,?4,?5)").bind(cid, uid, action, String(detail).slice(0, 300), ipOf(req)).run(); } catch (e) {}
 }
-async function limited(env, req, what) {
+export async function limited(env, req, what) {
   if (!env.AUTH_LIMITER) return false;
   const { success } = await env.AUTH_LIMITER.limit({ key: what + ":" + ipOf(req) });
   return !success;
@@ -126,7 +140,7 @@ async function fail(env, u) {
 }
 const lockedMsg = u => `Too many wrong tries. This account is locked for ${Math.max(1, Math.ceil((u.locked_until - now()) / 60))} more minute(s).`;
 
-async function companyInfo(env, cid, role) {
+export async function companyInfo(env, cid, role) {
   const c = await env.LEADS.prepare("SELECT * FROM companies WHERE id = ?1").bind(cid).first();
   if (!c) return null;
   return { id: c.id, code: c.code, name: c.name, gstin: c.gstin || "", role, plan: planOf(c), ai: await aiUsage(env, c) };
@@ -170,7 +184,7 @@ async function uniqueCode(env, name) {
   return base + pick(4);
 }
 const licNorm = k => String(k || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-const isAdmin = (req, env) => { const k = req.headers.get("x-admin-key") || ""; return !!env.ADMIN_KEY && k.length >= 12 && same(k, env.ADMIN_KEY); };
+export const isAdmin = (req, env) => { const k = req.headers.get("x-admin-key") || ""; return !!env.ADMIN_KEY && k.length >= 12 && same(k, env.ADMIN_KEY); };
 
 /* ---------- the API ---------- */
 export async function accounts(request, env, url) {
@@ -329,7 +343,7 @@ export async function accounts(request, env, url) {
     if (gstin && !/^\d{2}[A-Z0-9]{13}$/.test(gstin)) return J({ error: "GSTIN should be 15 characters, starting with the 2-digit state code." }, 400);
     const cid = rid(9);
     await env.LEADS.batch([
-      env.LEADS.prepare("INSERT INTO companies (id, code, name, gstin, plan, valid_until, trial, created_by) VALUES (?1,?2,?3,?4,'business',?5,1,?6)").bind(cid, code, name, gstin || null, today(14), s.user_id),
+      env.LEADS.prepare("INSERT INTO companies (id, code, name, gstin, plan, valid_until, trial, users_max, created_by) VALUES (?1,?2,?3,?4,'pro',?5,1,?6,?7)").bind(cid, code, name, gstin || null, today(14), TRIAL_SEATS, s.user_id),
       env.LEADS.prepare("INSERT INTO members (company_id, user_id, role) VALUES (?1,?2,'owner')").bind(cid, s.user_id),
     ]);
     await audit(env, request, cid, s.user_id, "company created", code + " " + name);
@@ -430,7 +444,26 @@ export async function accounts(request, env, url) {
     const lic = await env.LEADS.prepare("SELECT * FROM licences WHERE id = ?1").bind(await sha256hex("lic:" + n)).first();
     if (!lic) return J({ error: "That licence key was not found." }, 404);
     if (lic.company_id) return J({ error: "That licence key has already been used." }, 409);
-    const cur = planOf(co), base = !cur.lapsed && co.plan === lic.plan && !co.trial && co.valid_until > today() ? co.valid_until : today();
+    const cur = planOf(co);
+    if (lic.plan === "pro") { // printer-box and dealer codes: seats for a year
+      const seats = Math.max(1, lic.users_max || 1), paidPro = co.plan === "pro" && !co.trial && co.valid_until >= today();
+      let st, note;
+      if (paidPro) { // add the seats to the current term; the part of the code's year the term does not use becomes credit
+        const days = Math.max(0, Math.round((Date.parse(co.valid_until + "T00:00:00Z") - Date.parse(today() + "T00:00:00Z")) / 864e5));
+        const worth = Math.round(seats * PRICE_PAISE * lic.months / 12), used = Math.round(seats * PRICE_PAISE * Math.min(days, 365) / 365), credit = Math.max(0, worth - used);
+        st = env.LEADS.prepare("UPDATE companies SET users_max = COALESCE(users_max, 1) + ?1, credit = COALESCE(credit, 0) + ?2 WHERE id = ?3").bind(seats, credit, cid);
+        note = `+${seats} seat(s) to ${co.valid_until}` + (credit ? `, ₹${Math.round(credit / 100)} credit` : "");
+      } else {
+        st = env.LEADS.prepare("UPDATE companies SET plan = 'pro', valid_until = ?1, users_max = ?2, trial = 0 WHERE id = ?3").bind(addMonths(today(), lic.months), seats, cid);
+        note = `${seats} seat(s), ${lic.months} months`;
+      }
+      const claim = await env.LEADS.prepare("UPDATE licences SET company_id = ?1, redeemed_at = datetime('now'), redeemed_by = ?2 WHERE id = ?3 AND company_id IS NULL").bind(cid, s.user_id, lic.id).run();
+      if (!claim.meta.changes) return J({ error: "That licence key has already been used." }, 409); // claimed first, so one code never counts twice
+      await st.run();
+      await audit(env, request, cid, s.user_id, "licence code added", `Pro ${note}, …${lic.hint}`);
+      return J({ company: await companyInfo(env, cid, me.role) });
+    }
+    const base = !cur.lapsed && co.plan === lic.plan && !co.trial && co.valid_until > today() ? co.valid_until : today();
     const until = addMonths(base, lic.months);
     await env.LEADS.batch([
       env.LEADS.prepare("UPDATE companies SET plan = ?1, valid_until = ?2, users_max = ?3, printers_max = ?4, trial = 0 WHERE id = ?5").bind(lic.plan, until, lic.users_max, lic.printers_max, cid),
@@ -444,7 +477,7 @@ export async function accounts(request, env, url) {
     const name = String(b.name || "").trim().slice(0, 80), gstin = String(b.gstin || "").toUpperCase().replace(/\s/g, "").slice(0, 15);
     if (name.length < 2) return J({ error: "Enter the company name." }, 400);
     if (gstin && !/^\d{2}[A-Z0-9]{13}$/.test(gstin)) return J({ error: "GSTIN should be 15 characters, starting with the 2-digit state code." }, 400);
-    await env.LEADS.prepare("UPDATE companies SET name = ?1, gstin = ?2 WHERE id = ?3").bind(name, gstin || null, cid).run();
+    await env.LEADS.prepare("UPDATE companies SET name = ?1, gstin = ?2 WHERE id = ?3").bind(name, gstin || null, cid).run(); // the GST state comes from the GSTIN when there is one
     await audit(env, request, cid, s.user_id, "company details changed", name);
     return J({ company: await companyInfo(env, cid, me.role) });
   }

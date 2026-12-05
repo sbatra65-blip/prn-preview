@@ -4303,6 +4303,7 @@ function sunPlace(D, lin, kind, data, skip) { // free spot nearest the linear ba
   return { x: r1(Math.max(0, Math.min(lw - s, lin.x + dzBox(lin).w + 2))), y: r1(Math.max(0, Math.min(D.h - s, lin.y))), w: s, h: s, crowded: true };
 }
 function sunAdd(D, opt = {}) { // add a Sunrise code to each EAN/UPC that has none; returns notes
+  if (!opt.force && typeof ldProOk === "function" && !ldProOk()) return []; // Pro feature: not added automatically on Free
   if (!D || (!opt.force && !sunOn(D))) return [];
   const notes = [], keep = dz.D; dz.D = D;
   try {
@@ -4319,7 +4320,7 @@ function sunAdd(D, opt = {}) { // add a Sunrise code to each EAN/UPC that has no
   } finally { dz.D = keep; }
   return notes;
 }
-function sunAddClick() { dzHist(); const n = sunAdd(dz.D, { force: true }); if (!n.length) return toast(dz.D.items.some(i => i.sun) ? "This label already has a Sunrise 2D code" : "Add an EAN-13, UPC-A or EAN-8 barcode with a complete number first"); dzDraw(); dzProps(); dzSave(); toast(n[0]); }
+function sunAddClick() { if (typeof ldPro === "function" && !ldPro("GS1 Sunrise 2D codes")) return; dzHist(); const n = sunAdd(dz.D, { force: true }); if (!n.length) return toast(dz.D.items.some(i => i.sun) ? "This label already has a Sunrise 2D code" : "Add an EAN-13, UPC-A or EAN-8 barcode with a complete number first"); dzDraw(); dzProps(); dzSave(); toast(n[0]); }
 function sunResize(D) { // after a resolution change: same centre, module size back to whole printer dots near the target
   for (const it of D.items) { if (!it.sun) continue; const { mods, tgt } = sunSize(it.sun.kind, it.data || "", D), sz = Math.round(mods * sunXmm(tgt, D.dpi) * 100) / 100, cx = it.x + it.w / 2, cy = it.y + it.h / 2;
     Object.assign(it, { w: sz, h: sz, x: r1(Math.max(0, cx - sz / 2)), y: r1(Math.max(0, cy - sz / 2)) }); }
@@ -4327,6 +4328,7 @@ function sunResize(D) { // after a resolution change: same centre, module size b
 function sunRemove(D) { const n = D.items.length; D.items = D.items.filter(i => !(i.sun && i.sun.auto)); return n - D.items.length; }
 // Sunrise check: dual marking, data, size, quiet zone, distance, printer
 function sunCheck() {
+  if (typeof ldPro === "function" && !ldPro("The GS1 Sunrise check")) return;
   const D = dz.D; if (!D) return; const R = [], add = (st, item, note) => R.push([st, item, note || ""]), lw = dzLW();
   const lins = D.items.filter(i => i.type === "barcode" && SUN_LIN.includes(i.symbology) && !i.noprint);
   const twos = D.items.filter(i => dzIs2D(i) && !i.noprint && /^\(01\)\d{14}|\/01\/\d{14}/.test(dzContentOf(i)));
@@ -4979,7 +4981,7 @@ function dzRibbonDef() {
   const curveDD = D_("arcup", "Curve", [M("Straight", () => dzCurveTo(0), isText, () => isText() && !dzCurve(sel()) && !dzOnPath(sel())), M("Arch up", () => dzCurveTo(180), isText, () => isText() && dzCurve(sel()) > 0), M("Arch down", () => dzCurveTo(-180), isText, () => isText() && dzCurve(sel()) < 0), "#Along an outline", ...["circle", "rect", "ellipse", "star", "hexagon", "triangle", "wave"].map(k => M(DZ_PATHS[k] || "Circle", () => dzPathTo(k), isText, () => isText() && sel().path === k))]);
   const showDD = D_("fit", "Show", [M("As designed", view("auto"), null, () => (dz.D.viewMode || "auto") === "auto"), M("Portrait", view("portrait"), null, () => dz.D.viewMode === "portrait"), M("Landscape", view("landscape"), null, () => dz.D.viewMode === "landscape"), "-", M("Grid", () => { $("dzGrid").checked = !$("dzGrid").checked; dzDraw(); }, null, () => $("dzGrid").checked), "#Snap", ...[["0", "No snap"], ["0.5", "0.5 mm"], ["1", "1 mm"]].map(([v, n]) => M(n, () => { $("dzSnap").value = v; }, null, () => $("dzSnap").value === v))]);
   const serial = () => { let it = dz.D.items.find(i => i.id === dz.sel && (i.type === "text" || i.type === "barcode")); if (!it) { dzAdd("text"); it = dz.D.items[dz.D.items.length - 1]; it.text = "SN000001"; } const sl = document.querySelector("#dzSrc"); if (sl) { sl.value = "serial"; sl.dispatchEvent(new Event("change")); } };
-  const connectDD = D_("folder", "Connect", [M("CSV / Excel / JSON / XML file…", () => $("dzDbFile").click()), M("Business software", [M("Tally", () => dzTally()), M("Zoho Inventory", () => dzZoho()), M("SAP / Oracle / other ERP…", () => ldConnOpen()), M("ODBC / SQL", () => dzDbLiveInfo())]), "-", M("Disconnect", () => dzDbOff(), () => !!(dz.D && dz.D.db))]);
+  const connectDD = D_("folder", "Connect", [M("CSV / Excel / JSON / XML file…", () => ldPro("Labels from Excel and databases") && $("dzDbFile").click()), M("Business software", [M("Tally", () => ldPro("Tally and ERP data") && dzTally()), M("Zoho Inventory", () => ldPro("Tally and ERP data") && dzZoho()), M("SAP / Oracle / other ERP…", () => ldPro("Tally and ERP data") && ldConnOpen()), M("ODBC / SQL", () => ldPro("Tally and ERP data") && dzDbLiveInfo())]), "-", M("Disconnect", () => dzDbOff(), () => !!(dz.D && dz.D.db))]);
   const filesDD = D_("openf", "Printer files", [M("Open .prn…", () => $("fileIn").click()), M("Paste printer code…", () => { dzShowViewer(); $("pasteBtn").click(); }), M("Picture to PRN…", () => dzPicOpen(true))]);
   const checkDD = D_("check", "Check", [M("LMPC check", () => lmpcCheck(false, $("dzDlg").classList.contains("viewing") ? "viewer" : "design")), M("GS1 Sunrise 2027 check", () => sunCheck()), M("GS1 guide", () => window.open("gs1.html", "_blank"))]);
   const textDD = D_("text", "Text", [M("Text", add("text")), M("Paragraph (wraps in a box)", add("para"))]);
@@ -5490,6 +5492,15 @@ if (!APP && new URLSearchParams(location.search).has("design")) setTimeout(dzOpe
 .ld-inv { display: grid; grid-template-columns: 160px 1fr auto; gap: 8px; align-items: end; }
 @media (max-width: 640px) { .ld-inv, .ld-grid2 { grid-template-columns: 1fr; } }
 .ld-pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); }
+.ld-licbar { display: flex; align-items: center; gap: 10px; padding: 6px 16px; font-size: 13px; border-bottom: 1px solid #fedf89; background: #fffaeb; color: #7a2e0e; }
+.ld-licbar.bad { background: #fef3f2; border-color: #fecdca; color: #912018; }
+.ld-licbar span { flex: 1; } .ld-licx { border: 0; background: none; font-size: 18px; line-height: 1; cursor: pointer; color: inherit; padding: 4px 8px; min-width: 32px; min-height: 32px; }
+.ld-lic { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; } .ld-lic.grace { border-color: #fecdca; background: #fef3f2; } .ld-lic.expired { border-color: #fedf89; background: #fffaeb; }
+.ld-buy { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); display: grid; gap: 8px; }
+.ld-buy textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+.ld-quote .ld-tbl td, .ld-quote .ld-tbl th { padding: 4px 6px; }
+.ldchip .tier { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #fff1e8; color: #c2410c; margin-left: 6px; }
+.ldchip .tier.trial { background: #eff8ff; color: #175cd3; } .ldchip .tier.expired, .ldchip .tier.free { background: #f2f4f7; color: #475467; }
 .ld-pill.warn { background: #fffaeb; border-color: #fedf89; color: #b54708; }
 </style>
 
@@ -5626,7 +5637,7 @@ async function ldCompanies(msg) {
   <form id="ldNew" style="margin-top:10px"><label class="ld-f">Company name<input name="name" required maxlength="80" placeholder="e.g. Sharma Foods Pvt Ltd"></label>
   <div class="ld-grid2"><label class="ld-f">Company code <small>Optional, 3–12 letters/digits</small><input name="code" maxlength="12" style="text-transform:uppercase" placeholder="Auto"></label>
   <label class="ld-f">GSTIN <small>Optional</small><input name="gstin" maxlength="15" style="text-transform:uppercase"></label></div>
-  <p class="ld-err" role="alert"></p><button class="btn ${list.length ? "" : "primary "}block" type="submit">Create company${list.length ? "" : " and start the 14-day trial"}</button></form></${list.length ? "details" : "div"}>
+  <p class="ld-err" role="alert"></p><button class="btn ${list.length ? "" : "primary "}block" type="submit">Create company${list.length ? "" : " and start the 14-day Pro trial"}</button></form></${list.length ? "details" : "div"}>
   <details class="ld-sec"><summary>Join a company with an invite</summary>
   <form id="ldJoin" style="margin-top:10px"><label class="ld-f">Invite link or code<input name="token" required></label><p class="ld-err" role="alert"></p><button class="btn block" type="submit">Join</button></form></details>
   <p class="ld-alt"><button type="button" class="ld-link" data-go="out">Sign out</button></p>`, list.length ? "#ldCoList button" : "input");
@@ -5634,11 +5645,11 @@ async function ldCompanies(msg) {
   const L = document.getElementById("ldCoList");
   if (L) L.onclick = async e => { const b = e.target.closest("button[data-id]"); if (!b) return; b.disabled = true; try { const j = await ldApi("/api/auth/select", { id: b.dataset.id }); ldEnter(j.company); } catch (x) { toast(x.message); b.disabled = false; } };
   const q = document.getElementById("ldCoQ"); if (q) q.oninput = () => { const v = q.value.trim().toLowerCase(); for (const b of L.children) b.hidden = v && !b.dataset.q.includes(v); };
-  ldForm("#ldNew", async v => { const j = await ldApi("/api/auth/companies", v); LD.me = null; ldEnter(j.company); toast(`${j.company.code} created · 14-day Business trial with ${j.company.ai.limit} AI labels`); });
+  ldForm("#ldNew", async v => { const j = await ldApi("/api/auth/companies", v); LD.me = null; ldEnter(j.company); toast(`${j.company.code} created · 14-day Pro trial for up to ${j.company.plan.seats} users, with ${j.company.ai.limit} AI labels`); });
   ldForm("#ldJoin", async v => { const t = String(v.token).trim().replace(/^.*#join=/, ""); const j = await ldApi("/api/auth/join", { token: t }); LD.me = null; ldEnter(j.company); });
 }
 function ldEnter(co) {
-  LD.company = co; document.getElementById("ldAuth").hidden = true; ldChip(); if (typeof ldFontsBoot === "function" && LDF.owner !== ldFontOwner()) ldFontsBoot();
+  LD.company = co; document.getElementById("ldAuth").hidden = true; ldChip(); ldLicLoad().then(() => { if (location.hash === "#redeem" || location.hash === "#buy") { const h = location.hash; history.replaceState(null, "", location.pathname + location.search); ldAccount(h === "#buy" ? "buy" : "redeem"); } }); if (typeof ldFontsBoot === "function" && LDF.owner !== ldFontOwner()) ldFontsBoot();
   if (typeof dzCloudList === "function" && document.getElementById("dzCloudDlg").open) dzCloudList();
   const k = store.get("p2l-owner");
   if (k && !store.get("p2l-adopt-asked:" + co.id) && ["owner", "admin", "designer"].includes(co.role)) {
@@ -5662,6 +5673,8 @@ function ldChip() {
   c.hidden = !co && !!LD.off;
   if (!co) { c.innerHTML = '<span class="nm">Sign in</span>'; c.title = ""; return; }
   c.innerHTML = `<span class="code">${ldEsc(co.code)}</span><span class="nm">${ldEsc(co.name)}</span>${co.ai ? `<span class="ai" title="AI labels left ${co.ai.period === "trial" ? "in the trial" : "this month"}">${ldAiText(co.ai)}</span>` : ""}<span aria-hidden="true">▾</span>`;
+  const lp = typeof LDL !== "undefined" && LDL && LDL.on && LDL.lic && LDL.lic.plan;
+  if (lp) c.insertAdjacentHTML("beforeend", `<span class="tier ${lp.status}">${lp.status === "trial" ? "Trial" : lp.pro ? "Pro" : "Free"}</span>`);
   c.title = `${co.code} · ${co.name} · ${co.plan.name} · ${co.role}`;
 }
 function ldAiSeen(res) { // AI responses carry how many AI labels are left
@@ -5673,25 +5686,26 @@ function ldAiSeen(res) { // AI responses carry how many AI labels are left
 /* ---------- account dialog ---------- */
 const LD_ROLES = { owner: "Owner", admin: "Admin", designer: "Designer", approver: "Approver", printer: "Print only" };
 const ldBar = (n, of) => of ? `<div class="ld-bar"><i style="width:${Math.min(100, Math.round(100 * n / of))}%"></i></div>` : "";
-async function ldAccount() {
+async function ldAccount(open) {
   const dlg = document.getElementById("ldAcct"), body = document.getElementById("ldAcctBody");
   if (!dlg.open) dlg.showModal(); body.innerHTML = '<p class="dz-empty">Loading…</p>';
   let j; try { j = await ldApi("/api/company"); } catch (e) { body.innerHTML = `<p class="dz-warn">${ldEsc(e.message)}</p>`; if (e.signin) { dlg.close(); ldSignin(); } return; }
-  const co = j.company, pl = co.plan, u = j.usage, manage = ["owner", "admin"].includes(co.role); LD.company = co; ldChip();
+  const co = j.company, pl = co.plan, u = j.usage, manage = ["owner", "admin"].includes(co.role); LD.company = co;
+  const L = LDL.on ? await ldLicLoad() : null; ldChip();
   document.getElementById("ldAcctSub").textContent = `${co.code} · ${co.name} · you are ${LD_ROLES[co.role] || co.role}`;
   const until = pl.valid_until ? new Date(pl.valid_until + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
   body.innerHTML = `
   <div class="ld-row" style="justify-content:space-between;align-items:center">
-    <div><b style="font:600 18px var(--font-head)">${ldEsc(pl.name)}</b> ${pl.lapsed ? '<span class="ld-pill warn">Licence ended: Free limits apply</span>' : until ? `<span class="ld-pill">${pl.trial ? "Trial ends" : "Valid until"} ${until}</span>` : ""}</div>
+    <div>${L && !L.offline ? `<b style="font:600 18px var(--font-head)">${ldEsc(co.name)}</b>` : `<b style="font:600 18px var(--font-head)">${ldEsc(pl.name)}</b> ${pl.lapsed ? '<span class="ld-pill warn">Licence ended: Free limits apply</span>' : until ? `<span class="ld-pill">${pl.trial ? "Trial ends" : "Valid until"} ${until}</span>` : ""}`}</div>
     <div class="ld-row"><button type="button" class="btn sm" id="ldSwitch">Switch company</button><button type="button" class="btn sm" id="ldOut">Sign out</button></div>
   </div>
   <div class="ld-cards" style="margin-top:12px">
     <div class="ld-stat"><small>AI labels ${co.ai.period === "trial" ? "in trial" : "this month"}</small><b>${co.ai.used} / ${co.ai.limit}</b>${ldBar(co.ai.used, co.ai.limit)}</div>
     <div class="ld-stat"><small>Designs</small><b>${u.designs}${pl.designs ? " / " + pl.designs : ""}</b>${pl.designs ? ldBar(u.designs, pl.designs) : "<small>Unlimited</small>"}</div>
-    <div class="ld-stat"><small>Users</small><b>${u.users} / ${pl.users}</b>${ldBar(u.users, pl.users)}</div>
-    <div class="ld-stat"><small>Printers</small><b>${pl.printers}</b><small>allowed on this plan</small></div>
+    ${L && !L.offline ? "" : `<div class="ld-stat"><small>Users</small><b>${u.users} / ${pl.users}</b>${ldBar(u.users, pl.users)}</div>
+    <div class="ld-stat"><small>Printers</small><b>${pl.printers}</b><small>allowed on this plan</small></div>`}
   </div>
-  ${manage ? `<h3>Add a licence</h3><form id="ldLic" class="ld-row"><input name="key" placeholder="LD-XXXXX-XXXXX-XXXXX-XXXXX" style="flex:1;min-width:240px;text-transform:uppercase" required><button class="btn primary" type="submit">Apply licence</button></form><p class="ld-err" id="ldLicErr"></p>
+  ${L && !L.offline ? ldLicSection(L) : manage ? `<h3>Add a licence</h3><form id="ldLic" class="ld-row"><input name="key" placeholder="LD-XXXXX-XXXXX-XXXXX-XXXXX" style="flex:1;min-width:240px;text-transform:uppercase" required><button class="btn primary" type="submit">Apply licence</button></form><p class="ld-err" id="ldLicErr"></p>
   <p class="dz-cap" style="margin:0">Buy a licence from Infinite Solutions or your dealer. Applying one sets the plan and adds its months.</p>` : ""}
   ${manage ? `<h3>Company</h3><form id="ldCo" class="ld-grid2"><label class="ld-f">Name<input name="name" value="${ldEsc(co.name)}" required></label><label class="ld-f">GSTIN<input name="gstin" value="${ldEsc(co.gstin)}" maxlength="15" style="text-transform:uppercase"></label>
   <div class="ld-row"><span class="ld-pill">Code ${ldEsc(co.code)}</span><button class="btn sm" type="submit">Save details</button></div></form>` : ""}
@@ -5713,11 +5727,14 @@ async function ldAccount() {
     <label class="ld-f" style="grid-column:1/-1">Type DELETE to confirm<input name="confirm" required autocapitalize="characters" autocomplete="off"></label><p class="ld-err" role="alert" style="grid-column:1/-1"></p>
     <button class="btn danger" type="submit" style="grid-column:1/-1">Delete my account</button></form></details>`;
   const $$ = id => document.getElementById(id);
+  if (L && !L.offline) ldLicWire(body, L, open === "buy");
+  if (open === "redeem" && $$("ldCodeSec")) { $$("ldCodeSec").open = true; $$("ldCodeSec").scrollIntoView({ block: "center" }); const i = $$("ldCodeSec").querySelector("input"); if (i) i.focus(); }
+  if (open === "buy" && $$("ldBuy")) $$("ldBuy").scrollIntoView({ block: "center" });
   $$("ldSwitch").onclick = () => { dlg.close(); LD.me = null; ldCompanies(); };
   $$("ldOut").onclick = ldSignout;
   if ($$("ldAdopt")) $$("ldAdopt").onclick = ldAdopt;
   const on = (id, fn) => { const f = $$(id); if (f) f.addEventListener("submit", async e => { e.preventDefault(); const b = f.querySelector("button[type=submit]"); b.disabled = true; try { await fn(Object.fromEntries(new FormData(f)), f); } catch (x) { const er = f.querySelector(".ld-err") || f.nextElementSibling; if (er && er.classList.contains("ld-err")) er.textContent = x.message; else toast(x.message); } finally { b.disabled = false; } }); };
-  on("ldLic", async v => { const r = await ldApi("/api/company/redeem", v); toast(`Licence applied: ${r.company.plan.name} until ${r.company.plan.valid_until}`); ldAccount(); });
+  on("ldLic", async v => { const r = await ldApi("/api/company/redeem", v); toast(`Code redeemed: ${r.company.plan.name}, ${r.company.plan.seats} user(s), until ${ldDate(r.company.plan.valid_until)}`, 5000); await ldLicLoad(); ldAccount(); });
   on("ldCo", async v => { const r = await ldApi("/api/company/update", v); LD.company = r.company; ldChip(); toast("Company details saved"); });
   on("ldInv", async v => { const r = await ldApi("/api/company/invite", v); const msg = `You are invited to ${co.name} on LabelDesk (${LD_ROLES[r.role]}). Open within 7 days: ${r.link}`;
     $$("ldInvOut").innerHTML = `<div class="ld-secret" style="text-align:left;margin-top:10px">${ldEsc(r.link)}</div><div class="ld-row"><button type="button" class="btn sm" id="ldInvCopy">Copy link</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Share on WhatsApp</a><a class="btn sm" href="mailto:${encodeURIComponent(v.email || "")}?subject=${encodeURIComponent("LabelDesk invite: " + co.name)}&body=${encodeURIComponent(msg)}">Email</a></div><p class="dz-cap">Works once, for 7 days. The person signs up (or signs in), then joins ${ldEsc(co.code)}.</p>`;
@@ -5732,6 +5749,135 @@ async function ldAccount() {
     $$("ldLogOut").innerHTML = r.audit.length ? `<table class="ld-tbl"><thead><tr><th>When (UTC)</th><th>Who</th><th>What</th><th>IP</th></tr></thead><tbody>${r.audit.map(a => `<tr><td>${ldEsc(a.at)}</td><td>${ldEsc(a.email || "")}</td><td>${ldEsc(a.action)}${a.detail ? " · " + ldEsc(a.detail) : ""}</td><td>${ldEsc(a.ip)}</td></tr>`).join("")}</tbody></table>` : "No activity yet."; } catch (e) { $$("ldLogOut").textContent = e.message; } }, { once: true });
 }
 document.getElementById("ldAcctX").onclick = () => document.getElementById("ldAcct").close();
+
+/* ---------- LabelDesk Pro licence (server is the source of truth; a signed pass covers offline use) ---------- */
+var LDL = { on: false, lic: null, cfg: null, t: 0, tried: false }; // var: ldChip may run before this line
+const ldStoreApp = () => !!window.ldNative; // Android / iPhone / iPad apps: no buying or codes inside the app (store rules)
+const ldInr = p => "₹" + (p / 100).toLocaleString("en-IN", { maximumFractionDigits: p % 100 ? 2 : 0, minimumFractionDigits: p % 100 ? 2 : 0 });
+const ldDate = iso => iso ? new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
+async function ldLicConfig() { if (LDL.cfg) return LDL.cfg; try { const r = await fetch("/api/billing/config"); if (r.ok) { LDL.cfg = await r.json(); LDL.on = !!LDL.cfg.on; } } catch (e) {} return LDL.cfg; }
+const b64uBytes = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "=")), c => c.charCodeAt(0));
+async function ldPassCheck(pass, pub) { // Ed25519 pass from the server, checked against the key this device saw first
+  try { const [d, sg] = pass.split("."); const k = await crypto.subtle.importKey("raw", b64uBytes(pub), { name: "Ed25519" }, false, ["verify"]);
+    if (!await crypto.subtle.verify({ name: "Ed25519" }, k, b64uBytes(sg), new TextEncoder().encode(d))) return null;
+    return JSON.parse(new TextDecoder().decode(b64uBytes(d))); } catch (e) { return null; }
+}
+async function ldLicLoad() {
+  if (!LD.company) { LDL.lic = null; ldLicPaint(); return null; }
+  try { const j = await ldApi("/api/licence"); LDL.lic = j; LDL.on = !!j.on; LDL.t = Date.now();
+    if (j.pass && j.pub) { if (!store.get("ld-lic-pub")) store.set("ld-lic-pub", j.pub); if (store.get("ld-lic-pub") === j.pub) store.set("ld-lic:" + j.company.id, j.pass); }
+  } catch (e) {
+    if (e.status) { LDL.lic = null; } else { // offline: trust only a pass signed by the server's key
+      const pass = store.get("ld-lic:" + LD.company.id), pub = store.get("ld-lic-pub"), b = pass && pub ? await ldPassCheck(pass, pub) : null;
+      const today = new Date().toISOString().slice(0, 10);
+      if (b && b.co === LD.company.id && b.until >= today) LDL.lic = { offline: true, plan: { pro: b.pro, status: b.status, seats: b.seats, key: b.plan, valid_until: b.until }, can: {}, manage: false };
+    }
+  }
+  LDL.tried = true; ldLicPaint(); return LDL.lic;
+}
+const ldProOk = () => !LDL.on || (LD.company && !LDL.tried) || !!(LDL.lic && LDL.lic.plan && LDL.lic.plan.pro); // still loading: don't block
+function ldPro(what) { // true if the feature may be used now; otherwise explain and offer Pro
+  if (ldProOk()) return true;
+  const L = LDL.lic, manage = L && L.manage, store_ = ldStoreApp(), price = LDL.cfg ? LDL.cfg.price : 699900;
+  const d = document.createElement("dialog"); d.className = "ld-confirm"; d.setAttribute("aria-labelledby", "ldUpH");
+  const ended = L && L.plan && L.plan.status === "expired";
+  d.innerHTML = `<h2 id="ldUpH">${ldEsc(what)} ${what.endsWith("s") ? "are" : "is"} part of LabelDesk Pro</h2>
+    <p>${ended ? "Your company's LabelDesk Pro has ended. " : ""}${store_ ? (LD.company ? "Your company owner can add LabelDesk Pro for your company. Once they have, sign in again here." : "Sign in with a company that has LabelDesk Pro.")
+      : !LD.company ? `Create a free account: new companies get a 14-day Pro trial. Pro is ${ldInr(price)} + GST per user per year.`
+      : manage ? `Pro is ${ldInr(price)} + GST per user per year, with a GST invoice for your company.` : "Ask your company owner or admin to buy or renew Pro."}</p>
+    <div class="ld-row" style="justify-content:flex-end;margin-top:14px">${!store_ ? '<a class="btn" href="/pricing" target="_blank" rel="noopener">See what Pro includes</a>' : ""}
+    <button type="button" class="btn" value="no">Not now</button>${!store_ && !LD.company ? '<button type="button" class="btn primary" value="in">Create account</button>' : ""}${!store_ && manage ? `<button type="button" class="btn primary" value="buy">${ended ? "Renew Pro" : "Buy Pro"}</button>` : ""}</div>`;
+  document.body.append(d); d.showModal();
+  d.onclick = e => { const b = e.target.closest("button[value]"); if (!b && e.target !== d) return; d.close(); d.remove();
+    if (b && b.value === "buy") ldAccount("buy"); else if (b && b.value === "in") ldSignup(); };
+  return false;
+}
+// Licence & seats section of the account dialog
+function ldLicSection(L) {
+  const pl = L.plan, can = L.can || {}, buyable = L.manage && !ldStoreApp();
+  const head = pl.status === "trial" ? `<b>Pro trial</b> · ${pl.seats} users · ends ${ldDate(pl.valid_until)}`
+    : pl.status === "active" ? `<b>LabelDesk Pro</b> · ${pl.seats} user${pl.seats > 1 ? "s" : ""} · renews ${ldDate(pl.valid_until)}`
+    : pl.status === "grace" ? `<b>LabelDesk Pro ended on ${ldDate(pl.valid_until)}</b> · still works until ${ldDate(pl.grace_until)}`
+    : pl.status === "expired" ? `<b>Free</b> · LabelDesk Pro ended on ${ldDate(pl.valid_until)}` : "<b>Free</b>";
+  return `<h3>LabelDesk Pro</h3>
+  <div class="ld-lic ${pl.status}"><p style="margin:0">${head}</p>
+    <div class="ld-cards" style="margin-top:10px"><div class="ld-stat"><small>Users</small><b>${L.used} / ${pl.seats}</b>${ldBar(L.used, pl.seats)}${L.used >= pl.seats && pl.pro ? "<small>All seats taken</small>" : ""}</div>
+    ${L.credit ? `<div class="ld-stat"><small>Credit</small><b>${ldInr(L.credit)}</b><small>taken off your next payment</small></div>` : ""}</div>
+    ${buyable ? `<div class="ld-row" style="margin-top:10px">${can.buy ? '<button type="button" class="btn primary" data-buy="new">Buy Pro…</button>' : ""}${can.seats ? '<button type="button" class="btn primary" data-buy="seats">Add users…</button>' : ""}${can.renew ? `<button type="button" class="btn${can.seats ? "" : " primary"}" data-buy="renew">Renew…</button>` : ""}</div>
+    <div id="ldBuy"></div>` : ""}
+    ${!ldStoreApp() ? `<p class="dz-cap" style="margin:8px 0 0">${ldInr(L.price)} + GST per user per year. Users added during the year pay only for the days left, so everyone renews on the same date. <a href="/pricing" target="_blank" rel="noopener">What Pro includes</a></p>` : ""}
+  </div>
+  ${L.manage && !(window.ldNative && window.ldNative.platform === "ios") ? `<details class="ld-sec" id="ldCodeSec"><summary>Redeem a licence code</summary><form id="ldLic" class="ld-row" style="margin-top:10px"><input name="key" placeholder="LD-XXXXX-XXXXX-XXXXX-XXXXX" style="flex:1;min-width:240px;text-transform:uppercase" required aria-label="Licence code"><button class="btn" type="submit">Redeem</button></form><p class="ld-err" id="ldLicErr"></p>
+  <p class="dz-cap" style="margin:0">Codes come with printers from Infinite Solutions and its dealers. On a company that already has Pro, a code adds its users; any part of its year you can't use yet becomes credit.</p></details>` : ""}
+  ${L.manage ? '<details class="ld-sec" id="ldInvSec"><summary>Invoices</summary><div id="ldInvList" style="margin-top:10px">Loading…</div></details>' : ""}`;
+}
+function ldLicWire(body, L, open) {
+  const box = body.querySelector("#ldBuy");
+  body.querySelectorAll("[data-buy]").forEach(b => b.onclick = () => ldBuyForm(box, L, b.dataset.buy));
+  if (open && box) { const k = L.can.renew && !L.can.seats ? "renew" : L.can.buy ? "new" : L.can.seats ? "seats" : null; if (k) ldBuyForm(box, L, k); }
+  const inv = body.querySelector("#ldInvSec");
+  if (inv) inv.addEventListener("toggle", async () => { if (!inv.open) return; const out = body.querySelector("#ldInvList");
+    try { const r = await ldApi("/api/billing/payments");
+      out.innerHTML = r.payments.length ? `<table class="ld-tbl"><thead><tr><th>Date</th><th>For</th><th>Total</th><th>Invoice</th></tr></thead><tbody>${r.payments.map(x => `<tr><td>${ldEsc((x.paid_at || "").slice(0, 10))}</td><td>${x.kind === "seats" ? `${x.seats} more user(s) to ${ldEsc(x.valid_until)}` : `${x.seats} user(s), ${ldEsc(x.valid_from)} to ${ldEsc(x.valid_until)}`}</td><td>${ldInr(x.total)}</td><td><a href="/api/billing/invoice?no=${encodeURIComponent(x.invoice_no)}" target="_blank" rel="noopener">${ldEsc(x.invoice_no)}</a></td></tr>`).join("")}</tbody></table>` : '<p class="dz-cap" style="margin:0">No invoices yet.</p>';
+    } catch (e) { out.textContent = e.message; } });
+}
+async function ldBuyForm(box, L, kind) {
+  const cfg = await ldLicConfig(), co = L.company, seats0 = kind === "seats" ? 1 : Math.max(L.used, kind === "renew" ? L.plan.seats : 1);
+  const st = co.gstin ? "" : `<label class="ld-f">State <small>for GST</small><select name="state" required><option value="">Choose…</option>${Object.entries(cfg.states).sort((a, b) => a[1].localeCompare(b[1])).map(([k, v]) => `<option value="${k}"${k === co.state ? " selected" : ""}>${ldEsc(v)}</option>`).join("")}</select></label>`;
+  box.innerHTML = `<form id="ldBuyF" class="ld-buy"><h4 style="margin:0 0 8px">${kind === "new" ? "Buy LabelDesk Pro for 12 months" : kind === "seats" ? "Add users until " + ldDate(L.plan.valid_until) : "Renew for 12 months"}</h4>
+    <div class="ld-grid2"><label class="ld-f">${kind === "seats" ? "More users" : "Users"}<input name="seats" type="number" min="${kind === "seats" ? 1 : Math.max(1, L.used)}" max="500" value="${seats0}" required></label>${st}
+    <label class="ld-f" style="grid-column:1/-1">Billing address <small>printed on the GST invoice</small><textarea name="address" rows="2" maxlength="300">${ldEsc(co.address || "")}</textarea></label></div>
+    ${co.gstin ? `<p class="dz-cap" style="margin:0">Invoice to ${ldEsc(co.name)} · GSTIN ${ldEsc(co.gstin)}</p>` : `<p class="dz-cap" style="margin:0">To claim GST input credit, add your GSTIN under Company below before paying.</p>`}
+    <div id="ldQuote" class="ld-quote" aria-live="polite"></div><p class="ld-err" role="alert"></p>
+    <div class="ld-row"><button class="btn primary" type="submit" disabled>Pay</button><button type="button" class="btn" id="ldBuyX">Cancel</button></div>
+    ${L.payments_on ? '<p class="dz-cap" style="margin:6px 0 0">Pay by UPI, card or net banking through Razorpay. Pro changes as soon as the payment is confirmed.</p>' : '<p class="dz-warn" style="margin:6px 0 0">Online payment is not switched on yet. Contact Infinite Solutions for a bank-transfer invoice; your seats are added when the payment arrives.</p>'}</form>`;
+  const f = box.querySelector("form"), out = f.querySelector("#ldQuote"), err = f.querySelector(".ld-err"), pay = f.querySelector("button[type=submit]");
+  box.querySelector("#ldBuyX").onclick = () => { box.innerHTML = ""; };
+  let tm, last = null;
+  const q = async () => { const v = Object.fromEntries(new FormData(f)); err.textContent = ""; pay.disabled = true;
+    if (!co.gstin && !v.state) { out.innerHTML = ""; return; }
+    try { const r = await ldApi("/api/billing/quote", { kind, seats: +v.seats, state: v.state }); last = r;
+      out.innerHTML = `<table class="ld-tbl"><tbody><tr><td>${ldEsc(r.label)}</td><td style="text-align:right">${ldInr(r.gross)}</td></tr>${r.credit_used ? `<tr><td>Credit</td><td style="text-align:right">−${ldInr(r.credit_used)}</td></tr>` : ""}
+        ${r.igst ? `<tr><td>IGST 18%</td><td style="text-align:right">${ldInr(r.igst)}</td></tr>` : `<tr><td>CGST 9% + SGST 9%</td><td style="text-align:right">${ldInr(r.cgst + r.sgst)}</td></tr>`}<tr><th>Total</th><th style="text-align:right">${ldInr(r.total)}</th></tr></tbody></table>`;
+      pay.textContent = "Pay " + ldInr(r.total); pay.disabled = !L.payments_on;
+    } catch (e) { out.innerHTML = ""; err.textContent = e.message; } };
+  f.oninput = () => { clearTimeout(tm); tm = setTimeout(q, 250); }; q();
+  f.onsubmit = async e => { e.preventDefault(); if (!last) return; pay.disabled = true; err.textContent = "";
+    const v = Object.fromEntries(new FormData(f));
+    try { const o = await ldApi("/api/billing/order", { kind, seats: +v.seats, state: v.state, address: v.address });
+      await ldRazorpay(o, async resp => { const r = await ldApi("/api/billing/verify", resp); toast(`LabelDesk Pro: ${r.payment.kind === "seats" ? `${r.payment.seats} user(s) added` : `active until ${ldDate(r.payment.valid_until)}`}. Invoice ${r.payment.invoice_no}.`, 6000);
+        if (r.company) { LD.company = r.company; ldChip(); } await ldLicLoad(); ldAccount(); });
+    } catch (x) { err.textContent = x.message; } finally { pay.disabled = false; } };
+}
+function ldRazorpay(o, done) {
+  return new Promise((ok, no) => {
+    const go = () => { try { const rz = new Razorpay({ key: o.key, order_id: o.order_id, amount: o.amount, currency: o.currency, name: o.name, description: o.description, prefill: o.prefill, notes: o.notes, theme: { color: "#c2410c" },
+      handler: resp => done(resp).then(ok, e => { toast(e.message, 6000); no(e); }), modal: { ondismiss: () => ok() } });
+      rz.on("payment.failed", r => toast("Payment failed: " + ((r.error && r.error.description) || "try again"), 6000)); rz.open(); } catch (e) { no(e); } };
+    if (window.Razorpay) return go();
+    const sc = document.createElement("script"); sc.src = "https://checkout.razorpay.com/v1/checkout.js"; sc.onload = go; sc.onerror = () => no(new Error("Could not load Razorpay. Check the internet and try again.")); document.head.append(sc);
+  });
+}
+// banner on the designer: renewal due, grace, trial ending
+function ldLicPaint() {
+  ldChip(); let bar = document.getElementById("ldLicBar"); const L = LDL.lic;
+  const pl = L && L.plan, key = pl ? `${LD.company && LD.company.id}|${pl.status}|${pl.valid_until}|${new Date().toISOString().slice(0, 10)}` : "";
+  let msg = "", tone = "", btn = "";
+  if (LDL.on && pl && !L.offline) {
+    const buy = L.manage && !ldStoreApp();
+    if (pl.status === "grace") { msg = `LabelDesk Pro ended on ${ldDate(pl.valid_until)}. It keeps working until ${ldDate(pl.grace_until)}.`; tone = "bad"; btn = buy ? "Renew" : ""; if (!buy) msg += " Ask your company owner to renew."; }
+    else if (pl.status === "active" && pl.days_left <= 15) { if (L.manage) { msg = `LabelDesk Pro renews on ${ldDate(pl.valid_until)}.`; tone = "warn"; btn = buy ? "Renew" : ""; } }
+    else if (pl.status === "trial" && pl.days_left <= 3) { msg = `Your Pro trial ends ${pl.days_left <= 0 ? "today" : "on " + ldDate(pl.valid_until)}.`; tone = "warn"; btn = buy ? "Buy Pro" : ""; }
+  }
+  if (!msg || store.get("ld-licbar-x") === key) { if (bar) bar.hidden = true; return; }
+  if (!bar) { bar = document.createElement("div"); bar.id = "ldLicBar"; bar.setAttribute("role", "status"); const rib = document.getElementById("dzRibbon"); if (!rib) return; rib.after(bar); }
+  bar.className = "ld-licbar " + tone; bar.hidden = false;
+  bar.innerHTML = `<span>${ldEsc(msg)}</span>${btn ? `<button type="button" class="btn sm primary" data-x="buy">${btn}</button>` : ""}<button type="button" class="ld-licx" data-x="x" aria-label="Hide until tomorrow">×</button>`;
+  bar.onclick = e => { const b = e.target.closest("[data-x]"); if (!b) return; if (b.dataset.x === "x") { store.set("ld-licbar-x", key); bar.hidden = true; } else ldAccount("buy"); };
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && LD.company && Date.now() - LDL.t > 60000) ldLicLoad(); });
+setInterval(() => { if (LD.company && document.visibilityState === "visible") ldLicLoad(); }, 15 * 60000);
+ldLicConfig();
 
 async function ldBoot() {
   ldChip();
@@ -7269,6 +7415,7 @@ const LS = { on: false, t: 0, log: [] };
 function lsToken() { let t = store.get("ld-station"); if (!t || !/^[A-Za-z0-9_-]{32,96}$/.test(t)) { t = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(30)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); store.set("ld-station", t); } return t; }
 const lsLink = () => `${location.origin}/?print&station=${lsToken()}`;
 async function lsOpen() {
+  if (typeof ldPro === "function" && !ldPro("The print station")) return;
   const d = qp$("ldStation"), body = qp$("lsBody"); if (!d.open) d.showModal();
   body.innerHTML = '<p class="dz-empty">Looking for printers on this computer…</p>';
   let printers = []; try { await ldQzConnect(); printers = await qz.printers.find(); } catch (e) {}
@@ -7464,6 +7611,7 @@ const DZ_WB = {
   blank: { w: 25, L: 254, x0: 30, x1: 190, name: "Wristband" },
 };
 async function dzWristband(kind) {
+  if (typeof ldPro === "function" && !ldPro("Wristbands")) return;
   const k = DZ_WB[kind]; if (!k) return;
   if (dz.D.items.length && !await ldConfirm({ title: `Start a new ${k.name.toLowerCase()}?`, body: "The design on screen is replaced. Ctrl+Z brings it back.", verb: "Start wristband" })) return;
   const p = dz.D; dzHist && dzHist();
@@ -7761,6 +7909,7 @@ function ldToolOpts(lang) {
   return o.join("");
 }
 async function ldTool(act) {
+  if (act !== "cal" && typeof ldPro === "function" && !ldPro("Printer tools")) return;
   const g = id => document.getElementById(id), name = g("ldPrName").value, lang = g("ldPrLang").value, err = g("ldPrErr"), t = LD_TOOLS[lang] || {};
   const cmd = act === "cal" ? (t.gap || t.auto) : t[act];
   err.style.color = "";

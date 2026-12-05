@@ -25,7 +25,7 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; } th, td { text
 <section><div class="row"><label>Admin key<input id="key" type="password" size="34" autocomplete="off"></label><button class="p" id="go">Open</button></div></section>
 <section><h2>Make licence keys</h2>
   <div class="row">
-    <label>Plan<select id="plan"><option value="starter">Starter (2 users, 1 printer, 100 AI/month)</option><option value="business" selected>Business (10 users, 5 printers, 500 AI/month)</option><option value="automation">Automation (25 users, 15 printers, 2,000 AI/month)</option><option value="enterprise">Enterprise</option></select></label>
+    <label>Plan<select id="plan"><option value="pro" selected>Pro (printer-box / dealer code: users × months)</option><option value="starter">Starter (2 users, 1 printer, 100 AI/month)</option><option value="business">Business (10 users, 5 printers, 500 AI/month)</option><option value="automation">Automation (25 users, 15 printers, 2,000 AI/month)</option><option value="enterprise">Enterprise</option></select></label>
     <label>Months<input id="months" type="number" value="12" min="1" max="60" style="width:80px"></label>
     <label>Users (optional)<input id="users" type="number" min="1" style="width:100px" placeholder="plan"></label>
     <label>Printers (optional)<input id="printers" type="number" min="1" style="width:110px" placeholder="plan"></label>
@@ -33,9 +33,22 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; } th, td { text
     <label>Note (customer, invoice…)<input id="note" size="28"></label>
     <button class="p" id="make">Make keys</button>
   </div>
-  <p class="msg">Keys are shown only once. Give one to the customer; they apply it under Account → Add a licence.</p>
+  <p class="msg">Keys are shown only once. For a printer box: Pro, 12 months, Users 1. The customer redeems it at labeldesk.app/redeem (or Account → Licence &amp; seats). On a company that already has Pro it adds the users, and the unused part of the year becomes credit.</p>
   <div id="keys"></div>
 </section>
+<section><h2>Record a bank transfer or cheque</h2>
+  <div class="row">
+    <label>Company code<input id="bCode" size="10" style="text-transform:uppercase"></label>
+    <label>What<select id="bKind"><option value="new">Start Pro (12 months)</option><option value="seats">Add users to the current year</option><option value="renew">Renew 12 months</option></select></label>
+    <label>Users<input id="bSeats" type="number" min="1" value="1" style="width:80px"></label>
+    <label>State code (if no GSTIN)<input id="bState" size="4" placeholder="07"></label>
+    <label>Bank reference / UTR<input id="bRef" size="22"></label>
+    <button class="p" id="bGo">Record payment and give seats</button>
+  </div>
+  <p class="msg">Uses the same price and GST as the website (₹6,999 + GST per user per year; added users pay for the days left). Makes the invoice.</p>
+  <div id="bOut"></div>
+</section>
+<section><h2>Payments</h2><div id="pays" class="msg">—</div></section>
 <section><h2>Companies</h2><div id="cos" class="msg">—</div></section>
 <section><h2>Licence keys issued</h2><div id="lics" class="msg">—</div></section>
 </main>
@@ -52,11 +65,25 @@ async function load() {
     const [c, l] = await Promise.all([api("/api/admin/companies"), api("/api/admin/licences")]);
     $("msg").textContent = `${c.companies.length} companies · ${l.licences.length} licence keys`;
     $("cos").innerHTML = c.companies.length ? `<table><thead><tr><th>Code</th><th>Name</th><th>Owner</th><th>Plan now</th><th>Valid until</th><th>Users</th><th>Designs</th><th>Created</th><th>Set plan</th></tr></thead><tbody>${c.companies.map(x => `<tr><td><b>${esc(x.code)}</b></td><td>${esc(x.name)}${x.gstin ? `<br><span class="msg">${esc(x.gstin)}</span>` : ""}</td><td>${esc(x.owner_email)}</td><td>${esc(x.effective.name)}${x.effective.lapsed ? ' <span class="pill">lapsed</span>' : ""}</td><td>${esc(x.valid_until || "")}</td><td>${x.users}</td><td>${x.designs}</td><td>${esc((x.created || "").slice(0, 10))}</td>
-      <td><div class="row"><select data-p="${esc(x.id)}">${["free", "starter", "business", "automation", "enterprise"].map(p => `<option${p === x.plan ? " selected" : ""}>${p}</option>`).join("")}</select><input type="date" data-d="${esc(x.id)}" value="${esc(x.valid_until || "")}"><button data-s="${esc(x.id)}">Save</button></div></td></tr>`).join("")}</tbody></table>` : "No companies yet.";
+      <td><div class="row"><select data-p="${esc(x.id)}">${["free", "pro", "starter", "business", "automation", "enterprise"].map(p => `<option${p === x.plan ? " selected" : ""}>${p}</option>`).join("")}</select><input type="date" data-d="${esc(x.id)}" value="${esc(x.valid_until || "")}"><button data-s="${esc(x.id)}">Save</button></div></td></tr>`).join("")}</tbody></table>` : "No companies yet.";
     $("lics").innerHTML = l.licences.length ? `<table><thead><tr><th>Ends with</th><th>Plan</th><th>Months</th><th>Users / printers</th><th>Note</th><th>Made</th><th>Used by</th></tr></thead><tbody>${l.licences.map(x => `<tr><td>…${esc(x.hint)}</td><td>${esc(x.plan)}</td><td>${x.months}</td><td>${x.users_max || "plan"} / ${x.printers_max || "plan"}</td><td>${esc(x.note)}</td><td>${esc((x.created || "").slice(0, 10))}</td><td>${x.company_code ? `${esc(x.company_code)} · ${esc(x.company_name)} (${esc((x.redeemed_at || "").slice(0, 10))})` : '<span class="pill">unused</span>'}</td></tr>`).join("")}</tbody></table>` : "None yet.";
   } catch (e) { $("msg").textContent = e.message; }
 }
-$("go").onclick = load; $("key").onkeydown = e => { if (e.key === "Enter") load(); };
+const inr = p => "₹" + (p / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 });
+async function loadPays() {
+  try { const j = await api("/api/admin/payments");
+    $("pays").innerHTML = j.payments.length ? `<table><thead><tr><th>When</th><th>Company</th><th>What</th><th>Users</th><th>Total</th><th>How</th><th>Status</th><th>Valid</th><th>Invoice</th></tr></thead><tbody>${j.payments.map(x => `<tr><td>${esc((x.paid_at || x.created).slice(0, 16))}</td><td>${esc(x.code)} · ${esc(x.name)}</td><td>${esc(x.kind)}</td><td>${x.seats}</td><td>${inr(x.total)}</td><td>${esc(x.method)}${x.ref ? " · " + esc(x.ref) : ""}</td><td><span class="pill">${esc(x.status)}</span></td><td>${esc(x.valid_from || "")}${x.valid_until ? " → " + esc(x.valid_until) : ""}</td><td>${x.invoice_no ? `<button data-inv="${esc(x.invoice_no)}">${esc(x.invoice_no)}</button>` : ""}</td></tr>`).join("")}</tbody></table>` : "No payments yet.";
+  } catch (e) { $("pays").textContent = e.message; }
+}
+$("pays").onclick = async e => { const no = e.target.dataset.inv; if (!no) return;
+  const r = await fetch("/api/admin/invoice?no=" + encodeURIComponent(no), { headers: { "x-admin-key": key } }); const w = window.open("", "_blank"); if (w) { w.document.write(await r.text()); w.document.close(); } };
+$("bGo").onclick = async () => {
+  if (!confirm(`Record a ${$("bKind").value} payment for ${$("bSeats").value} user(s) for ${$("bCode").value.toUpperCase()}? The seats are given now.`)) return;
+  try { const j = await api("/api/admin/bank", { code: $("bCode").value, kind: $("bKind").value, seats: +$("bSeats").value, state: $("bState").value.trim(), ref: $("bRef").value });
+    $("bOut").innerHTML = `<p>Done: invoice <b>${esc(j.payment.invoice_no)}</b>, ${inr(j.payment.total)}, valid to ${esc(j.payment.valid_until)}.</p>`; load(); loadPays();
+  } catch (e) { $("bOut").innerHTML = `<p style="color:#b42318">${esc(e.message)}</p>`; }
+};
+$("go").onclick = () => { load(); loadPays(); }; $("key").onkeydown = e => { if (e.key === "Enter") load(); };
 $("make").onclick = async () => {
   try { const j = await api("/api/admin/licences", { plan: $("plan").value, months: +$("months").value, users_max: +$("users").value || null, printers_max: +$("printers").value || null, count: +$("count").value, note: $("note").value });
     $("keys").innerHTML = `<div class="keys">${j.keys.map(esc).join("\n")}</div><button id="cp" style="margin-top:8px">Copy keys</button>`;
@@ -65,7 +92,7 @@ $("make").onclick = async () => {
 };
 $("cos").onclick = async e => { const id = e.target.dataset.s; if (!id) return;
   try { await api("/api/admin/company", { id, plan: document.querySelector(`[data-p="${id}"]`).value, valid_until: document.querySelector(`[data-d="${id}"]`).value || null }); load(); } catch (x) { $("msg").textContent = x.message; } };
-if (key) load();
+if (key) { load(); loadPays(); }
 </script>
 </body>
 </html>

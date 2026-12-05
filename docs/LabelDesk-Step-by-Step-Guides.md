@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.16 · **Last updated:** 5 December 2026
+**Guide version:** 1.17 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -21,6 +21,7 @@ See also: **LabelDesk-Manual.md** for every feature in detail.
 - [Guide 8: Hospital wristband](#guide-8-hospital-wristband)
 - [Guide 9: Print and save](#guide-9-print-and-save)
 - [Guide 10: Install the app (Android, iPhone, Windows)](#guide-10-install-the-app-android-iphone-windows)
+- [Guide 11: Buy LabelDesk Pro, add users, renew, redeem a code](#guide-11-buy-labeldesk-pro-add-users-renew-redeem-a-code)
 - [Change log](#change-log)
 
 ---
@@ -233,10 +234,41 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 ---
 
+## Guide 11: Buy LabelDesk Pro, add users, renew, redeem a code
+
+**Who:** the company owner or an admin, on labeldesk.app or the Windows app.
+
+### Buy Pro
+1. Click your company name at the top right → the Account window opens. Find **LabelDesk Pro**.
+2. Press **Buy Pro…**.
+3. Type the number of **Users** (at least the people already in the company).
+4. No GSTIN saved? Choose your **State**. To claim GST input credit, close this, save the GSTIN under **Company**, then come back.
+5. Type the **Billing address** for the invoice.
+6. Check the total (₹6,999 per user + 18% GST), then press **Pay ₹…** and pay on Razorpay's page (UPI, card or net banking).
+7. Pro starts at once. Open **Invoices** → the invoice number → **Print or save as PDF**.
+
+### Add users during the year
+1. Account → **LabelDesk Pro** → **Add users…**.
+2. Type how many more users. You pay only for the days left until the renewal date.
+3. **Pay ₹…**. Then invite the people (Account → **Users** → **Create invite link**).
+
+### Renew
+1. From 60 days before the renewal date, **Renew…** appears (the banner on the designer also has **Renew** in the last 15 days).
+2. Check the number of users, then **Pay ₹…**. The new year starts from the old renewal date, not from today.
+3. Missed it? Pro works for 7 more days. After that Pro features stop until you renew; nothing is deleted.
+
+### Redeem a licence code (from a printer box)
+1. Open https://labeldesk.app/redeem → **Redeem my code**, and sign in (or create an account and company).
+2. In **Redeem a licence code**, type the code `LD-XXXXX-…` → **Redeem**.
+3. The company gets one more Pro user for a year. On a company that already has Pro, any part of the year after your renewal date becomes credit on the next payment.
+
+---
+
 ## Change log
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.17 | 5 Dec 2026 | Guide 11: buy LabelDesk Pro, add users, renew, redeem a code |
 | 1.16 | 5 Dec 2026 | Guide 1 step 8: pick an object from the properties panel drop-down |
 | 1.15 | 5 Dec 2026 | Guide 1: floating bar; Guide 10: print from the phone to a Wi-Fi printer, work offline |
 | 1.14 | 5 Dec 2026 | Guide 1 step 9 and Guide 5: GS1 Sunrise 2027 2D code and check |

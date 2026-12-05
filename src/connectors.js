@@ -3,6 +3,7 @@
 // derived from DESIGN_KEY, and never sent back to the browser. Only owners/admins can add or delete connections.
 // On-premise systems (SAP ECC, Oracle EBS, JD Edwards, live Tally, SQL/ODBC) need the LabelDesk agent instead.
 import { scope } from "./auth.js";
+import { needsPro } from "./billing.js";
 
 const enc = new TextEncoder(), dec = new TextDecoder();
 const b64e = buf => { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
@@ -132,6 +133,7 @@ export async function connectors(request, env, url) {
   // Zoho OAuth return trip lands here as a normal page load (no x-ld header)
   if (p === "/api/zoho/callback") return zohoCallback(request, env, url, k);
   const sc = await scope(env, request); if (!sc) return J({ error: "Sign in and open a company to use connections.", signin: true }, 401);
+  if (needsPro(env, sc)) return J({ error: "ERP and API connections are part of LabelDesk Pro. Ask your company owner to buy or renew it.", pro: true }, 402);
   const manage = ["owner", "admin"].includes(sc.role);
   if (p === "/api/zoho/connect") {
     if (!manage) return J({ error: "Only an owner or admin can connect Zoho." }, 403);

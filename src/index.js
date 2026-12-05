@@ -1,4 +1,5 @@
 import { accounts, scope, aiGate, CAN_EDIT } from "./auth.js";
+import { billing } from "./billing.js";
 import { connectors } from "./connectors.js";
 import { ldfile } from "./ldfile.js";
 import { queue } from "./queue.js";
@@ -448,6 +449,7 @@ export default {
     if (url.pathname.startsWith("/api/connect/") || url.pathname.startsWith("/api/zoho/")) return connectors(request, env, url);
     if (url.pathname.startsWith("/api/ldl/")) return ldfile(request, env, url);
     if (url.pathname.startsWith("/api/queue/")) return queue(request, env, url);
+    if (url.pathname.startsWith("/api/billing/") || url.pathname === "/api/licence" || url.pathname === "/api/licence/key" || ["/api/admin/payments", "/api/admin/bank", "/api/admin/invoice"].includes(url.pathname)) return billing(request, env, url);
     if (url.pathname.startsWith("/api/auth/") || url.pathname.startsWith("/api/company") || url.pathname.startsWith("/api/admin/")) return accounts(request, env, url);
     if (url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
     return env.ASSETS.fetch(request);
