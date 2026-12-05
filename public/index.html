@@ -443,6 +443,11 @@ body.appmode .dz-ribbon .rt .rbrand { display: flex; }
 .dz-phi { width: 36px; height: 36px; flex: none; border-radius: 8px; background: #fff7ed; color: #c2410c; display: grid; place-items: center; }
 .dz-pht { flex: 1; min-width: 0; display: grid; line-height: 1.3; }
 .dz-pht b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dz-pick { width: 100%; min-width: 0; font: 600 14px var(--font); color: var(--ink); border: 1px solid transparent; border-radius: 6px; background: transparent; padding: 3px 22px 3px 4px; margin-left: -5px; cursor: pointer; text-overflow: ellipsis; }
+.dz-pick:hover { border-color: var(--line); background: #fff; }
+.dz-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; background: #fff; }
+.dz-pickbar { display: flex; align-items: center; gap: 8px; padding: 2px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.dz-pickbar .dz-pick { border-color: var(--line); background: #fff; font-weight: 500; padding: 6px 24px 6px 8px; margin: 0; }
 .dz-pht small { font-size: 12px; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dz-ib { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: #374151; cursor: pointer; }
 .dz-ib:hover { border-color: #94a3b8; } .dz-ib.bad { color: #b91c1c; }
@@ -3973,7 +3978,7 @@ function dzProps0() {
   if (dzPhone() && dz.D) { const n = dzSelIds().length; if (n !== dz.lastSelN) { dzSheet(n > 0); dz.lastSelN = n; } const h = $("dzSheetH"); if (h) h.textContent = n > 1 ? `${n} objects selected` : n ? "Properties: " + dzObjName(dz.D.items.find(i => i.id === dz.sel) || {}).slice(0, 28) : `Objects (${dz.D.items.length}) and properties`; }
   { const ids = dz.D ? dzSelIds() : []; if (ids.length > 1) {
     if ($("dzRibbonBody") && dz.tab && dz.tab !== "Label") dzRibbonShow();
-    const box = $("dzProps"); box.innerHTML = dzMultiPanel(ids) + dzObjList(); dzObjWire(); dzWarnCount();
+    const box = $("dzProps"); box.innerHTML = `<div class="dz-pickbar">${dzPick(null, 1).replace("Choose an object…", ids.length + " selected · edit one…")}</div>` + dzMultiPanel(ids) + dzObjList(); dzObjWire(); dzWarnCount();
     for (const b of box.querySelectorAll("[data-m]")) b.onclick = () => { const m = b.dataset.m; if (m === "tr") dzTurnGroup(90); else if (m === "tl") dzTurnGroup(-90); else if (m === "t2") dzTurnGroup(180); else if (m === "dx") dzDistribute("x"); else if (m === "dy") dzDistribute("y"); else if (m[0] === "l" && m !== "left") dzGroupToLabel(m); else dzAlignMany(m, ids); };
     $("dzMultiFont").onchange = e => { const v = e.target.value; if (v === "__local") dzPickLocalFont().then(f => f && dzSetFont(f)); else dzSetFont(v); };
     $("dzMultiBold").onchange = () => dzToggle("bold"); $("dzMultiItal").onchange = () => dzToggle("italic");
@@ -3984,7 +3989,7 @@ function dzProps0() {
   } }
   if ($("dzRibbonBody") && dz.tab && dz.tab !== "Label") dzRibbonShow();
   const box = $("dzProps"), it = dz.D.items.find(i => i.id === dz.sel);
-  if (!it) { box.innerHTML = '<p class="dz-empty">Select an object on the label, or add one from the left.</p>' + dzObjList(); dzObjWire(); dzWarnCount(); return; }
+  if (!it) { box.innerHTML = (dz.D.items.length ? `<div class="dz-pickbar">${dzPick(null, 1)}</div>` : "") + '<p class="dz-empty">Select an object on the label, or add one from the left.</p>' + dzObjList(); dzObjWire(); dzWarnCount(); return; }
   const f = [], num = (k, label, step = 0.5, min = 0) => f.push(`<label>${label}<input data-k="${k}" type="number" step="${step}" min="${min}" value="${r1(it[k] ?? 0)}"></label>`);
   const sec = (k, t) => f.push(`\u0001${k}|${t}`);
   sec("pos", "Position"); num("x", "X, mm", 0.5, -50); num("y", "Y, mm", 0.5, -50);
@@ -4511,6 +4516,7 @@ function dzDownload() {
 const DZ_ICON = { text: "T", barcode: "▥", line: "─", box: "▭", image: "▣", shape: "◇" };
 function dzObjName(it) {
   if (it.type === "text") return it.text || "Text";
+  if (it.type === "barcode" && it.sun) return "GS1 Sunrise: " + (it.sun.kind === "qr" ? "QR Digital Link" : it.sun.kind === "dm" ? "DataMatrix" : "DataMatrix Digital Link");
   if (it.type === "barcode") return (it.qrKind === "contact" ? "Contact QR" : (DZ_SYM[it.symbology] || { name: "Barcode" }).name.split(" (")[0].split(" / ")[0]) + (it.qrKind === "contact" ? (it.contact && it.contact.name ? ": " + it.contact.name : "") : ": " + String(it.data || "").slice(0, 24));
   if (it.type === "shape") return DZ_SHAPES[it.kind] + (it.text ? ": " + it.text.split("\n")[0] : "");
   if (it.type === "image") return "Image" + (it.name ? ": " + it.name : "");
@@ -4536,11 +4542,19 @@ function dzSecWrap(f) {
 }
 const DZ_PH_ICON = { text: '<path d="M4 5h12M10 5v11"/>', barcode: '<path d="M3 4v12M6 4v12M8 4v12M11 4v12M14 4v12M17 4v12"/>', qr: '<rect x="3" y="3" width="5" height="5"/><rect x="12" y="3" width="5" height="5"/><rect x="3" y="12" width="5" height="5"/><path d="M12 12h2v2h-2zM15 15h2v2h-2z"/>',
   line: '<path d="M3 10h14"/>', box: '<rect x="3" y="5" width="14" height="10" rx="1"/>', image: '<rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M3 13l4-4 4 4 2-2 4 4"/>', shape: '<circle cx="10" cy="10" r="6.5"/>' };
+// object picker: switch the object being edited without touching the label
+function dzPick(cur, empty) {
+  const items = dz.D.items.slice().reverse(), cut = t => t.length > 38 ? t.slice(0, 37) + "…" : t;
+  const opts = items.map((o, i) => `<option value="${o.id}"${o.id === cur ? " selected" : ""}>${ldEsc(cut((DZ_ICON[o.type] || "•") + "  " + dzObjName(o)))}</option>`).join("");
+  return `<select id="dzPick" class="dz-pick" aria-label="Object to edit" title="Choose the object to edit">${empty ? `<option value="" selected>Choose an object… (${items.length})</option>` : ""}${opts}</select>`;
+}
+document.addEventListener("change", e => { if (e.target.id !== "dzPick" || !e.target.value) return; dz.fromList = true; dz.ptab = "props"; dzSelect(+e.target.value); const el = document.querySelector(`#dzLab .dz-o[data-id="${e.target.value}"]`); if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", inline: "nearest" }); requestAnimationFrame(() => { const p = $("dzPick"); if (p) p.focus({ preventScroll: true }); }); });
+document.addEventListener("keydown", e => { if (!$("dzDlg") || !$("dzDlg").open || !e.altKey || (e.key !== "ArrowDown" && e.key !== "ArrowUp") || e.ctrlKey || e.metaKey) return; if (e.target.closest && e.target.closest("input,textarea,select")) return; const ids = dz.D.items.slice().reverse().map(i => i.id); if (!ids.length) return; let i = ids.indexOf(dz.sel); i = i < 0 ? 0 : (i + (e.key === "ArrowDown" ? 1 : -1) + ids.length) % ids.length; e.preventDefault(); dz.fromList = true; dz.ptab = "props"; dzSelect(ids[i]); });
 function dzPHead(it) {
   const name = dzObjName(it), sub = it.type === "barcode" ? (dzContentOf(it) || "").slice(0, 40) : it.type === "text" ? `${dzToPt(it.h)} pt · ${it.font || "printer font"}` : `${r1(dzBox(it).w)} × ${r1(dzBox(it).h)} mm`;
   const ic = DZ_PH_ICON[it.type === "barcode" && dzIs2D(it) ? "qr" : it.type] || DZ_PH_ICON.box;
   return `<div class="dz-ph"><span class="dz-phi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">${ic}</svg></span>
-    <span class="dz-pht"><b>${ldEsc(name.split(":")[0])}</b><small>${ldEsc(sub)}</small></span>
+    <span class="dz-pht">${dzPick(it.id)}<small>${ldEsc(sub)}</small></span>
     <button type="button" class="dz-ib" id="dzDup" title="Duplicate (Ctrl+D)" aria-label="Duplicate"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 11V3h8"/></svg></button>
     <button type="button" class="dz-ib bad" id="dzDel" title="Delete (Del)" aria-label="Delete"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4h10M6 4V2.5h4V4M4.5 4l.7 9h5.6l.7-9"/></svg></button></div>`;
 }

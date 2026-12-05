@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.15 · **Last updated:** 5 December 2026
+**Manual version:** 1.16 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -92,7 +92,7 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
 | **Describe bar** | Type or speak a label description (English or Hindi), then **Design it**. Tick **change current** to edit the open design instead of starting a new one. On phones it is behind the ✨ button |
 | **View controls** | Show (As designed / Portrait / Landscape), Grid, Snap, Zoom −, Fit, 1:1, + |
 | **Canvas** | The label on its liner, with rulers in mm. The size tag in the corner opens **Label setup** |
-| **Properties panel** | Two tabs. **Properties**: a header with the object's name, **Duplicate** and **Delete**, then sections you can fold: Position, the object's own settings (Text, Barcode, 2D code…), Digits under the bars, Data source, Colour and Rotation. **Objects**: every object, top first. On phones it is the bottom sheet |
+| **Properties panel** | Two tabs. **Properties**: a header whose object name is a drop-down (pick any object to edit it without touching the label; Alt+↓ / Alt+↑ steps through them), **Duplicate** and **Delete**, then sections you can fold: Position, the object's own settings (Text, Barcode, 2D code…), Digits under the bars, Data source, Colour and Rotation. **Objects**: every object, top first. On phones it is the bottom sheet |
 | **Floating bar** | Appears above the selected object with the everyday settings: text and size for text; type, data and digit size for barcodes; turn 90°; **All settings** opens the full section in the panel. On phones it sits at the foot of the label area |
 
 ### Ribbon tabs
@@ -166,7 +166,7 @@ Tip: when a PRN file or picture is brought in, "MRP: 120.00" is split into two o
 
 ## 6. Editing objects
 
-- **Select:** click or tap. Shift+click to select several, Ctrl+A for all. Tab moves to the next object.
+- **Select:** click or tap. Shift+click to select several, Ctrl+A for all. Tab moves to the next object. Or pick it from the drop-down at the top of the properties panel (also there when nothing or several objects are selected); objects under others or very small are easy to reach this way.
 - **Move:** drag, or use arrow keys (Shift+arrow for bigger steps). **Snap** in View controls step size.
 - **Resize:** drag the corner handles.
 - **Edit text:** double-click (double-tap on phones).
@@ -465,6 +465,7 @@ On a Mac, use ⌘ instead of Ctrl.
 | Ctrl+Z / Ctrl+Y | Undo / Redo | Ctrl+C / Ctrl+V | Copy / Paste |
 | Ctrl+D | Duplicate | Del | Delete |
 | Ctrl+A | Select all | Esc | Select none |
+| Alt+↓ / Alt+↑ | Next / previous object in the panel list | | |
 | Tab / Shift+Tab | Next / previous object | Arrows | Move (Shift = bigger step) |
 | Ctrl+B / Ctrl+I | Bold / Italic | Ctrl+] / Ctrl+[ | Bigger / smaller text |
 | R / Shift+R | Turn 90° right / left | Ctrl+= / Ctrl+- | Zoom in / out |
@@ -547,6 +548,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.16 | 5 Dec 2026 | Properties panel: object drop-down in the header to switch the object being edited (also with nothing or several selected); Alt+↓ / Alt+↑ steps through objects; GS1 Sunrise codes named as such in lists |
 | 1.15 | 5 Dec 2026 | Properties panel: Properties / Objects tabs, header with Duplicate and Delete, folding sections; floating bar on the selected object; 44-point touch controls and 16 px text on touch screens; side panel kept on tablets. Phone apps: print straight to Wi-Fi printers, Work offline copy. Accounts: Delete my account in the app and on the web; privacy policy page |
 | 1.14 | 5 Dec 2026 | GS1 Sunrise 2027: generated designs with an EAN/UPC get a QR Code with GS1 Digital Link or a GS1 DataMatrix whose GTIN, batch and date follow the label (also from Excel); Label setup switch and Digital Link domain; Insert → GS1 Sunrise 2D code; Sunrise check |
 | 1.13.1 | 5 Dec 2026 | Windows: LabelDesk.exe and the Print Agent show the LabelDesk logo (file, taskbar, Start menu, window, tray) and their name and version in Properties |

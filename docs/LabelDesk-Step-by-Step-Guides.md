@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.15 · **Last updated:** 5 December 2026
+**Guide version:** 1.16 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -64,6 +64,7 @@ See also: **LabelDesk-Manual.md** for every feature in detail.
    1. Select several objects (Shift+click), then **Align ▾ → Left**.
    2. **Insert → Line or box ▾ → Line** for a divider.
    3. Turn on **Grid** and **Snap 0.5 mm** for neat placement.
+   4. To change an object that is hard to click (small, or under another), pick it from the drop-down at the top of the properties panel and change its settings there.
 9. **Check.** Click **1:1** to see real size (calibrate first: File → Settings → Calibrate screen), and **Tools → Check ▾ → LMPC check** for packaged goods.
    - **GS1 Sunrise 2027:** with **Add a GS1 2D code…** ticked in Label setup (the default), the EAN-13 gets a QR code (or DataMatrix on small labels) holding the same GTIN, the batch and the expiry date. Add it by hand with **Insert → Barcode → GS1 Sunrise 2D code**. Run **Tools → Check ▾ → GS1 Sunrise 2027 check**; if anything is marked ✕, press **Re-size and re-place the 2D code**.
 10. **Print and save:** see [Guide 9](#guide-9-print-and-save).
@@ -236,6 +237,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.16 | 5 Dec 2026 | Guide 1 step 8: pick an object from the properties panel drop-down |
 | 1.15 | 5 Dec 2026 | Guide 1: floating bar; Guide 10: print from the phone to a Wi-Fi printer, work offline |
 | 1.14 | 5 Dec 2026 | Guide 1 step 9 and Guide 5: GS1 Sunrise 2027 2D code and check |
 | 1.13.1 | 5 Dec 2026 | No step changes; the Windows programs show the LabelDesk logo (see manual 1.13.1) |
