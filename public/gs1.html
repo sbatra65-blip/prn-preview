@@ -48,6 +48,8 @@ code, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size:
 .note { font-size: 13px; color: var(--muted); }
 .labelset { display: flex; flex-wrap: wrap; gap: 10px; }
 .foot { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; }
+/* One button size (Apple HIG): 44 high, same minimum width */
+.btn{height:auto;min-height:44px;min-width:220px;max-width:100%;padding:10px 20px;box-sizing:border-box;line-height:1.25;white-space:normal;text-align:center}header .btn,nav .btn{min-width:0}.cta{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:max-content;max-width:100%;gap:12px}.card .btn{width:100%}@media(max-width:600px){.cta{grid-auto-flow:row;width:100%}.cta .btn,.hero .btn{width:100%}header .btn{width:auto}}
 </style>
 </head>
 <body>

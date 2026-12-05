@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.22 · **Last updated:** 5 December 2026
+**Guide version:** 1.23 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -243,7 +243,7 @@ SQL Server, MySQL, PostgreSQL, Oracle, Access, live Tally, Busy, Marg and system
 
 ## Guide 10: Install the app (Android, iPhone, Windows)
 
-All options are on **https://labeldesk.app/download**, with the one for your device shown first. Android and iPhone users can request early access there until the apps are in the stores.
+All options are on **https://labeldesk.app/download**, with the one for your device shown first (on iPhone, Android and Mac: **Open LabelDesk**). Android and iPhone users can request early access there until the apps are in the stores.
 
 ### Android
 1. Copy **LabelDesk.apk** to the phone (WhatsApp to yourself, Drive or USB) and tap it.
@@ -318,6 +318,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.23 | 5 Dec 2026 | Guide 10: the download page shows one **Open LabelDesk** button on iPhone, Android and Mac; button sizes made consistent (no step changes) |
 | 1.22 | 5 Dec 2026 | Button colours: the blue button is always the main step; grey buttons are other choices; red buttons delete. Guide 6: cloud ERPs need the ERP add-on |
 | 1.21 | 5 Dec 2026 | Guide 3: open a PRN from the PRN file viewer page; buttons now Apple blue (no step changes) |
 | 1.20 | 5 Dec 2026 | Guide 11: ERP add-on and ERP setup; Guide 6E needs the ERP add-on |

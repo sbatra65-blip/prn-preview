@@ -34,3 +34,5 @@ details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:
 footer.site{border-top:1px solid var(--line);padding:26px 0 calc(26px + env(safe-area-inset-bottom));font-size:14px;color:var(--mu);margin-top:20px}
 footer.site .wrap{display:flex;flex-wrap:wrap;gap:10px 22px}footer.site a{color:var(--mu)}
 @media (max-width:640px){header.site nav .hide-s{display:none}body{font-size:16px}.lead{font-size:17px}}
+/* One button size (Apple HIG): 44 high, same minimum width; full width in stacked phone layouts */
+.btn{height:auto;min-height:44px;min-width:220px;max-width:100%;padding:10px 20px;box-sizing:border-box;line-height:1.25;white-space:normal;text-align:center}header .btn,nav .btn{min-width:0}.cta{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:max-content;max-width:100%;gap:12px}.card .btn{width:100%}@media(max-width:600px){.cta{grid-auto-flow:row;width:100%}.cta .btn,.hero .btn{width:100%}header .btn{width:auto}}

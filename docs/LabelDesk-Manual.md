@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.22 · **Last updated:** 5 December 2026
+**Manual version:** 1.23 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -55,7 +55,7 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
 ## 2. Getting started
 
 1. Open **https://labeldesk.app** in Chrome, Edge, Safari or Firefox and press **Open LabelDesk** (the designer itself is at **https://labeldesk.app/app/**). Once you have used LabelDesk on a device, labeldesk.app opens the designer straight away; **File → LabelDesk home page** shows the home page again.
-   - **Apps:** https://labeldesk.app/download lists every option (browser, Windows app, Print Agent, Android, iPhone, Mac) and puts the one for your device first. Android and iPhone users can ask for early access there.
+   - **Apps:** https://labeldesk.app/download lists every option (browser, Windows app, Print Agent, Android, iPhone, Mac) and puts the one for your device first: on iPhone, Android and Mac that is **Open LabelDesk**; on Windows, **Download for Windows** or **Open in the browser**. Android and iPhone users can ask for early access there.
 2. The welcome screen offers:
    - **Continue my last design**: reopens the draft kept in this browser.
    - **Describe it, get a design**: type or speak what the label should show.
@@ -601,6 +601,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.23 | 5 Dec 2026 | Button sizes made consistent (Apple guidelines): 36 points high in the app (30 for small ones), 44 on touch screens and on the website; same minimum widths; buttons side by side are the same width; one-symbol buttons are square. Download page: one **Open LabelDesk** button on iPhone, Android and Mac (Windows: Download for Windows or Open in the browser) |
 | 1.22 | 5 Dec 2026 | Buttons made consistent with Apple's guidelines on every screen: blue for the main action, light grey for other actions, light blue for a suggested extra, red only for delete; same rounded corners in the app and on the website; Apple system font in menus and dialogs. Cloud ERPs need the ERP add-on |
 | 1.21 | 5 Dec 2026 | Buttons, links and highlights in Apple system blue, with the Apple system font (Human Interface Guidelines); orange stays only in the logo. Guide pages: PRN file viewer, labels from Tally, GS1 Sunrise 2027, LabelDesk or BarTender; sitemap; cookie-free visitor stats; sign-in screen shows the Pro trial and price |
 | 1.20 | 5 Dec 2026 | ERP add-on for SAP, Oracle and other ERPs (₹49,999 + GST per ERP system per year, renews with Pro, part-year when added) and one-time ERP setup (₹25,000 + GST per system); invoices list each item; pricing and home pages show it |

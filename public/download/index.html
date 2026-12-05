@@ -36,6 +36,8 @@ table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(-
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #f1f5f9;vertical-align:top}th{background:#f8fafc}
 footer{border-top:1px solid var(--line);padding:24px 0;font-size:14px;color:var(--mu)}footer a{color:var(--mu);margin-right:18px}
 @media (max-width:760px){.grid{grid-template-columns:1fr}nav .hide-s{display:none}}
+/* One button size (Apple HIG): 44 high, same minimum width */
+.btn{height:auto;min-height:44px;min-width:220px;max-width:100%;padding:10px 20px;box-sizing:border-box;line-height:1.25;white-space:normal;text-align:center}header .btn,nav .btn{min-width:0}.cta{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:max-content;max-width:100%;gap:12px}.card .btn{width:100%}@media(max-width:600px){.cta{grid-auto-flow:row;width:100%}.cta .btn,.hero .btn{width:100%}header .btn{width:auto}}
 </style>
 </head>
 <body>
@@ -67,12 +69,12 @@ footer{border-top:1px solid var(--line);padding:24px 0;font-size:14px;color:var(
 
   <section class="card" id="c-android"><span class="tag soon">Coming to Google Play</span><h3>Android</h3><p class="meta">Android phones and tablets</p>
     <ul><li>Print straight to Wi-Fi and Ethernet label printers, no computer</li><li>Camera for Picture to label · works offline</li><li>Until then: open LabelDesk in Chrome → menu → <b>Install app</b></li></ul>
-    <div class="row"><a class="btn" href="/app/">Use in Chrome</a></div>
+    <div class="row"><a class="btn" href="/app/">Open LabelDesk</a></div>
     <form class="early" data-need="Android app early access"><label for="ea-a" style="font-size:14px;font-weight:600">Get the test app before it's on Google Play</label><input id="ea-a" name="contact" placeholder="Mobile number or email" autocomplete="email" required><input name="website" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true"><button class="btn" type="submit">Request early access</button><p class="msg" role="status"></p></form></section>
 
   <section class="card" id="c-ios"><span class="tag soon">Coming to the App Store</span><h3>iPhone and iPad</h3><p class="meta">iOS and iPadOS</p>
     <ul><li>Print straight to Wi-Fi label printers</li><li>Camera for Picture to label · works offline</li><li>Until then: open LabelDesk in Safari → Share → <b>Add to Home Screen</b></li></ul>
-    <div class="row"><a class="btn" href="/app/">Use in Safari</a></div>
+    <div class="row"><a class="btn" href="/app/">Open LabelDesk</a></div>
     <form class="early" data-need="iPhone app early access (TestFlight)"><label for="ea-i" style="font-size:14px;font-weight:600">Join the TestFlight test</label><input id="ea-i" name="contact" placeholder="Email used for your Apple ID" autocomplete="email" required><input name="website" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true"><button class="btn" type="submit">Request early access</button><p class="msg" role="status"></p></form></section>
 </div>
 
@@ -98,8 +100,11 @@ footer{border-top:1px solid var(--line);padding:24px 0;font-size:14px;color:var(
   var c = document.getElementById(id); if (c) c.classList.add("on");
   var m = document.getElementById("mine"), btn = c && c.querySelector(".row .btn");
   m.innerHTML = "<h2>For " + name + "</h2><p>" + (id === "c-win" ? "The Windows app has the Print Agent built in, so it prints straight to your label printer." : id === "c-android" || id === "c-ios" ? "The app is on its way to the store. Use LabelDesk in the browser now, and ask for early access below." : id === "c-mac" ? "Use LabelDesk in Safari or Chrome. A Mac app is planned." : "Open LabelDesk in your browser. Nothing to install.") + "</p>";
-  if (btn) { var b = btn.cloneNode(true); b.classList.add("p"); m.appendChild(b); }
-  if (id === "c-win" || id === "c-android" || id === "c-ios" || id === "c-mac") { var o = document.createElement("a"); o.className = "btn"; o.href = "/app/"; o.textContent = "Or open in the browser"; o.style.marginLeft = "10px"; if (id !== "c-mac") m.appendChild(o); }
+  // One clear action per device: the browser on phones and Macs; the app, or the browser, on Windows
+  var acts = document.createElement("div"); acts.className = "cta";
+  if (btn) { var b = btn.cloneNode(true); b.className = "btn p"; acts.appendChild(b); }
+  if (id === "c-win") { var o = document.createElement("a"); o.className = "btn"; o.href = "/app/"; o.textContent = "Open in the browser"; acts.appendChild(o); }
+  m.appendChild(acts);
   m.style.display = "block";
   // early access requests go to the same inbox as "Talk to us"
   document.querySelectorAll("form.early").forEach(function (f) { f.onsubmit = function (e) {

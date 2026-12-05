@@ -63,6 +63,8 @@ footer{border-top:1px solid var(--line);padding:28px 0 calc(28px + env(safe-area
 @media (max-width:900px){.hero .wrap,.split{grid-template-columns:1fr}.grid3,.steps{grid-template-columns:1fr 1fr}.grid4{grid-template-columns:1fr 1fr}nav.top .hide-s{display:none}}
 @media (max-width:600px){.hide-xs{display:none}header .wrap{gap:12px}.grid3,.steps,.grid4{grid-template-columns:1fr}.hero{padding-top:32px}nav.top{gap:12px}body{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* One button size (Apple HIG): 44 high, same minimum width */
+.btn{height:auto;min-height:44px;min-width:220px;max-width:100%;padding:10px 20px;box-sizing:border-box;line-height:1.25;white-space:normal;text-align:center}header .btn,nav .btn{min-width:0}.cta{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:max-content;max-width:100%;gap:12px}.card .btn{width:100%}@media(max-width:600px){.cta{grid-auto-flow:row;width:100%}.cta .btn,.hero .btn{width:100%}header .btn{width:auto}}
 </style>
 </head>
 <body>
