@@ -58,6 +58,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - run: npm ci
+      - run: npm run offline
       - run: npx cap sync android
       - name: Signing key (if set)
         env:
@@ -90,6 +91,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - run: npm ci
+      - run: npm run offline
       - run: npx cap sync ios
       - name: Build for the simulator (checks the app compiles; no Apple account needed)
         run: |

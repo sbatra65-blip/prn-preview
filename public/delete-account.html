@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Delete your LabelDesk account</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{--ink:#111827;--mute:#4b5563;--line:#e5e7eb;--acc:#ea580c;--bad:#b91c1c;--ok:#15803d}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#f9fafb}
+main{max-width:680px;margin:0 auto;padding:32px 20px calc(48px + env(safe-area-inset-bottom))}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px}h2{font-size:18px;margin:28px 0 8px}
+section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-top:16px}
+ol,ul{padding-left:22px}li{margin:4px 0}
+a{color:#c2410c}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);margin-top:12px}
+input,textarea{font:inherit;color:var(--ink);min-height:44px;padding:8px 12px;border:1px solid #d1d5db;border-radius:8px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--bad);background:var(--bad);color:#fff;margin-top:16px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.msg{margin-top:10px;min-height:1.5em}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.hp{position:absolute;left:-5000px}
+</style>
+</head>
+<body>
+<main>
+<h1>Delete your LabelDesk account</h1>
+<p>LabelDesk is made by Infinite Solutions, New Delhi. You can delete your account and its data at any time.</p>
+
+<section>
+<h2 style="margin-top:0">In the app or on the website (instant)</h2>
+<ol>
+<li>Open <a href="https://labeldesk.app">labeldesk.app</a> or the LabelDesk app and sign in.</li>
+<li>Click your company name at the top, then <b>Security → Delete my account</b>.</li>
+<li>Enter your password (and authenticator code if two-step sign-in is on), type <b>DELETE</b> and confirm.</li>
+</ol>
+</section>
+
+<section>
+<h2 style="margin-top:0">What is deleted</h2>
+<ul>
+<li>Your account: name, email, password, two-step sign-in and backup codes, and all your sign-in sessions.</li>
+<li>Every company where you are the only member, with its cloud designs, uploaded fonts, business-software connections, invites and usage counts.</li>
+<li>Your name is removed from the activity logs of companies other people still use.</li>
+</ul>
+<h2>What stays</h2>
+<ul>
+<li>Companies other people still use, and their designs. If you were the only owner, an admin (or the longest-standing member) becomes owner.</li>
+<li>Designs kept in your own browser and .ldl files on your devices: delete them there (File → Settings → Privacy and PIN → Clear LabelDesk data).</li>
+<li>Records the law requires us to keep, such as invoices for paid plans.</li>
+</ul>
+</section>
+
+<section>
+<h2 style="margin-top:0">Can't sign in? Ask us to delete it</h2>
+<p>We check that the request comes from the account's email address and delete the account within 30 days.</p>
+<form id="f">
+<label>Email address of the account<input name="email" type="email" required autocomplete="email"></label>
+<label>Your name<input name="name" autocomplete="name"></label>
+<label>Anything we should know (optional)<textarea name="message" rows="3"></textarea></label>
+<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<button type="submit">Request account deletion</button>
+<div class="msg" id="m" role="status"></div>
+</form>
+</section>
+</main>
+<script>
+document.getElementById("f").addEventListener("submit", async e => {
+  e.preventDefault(); const f = e.target, m = document.getElementById("m"), b = f.querySelector("button"); b.disabled = true; m.className = "msg"; m.textContent = "Sending…";
+  const v = Object.fromEntries(new FormData(f));
+  try {
+    const r = await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: v.email, name: v.name, message: v.message, website: v.website, need: "Delete my account", source: "delete-account" }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Could not send");
+    m.className = "msg ok"; m.textContent = "Request received. We will email you from the LabelDesk team to confirm."; f.reset();
+  } catch (err) { m.className = "msg bad"; m.textContent = err.message + ". Try again, or delete the account yourself after signing in."; }
+  b.disabled = false;
+});
+</script>
+</body>
+</html>

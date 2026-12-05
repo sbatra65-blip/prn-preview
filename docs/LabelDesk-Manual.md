@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.14 · **Last updated:** 5 December 2026
+**Manual version:** 1.15 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -78,7 +78,8 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
    | **iPhone / iPad** | TestFlight, then the App Store once published | Same as Android |
    | **Windows** | Download and run **LabelDesk.exe** (about 12 MB) from https://labeldesk.app/download/LabelDesk.exe | Its own window and Start-menu icon, remembers its size. **Print Agent built in**: prints straight to installed and network printers with no QZ Tray. Other websites open in your browser; files save to Downloads |
 
-   Without internet the apps show "LabelDesk can't reach the internet" with **Try again**. Designs kept on the device are not affected.
+   Without internet the Android and iPhone apps offer **Work offline**: a copy of the designer built into the app. Designing, PRN preview, PDF and Wi-Fi printing work; AI, cloud designs and sign-in come back with **Go online**. The offline copy keeps its own drafts on the phone; move designs between them as .ldl files. The Windows app shows **Try again**.
+   The phone apps print straight to Wi-Fi and Ethernet label printers (see [section 14](#14-printing-from-a-phone)).
 
 ---
 
@@ -91,7 +92,8 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
 | **Describe bar** | Type or speak a label description (English or Hindi), then **Design it**. Tick **change current** to edit the open design instead of starting a new one. On phones it is behind the ✨ button |
 | **View controls** | Show (As designed / Portrait / Landscape), Grid, Snap, Zoom −, Fit, 1:1, + |
 | **Canvas** | The label on its liner, with rulers in mm. The size tag in the corner opens **Label setup** |
-| **Properties panel** | Settings of the selected object and the list of all objects (top first). On phones it is the bottom sheet **Objects and properties** |
+| **Properties panel** | Two tabs. **Properties**: a header with the object's name, **Duplicate** and **Delete**, then sections you can fold: Position, the object's own settings (Text, Barcode, 2D code…), Digits under the bars, Data source, Colour and Rotation. **Objects**: every object, top first. On phones it is the bottom sheet |
+| **Floating bar** | Appears above the selected object with the everyday settings: text and size for text; type, data and digit size for barcodes; turn 90°; **All settings** opens the full section in the panel. On phones it sits at the foot of the label area |
 
 ### Ribbon tabs
 
@@ -105,6 +107,8 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
 | **Tools** | Designer · Preview · Printer files ▾ · Templates · Check ▾ (LMPC check, GS1 guide) · Talk to us |
 
 Right-click (or long-press on a phone) on an object for its menu. Right-click or double-click empty canvas for the **Insert** menu.
+
+On touch screens (iPad, phones, touch laptops) buttons and fields are at least 44 points tall and text is 16 px, so they are easy to tap and the screen does not zoom when you type.
 
 Hover over a button to see its name and shortcut. With the keyboard, Tab to a button to see the same tip. Tips don't pop up on their own when a window opens, and phones and tablets don't show them.
 
@@ -399,6 +403,7 @@ LabelDesk still works with QZ Tray when the Print Agent is not running.
 - **Print station** (on the PC next to the printer): File → Print more → Print station. It shows a pairing code or QR. Phones scan it once, and their jobs then print on that PC's printer.
 - **With the Print Agent:** in the Print station window click **Let the Print Agent receive**. Phone jobs then print even when no browser is open on the PC, as long as the PC is on. The agent's page shows the printer used and recent jobs.
 - **Make a new pairing code** disconnects old phones; they must scan again.
+- **Wi-Fi printers, straight from the phone app (Android, iPhone, iPad):** label printers with Wi-Fi or Ethernet print with no computer. On the print screen tap **Add Wi-Fi**, or in the designer's print window **Add a Wi-Fi printer**: give a name, the printer's IP address (from its network-settings print) and port 9100. Choose it and press **Print**. The phone and printer must be on the same network; on iPhone allow **Local Network** when asked. Wi-Fi printers take printer commands (TSPL, ZPL, EPL, DPL). Remove one with **Remove the chosen one**.
 
 ---
 
@@ -486,6 +491,7 @@ These are switched on once the administrator has set up the server keys.
 - **Two-step sign-in:** an authenticator app plus one-time backup codes.
 - **Company code:** a company gets a short code. People ask to join with the code; the owner approves them and sets their role (owner, admin, designer, printer).
 - **Shared by a company:** design library, fonts and an AI allowance.
+- **Delete my account:** company menu → **Security → Delete my account**: enter your password (and authenticator code), type DELETE. Your account goes, and any company where you are the only member is deleted with its cloud designs, fonts and connections. Companies others use stay; if you were the only owner, an admin (or the longest-standing member) becomes owner. Without access, request deletion at https://labeldesk.app/delete-account.html. **File → Privacy policy** and **File → Delete my account…** open these pages.
 
 ---
 
@@ -541,6 +547,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.15 | 5 Dec 2026 | Properties panel: Properties / Objects tabs, header with Duplicate and Delete, folding sections; floating bar on the selected object; 44-point touch controls and 16 px text on touch screens; side panel kept on tablets. Phone apps: print straight to Wi-Fi printers, Work offline copy. Accounts: Delete my account in the app and on the web; privacy policy page |
 | 1.14 | 5 Dec 2026 | GS1 Sunrise 2027: generated designs with an EAN/UPC get a QR Code with GS1 Digital Link or a GS1 DataMatrix whose GTIN, batch and date follow the label (also from Excel); Label setup switch and Digital Link domain; Insert → GS1 Sunrise 2D code; Sunrise check |
 | 1.13.1 | 5 Dec 2026 | Windows: LabelDesk.exe and the Print Agent show the LabelDesk logo (file, taskbar, Start menu, window, tray) and their name and version in Properties |
 | 1.13 | 5 Dec 2026 | Printer tools: calibrate (gap, black mark), print printer settings and factory reset for every printer language that has a command, with on-printer steps for the rest; same tools and Reset the Print Agent on the agent's page (Print Agent and LabelDesk.exe 1.2.0) |

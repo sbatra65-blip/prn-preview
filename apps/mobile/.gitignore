@@ -9,3 +9,6 @@ android/keystore.properties
 ios/App/Pods/
 ios/App/build/
 ios/DerivedData/
+www/app.html
+www/vendor/
+www/icons/

@@ -362,6 +362,36 @@ export async function accounts(request, env, url) {
     if (s.company_id) await audit(env, request, s.company_id, u.id, "password changed");
     return J({ ok: true });
   }
+  // Delete my account (App Store 5.1.1(v), Google Play User Data policy): the user, their sessions and memberships go.
+  // A company where they are the only member goes with every design, font, connection, invite and usage row it has.
+  // A company others still use stays: if they were its only owner, the longest-standing admin (else member) becomes owner.
+  if (p === "/api/auth/delete" && m === "POST") {
+    if (await limited(env, request, "login")) return J({ error: "Too many tries; wait a minute." }, 429);
+    const u = await env.LEADS.prepare("SELECT * FROM users WHERE id = ?1").bind(s.user_id).first();
+    if (!u) return J({ error: "Account not found." }, 404);
+    if (!same(await pwHash(String(b.password || ""), b64d(u.salt)), u.pw)) { await fail(env, u); return J({ error: "Your password is wrong." }, 401); }
+    if (u.totp_on && u.totp) { const st = await totpStep(await openSecret(key, u.id, u.totp), String(b.code || "").replace(/\D/g, ""), u.last_step); if (!st) { await fail(env, u); return J({ error: "That authenticator code did not match." }, 401); } }
+    if (String(b.confirm || "").trim().toUpperCase() !== "DELETE") return J({ error: "Type DELETE to confirm." }, 400);
+    const { results: mine } = await env.LEADS.prepare("SELECT company_id, role FROM members WHERE user_id = ?1").bind(u.id).all();
+    const st = [], gone = [];
+    for (const r of mine || []) {
+      const cid = r.company_id, others = (await env.LEADS.prepare("SELECT user_id, role FROM members WHERE company_id = ?1 AND user_id != ?2 ORDER BY created").bind(cid, u.id).all()).results || [];
+      if (!others.length) {
+        gone.push(cid);
+        for (const q of ["DELETE FROM designs WHERE owner = ?1", "DELETE FROM fonts WHERE owner = ?1"]) st.push(env.LEADS.prepare(q).bind("co:" + cid));
+        for (const q of ["DELETE FROM integrations WHERE company_id = ?1", "DELETE FROM invites WHERE company_id = ?1", "DELETE FROM ai_usage WHERE company_id = ?1", "DELETE FROM audit WHERE company_id = ?1", "DELETE FROM members WHERE company_id = ?1", "DELETE FROM companies WHERE id = ?1"])
+          st.push(env.LEADS.prepare(q).bind(cid));
+      } else if (r.role === "owner" && !others.some(o => o.role === "owner")) {
+        const heir = others.find(o => o.role === "admin") || others[0];
+        st.push(env.LEADS.prepare("UPDATE members SET role = 'owner' WHERE company_id = ?1 AND user_id = ?2").bind(cid, heir.user_id));
+        st.push(env.LEADS.prepare("INSERT INTO audit (company_id, user_id, action, detail) VALUES (?1, NULL, 'owner changed', 'previous owner deleted their account')").bind(cid));
+      }
+    }
+    st.push(env.LEADS.prepare("DELETE FROM members WHERE user_id = ?1").bind(u.id), env.LEADS.prepare("DELETE FROM sessions WHERE user_id = ?1").bind(u.id),
+      env.LEADS.prepare("UPDATE audit SET user_id = NULL WHERE user_id = ?1").bind(u.id), env.LEADS.prepare("DELETE FROM users WHERE id = ?1").bind(u.id));
+    await env.LEADS.batch(st);
+    return J({ ok: true, companiesDeleted: gone.length }, 200, clearCookie());
+  }
   if (p === "/api/auth/backup" && m === "POST") {
     const u = await env.LEADS.prepare("SELECT * FROM users WHERE id = ?1").bind(s.user_id).first();
     const st = await totpStep(await openSecret(key, u.id, u.totp), String(b.code || "").replace(/\D/g, ""), u.last_step);

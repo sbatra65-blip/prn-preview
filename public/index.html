@@ -242,7 +242,7 @@ img.mark.logo { background: none !important; padding: 0; object-fit: contain; bo
 dialog.dz { width: 100vw; height: 100vh; height: 100dvh; max-width: 100vw; max-height: 100vh; max-height: 100dvh; margin: 0; border-radius: 0; border: 0; }
 .dz-head { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .dz-head h2 { font: 600 18px var(--font-head); margin: 0 auto 0 0; }
-.dz-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 280px; }
+.dz-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 360px); }
 .dz-side { overflow: auto; padding: 14px 16px; border-right: 1px solid var(--line); background: var(--surface); }
 .dz-props { border-right: 0; border-left: 1px solid var(--line); }
 .dz-side h3 { font: 600 12px var(--font); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 0 8px; }
@@ -426,10 +426,64 @@ body.appmode .dz-ribbon .rt .rbrand { display: flex; }
 .dz-foot .sp { flex: 1; }
 .dz-foot small { color: var(--muted); font-size: 12px; }
 @media (max-width: 1000px) {
+  .dz-body { grid-template-columns: minmax(0, 1fr) 300px; }
+}
+@media (max-width: 760px) {
   .dz-body { grid-template-columns: 1fr; grid-template-rows: minmax(360px, 1fr) auto; overflow: auto; }
   .dz-side, .dz-props { border: 0; border-bottom: 1px solid var(--line); overflow: visible; }
   .dz-head h2 { flex-basis: 100%; }
 }
+
+/* ---------- properties panel: tabs, header, folding sections; floating bar on the label ---------- */
+.dz-ptabs { display: flex; gap: 4px; padding: 4px; margin: 0 0 12px; background: #f1f5f9; border-radius: 10px; position: sticky; top: 0; z-index: 3; }
+.dz-ptabs button { flex: 1; min-height: 34px; border: 0; border-radius: 7px; background: transparent; font: 500 13px var(--font); color: #475569; cursor: pointer; }
+.dz-ptabs button[aria-selected="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(15, 23, 42, .1); }
+.dz-ptabs button:focus-visible, .dz-sec summary:focus-visible, .dz-ib:focus-visible, .dz-float button:focus-visible, .dz-float input:focus-visible, .dz-float select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dz-ph { display: flex; align-items: center; gap: 10px; padding: 2px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.dz-phi { width: 36px; height: 36px; flex: none; border-radius: 8px; background: #fff7ed; color: #c2410c; display: grid; place-items: center; }
+.dz-pht { flex: 1; min-width: 0; display: grid; line-height: 1.3; }
+.dz-pht b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dz-pht small { font-size: 12px; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dz-ib { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: #374151; cursor: pointer; }
+.dz-ib:hover { border-color: #94a3b8; } .dz-ib.bad { color: #b91c1c; }
+details.dz-sec { border-bottom: 1px solid var(--line); }
+details.dz-sec > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; font: 600 12px var(--font); letter-spacing: .05em; text-transform: uppercase; color: #374151; }
+details.dz-sec > summary::-webkit-details-marker { display: none; }
+details.dz-sec > summary::before { content: ""; width: 7px; height: 7px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(-45deg); transition: transform .15s; margin: 0 2px; }
+details.dz-sec[open] > summary::before { transform: rotate(45deg); }
+details.dz-sec > .dz-f { padding: 2px 0 14px; }
+.dz-float { position: absolute; z-index: 6; display: flex; align-items: center; gap: 6px; padding: 6px; background: #111827; color: #fff; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .28); max-width: calc(100% - 16px); flex-wrap: wrap; }
+.dz-float[hidden] { display: none; }
+.dz-float input, .dz-float select { height: 32px; border: 0; border-radius: 6px; padding: 0 8px; font: 13px var(--font); background: #1f2937; color: #fff; min-width: 0; }
+.dz-float select { max-width: 150px; }
+.dz-float button { height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: #1f2937; color: #fff; display: grid; place-items: center; cursor: pointer; font: 500 13px var(--font); }
+.dz-float button[aria-pressed="true"] { background: #374151; box-shadow: inset 0 0 0 1px #9ca3af; }
+.dz-float .more { background: #ea580c; font-weight: 600; padding: 0 12px; display: inline-flex; }
+.dz-float .fl { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #d1d5db; padding: 0 2px; }
+@media (prefers-reduced-motion: reduce) { details.dz-sec > summary::before { transition: none; } }
+/* phones: the bar docks at the foot of the label area, one scrolling row, in place of the zoom buttons */
+@media (max-width: 760px) {
+  .dz-float.dock { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom) * 0); top: auto; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: none; }
+  .dz-float.dock::-webkit-scrollbar { display: none; }
+  .dz-float.dock > * { flex: none; }
+  .dz-float.dock input[data-f="data"], .dz-float.dock input[data-f="text"] { width: 130px !important; }
+  body.ld-floaton .dz-zf { display: none !important; }
+}
+/* touch screens (phones, tablets): 44 pt controls (Apple HIG), 48 dp where Material asks, 16 px text so iOS does not zoom */
+@media (pointer: coarse) {
+  .dz-props input:not([type=checkbox]):not([type=radio]):not([type=range]), .dz-props select, .dz-props .btn, .dz-float input, .dz-float select { min-height: 44px; font-size: 16px !important; }
+  .dz-props textarea { font-size: 16px !important; }
+  .dz-props input[type=checkbox] { width: 22px !important; height: 22px; }
+  .dz-ptabs button, details.dz-sec > summary, .dz-objs button, .dz-props .seg button { min-height: 44px; }
+  .dz-ib, .dz-float button { min-width: 44px; height: 44px; }
+  .dz-float { padding: 4px; gap: 4px; }
+  .dz-ribbon .rb, .dz-ribbon .rt button { min-height: 44px; }
+  .dz-props label { font-size: 14px; }
+}
+/* notch and home-indicator areas (viewport-fit=cover) */
+body.appmode .dz-ribbon { padding-top: env(safe-area-inset-top); }
+body.appmode .dz-props { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+body.appmode .dz-body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
 /* ---------- app shell: modern software look ---------- */
 body.appmode { background: #eef0f4; overflow: hidden; overscroll-behavior: none; }
 /* ---------- phones: compact ribbon, one-line AI bar, big canvas, properties as a bottom sheet ---------- */
@@ -3455,6 +3509,7 @@ function dzDraw() {
     paper.append(lab);
   }
   $("dzInfo").textContent = `${D.across} × ${r1(lw)} × ${D.h} mm on ${D.paper} mm liner · ${DZ_LANG_NAME[D.lang].split(" · ")[0]} ${D.dpi} dpi`;
+  if (typeof dzFloat === "function") requestAnimationFrame(dzFloat);
 }
 // "off": past the label edge (red) · "head": beyond the printhead width (purple) · "edge": within 1 mm of the edge (amber)
 // Objects that do not print: switched off, or moved completely off the label (kept in the design, parked)
@@ -3746,6 +3801,7 @@ function dzSelIds() { // every selected id; a lone dz.sel set elsewhere counts a
 }
 function dzMarkSel() {
   const ids = new Set(dzSelIds()); for (const el of document.querySelectorAll("#dzLab .dz-o")) el.classList.toggle("sel", ids.has(+el.dataset.id));
+  if (typeof dzFloat === "function") requestAnimationFrame(dzFloat);
   if ($("dzLab")) $("dzLab").classList.toggle("multi", ids.size > 1);
   const an = (dz.alignTo || "first") === "first" ? dzAnchor() : null;
   for (const el of document.querySelectorAll("#dzLab .dz-o")) el.classList.toggle("anchor", +el.dataset.id === an);
@@ -3758,6 +3814,10 @@ function dzSelect(id, add) {
   dzMarkSel(); dzProps();
 }
 const dzPhone = () => matchMedia("(max-width: 760px)").matches;
+document.addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest("#dzLab .dz-o")) { dz.dragging = true; const b = $("dzFloat"); if (b) b.hidden = true; } }, true);
+window.addEventListener("pointerup", () => { if (dz.dragging) { dz.dragging = false; setTimeout(() => typeof dzFloat === "function" && dzFloat(), 30); } }, true);
+window.addEventListener("resize", () => typeof dzFloat === "function" && dzFloat());
+document.addEventListener("scroll", e => { if (e.target && e.target.id === "dzStage" && typeof dzFloat === "function") dzFloat(); }, true);
 document.addEventListener("click", e => { if (e.target.id !== "dzSheetH") return; const a = e.target.closest(".dz-props"), c = a.classList.toggle("collapsed"); e.target.setAttribute("aria-expanded", String(!c)); });
 function dzSheet(open) { const a = document.querySelector(".dz-props"); if (!a || !dzPhone()) return; a.classList.toggle("collapsed", !open); const h = $("dzSheetH"); if (h) h.setAttribute("aria-expanded", String(open)); }
 function dzSelectMany(ids) { dz.multi = new Set(ids); dz.sel = ids.length ? ids[ids.length - 1] : null; dzMarkSel(); dzProps(); }
@@ -3909,7 +3969,7 @@ function dzGroupToLabel(where) {
   const dx = where === "lcenter" ? (dzLW() - (R - L)) / 2 - L : 0, dy = where === "lmiddle" ? (dz.D.h - (B - T)) / 2 - T : 0;
   its.forEach(it => { it.x = r1(it.x + dx); it.y = r1(it.y + dy); dzRefresh(it); }); dzProps(); dzSave();
 }
-function dzProps() {
+function dzProps0() {
   if (dzPhone() && dz.D) { const n = dzSelIds().length; if (n !== dz.lastSelN) { dzSheet(n > 0); dz.lastSelN = n; } const h = $("dzSheetH"); if (h) h.textContent = n > 1 ? `${n} objects selected` : n ? "Properties: " + dzObjName(dz.D.items.find(i => i.id === dz.sel) || {}).slice(0, 28) : `Objects (${dz.D.items.length}) and properties`; }
   { const ids = dz.D ? dzSelIds() : []; if (ids.length > 1) {
     if ($("dzRibbonBody") && dz.tab && dz.tab !== "Label") dzRibbonShow();
@@ -3926,8 +3986,10 @@ function dzProps() {
   const box = $("dzProps"), it = dz.D.items.find(i => i.id === dz.sel);
   if (!it) { box.innerHTML = '<p class="dz-empty">Select an object on the label, or add one from the left.</p>' + dzObjList(); dzObjWire(); dzWarnCount(); return; }
   const f = [], num = (k, label, step = 0.5, min = 0) => f.push(`<label>${label}<input data-k="${k}" type="number" step="${step}" min="${min}" value="${r1(it[k] ?? 0)}"></label>`);
-  num("x", "X, mm", 0.5, -50); num("y", "Y, mm", 0.5, -50);
+  const sec = (k, t) => f.push(`\u0001${k}|${t}`);
+  sec("pos", "Position"); num("x", "X, mm", 0.5, -50); num("y", "Y, mm", 0.5, -50);
   f.push(`<label class="full" style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);grid-column:1/-1;background:${it.noprint || dzOutside(it) ? "var(--bg)" : "transparent"};border-radius:8px;padding:${it.noprint || dzOutside(it) ? "6px 8px" : "0"}"><input type="checkbox" id="dzPrintObj" style="width:auto"${it.noprint ? "" : " checked"}> <b>Print this object</b>${it.noprint ? '<small style="font-weight:400;color:var(--muted)">· guide only: shown here, never printed</small>' : dzOutside(it) ? '<small style="font-weight:400;color:var(--muted)">· it is outside the label, so it does not print; drag it back to print it</small>' : ""}</label>`);
+  sec("main", { text: "Text", barcode: dzIs2D(it) ? "2D code" : "Barcode", line: "Line", box: "Box", image: "Picture", shape: "Shape" }[it.type] || "Object");
   if (it.type === "text" || it.type === "shape") {
     f.push(`<label class="full">Font / language<select data-k="font">${dzFontOptions(it.font)}</select></label>`);
     if (it.font) f.push(`<label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" data-k="bold" style="width:auto"${it.bold ? " checked" : ""}> <b>Bold</b></label><label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" data-k="italic" style="width:auto"${it.italic ? " checked" : ""}> <i>Italic</i></label>`);
@@ -3985,7 +4047,7 @@ function dzProps() {
     f.push(`<label>Max font size, pt<input data-pt="maxH" type="number" min="0" max="400" step="0.5" value="${+it.maxH > 0 ? dzToPt(it.maxH) : 0}" list="dzPtList" title="0 = as big as fits"></label>`);
     const ft = dzFitText(it); f.push(`<p class="dz-cap" style="grid-column:1/-1;margin:0">${String(it.text || "").trim() ? ft.length ? `Text fits at ${dzToPt(ft[0].h)} pt on ${ft.length} line${ft.length > 1 ? "s" : ""}.` : "Text does not fit: make the shape bigger or the text shorter." : "Shape only."}</p>`);
   } else { num("w", "Width, mm", 0.5, 2); num("h", "Height, mm", 0.5, 2); num("thickness", "Line, mm", 0.1, 0.1); }
-  if (dzIsBars(it)) {
+  if (dzIsBars(it)) { sec("hri", "Digits under the bars");
     f.push(`<label>Human readable<select data-h="hri"><option value="below"${(it.hri || "below") === "below" ? " selected" : ""}>Below the bars</option><option value="above"${it.hri === "above" ? " selected" : ""}>Above the bars</option><option value="none"${it.hri === "none" ? " selected" : ""}>Off</option></select></label>`);
     if (it.hri !== "none") {
       f.push(`<label>Digits size, pt<input data-h="hriPt" type="number" min="0" step="0.5" value="${+it.hriSize > 0 ? dzToPt(it.hriSize / 0.86) : 0}" title="0 = automatic" list="dzPtList"></label>`);
@@ -3994,12 +4056,14 @@ function dzProps() {
     }
     f.push(`<label class="full"><button type="button" class="btn sm" id="dzLinkText">Add a text linked to this barcode</button></label>`);
   }
+  if (it.type === "text" || it.type === "barcode" || it.type === "shape") sec("data", "Data source");
   if (it.type === "text" || it.type === "barcode" || it.type === "shape") {
     const others = dz.D.items.filter(o => o.id !== it.id && (o.type === "text" || o.type === "barcode" || o.type === "shape") && o.link !== it.id);
     f.push(`<label class="full">Content linked to<select data-h="link"><option value="">Nothing (type it here)</option>${others.map(o => `<option value="${o.id}"${it.link === o.id ? " selected" : ""}>${dzObjName(o).slice(0, 40).replace(/</g, "&lt;")}</option>`).join("")}</select></label>`);
     if (dzLinkSrc(it)) f.push(`<label>Before<input data-h="linkPre" value="${(it.linkPre || "").replace(/"/g, "&quot;")}" placeholder="e.g. Batch: "></label><label>After<input data-h="linkPost" value="${(it.linkPost || "").replace(/"/g, "&quot;")}"></label>`);
   }
   if ((it.type === "text" || it.type === "barcode") && !dzLinkSrc(it) && it.qrKind !== "contact") f.push(dzSrcPanel(it));
+  sec("col", "Colour");
   { // colours: on screen and in the colour image; the printer prints in its ribbon colour
     const cl = (key, label, val) => `<label>${label}<input type="color" data-col="${key}" value="${val}" style="height:34px;padding:2px"></label>`;
     if (it.type === "shape") { const noLine = !it.fill && !(+it.thickness > 0);
@@ -4009,7 +4073,7 @@ function dzProps() {
     else f.push(cl("color", it.type === "text" ? "Text colour" : it.type === "barcode" ? "Bar colour" : it.type === "image" ? "Dot colour" : "Colour", dzCol(it)));
     if (it.color || it.fillColor || it.textColor) f.push(`<label style="align-self:end"><button type="button" class="btn sm" id="dzColReset">Use print colour</button></label>`);
   }
-  if (it.type !== "line" && it.type !== "box") {
+  if (it.type !== "line" && it.type !== "box") { sec("rot", it.type === "text" ? "Rotation and text path" : "Rotation");
     const r = dzRot(it);
     f.push(`<div class="full" style="grid-column:1/-1"><div style="font-size:12px;color:var(--muted);margin-bottom:3px">Rotation</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="seg" id="dzRot" role="group" aria-label="Rotation">${[0, 90, 180, 270].map(d => `<button type="button" data-r="${d}" aria-pressed="${d === r}">${d}°</button>`).join("")}</div><input id="dzAngle" type="number" min="-360" max="360" step="1" value="${r}" style="width:74px;font:14px var(--font);padding:6px 8px;border:1px solid var(--line);border-radius:8px" aria-label="Angle in degrees">°</div><input id="dzAngleR" type="range" min="0" max="359" step="1" value="${Math.round(r)}" style="width:100%;margin-top:6px" aria-label="Angle"></div>`);
   }
@@ -4033,8 +4097,8 @@ function dzProps() {
   const gfx = it.type !== "shape" && (dzRot(it) % 90 || dzCurve(it) || dzOnPath(it)) ? `<p class="dz-cap">${dzOnPath(it) ? "Text on a path" : dzCurve(it) ? "Curved text" : "At this angle it"} cannot be drawn by the printer itself, so it prints as a graphic (TSPL, ZPL, EPL2 or CPCL). cannot draw it natively, so it prints as a graphic (TSPL, ZPL, EPL2 or CPCL).${it.type === "barcode" ? " Barcodes at odd angles often fail to scan: test before use." : ""}</p>` : "";
   const colNote = (it.color || it.fillColor) ? `<p class="dz-cap">Thermal printers print one colour, the ribbon's, so the printer file prints this in your print colour. Colours show here and in File → Export colour image.${it.type === "barcode" && (dzLum(dzCol(it)) > 0.45 || dzLum(dz.D.stock || "#ffffff") < 0.6) ? " <b>Low-contrast barcodes may not scan.</b>" : ""}</p>` : "";
   const hints = { contact: "Scanning adds the contact to the phone. TSPL and ZPL carry a full vCard; other printer languages get the one-line MECARD form. Keep the QR at least 20 mm and print a test to check it scans.", ean13: "12 digits; the check digit is added.", upca: "11 digits; the check digit is added.", "gs1-128": "Use (AI) brackets, e.g. (01)08901234567890(10)AB12.", datamatrix: "For GS1 DataMatrix start with (01)…" };
-  box.innerHTML = `<div class="dz-f">${f.join("")}</div>${it.type === "barcode" ? (it.qrKind === "contact" && it.symbology === "qrcode" ? `<p class="dz-cap">${hints.contact}</p>` : hints[it.symbology] ? `<p class="dz-cap">${hints[it.symbology]}</p>` : "") : ""}
-    ${gfx}${colNote}${(it.type === "text" || it.type === "shape") && !it.font && dzNonLatin(it) ? '<p class="dz-cap">The printer font cannot print this language, so this text prints as a graphic. Pick the matching language under Font for the best letter shapes.</p>' : (it.type === "text" || it.type === "shape") && it.font && dzRot(it) % 90 === 0 && !dzCurve(it) && !dzOnPath(it) ? '<p class="dz-cap">This font is not in the printer, so this text prints as a graphic. Choose Printer font for the sharpest, smallest output.</p>' : ""}<div class="dz-tools" style="margin-top:14px"><button type="button" class="btn" id="dzDup">Duplicate</button><button type="button" class="btn" id="dzCenter">Centre across</button><button type="button" class="btn" id="dzDel" style="color:var(--bad)">Delete</button></div>`;
+  box.innerHTML = dzPHead(it) + dzSecWrap(f) + `${it.type === "barcode" ? (it.qrKind === "contact" && it.symbology === "qrcode" ? `<p class="dz-cap">${hints.contact}</p>` : hints[it.symbology] ? `<p class="dz-cap">${hints[it.symbology]}</p>` : "") : ""}
+    ${gfx}${colNote}${(it.type === "text" || it.type === "shape") && !it.font && dzNonLatin(it) ? '<p class="dz-cap">The printer font cannot print this language, so this text prints as a graphic. Pick the matching language under Font for the best letter shapes.</p>' : (it.type === "text" || it.type === "shape") && it.font && dzRot(it) % 90 === 0 && !dzCurve(it) && !dzOnPath(it) ? '<p class="dz-cap">This font is not in the printer, so this text prints as a graphic. Choose Printer font for the sharpest, smallest output.</p>' : ""}<div class="dz-tools" style="margin-top:14px"><button type="button" class="btn" id="dzCenter">Centre across</button></div>`;
   for (const inp of box.querySelectorAll("[data-k]")) inp.addEventListener(inp.tagName === "SELECT" || inp.type === "checkbox" ? "change" : "input", () => {
     const k = inp.dataset.k, v = inp.value;
     if (k === "font" && v === "__local") { dzPickLocalFont().then(f => { if (f) { it.font = f; dzRefresh(it); dzSave(); } dzProps(); }); return; }
@@ -4458,6 +4522,98 @@ function dzObjList() {
 }
 function dzObjWire() { for (const b of $("dzProps").querySelectorAll("[data-obj]")) b.onclick = e => dzSelect(+b.dataset.obj, e.shiftKey || e.ctrlKey || e.metaKey); }
 
+
+/* Properties panel: header, folding sections, Properties / Objects tabs (layout A), and a floating bar on the label (layout C) */
+const DZ_SEC_OPEN = { pos: true, main: true, hri: true, data: false, col: false, rot: false };
+function dzSecWrap(f) {
+  dz.secOpen = dz.secOpen || {}; let out = "", cur = null, buf = [];
+  const flush = () => { if (!cur && !buf.length) return; const body = `<div class="dz-f">${buf.join("")}</div>`;
+    if (!cur) { out += body; } else { const open = dz.secOpen[cur.k] ?? DZ_SEC_OPEN[cur.k] ?? true;
+      out += buf.length ? `<details class="dz-sec" data-sec="${cur.k}"${open ? " open" : ""}><summary>${cur.t}</summary>${body}</details>` : ""; }
+    buf = []; };
+  for (const x of f) { if (typeof x === "string" && x[0] === "\u0001") { flush(); const [k, t] = x.slice(1).split("|"); cur = { k, t }; } else buf.push(x); }
+  flush(); return out;
+}
+const DZ_PH_ICON = { text: '<path d="M4 5h12M10 5v11"/>', barcode: '<path d="M3 4v12M6 4v12M8 4v12M11 4v12M14 4v12M17 4v12"/>', qr: '<rect x="3" y="3" width="5" height="5"/><rect x="12" y="3" width="5" height="5"/><rect x="3" y="12" width="5" height="5"/><path d="M12 12h2v2h-2zM15 15h2v2h-2z"/>',
+  line: '<path d="M3 10h14"/>', box: '<rect x="3" y="5" width="14" height="10" rx="1"/>', image: '<rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M3 13l4-4 4 4 2-2 4 4"/>', shape: '<circle cx="10" cy="10" r="6.5"/>' };
+function dzPHead(it) {
+  const name = dzObjName(it), sub = it.type === "barcode" ? (dzContentOf(it) || "").slice(0, 40) : it.type === "text" ? `${dzToPt(it.h)} pt · ${it.font || "printer font"}` : `${r1(dzBox(it).w)} × ${r1(dzBox(it).h)} mm`;
+  const ic = DZ_PH_ICON[it.type === "barcode" && dzIs2D(it) ? "qr" : it.type] || DZ_PH_ICON.box;
+  return `<div class="dz-ph"><span class="dz-phi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">${ic}</svg></span>
+    <span class="dz-pht"><b>${ldEsc(name.split(":")[0])}</b><small>${ldEsc(sub)}</small></span>
+    <button type="button" class="dz-ib" id="dzDup" title="Duplicate (Ctrl+D)" aria-label="Duplicate"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 11V3h8"/></svg></button>
+    <button type="button" class="dz-ib bad" id="dzDel" title="Delete (Del)" aria-label="Delete"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4h10M6 4V2.5h4V4M4.5 4l.7 9h5.6l.7-9"/></svg></button></div>`;
+}
+function dzProps() {
+  dzProps0();
+  const box = $("dzProps"); if (!box || !dz.D) return;
+  // tabs: Properties / Objects
+  const objs = box.querySelector(".dz-objs"), n = dz.D.items.length, any = dzSelIds().length > 0;
+  if (dz.lastPSel !== dz.sel) { if (!dz.fromList) dz.ptab = any ? "props" : "objs"; dz.lastPSel = dz.sel; }
+  dz.fromList = false; if (!any && dz.ptab === "props" && !box.querySelector(".dz-empty")) dz.ptab = "objs";
+  const tab = dz.ptab || (any ? "props" : "objs");
+  const pane = document.createElement("div"); pane.className = "dz-pane"; pane.dataset.p = "props"; pane.setAttribute("role", "tabpanel"); pane.id = "dzPaneProps";
+  for (const c of [...box.childNodes]) if (c !== objs && !(c.classList && c.classList.contains("dz-sheet-h"))) pane.append(c);
+  const op = document.createElement("div"); op.className = "dz-pane"; op.dataset.p = "objs"; op.setAttribute("role", "tabpanel"); op.id = "dzPaneObjs"; if (objs) op.append(objs);
+  const tb = document.createElement("div"); tb.className = "dz-ptabs"; tb.setAttribute("role", "tablist"); tb.setAttribute("aria-label", "Panel");
+  tb.innerHTML = `<button type="button" role="tab" data-pt="props" aria-controls="dzPaneProps" aria-selected="${tab === "props"}">Properties</button><button type="button" role="tab" data-pt="objs" aria-controls="dzPaneObjs" aria-selected="${tab === "objs"}">Objects (${n})</button>`;
+  const sh = box.querySelector(".dz-sheet-h"); if (sh) sh.after(tb); else box.prepend(tb);
+  box.append(pane, op); pane.hidden = tab !== "props"; op.hidden = tab !== "objs";
+  tb.onclick = e => { const b = e.target.closest("[data-pt]"); if (!b) return; dz.ptab = b.dataset.pt; for (const x of tb.children) x.setAttribute("aria-selected", String(x === b)); pane.hidden = dz.ptab !== "props"; op.hidden = dz.ptab !== "objs"; };
+  for (const b of op.querySelectorAll("[data-obj]")) { const o = b.onclick; b.onclick = e => { dz.fromList = true; dz.ptab = "objs"; o && o(e); }; }
+  for (const d of box.querySelectorAll("details.dz-sec")) d.addEventListener("toggle", () => { dz.secOpen = dz.secOpen || {}; dz.secOpen[d.dataset.sec] = d.open; });
+  dzFloat();
+}
+function dzAllSettings(secKey) {
+  dz.ptab = "props"; dz.secOpen = dz.secOpen || {}; if (secKey) dz.secOpen[secKey] = true;
+  dzProps(); if (dzPhone()) dzSheet(true);
+  const d = document.querySelector(`#dzProps details[data-sec="${secKey || "main"}"]`); if (d) { d.open = true; d.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); const f = d.querySelector("input,select,textarea"); if (f) f.focus({ preventScroll: true }); }
+}
+function dzFloat() {
+  let bar = $("dzFloat"); const main = document.querySelector(".dz-main"), ids = dz.D ? dzSelIds() : [], it = ids.length === 1 && dz.D.items.find(i => i.id === dz.sel);
+  const el = it && document.querySelector(`#dzLab .dz-o[data-id="${it.id}"]`);
+  if (!main || !it || !el || dz.dragging || !$("dzDlg").open || $("dzDlg").classList.contains("viewing")) { if (bar) bar.hidden = true; document.body.classList.remove("ld-floaton"); return; }
+  if (!bar) { bar = document.createElement("div"); bar.id = "dzFloat"; bar.className = "dz-float"; bar.setAttribute("role", "toolbar"); main.append(bar);
+    bar.addEventListener("pointerdown", e => e.stopPropagation()); }
+  const key = it.id + "|" + it.type + "|" + it.symbology + "|" + (it.hri || "") + "|" + !!it.parts + "|" + !!it.link + "|" + !!it.sun + "|" + !!it.font;
+  if (bar.dataset.key !== key || !bar.contains(document.activeElement)) {
+    bar.dataset.key = key; bar.setAttribute("aria-label", dzObjName(it).split(":")[0] + " settings");
+    const rot = it.type !== "line" && it.type !== "box" ? `<button type="button" data-f="rot" title="Turn 90° (R)" aria-label="Turn 90 degrees"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M15 4v4h-4"/><path d="M15 8a6 6 0 1 0 1 5"/></svg></button>` : "";
+    let h = "";
+    if (it.type === "text" && !it.parts && !dzLinkSrc(it)) h += `<input data-f="text" aria-label="Text" value="${ldEsc(it.text || "")}" style="width:160px">`;
+    if (it.type === "text") h += `<label class="fl"><input data-f="pt" type="number" min="3" max="400" step="0.5" value="${dzToPt(it.h)}" aria-label="Font size, pt" style="width:64px"><span>pt</span></label>`;
+    if (it.type === "text" && it.font) h += `<button type="button" data-f="bold" aria-pressed="${!!it.bold}" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button>`;
+    if (it.type === "barcode") {
+      if (!it.sun && it.qrKind !== "contact") h += `<select data-f="sym" aria-label="Barcode type">${dzSymInGroup(it._grp || dzSymGroup(it.symbology), it.symbology)}</select>`;
+      if (!it.parts && !dzLinkSrc(it) && !it.sun && it.qrKind !== "contact") h += `<input data-f="data" aria-label="Barcode data" value="${ldEsc(it.data || "")}" spellcheck="false" style="width:150px;font-family:var(--font-mono,ui-monospace,monospace)">`;
+      if (it.sun) h += `<span class="fl">${SUN_KINDS[it.sun.kind] || "2D code"}</span>`;
+      if (dzIsBars(it) && (it.hri || "below") !== "none") h += `<label class="fl"><span>Digits</span><input data-f="hri" type="number" min="0" step="0.5" value="${+it.hriSize > 0 ? dzToPt(it.hriSize / 0.86) : 0}" aria-label="Digits size, pt (0 = automatic)" style="width:58px"><span>pt</span></label>`;
+    }
+    if (it.type !== "text" && it.type !== "barcode") h += `<button type="button" data-f="dup" title="Duplicate" aria-label="Duplicate"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 11V3h8"/></svg></button>`;
+    bar.innerHTML = h + rot + `<button type="button" class="more" data-f="more">All settings</button>`;
+    const val = k => bar.querySelector(`[data-f="${k}"]`);
+    const on = (k, ev, fn) => { const e = val(k); if (e) e.addEventListener(ev, fn); };
+    on("text", "input", e => { it.text = e.target.value; dzRefresh(it); dzSyncLinks(); dzSave(); });
+    on("pt", "change", e => { const v = +e.target.value; if (v >= 3) { dzSetPt(v, [it.id]); } });
+    on("bold", "click", () => { it.bold = !it.bold; dzRefresh(it); dzSave(); dzProps(); });
+    on("sym", "change", e => { dzSetSym(it, e.target.value); });
+    on("data", "input", e => { it.data = e.target.value; dzRefresh(it); dzSyncLinks(); dzSave(); const cd = $("dzCD"); if (cd) cd.innerHTML = dzCheckInfo(it); });
+    on("data", "change", () => dzProps());
+    on("hri", "change", e => { const v = +e.target.value; it.hriSize = v > 0 ? dzFromPt(v) * 0.86 : 0; dzRefresh(it); dzSave(); dzProps(); });
+    on("rot", "click", () => { dzTurn(it, 90); dzRefresh(it); dzProps(); dzSave(); });
+    on("dup", "click", () => dzDuplicate());
+    on("more", "click", () => dzAllSettings("main"));
+    for (const x of bar.querySelectorAll("input")) x.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") { x.blur(); dzProps(); } if (e.key === "Escape") x.blur(); });
+  }
+  bar.hidden = false; document.body.classList.add("ld-floaton");
+  if (dzPhone()) { bar.classList.add("dock"); bar.style.top = bar.style.left = ""; return; } bar.classList.remove("dock");
+  const r = el.getBoundingClientRect(), m = main.getBoundingClientRect(), st = $("dzStage").getBoundingClientRect(), bw = bar.offsetWidth, bh = bar.offsetHeight;
+  if (r.bottom < st.top || r.top > st.bottom || r.right < st.left || r.left > st.right) { bar.hidden = true; document.body.classList.remove("ld-floaton"); return; }
+  let top = r.top - m.top - bh - 12; if (top < st.top - m.top + 4) top = Math.min(r.bottom - m.top + 12, st.bottom - m.top - bh - 4);
+  const left = Math.max(8, Math.min(r.left - m.left, m.width - bw - 8));
+  bar.style.top = Math.round(top) + "px"; bar.style.left = Math.round(left) + "px";
+}
+
 /* arrange and editing helpers */
 function dzAnchor() { const ids = dzSelIds(); return ids.length > 1 && dz.multi ? [...dz.multi].find(id => ids.includes(id)) : null; } // first object picked
 function dzAlignMany(where, ids) {
@@ -4710,7 +4866,7 @@ function dzMenus() {
       ["Print more", [["Preview as printed", click("dzToViewer")], ["Phone print screen", () => qpOpen()], ["Print station (receive from phones)…", () => lsOpen()]]],
       "-",
       ["Settings", [["Privacy and PIN…", () => lvSettings()], ["My fonts…", () => ldFontsManage()], ["Calibrate screen…", () => dzCalibrate()], ["Touch gestures…", () => dzGestureHelp()], ["Completion sounds", () => { const off = !store.get("ld-beep-off"); store.set("ld-beep-off", off ? "1" : ""); toast(off ? "Sounds off" : "Sounds on"); if (!off) ldBeep("done"); }, null, null, () => !store.get("ld-beep-off")]]],
-      ...(APP ? [] : [["Close designer", click("dzClose")]]), ["About LabelDesk", () => { location.href = "./?about"; }]],
+      ...(APP ? [] : [["Close designer", click("dzClose")]]), ["About LabelDesk", () => { location.href = "./?about"; }], ["Privacy policy", () => window.open("/privacy.html", "_blank", "noopener")], ["Delete my account…", () => window.open("/delete-account.html", "_blank", "noopener")]],
     Edit: [["Undo", () => dzUndo(-1), "Ctrl+Z"], ["Redo", () => dzUndo(1), "Ctrl+Y"], "-", ["Copy", dzCopy, "Ctrl+C", has], ["Paste", dzPaste, "Ctrl+V", () => !!dz.clip], ["Duplicate", dzDuplicate, "Ctrl+D", has], ["Delete", dzDelete, "Del", has], "-", ["Select next object", () => dzSelNext(), "Tab"], ["Select previous object", () => dzSelNext(true), "Shift+Tab"], ["Select all", () => dzSelectMany(dz.D.items.map(i => i.id)), "Ctrl+A"], ["Select none", () => dzSelect(null), "Esc"]],
     Insert: [["Text", () => dzAdd("text")], ["Paragraph", () => dzAdd("para")], ["Barcode", () => dzAdd("barcode")], ["GS1-128 barcode", () => dzAdd("gs1")], ["QR code", () => dzAdd("qrcode")], ["Contact QR (vCard)", () => dzAdd("vcard")], ["DataMatrix", () => dzAdd("datamatrix")], ["Line", () => dzAdd("line")], ["Box", () => dzAdd("box")], ["Image (BMP, JPG, PNG)…", () => $("dzImgFile").click()], "#Shapes (text fits inside)", ...Object.entries(DZ_SHAPES).map(([k, n]) => [n, () => dzAdd("shape:" + k)]), "#Text shaped like (no outline)", ...Object.entries(DZ_SHAPES).map(([k, n]) => [n, () => dzAdd("tshape:" + k)])],
     Arrange: ["#Align on the label", ["Left", () => dzAlign("left"), "", has], ["Centre across", () => dzAlign("center"), "", has], ["Right", () => dzAlign("right"), "", has], ["Top", () => dzAlign("top"), "", has], ["Middle", () => dzAlign("middle"), "", has], ["Bottom", () => dzAlign("bottom"), "", has], "#Order", ["Bring to front", () => dzOrder("front"), "", has], ["Bring forward", () => dzOrder(1), "", has], ["Send backward", () => dzOrder(-1), "", has], ["Send to back", () => dzOrder("back"), "", has], "#Turn", ["Turn 90° right", turn(90), "R", turnable], ["Turn 90° left", turn(-90), "Shift+R", turnable], ["Straighten (0°)", () => { const it = sel(); if (it) turn(-dzRot(it))(); }, "", turnable]],
@@ -5536,7 +5692,12 @@ async function ldAccount() {
   <details class="ld-sec" style="margin-top:0"><summary>Change password</summary><form id="ldPw" class="ld-grid2" style="margin-top:10px"><label class="ld-f">Current password<input name="old" type="password" autocomplete="current-password" required></label><label class="ld-f">New password<input name="new" type="password" autocomplete="new-password" minlength="10" required></label><p class="ld-err"></p><div><button class="btn sm" type="submit">Change password</button></div></form></details>
   <details class="ld-sec"><summary>New backup codes</summary><form id="ldBk" class="ld-row" style="margin-top:10px;align-items:end"><label class="ld-f" style="margin:0">Authenticator code<input name="code" inputmode="numeric" maxlength="7" required></label><button class="btn sm" type="submit">Make new codes</button></form><div id="ldBkOut"></div></details>
   ${store.get("p2l-owner") && ["owner", "admin", "designer"].includes(co.role) ? `<details class="ld-sec"><summary>Designs saved in this browser before accounts</summary><p class="dz-cap">Move them into ${ldEsc(co.code)} so everyone in the company can open them.</p><button type="button" class="btn sm" id="ldAdopt">Move them now</button></details>` : ""}
-  ${manage ? `<details class="ld-sec" id="ldLog"><summary>Activity log</summary><div id="ldLogOut" style="margin-top:10px">Loading…</div></details>` : ""}`;
+  ${manage ? `<details class="ld-sec" id="ldLog"><summary>Activity log</summary><div id="ldLogOut" style="margin-top:10px">Loading…</div></details>` : ""}
+  <details class="ld-sec" id="ldDelSec"><summary style="color:#b42318">Delete my account</summary>
+    <p class="dz-cap" style="margin:10px 0 8px">Deletes your LabelDesk account and sign-in. A company where you are the only member is deleted with all its cloud designs, fonts and connections. Companies others still use stay${co.role === "owner" ? "; if you are the only owner, an admin (or the longest-standing member) becomes owner" : ""}. Designs kept in this browser and your .ldl files stay on your devices. This cannot be undone.</p>
+    <form id="ldDel" class="ld-grid2"><label class="ld-f">Password<input name="password" type="password" autocomplete="current-password" required></label><label class="ld-f">Authenticator code <small>if two-step sign-in is on</small><input name="code" inputmode="numeric" maxlength="7" autocomplete="one-time-code"></label>
+    <label class="ld-f" style="grid-column:1/-1">Type DELETE to confirm<input name="confirm" required autocapitalize="characters" autocomplete="off"></label><p class="ld-err" role="alert" style="grid-column:1/-1"></p>
+    <button class="btn danger" type="submit" style="grid-column:1/-1">Delete my account</button></form></details>`;
   const $$ = id => document.getElementById(id);
   $$("ldSwitch").onclick = () => { dlg.close(); LD.me = null; ldCompanies(); };
   $$("ldOut").onclick = ldSignout;
@@ -5547,6 +5708,8 @@ async function ldAccount() {
   on("ldInv", async v => { const r = await ldApi("/api/company/invite", v); const msg = `You are invited to ${co.name} on LabelDesk (${LD_ROLES[r.role]}). Open within 7 days: ${r.link}`;
     $$("ldInvOut").innerHTML = `<div class="ld-secret" style="text-align:left;margin-top:10px">${ldEsc(r.link)}</div><div class="ld-row"><button type="button" class="btn sm" id="ldInvCopy">Copy link</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Share on WhatsApp</a><a class="btn sm" href="mailto:${encodeURIComponent(v.email || "")}?subject=${encodeURIComponent("LabelDesk invite: " + co.name)}&body=${encodeURIComponent(msg)}">Email</a></div><p class="dz-cap">Works once, for 7 days. The person signs up (or signs in), then joins ${ldEsc(co.code)}.</p>`;
     $$("ldInvCopy").onclick = () => navigator.clipboard.writeText(r.link).then(() => toast("Invite link copied")); });
+  on("ldDel", async v => { if (!await ldConfirm({ title: "Delete your LabelDesk account?", body: "Your account and any company only you use are deleted now. This cannot be undone.", verb: "Delete my account", danger: 1 })) return;
+    const r = await ldApi("/api/auth/delete", v); dlg.close(); LD.me = null; LD.company = null; ldChip(); toast(`Your account was deleted${r.companiesDeleted ? ` with ${r.companiesDeleted} company${r.companiesDeleted > 1 ? "ies" : ""} only you used` : ""}.`, 5000); });
   on("ldPw", async (v, f) => { await ldApi("/api/auth/password", v); f.reset(); toast("Password changed. Other devices are signed out."); });
   on("ldBk", async v => { const r = await ldApi("/api/auth/backup", v); dlg.close(); ldBackup(r.backup, () => { document.getElementById("ldAuth").hidden = true; }); });
   body.querySelectorAll("[data-role]").forEach(s => s.onchange = async () => { try { await ldApi("/api/company/member", { user: s.dataset.role, role: s.value }); toast("Role changed"); } catch (e) { toast(e.message); ldAccount(); } });
@@ -5612,7 +5775,39 @@ const LDA_QZ = {
       : { printer: cfg.name, type: "image", data: data.map(d => d.data), copies: o.copies || 1, widthMm: o.size && o.size.width, heightMm: o.size && o.size.height, title });
   }
 };
+// Phone app: label printers on Wi-Fi or Ethernet, printed straight from the phone (native LDPrinter plugin; no computer)
+const LDN = { key: "ld-wifi-printers", list() { try { return JSON.parse(store.get(this.key) || "[]"); } catch (_) { return []; } }, save(l) { store.set(this.key, JSON.stringify(l)); } };
+const ldNativePrint = () => { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.isPluginAvailable && Capacitor.isPluginAvailable("LDPrinter")); } catch (_) { return false; } };
+const LDN_QZ = {
+  native: true,
+  websocket: { isActive: () => true, connect: async () => {}, disconnect: async () => {} },
+  security: { setCertificatePromise() {}, setSignatureAlgorithm() {}, setSignaturePromise() {} },
+  printers: { find: async () => LDN.list().map(p => p.name), details: async () => LDN.list().map(p => ({ name: p.name, driver: "Wi-Fi printer", connection: p.host + ":" + p.port, network: true })) },
+  configs: { create: (name, o) => ({ name, o: o || {} }) },
+  print: async (cfg, data) => {
+    const pr = LDN.list().find(p => p.name === cfg.name); if (!pr) throw new Error("Add the Wi-Fi printer first");
+    if (!data.every(d => d.type === "raw")) throw new Error("Wi-Fi printers on the phone take printer commands: choose Send as → Printer commands.");
+    const bin = data.map(d => d.flavor === "base64" ? atob(d.data) : String(d.data)).join(""), n = Math.max(1, Math.min(999, cfg.o.copies || 1));
+    const P = Capacitor.registerPlugin("LDPrinter");
+    for (let i = 0; i < n; i++) await P.print({ host: pr.host, port: pr.port || 9100, data: btoa(bin) });
+    return { ok: true };
+  }
+};
+function ldWifiAdd(after) {
+  let d = $("ldWifiDlg"); if (!d) { d = document.createElement("dialog"); d.id = "ldWifiDlg"; d.setAttribute("aria-labelledby", "ldWifiH"); document.body.append(d); }
+  d.innerHTML = `<form method="dialog" style="padding:18px 20px;display:grid;gap:12px;min-width:min(420px,88vw)"><h2 id="ldWifiH" style="margin:0;font-size:18px">Add a Wi-Fi label printer</h2>
+    <p class="dz-cap" style="margin:0">The phone and the printer must be on the same Wi-Fi. Find the printer's IP address on its network-settings print (More printer tools → Print printer settings, from a computer) or its screen.</p>
+    <label class="ld-f">Name<input name="name" required maxlength="60" placeholder="Packing TSC"></label>
+    <div class="ld-grid2"><label class="ld-f">IP address<input name="host" required inputmode="decimal" placeholder="192.168.1.50" pattern="^(10|172|192)\\.[0-9.]+$|.*\\.local$"></label><label class="ld-f">Port<input name="port" type="number" min="1" max="65535" value="9100"></label></div>
+    <p class="ld-err" role="alert" style="margin:0"></p>
+    <div class="ld-row" style="justify-content:flex-end"><button class="btn" value="no" formnovalidate>Cancel</button><button class="btn primary" value="yes">Add printer</button></div></form>`;
+  const f = d.querySelector("form");
+  f.onsubmit = e => { if (e.submitter && e.submitter.value === "no") return; const v = Object.fromEntries(new FormData(f)); const l = LDN.list().filter(p => p.name !== v.name.trim());
+    l.push({ name: v.name.trim(), host: v.host.trim(), port: +v.port || 9100 }); LDN.save(l); toast(`${v.name.trim()} added`); setTimeout(() => after && after(), 0); };
+  d.showModal(); d.querySelector("input").focus();
+}
 async function ldQzConnect() {
+  if (ldNativePrint()) { if (window.qz && !window.qz.native && !window.qz.agent) LDQ.realQz = window.qz; window.qz = LDN_QZ; LDQ.agent = false; LDQ.native = true; return; }
   if (await ldAgentUp()) { if (window.qz && !window.qz.agent) LDQ.realQz = window.qz; window.qz = LDA_QZ; LDQ.agent = true; return; }
   LDQ.agent = false; if (window.qz && window.qz.agent) window.qz = LDQ.realQz || undefined;
   await ldQzLoad();
@@ -5704,9 +5899,9 @@ async function ldPrintOpen() {
   catch (e) { LDQ.printers = []; LDQ.err = e && e.message || ""; }
   const saved = store.get(ldPrKey()), guess = LDQ.printers.find(n => n === saved) || LDQ.printers.find(n => new RegExp(p.brand === "Any" ? "^$" : p.brand, "i").test(n) || new RegExp(p.model.split(" ")[0].replace(/\W/g, ""), "i").test(n.replace(/\W/g, ""))) || LDQ.printers[0];
   const colourOnly = p.driver, per = D.across;
-  body.innerHTML = `${LDQ.printers.length ? (LDQ.agent ? `<p class="dz-cap" style="margin:0 0 10px">Printing through the LabelDesk Print Agent · <a href="${LDA.url}/" target="_blank" rel="noopener">Add a network printer</a></p>` : "") : LDQ.agent ? `<div class="dz-warn" style="margin:0 0 12px;padding:10px 12px;border-radius:10px"><b>The Print Agent found no printers.</b> Install the printer's Windows driver, or <a href="${LDA.url}/" target="_blank" rel="noopener">add a network printer</a> by its IP address, then <button type="button" class="ld-link" id="ldQzRetry">try again</button>.</div>` : `<div class="dz-warn" style="margin:0 0 12px;padding:10px 12px;border-radius:10px"><b>Direct printing needs the LabelDesk Print Agent on this computer.</b> <a href="${LDA.dl}" rel="noopener">Download it for Windows</a> (free, about 8 MB), run it, then <button type="button" class="ld-link" id="ldQzRetry">try again</button>. QZ Tray also works. Meanwhile you can download a PDF or a printer file below.</div>`}
+  body.innerHTML = `${LDQ.native ? `<div class="dz-cap" style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--line,#e5e7eb);border-radius:10px">${LDQ.printers.length ? "Printing straight from this phone over Wi-Fi." : "<b>No Wi-Fi printer added yet.</b> Label printers with Wi-Fi or Ethernet print straight from this phone, with no computer."} <button type="button" class="ld-link" id="ldWifiAdd">Add a Wi-Fi printer</button>${LDQ.printers.length ? ' · <button type="button" class="ld-link" id="ldWifiDel">Remove the chosen one</button>' : ""}</div>` : LDQ.printers.length ? (LDQ.agent ? `<p class="dz-cap" style="margin:0 0 10px">Printing through the LabelDesk Print Agent · <a href="${LDA.url}/" target="_blank" rel="noopener">Add a network printer</a></p>` : "") : LDQ.agent ? `<div class="dz-warn" style="margin:0 0 12px;padding:10px 12px;border-radius:10px"><b>The Print Agent found no printers.</b> Install the printer's Windows driver, or <a href="${LDA.url}/" target="_blank" rel="noopener">add a network printer</a> by its IP address, then <button type="button" class="ld-link" id="ldQzRetry">try again</button>.</div>` : `<div class="dz-warn" style="margin:0 0 12px;padding:10px 12px;border-radius:10px"><b>Direct printing needs the LabelDesk Print Agent on this computer.</b> <a href="${LDA.dl}" rel="noopener">Download it for Windows</a> (free, about 8 MB), run it, then <button type="button" class="ld-link" id="ldQzRetry">try again</button>. QZ Tray also works. Meanwhile you can download a PDF or a printer file below.</div>`}
     <div class="ld-grid2">
-      <label class="ld-f">Printer on this computer<select id="ldPrName">${LDQ.printers.map(n => `<option${n === guess ? " selected" : ""}>${ldEsc(n)}</option>`).join("")}</select></label>
+      <label class="ld-f">${LDQ.native ? "Printer" : "Printer on this computer"}<select id="ldPrName">${LDQ.printers.map(n => `<option${n === guess ? " selected" : ""}>${ldEsc(n)}</option>`).join("")}</select></label>
       <label class="ld-f">Number of labels<input id="ldPrQty" type="number" min="1" max="99999" value="${per}" step="1"></label>
     </div>
     ${ldVarPanel()}
@@ -5767,6 +5962,8 @@ async function ldPrintOpen() {
   $p("ldPrName").onchange = () => { fit(); ldAfterLoad(); }; $p("ldPrDpi").onchange = note; $p("ldPrLang").onchange = () => { note(); ldAfterSync(); }; $p("ldPrMode").onchange = () => { note(); ldAfterSync(); }; fit();
   for (const id of ["ldPosX", "ldPosY"]) $p(id).onchange = () => { const e = $p(id), lim = id === "ldPosX" ? 20 : 10; e.value = Math.max(-lim, Math.min(lim, Math.round((+e.value || 0) * 2) / 2)); ldAfterKeep(); ldAfterSync(); };
   $p("ldPrCal").onclick = ldCalibrate;
+  if ($p("ldWifiAdd")) $p("ldWifiAdd").onclick = () => ldWifiAdd(() => ldPrintOpen());
+  if ($p("ldWifiDel")) $p("ldWifiDel").onclick = async () => { const n = $p("ldPrName").value; if (!n || !await ldConfirm({ title: `Remove ${n}?`, body: "Only this phone's list changes; the printer is not touched.", verb: "Remove", danger: 1 })) return; LDN.save(LDN.list().filter(p => p.name !== n)); ldPrintOpen(); };
   $p("ldPrTool").onchange = e => { const v = e.target.value; e.target.value = ""; if (v) ldTool(v); };
   $p("ldAfter").onchange = () => { ldAfterSync(); ldAfterKeep(); }; $p("ldCutN").onchange = () => { const e = $p("ldCutN"); e.value = Math.max(2, Math.min(9999, Math.round(+e.value) || 10)); ldAfterKeep(); }; ldAfterLoad();
   document.getElementById("ldPrGo").onclick = () => ldPrintRun(false);
@@ -6944,8 +7141,10 @@ function qpBuild() { // printer file for the chosen quantity
 function qpSaveSerial(labels) { qpWith(() => { dz.serialStart = QP.ser; try { ldSerialSave(labels); } finally { dz.serialStart = null; } }); qpForm(); }
 async function qpGo() {
   if (!QP.D) return qpMsg("Choose a design first.", "err");
-  if (!qpStation()) return qpPair();
+  const wifi = qpWifiTarget();
+  if (!wifi && !qpStation()) return ldNativePrint() ? ldWifiAdd(() => qpStationInfo()) : qpPair();
   const b = qp$("qpGo"); b.disabled = true; qpMsg("Preparing labels…");
+  if (wifi) { try { const j = qpBuild(); await LDN_QZ.print({ name: wifi.name, o: { copies: 1 } }, [{ type: "raw", format: "command", flavor: "base64", data: await ldB64(prnBytes(j.prn)) }]); qpSaveSerial(j.labels); ldBeep("done"); qpMsg(`Sent ${j.qty} label${j.qty > 1 ? "s" : ""} to ${wifi.name}`, "ok"); } catch (e) { qpMsg(e.message || String(e), "err"); } finally { b.disabled = false; } return; }
   try {
     const j = qpBuild(), title = `${QP.name} × ${j.qty}`;
     const r = await fetch("/api/queue/send", { method: "POST", headers: { "content-type": "application/json", "x-ld": "1", "x-station": qpStation() }, body: JSON.stringify({ title, labels: j.qty, prn: await ldB64(prnBytes(j.prn)) }) });
@@ -6988,8 +7187,18 @@ async function qpStationInfo() {
   if (!qpStation()) return qpStationShow(null);
   try { const r = await fetch("/api/queue/info", { headers: { "x-station": qpStation() } }); const j = await r.json(); if (r.status === 404) { store.set("ld-qp-station", ""); return qpStationShow(null, j.error); } qpStationShow(j); } catch (e) { qpStationShow({ station: "Print station", online: null }); }
 }
+function qpWifiPaint() { // phone app: Wi-Fi label printers print straight from the phone
+  const card = qp$("qpDot") && qp$("qpDot").closest(".qp-card"); if (!card || !ldNativePrint()) return;
+  let row = qp$("qpWifiRow"); if (!row) { row = document.createElement("div"); row.className = "qp-row"; row.id = "qpWifiRow"; row.style.marginTop = "10px"; card.append(row); }
+  const l = LDN.list(), cur = store.get("ld-qp-target") || (l.length ? "wifi:" + l[0].name : "station");
+  row.innerHTML = `<select id="qpTarget" aria-label="Print to"><option value="station"${cur === "station" ? " selected" : ""}>A PC print station (paired)</option>${l.map(p => `<option value="wifi:${qpEsc(p.name)}"${cur === "wifi:" + p.name ? " selected" : ""}>Wi-Fi: ${qpEsc(p.name)} · ${qpEsc(p.host)}</option>`).join("")}</select><button type="button" class="qp-btn" id="qpWifiAdd">Add Wi-Fi</button>`;
+  qp$("qpTarget").onchange = e => { store.set("ld-qp-target", e.target.value); qpStationInfo(); };
+  qp$("qpWifiAdd").onclick = () => ldWifiAdd(() => { const n = LDN.list().slice(-1)[0]; if (n) store.set("ld-qp-target", "wifi:" + n.name); qpStationInfo(); });
+}
+const qpWifiTarget = () => { if (!ldNativePrint()) return null; const t = store.get("ld-qp-target") || (LDN.list().length ? "wifi:" + LDN.list()[0].name : ""); return t.startsWith("wifi:") ? LDN.list().find(p => p.name === t.slice(5)) || null : null; };
 function qpStationShow(j, err) {
-  const dot = qp$("qpDot"), st = qp$("qpSt"); if (!dot) return;
+  const dot = qp$("qpDot"), st = qp$("qpSt"); if (!dot) return; qpWifiPaint();
+  const w = qpWifiTarget(); if (w) { dot.className = "qp-dot on"; st.innerHTML = `${qpEsc(w.name)}<small>Wi-Fi printer at ${qpEsc(w.host)}:${w.port} · prints straight from this phone</small>`; qp$("qpPair").textContent = "Pair PC"; qp$("qpGo").textContent = "Print"; return; }
   if (!j) { dot.className = "qp-dot"; st.innerHTML = `Not paired<small>${qpEsc(err || "Open LabelDesk on the PC with the printer, choose File → Print station, then tap Pair and scan its code.")}</small>`; qp$("qpPair").textContent = "Pair"; qp$("qpGo").textContent = "Pair a printer"; return; }
   dot.className = "qp-dot " + (j.online ? "on" : j.online === false ? "off" : "");
   st.innerHTML = `${qpEsc(j.station)}<small>${j.online ? "Online" : j.online === false ? "Offline: jobs wait until the PC opens LabelDesk" : ""}${j.waiting ? ` · ${j.waiting} waiting` : ""}</small>`;

@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.14 · **Last updated:** 5 December 2026
+**Guide version:** 1.15 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -45,7 +45,7 @@ See also: **LabelDesk-Manual.md** for every feature in detail.
    4. Click **Close setup**.
 3. **Add the product name.**
    1. **Insert → Text ▾ → Text** (or the **Text** button at the start of the Edit tab). A text object appears.
-   2. Double-click it and type `BASMATI RICE 1 KG`.
+   2. Double-click it and type `BASMATI RICE 1 KG` (or type in the floating bar that appears above the selected object).
    3. In **Edit**, set the size (e.g. 16 pt). Pick a font, or keep the printer font for the sharpest print.
    4. Drag it to the top left.
 4. **Add the MRP.**
@@ -205,6 +205,12 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 3. Open **LabelDesk** from the home screen. The first time you use Picture to label, allow the camera.
 4. Once LabelDesk is on Google Play, install from there instead; updates then come automatically.
 
+### Print from the phone to a Wi-Fi printer (Android, iPhone, iPad apps)
+1. Connect the phone to the same Wi-Fi as the label printer.
+2. On the print screen tap **Add Wi-Fi** (in the designer: Print → **Add a Wi-Fi printer**). Type a name, the printer's IP address and port **9100**, then **Add printer**. On iPhone allow **Local Network** when asked.
+3. Choose the design and the number of labels, then **Print**. No computer is needed.
+4. No internet? Tap **Work offline**: designing and Wi-Fi printing still work.
+
 ### iPhone / iPad
 1. Install **TestFlight** from the App Store and open the LabelDesk invite link (once the app is published, install LabelDesk from the App Store).
 2. Tap **Install**, then open LabelDesk. Allow the camera when asked.
@@ -230,6 +236,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.15 | 5 Dec 2026 | Guide 1: floating bar; Guide 10: print from the phone to a Wi-Fi printer, work offline |
 | 1.14 | 5 Dec 2026 | Guide 1 step 9 and Guide 5: GS1 Sunrise 2027 2D code and check |
 | 1.13.1 | 5 Dec 2026 | No step changes; the Windows programs show the LabelDesk logo (see manual 1.13.1) |
 | 1.13 | 5 Dec 2026 | Guide 9: more printer tools (black mark, settings print, factory reset); Guide 10: printer tools and agent reset on the agent's page |
