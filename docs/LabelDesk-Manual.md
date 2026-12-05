@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.8.1 · **Last updated:** 26 November 2026
+**Manual version:** 1.9 · **Last updated:** 26 November 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -274,6 +274,9 @@ AI uses a monthly allowance per account or company. The picture is used only to 
 - **Preview** shows the label exactly as the printer will print it, with the language detected automatically.
 - **Edit in designer** (or **Bring into designer**) converts the code into editable objects.
 - **Download .prn** (File → Save) writes the current design as printer code.
+- **Files from BarTender and Seagull drivers** (with `<xpml>` lines) open as normal; set-up blocks before the label are skipped.
+- **Resolution:** a file gives positions in dots but the label size in mm. If no dpi is in the file name, LabelDesk picks the resolution at which everything fits on the label (for example 300 dpi) and says so.
+- **What comes into the designer:** text (including rotated text), barcodes, QR and DataMatrix codes, lines, boxes, circles and ovals, and logos stored in the file. A logo kept in the printer's memory (`^XG` without the graphic in the file) shows as a dashed box; add the logo with **Insert → Image**.
 
 ---
 
@@ -459,6 +462,8 @@ These are switched on once the administrator has set up the server keys.
 | "Could not reach LabelDesk" | Check the internet. Designing and printing still work offline; AI and cloud need internet |
 | Menus look faded on a phone | Reload the page (fixed for dark mode) |
 | Forgot PIN | Use **Forgot PIN** on the lock screen; then open your .ldl or cloud copy |
+| PRN preview is blank or cut off | Check the resolution (203 / 300 dpi) in the viewer; LabelDesk guesses it when the file gives the label size in mm |
+| "Logo is stored in the printer" | The file only calls a logo saved in the printer. Add the logo picture with Insert → Image |
 | Object off the label | The properties panel warns "off the label"; drag it back or reduce the size |
 
 Help: **Tools → Talk to us**.
@@ -487,6 +492,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.9 | 5 Dec 2026 | PRN import: BarTender/Seagull XPML files no longer come in empty; resolution guessed from label size; rotated text, boxes, circles (^GC/^GE) and printer-stored logo placeholders come into the designer; printer bitmap fonts (.FNT) and named TSPL TrueType fonts keep normal width |
 | 1.8.1 | 1 Dec 2026 | Print window subtitle now names the LabelDesk Print Agent (QZ Tray as alternative) |
 | 1.8 | 26 Nov 2026 | Windows app rebuilt in Go (Wails): 12 MB instead of 150 MB, Print Agent built in, download from labeldesk.app/download/LabelDesk.exe |
 | 1.7 | 26 Nov 2026 | LabelDesk Print Agent (section 13): direct printing without QZ Tray, network printers by IP, phone printing with the browser closed (section 14), troubleshooting rows |

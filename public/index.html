@@ -1055,7 +1055,7 @@ const TSPL_BMP = { 203: {1:[8,12],2:[12,20],3:[16,24],4:[24,32],5:[32,48],6:[14,
 const TSPL_IGNORE = new Set(["GAP","REFERENCE","CODEPAGE","DENSITY","SPEED","CLS","PRINT","OFFSET","SET","SHIFT","BLINE","LIMITFEED","FEED","BACKFEED","HOME","FORMFEED","CUT","EOP","DOWNLOAD","KILL","MOVE","SOUND","SELFTEST","INITIALPRINTER","CODEPAGE","COUNTRY","CODEPAGE","~!T","!"]);
 function tsplStatements(t) {
   // join lines while a quoted string is open; \["] is TSPL's escaped quote
-  const src = t.replace(/<xpml>[\s\S]*?<\/xpml>/gi, "\n").replace(/\\\["\]/g, "\u0001");
+  const src = stripXpml(t, "\n").replace(/\\\["\]/g, "\u0001");
   const out = []; let cur = "", q = false;
   for (const ch of src) {
     if (ch === '"') q = !q;
@@ -1080,7 +1080,7 @@ function parseTSPL(t, dpi) {
     } else if (cmd === "TEXT") {
       const font = unq(a[2]); const deg = +a[3] || 0; const xm = parseFloat(a[4]), ym = parseFloat(a[5]);
       const align = a.length >= 8 ? +a[6] : 1; const s = unesc(a[a.length - 1]);
-      if (font === "0" || /\.TTF$/i.test(font)) m.items.push({ k: "text", x: +a[0], y: +a[1], em: ym / 72 * dpi, sx: xm && ym ? xm / ym : 1, s, deg, align, tspl: true });
+      if (font === "0" || /\.TTF$/i.test(font)) m.items.push({ k: "text", x: +a[0], y: +a[1], em: ym / 72 * dpi, sx: font === "0" && xm && ym ? xm / ym : 1, s, deg, align, tspl: true }); // named .TTF fonts ignore the width number
       else { const f = (TSPL_BMP[dpi] || TSPL_BMP[203])[font] || [12, 20]; m.items.push({ k: "text", x: +a[0], y: +a[1], em: f[1] * ym, cw: f[0] * xm, s, mono: true, deg, tspl: true }); }
     } else if (cmd === "BAR") m.items.push({ k: "rect", x: +a[0], y: +a[1], w: +a[2], h: +a[3] });
     else if (cmd === "BOX") { const [x, y, x2, y2, th] = a.map(Number); boxRects(m, x, y, x2 - x, y2 - y, th || 1); }
@@ -1115,13 +1115,15 @@ function boxRects(m, x, y, w, h, t) {
   m.items.push({ k: "rect", x, y, w, h: t }, { k: "rect", x, y: y + h - t, w, h: t }, { k: "rect", x, y, w: t, h }, { k: "rect", x: x + w - t, y, w: t, h });
 }
 
+// BarTender / Seagull drivers wrap jobs in <xpml><page …>…</page></xpml>: drop the tags, keep what is between them
+const stripXpml = (t, sep) => t.replace(/<\/?(xpml|page|end|form|label|var|date|time)\b[^>]*>/gi, sep);
 const ZPL_IGNORE = new Set(["XA","XZ","CI","PQ","FS","MM","PR","MD","PO","SZ","JM","MC","PM","JZ","LR","LT","LS","MN","MT","JU","FX","FH","FR","PF","ID","IL","IS","JB","JW","KD","KN","SS","ST","TO","DF","XF","FN","EG","HH","WD"]);
 function parseZPL(t, dpi) {
   const m = { items: [], warn: [], dpi, w: 0, h: 0, meta: {} };
   const pitch = t.match(/pitch='([\d.]+)\s*mm'/i);
   if (/<xpml>/i.test(t)) m.meta.source = "BarTender / Seagull driver (XPML wrapper)";
   if (pitch) m.h = Math.round(+pitch[1] * dpi / 25.4);
-  let s = t.replace(/<xpml>[\s\S]*?<\/xpml>/gi, "").replace(/\r?\n/g, "");
+  let s = stripXpml(t, "").replace(/\r?\n/g, "");
   const graphics = {}, gname = n => (n || "").trim().replace(/^[A-Z]:/i, "").replace(/\.[A-Z]{3}$/i, "").toUpperCase();
   s = s.replace(/~DG([^,~^]+),(\d+),(\d+),([^~^]*)/gi, (_, n, tot, wb, data) => { graphics[gname(n)] = { tot: +tot, wb: +wb, data }; return ""; });
   s = s.replace(/~[A-Z]{2}[^\^~]*/gi, "");            // strip ~ control commands (~JSN, ~SD...)
@@ -1134,7 +1136,8 @@ function parseZPL(t, dpi) {
     const a = rest.split(",");
     if (cmd[0] === "A" && cmd !== "AF") {           // ^A{font}{o},h,w
       const p = tok.slice(2).split(","); const o = (p[0] || "").toUpperCase();
-      font = { h: +p[1] || cf, w: +p[2] || 0, rot: "NRIB".includes(o) && o ? o : fw, name: tok[1] };
+      // downloaded bitmap fonts (*.FNT): the width is the font's cell width, not a stretch, so keep natural proportions
+      font = { h: +p[1] || cf, w: /\.FNT$/i.test((p[3] || "").trim()) ? 0 : +p[2] || 0, rot: "NRIB".includes(o) && o ? o : fw, name: tok[1] };
       continue;
     }
     switch (cmd) {
@@ -1156,7 +1159,7 @@ function parseZPL(t, dpi) {
       }
       case "XG": {
         const g = graphics[gname(a[0])], mx = +a[1] || 1, my = +a[2] || 1;
-        if (!g) { m.warn.push("^XG graphic " + a[0] + " was not downloaded in this file"); break; }
+        if (!g) { m.warn.push("Logo " + a[0] + " is stored in the printer's memory, not in this file: it is shown as a dashed box. Add the logo with Insert → Image."); m.items.push({ k: "ghost", x: fo[0], y: fo[1], w: 200, h: 80, name: gname(a[0]) }); break; }
         const bits = gfData("A", g.data, g.tot, g.wb), h = Math.ceil(g.tot / g.wb);
         if (bits) m.items.push({ k: "bmp", x: fo[0], y: anchor === "FT" ? fo[1] - h * my : fo[1], wb: g.wb, h, bits, mx, my });
         break;
@@ -1167,6 +1170,11 @@ function parseZPL(t, dpi) {
         const col = (a[3] || "B").toUpperCase(); let r = +a[4] || 0;
         if (r > 8 || r < 0) { m.warn.push(`^GB corner rounding ${a[4]} is outside 0–8; printers use the default (square corners).`); r = 0; }
         m.items.push({ k: "gbox", x: fo[0], y: anchor === "FT" ? fo[1] - h : fo[1], w, h, th, white: col === "W", r });
+        break;
+      }
+      case "GC": case "GE": {
+        const w = +a[0] || 3, h = cmd === "GC" ? w : (+a[1] || 3), th = +(cmd === "GC" ? a[1] : a[2]) || 1, col = ((cmd === "GC" ? a[2] : a[3]) || "B").toUpperCase();
+        m.items.push({ k: "gell", x: fo[0], y: anchor === "FT" ? fo[1] - h : fo[1], w, h, th, white: col === "W" });
         break;
       }
       case "BE": field = { kind: "ean13", rot: (a[0] || fw).toUpperCase(), h: +a[1] || 100, hri: a[2] !== "N" }; break;
@@ -1695,9 +1703,24 @@ function layoutPRN2(L, lang, dpi) {
 function modelToLayout(model) {
   const k = 25.4 / model.dpi, items = [];
   for (const it of model.items) {
+    const rd = it.k === "text" ? (it.deg != null ? ((it.deg % 360) + 360) % 360 : ({ N: 0, R: 90, I: 180, B: 270 }[it.rot] || 0)) : 0;
+    if (it.k === "text" && rd) { // rotated text: work out the turned box; the designer keeps x, y as the box's top-left
+      const em = it.em, w = it.mono ? (it.cw || em * 0.6) * it.s.length : textW(it.s, em, it.sx), a = rd * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a);
+      let box = [[0, 0], [w, 0], [w, em], [0, em]];
+      if (it.anchor === "FT") box = box.map(([px, py]) => [px, py - em]);           // ^FT: origin on the baseline
+      const pts = it.anchor === "FO" ? null : box.map(([px, py]) => [px * c - py * sn, px * sn + py * c]);
+      const bx = pts ? it.x + Math.min(...pts.map(q => q[0])) : it.x, by = pts ? it.y + Math.min(...pts.map(q => q[1])) : it.y; // ^FO: already the box corner
+      items.push({ type: "text", x: Math.max(0, bx) * k, y: Math.max(0, by) * k, w: w * k * 1.02, h: em / 1.2 * k, text: it.s, rot: rd });
+      continue;
+    }
     if (it.deg) continue;
-    if (it.k === "text") { const em = it.em, w = it.mono ? (it.cw || em * 0.6) * it.s.length : textW(it.s, em, it.sx); items.push({ type: "text", x: it.x * k, y: it.y * k, w: w * k * 1.02, h: em / 1.2 * k, text: it.s }); }
+    if (it.k === "text") { const em = it.em, w = it.mono ? (it.cw || em * 0.6) * it.s.length : textW(it.s, em, it.sx); items.push({ type: "text", x: it.x * k, y: (it.anchor === "FT" ? it.y - em * 0.8 : it.y) * k, w: w * k * 1.02, h: em / 1.2 * k, text: it.s }); }
     else if (it.k === "rect") { const th = Math.min(it.w, it.h); items.push({ type: "line", x: it.x * k, y: it.y * k, w: it.w * k, h: it.h * k, thickness: th * k }); }
+    else if ((it.k === "gbox" || it.k === "gell") && !it.white) {
+      const th = Math.min(it.th, Math.min(it.w, it.h) / 2), solid = it.th * 2 >= Math.min(it.w, it.h);
+      if (it.k === "gbox" && Math.min(it.w, it.h) <= it.th) items.push({ type: "line", x: it.x * k, y: it.y * k, w: it.w * k, h: it.h * k, thickness: th * k }); // a ^GB line
+      else items.push({ type: it.k === "gell" ? "ellipse" : it.r ? "round" : "box", x: it.x * k, y: it.y * k, w: it.w * k, h: it.h * k, thickness: th * k, solid });
+    }
     else if (it.k === "bar") { const c = bwipCanvas({ bcid: it.bcid, text: it.text, height: 5 }); items.push({ type: "barcode", symbology: it.bcid, data: it.bcid === "ean13" ? it.text : it.text, x: it.x * k, y: it.y * k, w: (c ? c.width : 80) * it.mod * k, h: it.h / 0.78 * k }); }
     else if (it.k === "qr" || it.k === "dm") { const t2 = twoD(it.k, it.text, it.mod, it.ecc); items.push({ type: "barcode", symbology: it.k === "qr" ? "qrcode" : "datamatrix", data: it.text, x: it.x * k, y: it.y * k, w: t2.s * k, h: t2.s * k }); }
   }
@@ -1806,6 +1829,15 @@ function render(model, canvas, opts) {
       else { ctx.lineWidth = it.th; ctx.beginPath(); const i = it.th / 2;
         ctx.roundRect ? ctx.roundRect(it.x + i, it.y + i, it.w - it.th, it.h - it.th, Math.max(0, rad - i)) : ctx.rect(it.x + i, it.y + i, it.w - it.th, it.h - it.th); ctx.stroke(); }
       ctx.restore();
+    } else if (it.k === "gell") {
+      ctx.save(); ctx.strokeStyle = ctx.fillStyle = it.white ? "#fff" : "#000"; if (!it.white) track(it.w, it.h, it.x, it.y);
+      ctx.beginPath();
+      if (it.th * 2 >= Math.min(it.w, it.h)) { ctx.ellipse(it.x + it.w / 2, it.y + it.h / 2, it.w / 2, it.h / 2, 0, 0, 2 * Math.PI); ctx.fill(); }
+      else { ctx.lineWidth = it.th; ctx.ellipse(it.x + it.w / 2, it.y + it.h / 2, Math.max(0.5, (it.w - it.th) / 2), Math.max(0.5, (it.h - it.th) / 2), 0, 0, 2 * Math.PI); ctx.stroke(); }
+      ctx.restore();
+    } else if (it.k === "ghost") {
+      ctx.save(); ctx.strokeStyle = ctx.fillStyle = "#94a3b8"; ctx.lineWidth = 2; ctx.setLineDash([8, 6]); ctx.strokeRect(it.x, it.y, it.w, it.h); ctx.setLineDash([]);
+      ctx.font = `500 ${Math.round(it.h / 4)}px Inter, sans-serif`; ctx.fillText("Logo in printer: " + it.name, it.x + 8, it.y + it.h / 2 + it.h / 10); ctx.restore();
     } else if (it.k === "rect") { track(it.w, it.h, it.x, it.y); ctx.fillRect(it.x, it.y, it.w, it.h); }
     else if (it.k === "bar") {
       const c = bwipCanvas({ bcid: it.bcid, text: it.text, height: 5 });
@@ -2008,10 +2040,25 @@ $("redrawBtn").onclick = () => { draw(); toast("Label redrawn"); };
 let timer; $("prn").addEventListener("input", () => { state.edited = true; if (state.source) state.source.dirty = true; $("fileName").textContent = "Edited code"; clearTimeout(timer); timer = setTimeout(draw, 180); });
 $("resetBtn").onclick = () => { state.edited = false; loadFile(); };
 $("copyBtn").onclick = async () => { if (/@bmp\d+/.test($("prn").value)) { toast("This file has binary graphics: use Download .prn"); return; } try { await navigator.clipboard.writeText($("prn").value); toast("Code copied"); } catch (e) { $("prn").select(); toast("Select the code and press Ctrl+C"); } };
+// Files give positions in dots but the label size in mm: pick the resolution at which the content fits on the label
+function guessDpi(text) {
+  const lang = detect(text); if (!["ZPL", "TSPL"].includes(lang)) return 0;
+  if (!(/pitch='[\d.]+\s*mm'/i.test(text) || /^\s*SIZE\s+[\d.]+\s*mm/im.test(text))) return 0;
+  for (const d of [203, 300, 600]) {
+    let m; try { m = parseAny(text, lang, d); } catch (e) { return 0; }
+    if (!m.items.length || !m.h) return 0;
+    const bottom = Math.max(...m.items.map(i => (i.y || 0) + (i.anchor === "FT" || i.deg ? 0 : (i.h || i.em || 0))));
+    const right = Math.max(...m.items.map(i => i.x || 0));
+    if (bottom <= m.h * 1.03 && (!m.w || right <= m.w * 1.03)) return d;
+  }
+  return 0;
+}
 $("fileIn").onchange = async e => { const f = e.target.files[0]; if (!f) return; const buf = await f.arrayBuffer(); let txt;
   try { txt = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (err) { txt = new TextDecoder("latin1").decode(buf); }
   state.genNotes = []; state.source = null; state.sizeHint = null; $("srcBadge").hidden = true; $("prn").value = showCtl(extractBinaries(txt)); state.edited = true; clearOv(); $("fileName").textContent = f.name;
-  const d = f.name.match(/(203|300)/); if (d) { state.dpi = +d[1]; syncButtons(); } draw(); };
+  const d = f.name.match(/(203|300|600)/), g = d ? 0 : guessDpi(txt);
+  if (d) { state.dpi = +d[1]; syncButtons(); } else if (g && g !== state.dpi) { state.dpi = g; syncButtons(); setTimeout(() => toast(`Set to ${g} dpi: the file's content fits the label at that resolution`, 3200), 300); }
+  draw(); };
 function toast(msg, ms) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), ms || 1600); }
 window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(draw, 120); });
 
@@ -4966,8 +5013,10 @@ function dzFromModel(model, lang, dpi, Lpre) {
   let id = 1, odd = 0;
   for (const e of L.items) {
     const b = { id: id++, x: r1(e.x), y: r1(e.y) };
-    if (e.type === "text") items.push(Object.assign(b, { type: "text", h: Math.max(1, r1(e.h)), text: e.text }));
+    if (e.type === "text") items.push(Object.assign(b, { type: "text", h: Math.max(1, r1(e.h)), text: e.text }, e.rot ? { rot: e.rot } : {}));
     else if (e.type === "barcode") { const sym = DZ_SYM_IN[e.symbology] || (odd++, "code128"); items.push(Object.assign(b, { type: "barcode", symbology: sym, data: String(e.data || ""), w: r1(e.w), h: r1(sym === "qrcode" || sym === "datamatrix" ? e.w : e.h) })); }
+    else if (e.type === "box" && !e.solid) items.push(Object.assign(b, { type: "box", w: r1(e.w), h: r1(e.h), thickness: Math.max(0.1, r1(e.thickness)) }));
+    else if (e.type === "box" || e.type === "round" || e.type === "ellipse") items.push(Object.assign(b, { type: "shape", kind: e.type === "box" ? "rect" : e.type, w: r1(e.w), h: r1(e.h), thickness: e.solid ? 0 : Math.max(0.1, r1(e.thickness)), fill: !!e.solid, text: "", align: "center", maxH: 0 }));
     else if (e.type === "line") {
       const th = Math.min(e.w, e.h);
       if (th > 1.5) items.push(Object.assign(b, { type: "box", w: r1(e.w), h: r1(e.h), thickness: r1(th / 2 + 0.1) })); // a solid block
@@ -4982,7 +5031,7 @@ function dzFromModel(model, lang, dpi, Lpre) {
     x.putImageData(img, 0, 0);
     items.push({ id: id++, type: "image", x: r1(b.x * k), y: r1(b.y * k), w: r1(wd * (b.mx || 1) * k), h: r1(b.h * (b.my || 1) * k), src: c.toDataURL("image/png"), ratio: b.h * (b.my || 1) / (wd * (b.mx || 1)), method: "threshold", threshold: 128, invert: false, name: "graphic" });
   }
-  const skipped = model.items.filter(i => i.deg || i.k === "gbox").length;
+  const skipped = model.items.filter(i => (i.deg && i.k !== "text") || ((i.k === "gbox" || i.k === "gell") && i.white)).length, ghosts = model.items.filter(i => i.k === "ghost").length;
   const cur = dz.D || dzDefault(), fits = p => p.langs.includes(lang) && p.dpis.includes(dpi);
   const pr = fits(DZ_PRINTERS.find(p => p.id === cur.printer) || {}) ? cur.printer : (DZ_PRINTERS.find(fits) || DZ_PRINTERS[DZ_PRINTERS.length - 1]).id;
   dz.D = { printer: pr, lang, dpi, pw: cur.pw, mw: cur.mw, paper: r1(L.w), across: 1, hgap: cur.hgap ?? 3, edge: 0, h: r1(L.h), vgap: cur.vgap ?? 3, items };
@@ -4990,6 +5039,7 @@ function dzFromModel(model, lang, dpi, Lpre) {
   dz.sel = null; dz.seq = id;
   const notes = [];
   if (skipped) notes.push(`${skipped} rotated or graphic item${skipped > 1 ? "s were" : " was"} left out`);
+  if (ghosts) notes.push(`${ghosts} logo${ghosts > 1 ? "s are" : " is"} stored in the printer, not in the file: add ${ghosts > 1 ? "them" : "it"} with Insert → Image`);
   if (odd) notes.push(`${odd} barcode type${odd > 1 ? "s" : ""} not in the designer became Code 128`);
   return notes;
 }
@@ -5003,6 +5053,7 @@ function dzImportText(text, dpi) {
   dzSave(); $("dzStatus").textContent = `Brought in ${dz.D.items.length} objects from ${lang}${notes.length ? " · " + notes.join(" · ") : ""}.`;
   return true;
 }
+$("dzPasteText").addEventListener("change", () => { const g = guessDpi($("dzPasteText").value); if (g) $("dzPasteDpi").value = String(g); });
 $("dzPasteBtn").onclick = () => { $("dzPasteDpi").value = String(dz.D?.dpi || state.dpi || 203); $("dzPasteDlg").showModal(); $("dzPasteText").focus(); };
 for (const id of ["dzPasteClose", "dzPasteCancel"]) $(id).onclick = () => $("dzPasteDlg").close();
 $("dzPasteText").addEventListener("input", () => { const l = detect($("dzPasteText").value); $("dzPasteLang").value = l === "UNKNOWN" ? "—" : (DZ_LANG_NAME[l] || l); });

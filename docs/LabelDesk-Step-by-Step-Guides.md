@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.8.1 · **Last updated:** 26 November 2026
+**Guide version:** 1.9 · **Last updated:** 26 November 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -96,7 +96,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 ### A. Open a PRN file
 
 1. **Tools → Printer files ▾ → Open .prn…** (or the welcome card **Open a PRN file**).
-2. Choose the file. LabelDesk detects the language (TSPL, ZPL, EPL2, DPL, SBPL, Fingerprint, CPCL).
+2. Choose the file. LabelDesk detects the language (TSPL, ZPL, EPL2, DPL, SBPL, Fingerprint, CPCL) and, when the file gives the label size in mm, the resolution (203 or 300 dpi). Check the resolution if the preview looks too small or cut off.
 3. **Preview** shows the label exactly as it will print, with size and dpi.
 4. To print it unchanged, press **Print**.
 
@@ -110,7 +110,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 1. In the preview, click **Edit in designer** (or **Bring into designer**).
 2. The code becomes objects: text, barcodes, lines, boxes and graphics.
-3. Check fonts and positions, then edit as in Guide 1.
+3. Check fonts and positions, then edit as in Guide 1. Rotated text keeps its rotation. A dashed box marks a logo stored in the printer; replace it with **Insert → Image**.
 4. To change the printer language (e.g. a ZPL file for a TSC printer): **File → Label setup** → change printer and language, then **File → Save → Download .prn** for new code.
 
 ---
@@ -224,6 +224,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.9 | 5 Dec 2026 | Guide 3: resolution check and printer-stored logos |
 | 1.8.1 | 1 Dec 2026 | No step changes; print window wording updated (see manual 1.8.1) |
 | 1.8 | 26 Nov 2026 | Guide 10: new LabelDesk.exe for Windows with the Print Agent built in |
 | 1.7 | 26 Nov 2026 | Print Agent: install, network printers, phone printing with the browser closed (Guide 10); Before you start and Guide 9 mention it |
