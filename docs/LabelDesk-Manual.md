@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.13.1 · **Last updated:** 5 December 2026
+**Manual version:** 1.14 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -20,6 +20,7 @@
 7. [Dates, times and serial numbers](#7-dates-times-and-serial-numbers)
 8. [Data: Excel, databases and records](#8-data-excel-databases-and-records)
 9. [Asked when printing (data entry form)](#9-asked-when-printing-data-entry-form)
+   - [GS1 Sunrise 2027 (2D codes for retail tills)](#gs1-sunrise-2027-2d-codes-for-retail-tills)
 10. [Pictures and AI](#10-pictures-and-ai)
 11. [PRN files: preview, paste and convert](#11-prn-files-preview-paste-and-convert)
 12. [Wristbands](#12-wristbands)
@@ -125,6 +126,11 @@ Open with **File → Label setup…** or click the size tag on the canvas.
 - Type the width of **one label** (for example 25). Changing labels across, the gap or the edge keeps each label's width and works out the liner, e.g. 25 × 15 mm, 4 across, 2 mm gap, 1.5 mm edges → 109 mm liner. Typing the liner width instead shares it between the labels.
 - **Turn label 90°** switches portrait and landscape.
 - The note shows how many stock sizes fit the chosen printer.
+
+**GS1 Sunrise 2027**
+- **Add a GS1 2D code (QR or DataMatrix) next to EAN and UPC barcodes:** on by default for new and generated designs. Untick it to remove the added 2D codes (Undo brings them back).
+- **Digital Link domain:** the web address in the QR code, e.g. `https://id.yourbrand.in` if you run product pages; empty uses GS1's `https://id.gs1.org`. Remembered for the next designs.
+- **Sunrise check** opens the check (see [GS1 Sunrise 2027](#gs1-sunrise-2027-2d-codes-for-retail-tills)).
 
 **Colours**
 - Label colour, print colour, and **Background…** (colour, gradient or picture).
@@ -255,6 +261,18 @@ Use this for details typed in at print time, such as a patient name, a batch num
 2. Set the **question**, **type** (text, number, date, list, scan), maximum length, **required**, and **keep last value**.
 3. When you press **Print**, the form appears in the print window.
 4. **Print and next** prints and clears the form for the next label. Values marked "keep" stay filled in.
+
+### GS1 Sunrise 2027 (2D codes for retail tills)
+
+Retail tills are moving to 2D barcodes by the end of 2027. Until most tills read them, packs carry both: the EAN-13 / UPC-A stays, and a 2D code carries the same GTIN plus batch and date.
+
+- **Added for you:** designs made with **Describe it**, **Picture to label** and the **library** get the 2D code automatically when they have an EAN-13, UPC-A or EAN-8 with a complete number. To add one yourself: **Insert → Barcode → GS1 Sunrise 2D code (follows the EAN / UPC)**, or tick the box in Label setup.
+- **Which code:** labels 40 mm wide and 30 mm high or more get a **QR Code with GS1 Digital Link** (tills read it, and phones open your product page); smaller labels get a **GS1 DataMatrix**. Change it in the properties panel: QR Code with GS1 Digital Link, GS1 DataMatrix, or Data Matrix with GS1 Digital Link.
+- **Its data follows the label:** the GTIN comes from the EAN/UPC, the batch from the "Batch / Lot" text, and the expiry (AI 17) or best-before (AI 15) date from the "EXP / Use by / Best before" text or date object. Change them, or print from Excel, and the 2D code changes with them. Example: `https://id.gs1.org/01/08901234567890/10/B2611A?17=271205`.
+- **Size and place:** module size in whole printer dots at the GS1 target of about 0.5 mm (never under 0.396 mm), with a clear quiet zone (4 modules for QR, 1 for DataMatrix), within 50 mm of the linear barcode. **Re-size and re-place** in the properties panel does it again after you move things; changing the resolution re-sizes it.
+- **Type data by hand** stops the 2D code following the label.
+
+**Sunrise check** (Tools → Check ▾ → GS1 Sunrise 2027 check, or Label setup) lists: EAN/UPC present and valid, 2D code present, same GTIN in both, GTIN check digit, dates in YYMMDD, batch characters, Digital Link address, module size, quiet zone, distance from the linear barcode, whether the printer language draws the 2D code itself (TSPL, ZPL), and whether the data follows the label. Print quality still needs a barcode verifier (ISO/IEC 15415).
 
 ---
 
@@ -491,6 +509,8 @@ These are switched on once the administrator has set up the server keys.
 | Forgot PIN | Use **Forgot PIN** on the lock screen; then open your .ldl or cloud copy |
 | PRN preview is blank or cut off | Check the resolution (203 / 300 dpi) in the viewer; LabelDesk guesses it when the file gives the label size in mm |
 | "Logo is stored in the printer" | The file only calls a logo saved in the printer. Add the logo picture with Insert → Image |
+| Sunrise check: "Quiet zone … objects inside it" | Press **Re-size and re-place**, or move text away from the 2D code; on small labels make the EAN a little narrower |
+| Sunrise check: module size too small | The resolution changed or the code was resized: press **Re-size and re-place** |
 | Object off the label | The properties panel warns "off the label"; drag it back or reduce the size |
 
 Help: **Tools → Talk to us**.
@@ -509,6 +529,8 @@ Help: **Tools → Talk to us**.
 | .ldl | LabelDesk's own encrypted design file |
 | LabelDesk Print Agent | LabelDesk's own helper program that prints to installed and network printers and receives phone jobs |
 | QZ Tray | Free third-party helper that lets a web page print directly to a printer |
+| GS1 Sunrise 2027 | GS1's move to 2D barcodes (QR with GS1 Digital Link, GS1 DataMatrix) at retail tills by the end of 2027 |
+| GS1 Digital Link | A web address that holds GS1 data, e.g. https://id.gs1.org/01/{GTIN}/10/{batch} |
 | GS1 / AI | Global barcode standard; Application Identifiers such as (01) GTIN and (17) expiry |
 | LMPC | Legal Metrology (Packaged Commodities) rules for labels on packaged goods in India |
 | MRN | Medical record number on a patient wristband |
@@ -519,6 +541,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.14 | 5 Dec 2026 | GS1 Sunrise 2027: generated designs with an EAN/UPC get a QR Code with GS1 Digital Link or a GS1 DataMatrix whose GTIN, batch and date follow the label (also from Excel); Label setup switch and Digital Link domain; Insert → GS1 Sunrise 2D code; Sunrise check |
 | 1.13.1 | 5 Dec 2026 | Windows: LabelDesk.exe and the Print Agent show the LabelDesk logo (file, taskbar, Start menu, window, tray) and their name and version in Properties |
 | 1.13 | 5 Dec 2026 | Printer tools: calibrate (gap, black mark), print printer settings and factory reset for every printer language that has a command, with on-printer steps for the rest; same tools and Reset the Print Agent on the agent's page (Print Agent and LabelDesk.exe 1.2.0) |
 | 1.12 | 5 Dec 2026 | Printing: text prints at the designer size and height (was slightly smaller and lower); print window warns about objects within 1 mm of the top or bottom edge; troubleshooting row for trimmed text |

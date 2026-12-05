@@ -538,6 +538,10 @@ body.appmode dialog.dz { background: #f6f7f9; color: #0f172a; font-family: Inter
 .dz-setupdlg .dz-setup .rg:nth-of-type(1)::before { content: "Printer"; }
 .dz-setupdlg .dz-setup .rg:nth-of-type(2)::before { content: "Label and media"; }
 .dz-setupdlg .dz-setup .rg:nth-of-type(3)::before { content: "Colours"; }
+.dz-setupdlg .dz-setup .rg:nth-of-type(4)::before { content: "GS1 Sunrise 2027"; }
+.dz-setupdlg .dz-setup .rg:nth-of-type(4) .rl { display: none; }
+.dz-setup label.chk { flex-direction: row !important; align-items: center; gap: 8px !important; font-size: 14px !important; color: var(--ink); align-self: center; }
+.dz-setup label.chk input { width: 18px !important; min-height: 18px !important; height: 18px; flex: none; margin: 0; }
 .dz-setupdlg .dz-setup .rr.sf { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px 16px; align-items: end; }
 .dz-setupdlg .dz-setup label { font-size: 13px; gap: 4px; }
 .dz-setupdlg .dz-setup input, .dz-setupdlg .dz-setup select { width: 100%; min-height: 36px; font-size: 14px; }
@@ -939,6 +943,11 @@ body.appmode dialog.dz { background: #f6f7f9; color: #0f172a; font-family: Inter
         <label>Print colour<input id="dzInk" type="color" value="#000000"></label>
         <label>&nbsp;<button type="button" class="btn sm" id="dzBgBtn" title="Colour, gradient or picture behind the label (colour printers, PDF, laser and inkjet)">Background…</button></label>
       </div><div class="rl">Colours</div></div>
+      <div class="rg"><div class="rr sf">
+        <label class="chk w2" title="Dual marking for retail tills: each EAN-13 / UPC-A gets a QR Code with GS1 Digital Link (or a GS1 DataMatrix on small labels) carrying the same GTIN, batch and date"><input type="checkbox" id="dzSunrise"> Add a GS1 2D code (QR or DataMatrix) next to EAN and UPC barcodes</label>
+        <label class="w2">Digital Link domain<input id="dzDlBase" placeholder="https://id.gs1.org" spellcheck="false" title="Your own product-page domain, e.g. https://id.yourbrand.in, or GS1's resolver"></label>
+        <label>&nbsp;<button type="button" class="btn sm" data-sun="check">Sunrise check</button></label>
+      </div><div class="rl">GS1 Sunrise 2027</div></div>
     </div>
     <div class="dz-warn dz-mwarn" id="dzMediaWarn" hidden></div>
     <input type="file" id="dzImgFile" accept="image/*,.bmp,.jpg,.jpeg,.png" hidden>
@@ -2459,7 +2468,7 @@ async function runAI() {
     $("bmStatus").textContent = `Read by ${who}: ${L.items.length} elements on a ${L.w} × ${L.h} mm label${barcodes.length ? `, ${barcodes.length} barcode(s) decoded in the browser` : ""}.`;
     if (typeof APP !== "undefined" && APP) { // in the app the photo becomes a design: every text, barcode and line is an object
       const d = lang === "EPL2" ? 203 : dpi; clearTimeout(dzSave.t); if (dz.D) dzHist();
-      const notes = dzFromModel({ items: [], dpi: d }, lang, d, L); const split = dzSplitColons(); if (split) notes.push(`${split} “label : value” line(s) split into label, colon and value`);
+      const notes = dzFromModel({ items: [], dpi: d }, lang, d, L); const split = dzSplitColons(); if (split) notes.push(`${split} “label : value” line(s) split into label, colon and value`); notes.push(...sunAdd(dz.D));
       $("picDlg").close(); dzOpen(); dzSave(); dzRibbonShow("Home");
       $("dzStatus").textContent = `Photo read into ${dz.D.items.length} objects${notes.length ? " · " + notes.join(" · ") : ""}. Check every text and barcode value against the label before printing.`;
       toast(`Design made: ${dz.D.items.length} objects`); if (!p2l.thenPrn) ldBeep("done"); dzPicPrn(); return;
@@ -3141,6 +3150,7 @@ function dzSyncLinks() { // copy linked content (a few passes so chains settle);
     }
     if (!changed) break;
   }
+  sunSync(dz.D.items, dz.D, true);
 }
 function dzSave() { if (typeof ldRecentTouch === "function") ldRecentTouch(); dzSyncLinks(); if (!dz.restoring) { clearTimeout(dzSave.t); dzSave.t = setTimeout(dzHist, 250); } if (typeof ldDraftPut === "function") ldDraftPut(); $("dzStatus").textContent = dz.D.cloud ? `Cloud design “${dz.D.cloud.name}” · changes kept as a draft here until you save to cloud` : "Draft kept in this browser · use Save to cloud to store it"; }
 
@@ -3171,6 +3181,7 @@ function dzSetupForm() {
   }
   sel.value = D.printer; dzPrinterChanged(true);
   $("dzStock").value = D.stock || "#ffffff"; $("dzInk").value = D.ink || "#000000";
+  $("dzSunrise").checked = sunOn(D); $("dzDlBase").value = D.dlBase || store.get("ld-dl-base") || "";
   for (const k of ["paper", "across", "hgap", "edge", "h", "vgap"]) $("dz" + { paper: "Paper", across: "Across", hgap: "HGap", edge: "Edge", h: "H", vgap: "VGap" }[k]).value = D[k];
   dzMedia();
 }
@@ -3366,7 +3377,7 @@ function dzInsertMenu(x, y) {
   ldMenu([
     ["Text", [["Text", put("text")], ["Paragraph", put("para")]]],
     ["Date & time", dzDTMenu(at)],
-    ["Barcode", [...barcodes, "-", ["Contact QR (vCard)", put("vcard")], ["GS1-128 with AI builder", put("gs1")]]],
+    ["Barcode", [...barcodes, "-", ["Contact QR (vCard)", put("vcard")], ["GS1-128 with AI builder", put("gs1")], ["GS1 Sunrise 2D code (follows the EAN / UPC)", () => sunAddClick()]]],
     ["Line or box", [["Line", put("line")], ["Box", put("box")], "-", ["Guide line (not printed)", put("guide")], ["Vertical guide (not printed)", put("vguide")]]],
     ["Shape", [...Object.keys(DZ_SHAPES).map(k => [DZ_SHAPES[k], put("shape:" + k)]), "-", ["Text in a shape", ["rect", "ellipse", "star", "hexagon"].map(k => [DZ_SHAPES[k], put("tshape:" + k)])]]],
     ["Picture", [["Image…", () => { dz.imgAt = at; $("dzImgFile").click(); }], ["Picture to label (AI)…", () => dzPicOpen()], ["Picture to PRN…", () => dzPicOpen(true)]]],
@@ -3939,6 +3950,11 @@ function dzProps() {
       f.push(`<label class="full">Barcode <small style="font-weight:400">· = drawn as a graphic</small><select data-k="symbology">${dzSymInGroup(g, it.symbology)}</select></label>`); }
     if (it.symbology === "qrcode") f.push(`<label class="full">QR holds<select data-k="qrKind"><option value="text"${it.qrKind !== "contact" ? " selected" : ""}>Text or link</option><option value="contact"${it.qrKind === "contact" ? " selected" : ""}>Contact card (vCard)</option></select></label>`);
     if (it.symbology === "qrcode" && it.qrKind === "contact") for (const [k, n] of DZ_CONTACT) f.push(`<label class="full">${n}<input data-c="${k}" value="${String((it.contact || {})[k] || "").replace(/"/g, "&quot;")}"${k === "tel" ? ' inputmode="tel"' : k === "email" ? ' inputmode="email"' : ""}></label>`);
+    else if (it.sun) { const src = dz.D.items.find(o => o.id === it.sun.src), nm = o => o ? ldEsc(dzObjName(o)) : "—";
+      f.push(`<div class="full" style="grid-column:1/-1"><p class="dz-cap" style="margin:0 0 6px"><b>GS1 Sunrise 2027 code.</b> Follows ${nm(src)}${it.sun.lot ? `, batch from ${nm(dz.D.items.find(o => o.id === it.sun.lot))}` : ""}${it.sun.exp ? `, ${it.sun.ai === "15" ? "best-before" : "expiry"} date from ${nm(dz.D.items.find(o => o.id === it.sun.exp))}` : ""}.</p>
+        <label>Code type<select data-sunk="1" data-id="${it.id}">${Object.entries(SUN_KINDS).map(([k, n]) => `<option value="${k}"${it.sun.kind === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+        <label style="margin-top:6px">Data<textarea readonly>${ldEsc(it.data || "")}</textarea></label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn sm" data-sun="fit" data-id="${it.id}">Re-size and re-place</button><button type="button" class="btn sm" data-sun="check">Sunrise check</button><button type="button" class="btn sm" data-sun="unlink" data-id="${it.id}">Type data by hand</button></div></div>`); }
     else if (dzLinkSrc(it)) f.push(`<label class="full">Data (from the linked object)<textarea readonly>${(it.data || "").replace(/</g, "&lt;")}</textarea></label>`);
     else {
       if (it.parts) f.push(`<label class="full">Data (built from ${it.parts.length} part(s); sample shown)<textarea readonly>${dzPlain(it.data).replace(/</g, "&lt;")}</textarea></label>`);
@@ -4139,6 +4155,156 @@ function dzAdd(kind) {
 function dzDelete() { const D = dz.D, ids = new Set(dzSelIds()); for (const i of D.items) if (ids.has(i.link)) delete i.link; D.items = D.items.filter(i => !ids.has(i.id)); dz.sel = null; dz.multi = new Set(); dzDraw(); dzProps(); dzSave(); }
 function dzDuplicate() {
   const ids = dzSelIds(); if (ids.length > 1) { const made = []; for (const id of ids) { const it = dz.D.items.find(i => i.id === id); if (!it) continue; const c = Object.assign(JSON.parse(JSON.stringify(it)), { id: dz.seq++, x: r1(it.x + 2), y: r1(it.y + 2) }); dz.D.items.push(c); made.push(c.id); } dzDraw(); dzSelectMany(made); dzSave(); return; } const it = dz.D.items.find(i => i.id === dz.sel); if (!it) return; const c = Object.assign({}, it, { id: dz.seq++, x: it.x + 2, y: it.y + 2 }); dz.D.items.push(c); dz.sel = c.id; dzDraw(); dzProps(); dzSave(); }
+
+/* ---------- GS1 Sunrise 2027: a 2D code beside the retail barcode ----------
+   Dual marking: EAN/UPC stays, and a QR Code with GS1 Digital Link or a GS1 DataMatrix carries the same GTIN plus
+   batch and expiry. The 2D code takes its data from the label's own objects, so the two never disagree. */
+var SUN_LIN = ["ean13", "upca", "ean8"];
+var SUN_X = { min: 0.396, tgt: 0.495, max: 0.990 }; // GS1 symbol specification table 1, retail POS 2D (mm)
+var SUN_KINDS = { qr: "QR Code with GS1 Digital Link", dm: "GS1 DataMatrix", dmdl: "Data Matrix with GS1 Digital Link" };
+var sunPref = () => store.get("ld-sunrise") !== "0";
+var sunOn = D => D && D.sunrise !== undefined ? !!D.sunrise : sunPref();
+var sunBase = D => String((D && D.dlBase) || store.get("ld-dl-base") || "https://id.gs1.org").trim().replace(/\/+$/, "");
+var SUN_LOT = /\b(batch|lot|b\.?\s?no|bn)\b\.?\s*(no\.?|number|#)?\s*[:#.\-]?\s*/i;
+var SUN_DATE = [[/\b(exp(iry|\.)?|use\s*by|expires?)\b/i, "17"], [/\b(best\s*before|bb|bbe)\b/i, "15"]];
+var SUN_MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+function sunGtin(it) { // GTIN-14 from an EAN-13 / UPC-A / EAN-8 object, or "" when its number is not complete
+  if (!it || !SUN_LIN.includes(it.symbology)) return "";
+  const r = dzCheckFull(it.symbology, dzContentOf(it)); return r && r.full && !r.err ? r.full.padStart(14, "0") : "";
+}
+function sunLot(s) { s = String(s || "").trim(); const m = s.match(SUN_LOT); if (m) s = s.slice(m.index + m[0].length); return ((s.match(/[A-Za-z0-9\-\/._]+/) || [""])[0]).slice(0, 20); }
+function sunYMD(it) { // YYMMDD (day 00 when only month and year are printed), or ""
+  if (!it) return ""; const p = (it.parts || []).find(q => q.t === "date"); if (p) return dzFmtDate(Object.assign({}, p, { fmt: "YYMMDD" }));
+  let s = dzContentOf(it).toUpperCase(), m; const yy = y => String(+y % 100).padStart(2, "0"), z = v => String(+v).padStart(2, "0");
+  const ok = (y, mo, d) => +mo >= 1 && +mo <= 12 && +d >= 0 && +d <= 31 ? yy(y) + z(mo) + z(d) : "";
+  if ((m = s.match(/\b(20\d\d)[-\/.](\d{1,2})[-\/.](\d{1,2})\b/))) return ok(m[1], m[2], m[3]);
+  if ((m = s.match(/\b(\d{1,2})[-\/. ](\d{1,2})[-\/. ](\d{2}|\d{4})\b/))) return ok(m[3], m[2], m[1]);
+  if ((m = s.match(/\b(?:(\d{1,2})[-\/. ]?)?(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*[-\/., ]*(\d{4}|\d{2})\b/))) return ok(m[3], SUN_MON.indexOf(m[2]) + 1, m[1] || 0);
+  if ((m = s.match(/\b(\d{1,2})[-\/.](20\d\d|\d{2})\b/))) return ok(m[2], m[1], 0);
+  return "";
+}
+function sunGuess(items) { // which objects hold the batch and the expiry / best-before date
+  const txt = items.filter(i => i.type === "text" && !i.noprint);
+  const right = lab => { const cy = lab.y + lab.h / 2; let best = null, bd = 1e9;
+    for (const o of txt) { if (o === lab || o.x <= lab.x || Math.abs(o.y + o.h / 2 - cy) > Math.max(lab.h, o.h) * 0.6) continue; if (o.x - lab.x < bd) { bd = o.x - lab.x; best = o; } } return best; };
+  let lot = null, exp = null, ai = "";
+  for (const t of txt) { const s = dzContentOf(t);
+    if (!lot && SUN_LOT.test(s)) { const v = sunLot(s); lot = v && /\d/.test(v) ? t : right(t); }
+    for (const [re, a] of SUN_DATE) if (re.test(s) && (!exp || (a === "17" && ai !== "17"))) { const tg = sunYMD(t) ? t : right(t); if (tg && sunYMD(tg)) { exp = tg; ai = a; } }
+  }
+  return { lot: lot ? lot.id : 0, exp: exp ? exp.id : 0, ai: ai || "17" };
+}
+function sunData(sun, items, D) { // the 2D code's data from the objects it follows (items: resolved for this label)
+  const by = id => id && items.find(o => o.id === id), gtin = sunGtin(by(sun.src)); if (!gtin) return "";
+  const lot = sun.lot ? sunLot(dzContentOf(by(sun.lot) || { text: "" })) : "", ymd = sun.exp ? sunYMD(by(sun.exp)) : "", ai = sun.ai || "17";
+  if (sun.kind === "dm") return `(01)${gtin}${ymd ? `(${ai})${ymd}` : ""}${lot ? `(10)${lot}` : ""}`; // fixed-length data first, lot last: no separator needed
+  return `${sunBase(D)}/01/${gtin}${lot ? "/10/" + encodeURIComponent(lot) : ""}${ymd ? `?${ai}=${ymd}` : ""}`;
+}
+var sunSym = kind => kind === "qr" ? "qrcode" : "datamatrix";
+function sunSync(items, D, live) { // refresh every Sunrise code from its sources
+  for (let i = 0; i < items.length; i++) { const it = items[i]; if (!it.sun) continue;
+    const v = sunData(it.sun, items, D); if (!v || v === it.data) continue;
+    if (live) { it.data = v; if (dz.s && $("dzDlg").open) dzRefresh(it); } else items[i] = Object.assign({}, it, { data: v });
+  }
+  return items;
+}
+function sunXmm(m, dpi) { return m * 25.4 / dpi; }
+function sunSize(kind, data, D) { // modules across, module size in dots: target 0.495 mm, never under 0.396 mm
+  const mods = twoDModules(sunSym(kind), data.replace(/(\/10\/)([^/?]*)/, (a, p, l) => p + l + "XXXX")) || 25; // room for a longer batch
+  const fits = []; for (let m = 1; m <= 12; m++) { const x = sunXmm(m, D.dpi); if (x >= SUN_X.min - 1e-6 && x <= SUN_X.max + 1e-6) fits.push(m); }
+  const tgt = fits.find(m => sunXmm(m, D.dpi) >= SUN_X.tgt - 0.01) || fits[fits.length - 1];
+  return { mods, fits, tgt };
+}
+function sunPlace(D, lin, kind, data, skip) { // free spot nearest the linear barcode, quiet zone clear, centres within 50 mm
+  const lw = dzLW(), { mods, fits, tgt } = sunSize(kind, data, D), others = D.items.filter(o => o !== skip && !o.noprint && !(o.sun && o.sun.src === lin.id && o === skip));
+  const lc = [lin.x + dzBox(lin).w / 2, lin.y + dzBox(lin).h / 2];
+  const order = [tgt, ...fits.filter(m => m < tgt).reverse()];
+  for (const m of order) {
+    const x = sunXmm(m, D.dpi), s = Math.round(mods * x * 100) / 100, qz = (kind === "qr" ? 4 : 1) * x, edge = Math.max(qz, 1);
+    let best = null, bd = 1e9;
+    for (let y = edge; y + s + edge <= D.h + 1e-6; y += 0.5) for (let xx = edge; xx + s + edge <= lw + 1e-6; xx += 0.5) {
+      const r = [xx - qz, y - qz, xx + s + qz, y + s + qz];
+      const hit = others.some(o => { const b = dzBox(o), pad = o === lin ? 2.5 : 0.5; return r[0] < o.x + b.w + pad && r[2] > o.x - pad && r[1] < o.y + b.h + pad && r[3] > o.y - pad; });
+      if (hit) continue; const d = Math.hypot(xx + s / 2 - lc[0], y + s / 2 - lc[1]); if (d > 50) continue;
+      const score = d + Math.abs(y + s / 2 - lc[1]) * 0.5; if (score < bd) { bd = score; best = { x: Math.round(xx * 10) / 10, y: Math.round(y * 10) / 10, w: s, h: s }; }
+    }
+    if (best) return best;
+  }
+  const m = fits[0] || 4, s = Math.round(mods * sunXmm(m, D.dpi) * 100) / 100; // no free room: beside the barcode, flagged by the check
+  return { x: r1(Math.max(0, Math.min(lw - s, lin.x + dzBox(lin).w + 2))), y: r1(Math.max(0, Math.min(D.h - s, lin.y))), w: s, h: s, crowded: true };
+}
+function sunAdd(D, opt = {}) { // add a Sunrise code to each EAN/UPC that has none; returns notes
+  if (!D || (!opt.force && !sunOn(D))) return [];
+  const notes = [], keep = dz.D; dz.D = D;
+  try {
+    for (const lin of D.items.filter(i => i.type === "barcode" && SUN_LIN.includes(i.symbology) && !i.noprint)) {
+      const gtin = sunGtin(lin); if (!gtin) continue;
+      if (D.items.some(o => o.sun && o.sun.src === lin.id) || D.items.some(o => dzIs2D(o) && dzContentOf(o).includes(gtin))) continue;
+      const g = sunGuess(D.items), lw = dzLW(), kind = opt.kind || (lw >= 40 && D.h >= 30 ? "qr" : "dm");
+      const sun = { src: lin.id, lot: g.lot, exp: g.exp, ai: g.ai, kind, auto: true }, data = sunData(sun, D.items, D);
+      const p = sunPlace(D, lin, kind, data);
+      const it = { id: Math.max(dz.seq || 1, ...D.items.map(i => i.id || 0)) + 1, type: "barcode", symbology: sunSym(kind), data, x: p.x, y: p.y, w: p.w, h: p.h, name: "Sunrise 2D code", sun };
+      D.items.push(it); dz.seq = it.id + 1;
+      notes.push(`GS1 Sunrise 2027: ${SUN_KINDS[kind]} added with the GTIN${g.lot ? ", batch" : ""}${g.exp ? (g.ai === "15" ? " and best-before date" : " and expiry date") : ""}${p.crowded ? " (no free space: move or shrink objects, then run the Sunrise check)" : ""}`);
+    }
+  } finally { dz.D = keep; }
+  return notes;
+}
+function sunAddClick() { dzHist(); const n = sunAdd(dz.D, { force: true }); if (!n.length) return toast(dz.D.items.some(i => i.sun) ? "This label already has a Sunrise 2D code" : "Add an EAN-13, UPC-A or EAN-8 barcode with a complete number first"); dzDraw(); dzProps(); dzSave(); toast(n[0]); }
+function sunResize(D) { // after a resolution change: same centre, module size back to whole printer dots near the target
+  for (const it of D.items) { if (!it.sun) continue; const { mods, tgt } = sunSize(it.sun.kind, it.data || "", D), sz = Math.round(mods * sunXmm(tgt, D.dpi) * 100) / 100, cx = it.x + it.w / 2, cy = it.y + it.h / 2;
+    Object.assign(it, { w: sz, h: sz, x: r1(Math.max(0, cx - sz / 2)), y: r1(Math.max(0, cy - sz / 2)) }); }
+}
+function sunRemove(D) { const n = D.items.length; D.items = D.items.filter(i => !(i.sun && i.sun.auto)); return n - D.items.length; }
+// Sunrise check: dual marking, data, size, quiet zone, distance, printer
+function sunCheck() {
+  const D = dz.D; if (!D) return; const R = [], add = (st, item, note) => R.push([st, item, note || ""]), lw = dzLW();
+  const lins = D.items.filter(i => i.type === "barcode" && SUN_LIN.includes(i.symbology) && !i.noprint);
+  const twos = D.items.filter(i => dzIs2D(i) && !i.noprint && /^\(01\)\d{14}|\/01\/\d{14}/.test(dzContentOf(i)));
+  const lin = lins[0], gtin = sunGtin(lin), two = twos.find(t => t.sun && t.sun.src === (lin && lin.id)) || twos[0];
+  add(lin ? (gtin ? "ok" : "miss") : "warn", "EAN-13 / UPC-A barcode for today's tills", lin ? (gtin ? `GTIN ${gtin}` : "the number is incomplete or its check digit is wrong") : "none on the label: needed until 2D-capable tills are the norm");
+  add(two ? "ok" : "miss", "2D code with GS1 data (QR with GS1 Digital Link, GS1 DataMatrix or Data Matrix with Digital Link)", two ? (two.symbology === "qrcode" ? "QR Code" : "Data Matrix") : "use Insert → Barcode → GS1 Sunrise 2D code, or tick Sunrise 2027 in Label setup");
+  if (two) {
+    const s = dzContentOf(two), dl = /^https?:\/\//i.test(s), g2 = (s.match(/(?:^\(01\)|\/01\/)(\d{14})/) || [])[1];
+    add(!gtin || g2 === gtin ? "ok" : "miss", "Same GTIN in both barcodes", g2 ? (gtin && g2 !== gtin ? `2D code has ${g2}, linear barcode ${gtin}` : g2) : "");
+    if (g2) add(+g2.slice(-1) === gs1CheckDigit(g2.slice(0, 13)) ? "ok" : "miss", "GTIN check digit in the 2D code", "");
+    const dates = [...s.matchAll(/(?:\((1[1-7])\)|[?&](1[1-7])=)(\d{6})/g)].map(m => [m[1] || m[2], m[3]]);
+    const badD = dates.filter(([, d]) => +d.slice(2, 4) < 1 || +d.slice(2, 4) > 12 || +d.slice(4) > 31);
+    add(badD.length ? "miss" : "ok", "Dates in YYMMDD", dates.length ? dates.map(([a, d]) => `(${a}) ${d}`).join(", ") : "no date in the 2D code");
+    const lot = (s.match(/\(10\)([^(]*)|\/10\/([^/?]*)/) || []).slice(1).find(Boolean);
+    if (lot) { const l = decodeURIComponent(lot); add(l.length <= 20 && /^[!"%&'()*+,\-./0-9:;<=>?A-Z_a-z]+$/.test(l) ? "ok" : "miss", "Batch / lot (AI 10): up to 20 allowed characters", l); }
+    if (dl) add(/^https:\/\/[^/]+(\/[^/?]+)*\/01\/\d{14}/i.test(s) ? "ok" : "warn", "GS1 Digital Link address", s.replace(/\/01\/.*/, "") + (/id\.gs1\.org/i.test(s) ? " (GS1's resolver; use your own domain if you run product pages)" : ""));
+    const mods = twoDModules(two.symbology, s) || 0, dots = Math.round(Math.min(two.w, two.h) * D.dpi / 25.4), cell = mods ? Math.max(1, Math.round(dots / mods)) : 0, x = sunXmm(cell, D.dpi);
+    add(x >= SUN_X.min - 1e-6 && x <= SUN_X.max + 1e-6 ? (x >= SUN_X.tgt - 0.01 ? "ok" : "warn") : "miss", `Module size ${x.toFixed(3)} mm (${cell} printer dot${cell > 1 ? "s" : ""} at ${D.dpi} dpi)`, `GS1 retail POS: ${SUN_X.min}–${SUN_X.max} mm, target ${SUN_X.tgt} mm${x < SUN_X.tgt - 0.01 && x >= SUN_X.min ? ": allowed, but below target" : ""}`);
+    const qz = (two.symbology === "qrcode" ? 4 : 1) * x, r = [two.x - qz, two.y - qz, two.x + two.w + qz, two.y + two.h + qz];
+    const inLab = r[0] >= -0.05 && r[1] >= -0.05 && r[2] <= lw + 0.05 && r[3] <= D.h + 0.05;
+    const hit = D.items.filter(o => o !== two && !o.noprint && (() => { const b = dzBox(o); return r[0] < o.x + b.w && r[2] > o.x && r[1] < o.y + b.h && r[3] > o.y; })());
+    add(inLab && !hit.length ? "ok" : "miss", `Quiet zone ${qz.toFixed(1)} mm (${two.symbology === "qrcode" ? 4 : 1} modules) clear on all sides`, !inLab ? "too close to the label edge" : hit.length ? `${hit.length} object(s) inside it: ${hit.map(dzObjName).slice(0, 3).join(", ")}` : "");
+    if (lin) { const bl = dzBox(lin), d = Math.hypot(two.x + two.w / 2 - lin.x - bl.w / 2, two.y + two.h / 2 - lin.y - bl.h / 2); add(d <= 50 ? "ok" : "miss", "2D code within 50 mm of the linear barcode (centre to centre)", `${d.toFixed(0)} mm`); }
+    add(["TSPL", "ZPL"].includes(D.lang) ? "ok" : "warn", "Printed as a printer 2D code", ["TSPL", "ZPL"].includes(D.lang) ? `${D.lang} draws it in the printer` : `${D.lang}: print with TSPL or ZPL, or in Image mode`);
+    add(two.sun ? "ok" : "check", "2D data follows the label", two.sun ? "GTIN, batch and date come from the label's own objects, also when printing from Excel" : "typed by hand: keep it the same as the linear barcode");
+  }
+  add("check", "Print quality", "grade a printed label with a barcode verifier (ISO/IEC 15415, at least 1.5/08/660)");
+  const icon = { ok: ["✓", "ok", "Passed"], miss: ["✕", "bad", "Fix"], warn: ["!", "warn", "Check"], check: ["?", "na", "Check by hand"] };
+  let d = document.getElementById("sunPanel");
+  if (!d) { d = document.createElement("dialog"); d.id = "sunPanel"; d.setAttribute("aria-labelledby", "sunTitle"); d.className = "sun-dlg"; document.body.append(d); }
+  const ok = R.filter(r => r[0] === "ok").length, fix = R.filter(r => r[0] === "miss").length;
+  d.innerHTML = `<div class="dlg-head"><div><h2 id="sunTitle">GS1 Sunrise 2027 check</h2><div class="pills"><span class="pill ok">${ok} of ${R.length} passed</span>${fix ? `<span class="pill warn">${fix} to fix</span>` : ""}</div><div class="sub">Dual marking for retail tills: the EAN/UPC stays, and a GS1 2D code carries the same GTIN with batch and date. Nothing was changed.</div></div><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <div class="dlg-body"><ul class="checklist">${R.map(([st, item, note]) => `<li><span class="mark ${icon[st][1]}" aria-label="${icon[st][2]}">${icon[st][0]}</span><span>${ldEsc(item)}${note ? ` <span class="rule">· ${ldEsc(note)}</span>` : ""}</span></li>`).join("")}</ul></div>
+    <div class="dlg-foot">${two ? "" : `<button type="button" class="btn primary" data-sun="add">Add the 2D code</button>`}${two && two.sun ? `<button type="button" class="btn" data-sun="fit" data-id="${two.id}">Re-size and re-place the 2D code</button>` : ""}<button type="button" class="btn" data-close>Close</button></div>`;
+  for (const b of d.querySelectorAll("[data-close]")) b.onclick = () => d.close();
+  if (!d.open) d.showModal();
+}
+function sunRefit(it) { const D = dz.D, lin = D.items.find(o => o.id === it.sun.src); if (!lin) return toast("The linear barcode this code follows was deleted");
+  dzHist(); it.symbology = sunSym(it.sun.kind); it.data = sunData(it.sun, D.items, D) || it.data; Object.assign(it, sunPlace(D, lin, it.sun.kind, it.data, it)); delete it.crowded;
+  dzDraw(); dzProps(); dzSave(); }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-sun]"); if (!b || !dz.D) return; const act = b.dataset.sun, it = dz.D.items.find(i => i.id === +b.dataset.id);
+  if (act === "add") { sunAddClick(); if (document.getElementById("sunPanel")?.open) sunCheck(); }
+  else if (act === "fit" && it && it.sun) { sunRefit(it); if (document.getElementById("sunPanel")?.open) sunCheck(); }
+  else if (act === "unlink" && it) { delete it.sun; dzProps(); dzSave(); toast("The 2D code no longer follows the label; its data stays as it is"); }
+  else if (act === "check") sunCheck(); });
+document.addEventListener("change", e => { const s = e.target.closest && e.target.closest("[data-sunk]"); if (!s || !dz.D) return; const it = dz.D.items.find(i => i.id === +s.dataset.id); if (!it || !it.sun) return;
+  it.sun.kind = s.value; sunRefit(it); });
 
 /* output */
 function dzLayoutFor(lang) { dz.clk = lang === "ZPL"; try { return dzLayout(); } finally { dz.clk = false; } }
@@ -4645,7 +4811,7 @@ function dzRibbonDef() {
   const serial = () => { let it = dz.D.items.find(i => i.id === dz.sel && (i.type === "text" || i.type === "barcode")); if (!it) { dzAdd("text"); it = dz.D.items[dz.D.items.length - 1]; it.text = "SN000001"; } const sl = document.querySelector("#dzSrc"); if (sl) { sl.value = "serial"; sl.dispatchEvent(new Event("change")); } };
   const connectDD = D_("folder", "Connect", [M("CSV / Excel / JSON / XML file…", () => $("dzDbFile").click()), M("Business software", [M("Tally", () => dzTally()), M("Zoho Inventory", () => dzZoho()), M("SAP / Oracle / other ERP…", () => ldConnOpen()), M("ODBC / SQL", () => dzDbLiveInfo())]), "-", M("Disconnect", () => dzDbOff(), () => !!(dz.D && dz.D.db))]);
   const filesDD = D_("openf", "Printer files", [M("Open .prn…", () => $("fileIn").click()), M("Paste printer code…", () => { dzShowViewer(); $("pasteBtn").click(); }), M("Picture to PRN…", () => dzPicOpen(true))]);
-  const checkDD = D_("check", "Check", [M("LMPC check", () => lmpcCheck(false, $("dzDlg").classList.contains("viewing") ? "viewer" : "design")), M("GS1 guide", () => window.open("gs1.html", "_blank"))]);
+  const checkDD = D_("check", "Check", [M("LMPC check", () => lmpcCheck(false, $("dzDlg").classList.contains("viewing") ? "viewer" : "design")), M("GS1 Sunrise 2027 check", () => sunCheck()), M("GS1 guide", () => window.open("gs1.html", "_blank"))]);
   const textDD = D_("text", "Text", [M("Text", add("text")), M("Paragraph (wraps in a box)", add("para"))]);
   const dtDD = D_("clock", "Date & time", () => dzDTMenu().map(x => x === "-" ? "-" : Array.isArray(x[1]) ? M(x[0], x[1].map(([a, b]) => M(a, b))) : M(x[0], x[1])), "Today's date, time, expiry and best-before dates; printed live or fixed");
   const linesDD = D_("line", "Line or box", [M("Line", add("line")), M("Box", add("box")), "-", M("Guide line (not printed)", add("guide")), M("Vertical guide (not printed)", add("vguide"))]);
@@ -4686,7 +4852,7 @@ function dzRibbonShow(tab) {
       if (b.symsel) { // one Barcode ▾ button: groups as sub-menus; with a barcode selected it changes that barcode's type
         const cur = dz.D && dz.D.items.find(i => i.id === dz.sel && i.type === "barcode");
         const pick = v => () => { const it = dz.D.items.find(i => i.id === dz.sel && i.type === "barcode"); if (it) { it._grp = dzSymGroup(v); dzSetSym(it, v); } else { dzAdd("barcode"); const n = dz.D.items[dz.D.items.length - 1]; if (n) { n._grp = dzSymGroup(v); dzSetSym(n, v); } } };
-        const items = [...(cur ? [`#Change ${(DZ_SYM[cur.symbology] || { name: "barcode" }).name} to`] : []), ...DZ_SYM_GROUPS.map(g => [g[0], g[1].filter(k => DZ_SYM[k]).map(k => [DZ_SYM[k].name, pick(k), "", null, () => !!cur && cur.symbology === k])]).filter(g => g[1].length), ...(cur ? [] : ["-", ["Contact QR (vCard)", () => dzAdd("vcard")], ["GS1-128 with AI builder", () => dzAdd("gs1")]])];
+        const items = [...(cur ? [`#Change ${(DZ_SYM[cur.symbology] || { name: "barcode" }).name} to`] : []), ...DZ_SYM_GROUPS.map(g => [g[0], g[1].filter(k => DZ_SYM[k]).map(k => [DZ_SYM[k].name, pick(k), "", null, () => !!cur && cur.symbology === k])]).filter(g => g[1].length), ...(cur ? [] : ["-", ["Contact QR (vCard)", () => dzAdd("vcard")], ["GS1-128 with AI builder", () => dzAdd("gs1")], ["GS1 Sunrise 2D code (follows the EAN / UPC)", () => sunAddClick()]])];
         const el = document.createElement("button"); el.type = "button"; el.className = "rb rdd"; el.title = cur ? "Change the selected barcode's type" : "Insert any of " + DZ_SYMS.length + " barcode types"; el.setAttribute("aria-haspopup", "menu"); el.setAttribute("aria-expanded", "false");
         el.innerHTML = `${dzIcon("barcode")}<span></span>`; el.lastChild.textContent = (cur ? (DZ_SYM[cur.symbology] || { name: "Barcode" }).name : "Barcodes") + " ▾";
         el.onclick = e => { e.stopPropagation(); const open = el.getAttribute("aria-expanded") === "true"; dzMenuClose(); if (!open) ldMenu(items, el); }; row.append(el); continue; }
@@ -4749,8 +4915,8 @@ async function dzAsk(text) {
       it.x = Math.max(1.5, it.x); const room = lwNow - 1.5 - it.x, w = dzTextW(it);
       if (w > room && room > 3) it.h = Math.max(1.6, r1(it.h * room / w * 0.98));
     }
-    dz.seq = id; dz.sel = null; dzSetupForm(); dzProps(); dzSave(); for (const it of D.items) dzEnsureFont(it);
-    msg.textContent = (j.reply || "Done.") + " · Undo (Ctrl+Z) to go back"; $("dzAskEdit").checked = true; $("dzAskIn").value = "";
+    dz.seq = id; const sn = sunAdd(D); dz.sel = null; dzSetupForm(); dzProps(); dzSave(); for (const it of D.items) dzEnsureFont(it);
+    msg.textContent = (j.reply || "Done.") + (sn.length ? " · " + sn.join(" · ") : "") + " · Undo (Ctrl+Z) to go back"; $("dzAskEdit").checked = true; $("dzAskIn").value = "";
     if (D.paper > D.mw) msg.textContent += ` · Note: ${D.paper} mm liner is wider than this printer takes.`;
   } catch (e) {
     msg.textContent = ldNetMsg(e) + " ";
@@ -4775,9 +4941,15 @@ $("dzAsk").addEventListener("submit", e => { e.preventDefault(); dzAsk($("dzAskI
 })();
 
 /* wiring */
-$("dzPrinter").addEventListener("change", () => { dzPrinterChanged(false); dzDraw(); dzSave(); });
+$("dzPrinter").addEventListener("change", () => { const d0 = dz.D.dpi; dzPrinterChanged(false); if (dz.D.dpi !== d0) sunResize(dz.D); dzDraw(); dzSave(); });
+$("dzSunrise").addEventListener("change", () => { const D = dz.D, on = $("dzSunrise").checked; clearTimeout(dzSave.t); dzHist(); D.sunrise = on; store.set("ld-sunrise", on ? "1" : "0");
+  if (on) { const n = sunAdd(D, { force: true }); toast(n[0] || "Sunrise 2027 on: an EAN-13 or UPC-A on the label gets a 2D code"); }
+  else { const n = sunRemove(D); toast(n ? `${n} Sunrise 2D code${n > 1 ? "s" : ""} removed (Undo brings ${n > 1 ? "them" : "it"} back)` : "Sunrise 2027 off for new designs"); }
+  dzDraw(); dzProps(); dzSave(); });
+$("dzDlBase").addEventListener("change", () => { let v = $("dzDlBase").value.trim().replace(/\/+$/, ""); if (v && !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[\w.~-]+)*$/i.test(v)) { toast("Type a web address starting with https://, e.g. https://id.yourbrand.in"); $("dzDlBase").value = dz.D.dlBase || ""; return; }
+  dz.D.dlBase = v || undefined; if (!v) delete dz.D.dlBase; store.set("ld-dl-base", v); dzSyncLinks(); dzProps(); dzSave(); });
 $("dzLang").addEventListener("change", () => { dz.D.lang = $("dzLang").value; dzSizes(); dzDraw(); dzSave(); });
-$("dzDpi").addEventListener("change", () => { dz.D.dpi = +$("dzDpi").value; dzCaps(); dzDraw(); dzSave(); });
+$("dzDpi").addEventListener("change", () => { dz.D.dpi = +$("dzDpi").value; sunResize(dz.D); dzCaps(); dzDraw(); dzSave(); });
 $("dzSize").addEventListener("change", () => { const s = DZ_SIZES[+$("dzSize").value]; if (!$("dzSize").value || !s) return;
   const D = dz.D; clearTimeout(dzSave.t); dzHist();
   [D.across, D.hgap, D.edge, D.h, D.vgap] = [s[2], s[3], s[4], s[1], s[5]]; D.paper = dzLiner(s);
@@ -5076,7 +5248,7 @@ $("dzPasteGo").onclick = () => { if (dzImportText($("dzPasteText").value, +$("dz
 if ($("dzBack")) $("dzBack").onclick = () => {
   if (state.source && state.source.design) return dzOpen();
   const m = state.lastModel; if (!m || !m.items.length) return toast("Open a label first");
-  const notes = dzFromModel(m, state.lastLang || state.lang, m.dpi); dzOpen(); dzSave();
+  const notes = dzFromModel(m, state.lastLang || state.lang, m.dpi); if (state.source && state.source.kind === "ai") notes.push(...sunAdd(dz.D)); dzOpen(); dzSave();
   $("dzStatus").textContent = `Brought in ${dz.D.items.length} objects from the viewer${notes.length ? " · " + notes.join(" · ") : ""}.`;
 };
 if (!APP && new URLSearchParams(location.search).has("design")) setTimeout(dzOpen, 300);
@@ -5886,7 +6058,7 @@ function dzResolveCol(col) {
     const it = out[i]; if (!it.link) continue; const src = out.find(o => o.id === it.link && o.id !== it.id); if (!src) continue;
     out[i] = Object.assign({}, it, { [dzKeyOf(it)]: (it.linkPre || "") + dzContentOf(src) + (it.linkPost || "") });
   }
-  return out;
+  return sunSync(out, dz.D, false);
 }
 const dzVarItems = () => dz.D.items.filter(it => it.parts && it.parts.length);
 function dzVarNeeds() { const used = new Set(), its = dzVarItems(); let serial = false;

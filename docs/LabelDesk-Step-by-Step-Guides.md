@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.13.1 · **Last updated:** 5 December 2026
+**Guide version:** 1.14 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -65,6 +65,7 @@ See also: **LabelDesk-Manual.md** for every feature in detail.
    2. **Insert → Line or box ▾ → Line** for a divider.
    3. Turn on **Grid** and **Snap 0.5 mm** for neat placement.
 9. **Check.** Click **1:1** to see real size (calibrate first: File → Settings → Calibrate screen), and **Tools → Check ▾ → LMPC check** for packaged goods.
+   - **GS1 Sunrise 2027:** with **Add a GS1 2D code…** ticked in Label setup (the default), the EAN-13 gets a QR code (or DataMatrix on small labels) holding the same GTIN, the batch and the expiry date. Add it by hand with **Insert → Barcode → GS1 Sunrise 2D code**. Run **Tools → Check ▾ → GS1 Sunrise 2027 check**; if anything is marked ✕, press **Re-size and re-place the 2D code**.
 10. **Print and save:** see [Guide 9](#guide-9-print-and-save).
 
 ---
@@ -133,7 +134,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
    `100×50 mm label for 1 kg rice with product name, MRP, batch, expiry and EAN-13`
 3. Click **Design it**. A design appears in a few seconds.
 4. To change it, tick **change current** and type, for example `make the MRP bigger and move the barcode to the right`.
-5. Fine-tune by hand as in Guide 1.
+5. Fine-tune by hand as in Guide 1. A design with an EAN-13 or UPC-A also gets the GS1 Sunrise 2D code (see Guide 1, step 9).
 
 ---
 
@@ -229,6 +230,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.14 | 5 Dec 2026 | Guide 1 step 9 and Guide 5: GS1 Sunrise 2027 2D code and check |
 | 1.13.1 | 5 Dec 2026 | No step changes; the Windows programs show the LabelDesk logo (see manual 1.13.1) |
 | 1.13 | 5 Dec 2026 | Guide 9: more printer tools (black mark, settings print, factory reset); Guide 10: printer tools and agent reset on the agent's page |
 | 1.12 | 5 Dec 2026 | Guide 9: keep text 1 mm from the top and bottom edges |
