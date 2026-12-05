@@ -49,6 +49,24 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   </section>
 
   <section>
+    <h2>Printer tools</h2>
+    <p class="sub">Calibrate the label sensor after loading a new roll or when blank labels come out between printed ones. Factory reset puts every printer setting back to how it left the factory.</p>
+    <div class="row">
+      <label>Printer<select id="kPr" style="min-width:220px"></select></label>
+      <label>Printer language<select id="kLang">
+        <option value="TSPL">TSPL · TSC</option><option value="ZPL">ZPL · Zebra, Honeywell, Printronix (ZPL mode)</option><option value="EPL2">EPL2 · Zebra / Eltron</option>
+        <option value="DPL">DPL · Honeywell / Datamax</option><option value="FP">Fingerprint · Honeywell / Intermec</option><option value="SBPL">SBPL · SATO</option><option value="PGL">PGL · Printronix</option><option value="CPCL">CPCL · mobile</option></select></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="primary" data-k="cal">Calibrate label sensor</button>
+      <button type="button" data-k="bline" id="kBline">Calibrate: black-mark labels</button>
+      <button type="button" data-k="conf">Print printer settings</button>
+      <button type="button" data-k="reset" style="color:var(--bad);border-color:#fca5a5">Factory reset printer…</button>
+    </div>
+    <div class="msg" id="kMsg" role="status"></div>
+  </section>
+
+  <section>
     <h2>Add a network printer</h2>
     <p class="sub">For label printers with Ethernet or Wi-Fi. Find the IP address on the printer's self-test or network-settings print. Network printers take printer commands (TSPL, ZPL, EPL…).</p>
     <form class="row" id="netForm">
@@ -73,6 +91,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <section>
     <h2>Settings</h2>
     <label class="check" id="autoRow"><input type="checkbox" id="auto"> Start the agent when I sign in to Windows</label>
+    <div class="row" style="margin-top:12px"><button type="button" id="agReset" style="color:var(--bad);border-color:#fca5a5">Reset the Print Agent…</button></div>
+    <p class="sub" style="margin:6px 0 0">Removes the network printers added here and the phone pairing, as on a fresh install. Printers installed in Windows are not touched.</p>
+    <div class="msg" id="agMsg" role="status"></div>
   </section>
 
   <section>
@@ -88,12 +109,12 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 let printers = [];
 function opts(sel, keep) { const v = keep ?? sel.value; sel.innerHTML = printers.map(p => `<option${p.name === v ? " selected" : ""}>${esc(p.name)}</option>`).join(""); }
 async function loadPrinters() {
-  printers = await api("/v1/printers").catch(() => []);
+  printers = (await api("/v1/printers").catch(() => [])) || [];
   $("prs").innerHTML = printers.length ? printers.map(p => `<tr><td>${esc(p.name)}${p.default ? ' <span class="tag">default</span>' : ""}</td>
     <td><span class="tag">${p.kind === "network" ? "Network" : "Installed"}</span></td><td><small>${esc(p.driver || "")}${p.driver && p.port ? "<br>" : ""}${esc(p.port || "")}</small></td>
     <td>${p.kind === "network" ? `<button type="button" class="link" data-del="${esc(p.name)}" aria-label="Remove ${esc(p.name)}">Remove</button>` : ""}</td></tr>`).join("")
     : '<tr><td colspan="4">No printers found. Install the printer driver in Windows, or add a network printer below.</td></tr>';
-  opts($("tPr")); opts($("sPr"));
+  opts($("tPr")); opts($("sPr")); opts($("kPr"));
 }
 async function loadInfo() {
   const i = await api("/v1/info");
@@ -117,10 +138,42 @@ $("tGo").onclick = async () => { const f = $("tFile").files[0], m = $("tMsg"); i
   m.className = "msg"; m.textContent = "Sending…";
   try { await api("/v1/print", { method: "POST", body: JSON.stringify({ printer: $("tPr").value, type: "raw", data: [btoa(s)], copies: 1, title: f.name }) }); m.className = "msg ok"; m.textContent = `Sent ${f.name} to ${$("tPr").value}.`; loadLog(); }
   catch (err) { m.className = "msg bad"; m.textContent = err.message; } };
+// Printer upkeep commands, from the makers' programming manuals (same list as LabelDesk's print window)
+const TOOLS = {
+  TSPL: { cal: "GAPDETECT\r\n", bline: "BLINEDETECT\r\n", conf: "SELFTEST\r\n", reset: "INITIALPRINTER\r\n" },
+  ZPL: { cal: "~JC\r\n", conf: "~WC\r\n", reset: "^XA^JUF^JUS^XZ\r\n" },
+  EPL2: { cal: "\r\nxa\r\n", conf: "\r\nU\r\n", reset: "\r\n^default\r\n" },
+  DPL: { cal: "\x02K}Q\r\n" }, FP: { cal: "TESTFEED\r\n" }
+};
+const HAND = {
+  reset: { DPL: "On the printer's menu choose Setup (or System Settings) → Restore / Set Factory Defaults.", FP: "On the printer's menu choose Setup → System → Restore defaults, or use its web page.",
+    SBPL: "On the printer's menu choose Settings → Applications → Factory Reset (CL4NX/CT4-LX), or hold FEED and LINE while switching on (older models).", PGL: "On the printer's menu choose Configuration → Reset (factory defaults), or use its web page.",
+    CPCL: "Switch off, hold FEED and switch on, release after the second flash, or use Zebra Setup Utilities." },
+  cal: { SBPL: "On the printer's menu choose Settings → Printing → Calibrate → Auto-calibration, or hold FEED while switching on.", PGL: "On the printer's menu choose Sensors → Calibrate → Auto Calibrate, or switch off, hold FEED, switch on and release after two beeps.",
+    CPCL: "Open and close the media cover, then press FEED; the printer measures the labels." },
+  conf: "Switch the printer off, hold FEED while switching on, and release when it starts printing (works on most printers).",
+  bline: "This printer language has no black-mark command here; choose black mark (or I-mark) in the printer's menu, then calibrate."
+};
+const kSync = () => { $("kBline").hidden = !(TOOLS[$("kLang").value] || {}).bline; };
+$("kLang").onchange = () => { localStorage.setItem("kLang:" + $("kPr").value, $("kLang").value); kSync(); };
+$("kPr").onchange = () => { $("kLang").value = localStorage.getItem("kLang:" + $("kPr").value) || (/zebra|zdesigner/i.test($("kPr").value) ? "ZPL" : "TSPL"); kSync(); };
+document.querySelectorAll("[data-k]").forEach(b => b.onclick = async () => {
+  const act = b.dataset.k, lang = $("kLang").value, pr = $("kPr").value, m = $("kMsg"), cmd = (TOOLS[lang] || {})[act];
+  if (!pr) { m.className = "msg bad"; m.textContent = "No printer to send to."; return; }
+  if (!cmd) { const h = HAND[act]; m.className = "msg"; m.textContent = (typeof h === "string" ? h : (h && h[lang])) || "Use the printer's own menu for this."; return; }
+  if (act === "reset" && prompt(`Factory reset ${pr}?\n\nEvery setting on this printer goes back to how it left the factory: speed, darkness, label size, sensor type and stored fonts or logos.${lang === "ZPL" ? " Network settings are kept." : " Network settings may also be reset."} This cannot be undone.\n\nType RESET to go ahead.`) !== "RESET") { m.className = "msg"; m.textContent = "Factory reset cancelled."; return; }
+  m.className = "msg"; m.textContent = "Sending…";
+  try { await api("/v1/print", { method: "POST", body: JSON.stringify({ printer: pr, type: "raw", data: [btoa(cmd)], copies: 1, title: b.textContent.replace("…", "") }) });
+    m.className = "msg ok"; m.textContent = act === "reset" ? `${pr} is going back to factory settings and may restart. Then press Calibrate label sensor.` : act === "conf" ? `${pr} is printing its settings.` : `${pr} is measuring the labels; a few blank labels will feed.`; loadLog(); }
+  catch (err) { m.className = "msg bad"; m.textContent = err.message; } });
+$("agReset").onclick = async () => { const m = $("agMsg");
+  if (!confirm("Reset the Print Agent?\n\nThe network printers added here and the phone pairing are removed. Printers installed in Windows are not touched.")) return;
+  try { await api("/v1/reset", { method: "POST", body: "{}" }); m.className = "msg ok"; m.textContent = "The Print Agent is back to its first-install settings."; loadPrinters().then(loadInfo); loadLog(); }
+  catch (err) { m.className = "msg bad"; m.textContent = err.message; } };
 $("sOn").onchange = () => api("/v1/station", { method: "POST", body: JSON.stringify({ on: $("sOn").checked, printer: $("sPr").value }) }).then(loadInfo);
 $("sPr").onchange = () => api("/v1/station", { method: "POST", body: JSON.stringify({ printer: $("sPr").value }) }).then(loadInfo);
 $("auto").onchange = () => api("/v1/autostart", { method: "POST", body: JSON.stringify({ on: $("auto").checked }) }).then(loadInfo).catch(e => alert(e.message));
-loadPrinters().then(loadInfo); loadLog(); setInterval(() => { loadInfo().catch(() => {}); loadLog(); }, 5000);
+loadPrinters().then(() => { $("kPr").onchange(); return loadInfo(); }); loadLog(); setInterval(() => { loadInfo().catch(() => {}); loadLog(); }, 5000);
 </script>
 </body>
 </html>

@@ -26,6 +26,7 @@ Layout: `core/` is the print server (shared), `cmd/print-agent/` the stand-alone
 | POST/DELETE | `/v1/network` | `{name, host, port}` / `?name=` |
 | POST | `/v1/station` | `{token, printer, on}` |
 | POST | `/v1/autostart` | `{on}` |
+| POST | `/v1/reset` | — (agent page only: removes network printers and phone pairing) |
 
 ## Build
 ```bash

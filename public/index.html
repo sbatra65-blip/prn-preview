@@ -5568,7 +5568,7 @@ async function ldPrintOpen() {
     </div>
     <p class="dz-cap" id="ldPosNote" hidden></p>
     <p class="ld-err" id="ldPrErr" role="alert"></p>
-    <div class="ld-row"><button type="button" class="btn primary" id="ldPrGo"${LDQ.printers.length ? "" : " disabled"}>Print</button><button type="button" class="btn" id="ldPrTest"${LDQ.printers.length ? "" : " disabled"}>Print 1 test label</button><button type="button" class="btn" id="ldPrCal"${LDQ.printers.length ? "" : " disabled"} title="The printer feeds a few labels to measure the label and gap. Do this after loading a new roll">Calibrate label sensor</button><button type="button" class="btn" id="ldPrPrev">Preview labels</button>${dzVarNeeds().fields.some(f => f.ask) ? `<button type="button" class="btn primary" id="ldPrNext"${LDQ.printers.length ? "" : " disabled"} title="Print, then clear the form for the next label (Enter in the last box)">Print and next</button>` : ""}
+    <div class="ld-row"><button type="button" class="btn primary" id="ldPrGo"${LDQ.printers.length ? "" : " disabled"}>Print</button><button type="button" class="btn" id="ldPrTest"${LDQ.printers.length ? "" : " disabled"}>Print 1 test label</button><button type="button" class="btn" id="ldPrCal"${LDQ.printers.length ? "" : " disabled"} title="The printer feeds a few labels to measure the label and gap. Do this after loading a new roll">Calibrate label sensor</button><select id="ldPrTool" aria-label="More printer tools" style="font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px"${LDQ.printers.length ? "" : " disabled"}>${ldToolOpts(D.lang)}</select><button type="button" class="btn" id="ldPrPrev">Preview labels</button>${dzVarNeeds().fields.some(f => f.ask) ? `<button type="button" class="btn primary" id="ldPrNext"${LDQ.printers.length ? "" : " disabled"} title="Print, then clear the form for the next label (Enter in the last box)">Print and next</button>` : ""}
       <span style="flex:1"></span>
       <select id="ldPdfMode" aria-label="PDF pages" style="font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px"><option value="row">PDF: labels as on the roll</option><option value="label">PDF: one label per page</option><option value="a4">PDF: A4 sheet of labels</option></select>
       ${ldOutlineSelect()}
@@ -5595,6 +5595,7 @@ async function ldPrintOpen() {
   $p("ldPrName").onchange = () => { fit(); ldAfterLoad(); }; $p("ldPrDpi").onchange = note; $p("ldPrLang").onchange = () => { note(); ldAfterSync(); }; $p("ldPrMode").onchange = () => { note(); ldAfterSync(); }; fit();
   for (const id of ["ldPosX", "ldPosY"]) $p(id).onchange = () => { const e = $p(id), lim = id === "ldPosX" ? 20 : 10; e.value = Math.max(-lim, Math.min(lim, Math.round((+e.value || 0) * 2) / 2)); ldAfterKeep(); ldAfterSync(); };
   $p("ldPrCal").onclick = ldCalibrate;
+  $p("ldPrTool").onchange = e => { const v = e.target.value; e.target.value = ""; if (v) ldTool(v); };
   $p("ldAfter").onchange = () => { ldAfterSync(); ldAfterKeep(); }; $p("ldCutN").onchange = () => { const e = $p("ldCutN"); e.value = Math.max(2, Math.min(9999, Math.round(+e.value) || 10)); ldAfterKeep(); }; ldAfterLoad();
   document.getElementById("ldPrGo").onclick = () => ldPrintRun(false);
   document.getElementById("ldPdfGo").onclick = () => ldPrintPDF(); document.getElementById("ldOutline").onchange = e => store.set("ld-outline", e.target.value);
@@ -7306,7 +7307,7 @@ function ldAfterSync() {
   const lang = g("ldPrLang") ? g("ldPrLang").value : dz.D.lang, raw = g("ldPrMode") ? g("ldPrMode").value === "raw" : true, m = sel.value, note = g("ldAfterNote");
   g("ldAfterRow").hidden = !raw; g("ldCutNL").hidden = !raw || m !== "cutn";
   if (g("ldPosRow")) {
-    g("ldPosRow").hidden = !raw; if (g("ldPrCal")) g("ldPrCal").hidden = !raw;
+    g("ldPosRow").hidden = !raw; if (g("ldPrCal")) g("ldPrCal").hidden = !raw; if (g("ldPrTool")) { g("ldPrTool").hidden = !raw; if (g("ldPrTool").dataset.lang !== lang) { g("ldPrTool").innerHTML = ldToolOpts(lang); g("ldPrTool").dataset.lang = lang; } }
     const D = dz.D, over = D.paper - D.pw, pn = g("ldPosNote");
     const edge = D.items.filter(it => { const f = dzFit2Label(it, 0); return (f.state === "edge" || f.state === "off") && f.sides.some(x => x === "t" || x === "b"); }).length;
     pn.textContent = [raw && over > 0.4 ? `This ${D.paper} mm liner is ${r1(over)} mm wider than the ${D.pw} mm print head, so the right edge of the last label won't print. If your printer centres the roll, try Move print right −${r1(over / 2)} mm and narrow the edge objects; check with Print 1 test label.` : "",
@@ -7332,13 +7333,50 @@ function ldPosApply(prn, lang, dpi) {
   return prn;
 }
 // Feed a few labels so the printer measures label length and gap (after a new roll, or when it skips labels)
-async function ldCalibrate() {
-  const g = id => document.getElementById(id), name = g("ldPrName").value, lang = g("ldPrLang").value, err = g("ldPrErr");
-  const cmd = { TSPL: "GAPDETECT\r\n", ZPL: "~JC\r\n", EPL2: "\r\nxa\r\n", DPL: "\x02e\r\n" }[lang];
-  if (!cmd) { err.textContent = `Calibrate ${lang} printers from their own menu or buttons.`; return; }
-  try { await ldQzConnect(); await qz.print(qz.configs.create(name, { copies: 1 }), [{ type: "raw", format: "command", flavor: "base64", data: btoa(cmd) }]); err.textContent = ""; toast(`${name} is measuring the labels; a few blank labels will feed`, 3200); }
-  catch (e) { err.textContent = "Could not reach the printer: " + (e.message || e); }
+// Printer upkeep commands per language. Only commands from the makers' programming manuals; anything else is done on the printer itself.
+const LD_TOOLS = {
+  TSPL: { gap: "GAPDETECT\r\n", bline: "BLINEDETECT\r\n", auto: "AUTODETECT\r\n", conf: "SELFTEST\r\n", reset: "INITIALPRINTER\r\n" },
+  ZPL: { auto: "~JC\r\n", conf: "~WC\r\n", reset: "^XA^JUF^JUS^XZ\r\n" },
+  EPL2: { auto: "\r\nxa\r\n", conf: "\r\nU\r\n", reset: "\r\n^default\r\n" },
+  DPL: { auto: "\x02K}Q\r\n" },
+  FP: { auto: "TESTFEED\r\n" }
+};
+const LD_TOOL_NAME = { gap: "Calibrate: gap labels", bline: "Calibrate: black-mark labels", auto: "Calibrate label sensor", conf: "Print printer settings (self-test)", reset: "Factory reset…" };
+// Front-panel ways for what a language has no command for
+function ldToolHand(lang, act) {
+  const b = (dzPrinter() || {}).brand || "";
+  if (act === "reset") return {
+    ZPL: "", TSPL: "", EPL2: "",
+    DPL: "Honeywell / Datamax: on the printer's menu choose Setup (or System Settings) → Restore / Set Factory Defaults.",
+    FP: "Honeywell Fingerprint: on the printer's menu choose Setup → System → Restore defaults, or use its web page.",
+    SBPL: "SATO: on the printer's menu choose Settings → Applications → Factory Reset (CL4NX/CT4-LX), or hold FEED and LINE while switching on (older models).",
+    PGL: "Printronix: on the printer's menu choose Configuration → Reset (factory defaults), or use its web page.",
+    CPCL: "Zebra mobile: switch off, hold FEED and switch on, release after the second flash, or use Zebra Setup Utilities."
+  }[lang] || `${b}: use the printer's own menu or settings tool to restore factory defaults.`;
+  if (act === "conf") return `${b}: switch the printer off, hold FEED while switching on, and release when it starts printing (works on most printers).`;
+  return {
+    SBPL: "SATO: on the printer's menu choose Settings → Printing → Calibrate → Auto-calibration (CL4NX, CT4-LX), or hold FEED while switching on.",
+    PGL: "Printronix: on the printer's menu choose Sensors → Calibrate → Auto Calibrate, or switch off, hold FEED, switch on and release after two beeps.",
+    CPCL: "Zebra mobile: open and close the media cover, then press FEED; the printer measures the labels."
+  }[lang] || `${b}: hold FEED (or PAUSE + FEED) while switching on until labels feed, or use the calibrate item in the printer's menu.`;
 }
+function ldToolOpts(lang) {
+  const t = LD_TOOLS[lang] || {}, o = ['<option value="">More printer tools…</option>'];
+  for (const k of ["gap", "bline", "conf", "reset"]) if (t[k] || k === "conf" || k === "reset") o.push(`<option value="${k}">${LD_TOOL_NAME[k]}</option>`);
+  return o.join("");
+}
+async function ldTool(act) {
+  const g = id => document.getElementById(id), name = g("ldPrName").value, lang = g("ldPrLang").value, err = g("ldPrErr"), t = LD_TOOLS[lang] || {};
+  const cmd = act === "cal" ? (t.gap || t.auto) : t[act];
+  err.style.color = "";
+  if (!cmd) { err.textContent = ldToolHand(lang, act === "cal" ? "cal" : act); err.style.color = "var(--ink, #111827)"; return; }
+  if (act === "reset" && !(await ldConfirm({ title: `Factory reset ${name}?`, body: `Every setting on this printer goes back to how it left the factory: speed, darkness, label size, sensor type, tear/peel/cut and stored fonts or logos.${lang === "ZPL" ? " Network settings are kept." : " Network settings may also be reset, and a network printer may get a new IP address."} Afterwards, press Calibrate label sensor. This cannot be undone.`, verb: "Factory reset", danger: true }))) return;
+  try {
+    await ldQzConnect(); await qz.print(qz.configs.create(name, { copies: 1 }), [{ type: "raw", format: "command", flavor: "base64", data: btoa(cmd) }]); err.textContent = "";
+    toast(act === "reset" ? `${name} is going back to factory settings; it may restart. Then press Calibrate label sensor.` : act === "conf" ? `${name} is printing its settings` : `${name} is measuring the labels; a few blank labels will feed`, 4200);
+  } catch (e) { err.textContent = "Could not reach the printer: " + (e.message || e); }
+}
+const ldCalibrate = () => ldTool("cal");
 function ldAfterLoad() {
   const g = id => document.getElementById(id); if (!g("ldAfter")) return; let v = {};
   try { v = JSON.parse(store.get("ld-after:" + ((g("ldPrName") && g("ldPrName").value) || "-")) || "{}"); } catch (_) {}

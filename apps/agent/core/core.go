@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	Version = "1.1.0"
+	Version = "1.2.0"
 	Port    = 41951
 	AppName = "LabelDesk Print Agent"
 )

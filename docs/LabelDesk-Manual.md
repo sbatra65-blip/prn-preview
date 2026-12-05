@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.12 · **Last updated:** 5 December 2026
+**Manual version:** 1.13 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -329,6 +329,18 @@ Click **Print** at the start of the **Edit** tab (the ribbon shown when LabelDes
   The choice is remembered for each printer.
 - **Move print right / down** (Printer commands mode): nudges everything on the label, in mm, for this printer (negative = left / up). Use it when print sits off-centre or too low; check with **Print 1 test label**. Remembered for each printer.
 - **Calibrate label sensor**: the printer feeds a few labels to measure the label and gap. Do it after loading a new roll, or when blank labels come out between labels.
+- **More printer tools ▾** (next to Calibrate): **Calibrate: gap labels**, **Calibrate: black-mark labels** (TSC), **Print printer settings (self-test)**, and **Factory reset…**. LabelDesk sends the command where the printer language has one:
+
+  | Language | Calibrate | Printer settings | Factory reset |
+  |---|---|---|---|
+  | TSPL (TSC) | GAPDETECT / BLINEDETECT | SELFTEST | INITIALPRINTER |
+  | ZPL (Zebra, and Honeywell/Printronix in ZPL mode) | ~JC | ~WC | ^JUF (network settings kept) |
+  | EPL2 | xa | U | ^default |
+  | DPL (Honeywell/Datamax) | Quick media calibration | printer menu | printer menu |
+  | Fingerprint (Honeywell) | TESTFEED | printer menu | printer menu |
+  | SBPL (SATO), PGL (Printronix), CPCL | printer menu | printer menu | printer menu |
+
+  Where it says "printer menu", LabelDesk shows the steps to do it on the printer. **Factory reset** asks first: it clears speed, darkness, label size, sensor type, stored fonts and logos (and, except on Zebra, perhaps the network settings). Press **Calibrate label sensor** afterwards.
 - **Barcode digits** print as text at the size set in the designer (Digits size), not in the printer's own fixed digit font.
 - **Text** prints at the same size and height on the label as in the designer.
 - **Near the top or bottom:** the print window warns when objects are closer than 1 mm to the top or bottom edge. Labels shift by up to 1 mm as they feed, so such text can come out trimmed: move it in or make it smaller.
@@ -344,6 +356,10 @@ Click **Print** at the start of the **Edit** tab (the ribbon shown when LabelDes
 5. **Send a printer file:** on the agent's page, choose a .prn file and a printer → **Print file**.
 6. If the browser asks to allow labeldesk.app to reach apps on this device, choose **Allow**.
 7. The agent only accepts jobs from labeldesk.app and only listens on this computer. To remove it: untick **Start with Windows** in the tray menu, **Quit**, and delete the folder `%LOCALAPPDATA%\LabelDesk Print Agent`.
+
+**Printer tools on the agent's page** (tray icon → **Open Print Agent**, or http://127.0.0.1:41951 — also there when you use the LabelDesk Windows app): pick the printer and its language, then **Calibrate label sensor**, **Calibrate: black-mark labels**, **Print printer settings** or **Factory reset printer…** (type RESET to confirm). Same commands as the table above.
+
+**Reset the Print Agent…** (agent's page → Settings) removes the network printers added there and the phone pairing, as on a fresh install. Printers installed in Windows are not touched.
 
 Windows may say "Windows protected your PC" on first run until the agent is code-signed: **More info → Run anyway**.
 
@@ -503,6 +519,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.13 | 5 Dec 2026 | Printer tools: calibrate (gap, black mark), print printer settings and factory reset for every printer language that has a command, with on-printer steps for the rest; same tools and Reset the Print Agent on the agent's page (Print Agent and LabelDesk.exe 1.2.0) |
 | 1.12 | 5 Dec 2026 | Printing: text prints at the designer size and height (was slightly smaller and lower); print window warns about objects within 1 mm of the top or bottom edge; troubleshooting row for trimmed text |
 | 1.11 | 5 Dec 2026 | Printing: barcode digits and text print at the designed size (digits no longer use the printer's big built-in font; text no longer 20% larger or squeezed); print window gets Move print right/down per printer and Calibrate label sensor; TSC TTP-244 Plus/Pro, TE200, TTP-247, TTP-345 added; sizes slightly wider than the print head stay listed with a note |
 | 1.10 | 5 Dec 2026 | Label setup: label width can be typed; labels across, gap and edge keep the label width and work out the liner (fixes squeezed multi-up labels such as 25 × 15 mm, 4 across); new stock size 25 × 15 mm, 4 across |

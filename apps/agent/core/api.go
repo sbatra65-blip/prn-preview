@@ -71,6 +71,9 @@ func allPrinters() []Printer {
 		ps = append(ps, Printer{Name: n.Name, Port: fmt.Sprintf("%s:%d", n.Host, n.Port), Kind: "network"})
 	}
 	cfgMu.Unlock()
+	if ps == nil {
+		ps = []Printer{} // JSON [] rather than null
+	}
 	return ps
 }
 
@@ -331,6 +334,19 @@ func routes() http.Handler {
 			fail(w, 500, err)
 			return
 		}
+		writeJSON(w, 200, info())
+	})
+	// Back to a fresh install: network printers and phone pairing removed. Only from the agent's own page.
+	m.HandleFunc("POST /v1/reset", func(w http.ResponseWriter, r *http.Request) {
+		if o := r.Header.Get("Origin"); o != "" && o != fmt.Sprintf("http://127.0.0.1:%d", Port) && o != fmt.Sprintf("http://localhost:%d", Port) {
+			fail(w, 403, errors.New("reset the agent from its own page"))
+			return
+		}
+		cfgMu.Lock()
+		cfg = Config{Server: "https://labeldesk.app", AutoStartSet: cfg.AutoStartSet}
+		saveConfig()
+		cfgMu.Unlock()
+		Logf("Agent reset to factory settings: network printers and phone pairing removed")
 		writeJSON(w, 200, info())
 	})
 	return guard(m)

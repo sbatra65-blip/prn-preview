@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.12 · **Last updated:** 5 December 2026
+**Guide version:** 1.13 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -182,6 +182,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
    **After printing:** choose **Tear off**, **Peel off each label**, **Cut after every label**, **Cut after every … labels** (type the number) or **Cut once at the end of the job**. Peel and cut need the peeler or cutter fitted on the printer.
 4. Press **Print 1 test label** first. Check alignment, then print the full job.
    - New roll, or blank labels coming out between printed ones? Press **Calibrate label sensor** (a few labels feed), and check **Gap below** in Label setup matches the roll.
+   - Black-mark labels, settings to check, or a printer to start fresh? Use **More printer tools ▾** next to Calibrate: **Calibrate: black-mark labels**, **Print printer settings**, or **Factory reset…** (asks first; calibrate again afterwards).
    - Top or bottom text trimmed? Keep text at least 1 mm from the top and bottom edges (the print window lists objects closer than that; they are amber in the designer).
    - Print a little off-centre or too low? Set **Move print right** / **Move print down** in mm (negative moves left / up) and print another test label. LabelDesk remembers it for that printer.
 
@@ -219,7 +220,8 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 2. Run it. If Windows shows "Windows protected your PC", click **More info → Run anyway**. Its page opens and a LabelDesk icon appears in the tray near the clock.
 3. **Network printer?** On the agent's page, under **Add a network printer**, type a name and the printer's IP address (from its network-settings print), keep port **9100**, click **Add printer**.
 4. In LabelDesk press **Print**: your printers are listed. Press **Print 1 test label**.
-5. **Phones without a browser on the PC:** File → Print more → Print station → choose the printer → **Let the Print Agent receive**, then scan the QR code with each phone.
+5. **Printer tools:** on the agent's page, under **Printer tools**, pick the printer and language, then **Calibrate label sensor**, **Print printer settings** or **Factory reset printer…** (type RESET). **Settings → Reset the Print Agent…** removes added network printers and phone pairing.
+6. **Phones without a browser on the PC:** File → Print more → Print station → choose the printer → **Let the Print Agent receive**, then scan the QR code with each phone.
 
 ---
 
@@ -227,6 +229,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.13 | 5 Dec 2026 | Guide 9: more printer tools (black mark, settings print, factory reset); Guide 10: printer tools and agent reset on the agent's page |
 | 1.12 | 5 Dec 2026 | Guide 9: keep text 1 mm from the top and bottom edges |
 | 1.11 | 5 Dec 2026 | Guide 9: calibrate label sensor and move print |
 | 1.10 | 5 Dec 2026 | Guide 1: labels across keeps the label width |
