@@ -1214,6 +1214,14 @@ function tsplStatements(t) {
   return out;
 }
 const unesc = s => unq(s).replace(/\u0001/g, '"');
+/* Preview items for the wider set of barcode commands (TSPL / ZPL); drawn by the same barcode engine as the designer */
+function gtin14(d) { d = String(d).replace(/\D/g, ""); if (d.length >= 14) return d.slice(0, 14); d = d.padStart(13, "0"); let s = 0; for (let i = 0; i < 13; i++) s += +d[12 - i] * (i % 2 ? 1 : 3); return d + (10 - s % 10) % 10; }
+function pvBar(bcid, text, o) { // o: x, y, mod, h (0 = natural), hri, rot/deg, tspl, anchor; square: true for square symbols
+  if (/^databar(omni|truncated|stacked|stackedomni|limited)$/.test(bcid) && !/^\(01\)/.test(text)) text = "(01)" + gtin14(text);
+  const c = bwipCanvas({ bcid, text, ...(o.square || o.stack ? {} : { height: 5 }) }); if (!c) return null;
+  const h = o.square ? c.width * o.mod : o.stack ? c.height * (o.rowScale || o.mod) : o.h;
+  return Object.assign({ k: "bar", bcid, text, hriText: text, hri: !!o.hri }, o, { h });
+}
 function parseTSPL(t, dpi) {
   const m = { items: [], warn: [], dpi, w: 0, h: 0, meta: {} };
   if (/<xpml>/i.test(t)) m.meta.source = "BarTender / Seagull driver (XPML wrapper)";
@@ -1239,8 +1247,12 @@ function parseTSPL(t, dpi) {
       else if (type.startsWith("EAN128")) { const p = gs1Paren(data); Object.assign(bc, { bcid: "gs1-128", text: p, hriText: p }); }
       else if (type === "128M" && data.includes("!102")) { const p = gs1Paren(data.replace(/!102/g, "\x1d").replace(/!1\d\d/g, "")); Object.assign(bc, { bcid: "gs1-128", text: p, hriText: p }); }
       else if (/^128M?$/.test(type)) { const d = data.replace(/!1\d\d/g, ""); Object.assign(bc, { bcid: "code128", text: d, hriText: d }); }
-      else if (type === "39" || type === "39S") Object.assign(bc, { bcid: "code39", text: data, hriText: data });
-      else { m.warn.push("Barcode type " + type + " not previewed"); continue; }
+      else if (type === "39" || type === "39S" || type === "39C" || type === "LOGMARS") Object.assign(bc, { bcid: "code39", text: data, hriText: data });
+      else { const T = { EAN8: "ean8", 25: "interleaved2of5", "25C": "interleaved2of5", "25S": "code2of5", "25I": "industrial2of5", 93: "code93", CODA: "rationalizedCodabar", POST: "postnet", UPCA: "upca", UPCE: "upce",
+          MSI: "msi", MSIC: "msi", PLESSEY: "plessey", ITF14: "itf14", 11: "code11", TELEPEN: "telepen", TELEPENN: "telepen", PLANET: "planet" }, base = type.replace(/\+[25]$/, "");
+        let id = T[base], d = data; if (base === "EAN14") { id = "gs1-128"; d = "(01)" + gtin14(data); }
+        if (!id || !bwipCanvas({ bcid: id, text: d, height: 5 })) { m.warn.push("Barcode type " + type + " not previewed"); continue; }
+        Object.assign(bc, { bcid: id, text: d, hriText: d }); }
       m.items.push(bc);
     } else if (cmd === "DMATRIX") {
       let esc = null, mod = 4, deg = 0; for (const p of a.slice(4, -1)) { if (/^c\d+/i.test(p)) esc = String.fromCharCode(+p.slice(1)); if (/^x\d+/i.test(p)) mod = +p.slice(1); if (/^r\d+/i.test(p)) deg = +p.slice(1); }
@@ -1251,6 +1263,16 @@ function parseTSPL(t, dpi) {
       const bits = BIN[(a[5] || "").trim()];
       if (bits) m.items.push({ k: "bmp", x: +a[0], y: +a[1], wb: +a[2], h: +a[3], bits, zeroBlack: true, opaque: +a[4] === 0 });
       else m.warn.push("BITMAP data missing or not readable");
+    } else if (cmd === "PDF417" || cmd === "MPDF417" || cmd === "AZTEC" || cmd === "MAXICODE" || cmd === "RSS") {
+      const data = unesc(a[a.length - 1]), opt = k => { const o = a.slice(0, -1).find(p => new RegExp("^" + k + "\\d+$", "i").test(String(p).trim())); return o ? +String(o).trim().slice(1) : 0; };
+      let it = null; const pos = { x: +a[0], y: +a[1], tspl: true };
+      if (cmd === "PDF417") { const W = opt("W") || 2, H = opt("H") || W * 3; it = pvBar(a.slice(5, -1).some(p => /^T1$/i.test(String(p).trim())) ? "pdf417compact" : "pdf417", data, { ...pos, deg: +a[4] || 0, mod: W, stack: true, rowScale: H / 3 }); }
+      else if (cmd === "MPDF417") { const W = opt("W") || 1, H = opt("H") || 10; it = pvBar("micropdf417", data, { ...pos, deg: +a[2] || 0, mod: W, stack: true, rowScale: H / 2 }); }
+      else if (cmd === "AZTEC") it = pvBar("azteccode", data, { ...pos, deg: +a[2] || 0, mod: +a[3] > 0 && a.length > 4 ? +a[3] : 6, square: true });
+      else if (cmd === "MAXICODE") { const c = bwipCanvas({ bcid: "maxicode", text: data }); it = c && pvBar("maxicode", data, { ...pos, mod: (dpi || 203) * 1.11 / c.width, square: true }); }
+      else { const S = { RSS14: "databaromni", RSS14T: "databartruncated", RSS14S: "databarstacked", RSS14SO: "databarstackedomni", RSSLIM: "databarlimited", RSSEXP: "databarexpanded" }[unq(a[2]).toUpperCase()];
+        if (S) it = pvBar(S, S === "databarexpanded" && !/^\(/.test(data) ? "(01)" + gtin14(data) : data, { ...pos, deg: +a[3] || 0, mod: +a[4] || 2, stack: true }); }
+      if (it) m.items.push(it); else m.warn.push(cmd + " barcode not previewed");
     } else if (cmd === "QRCODE") {
       m.items.push({ k: "qr", x: +a[0], y: +a[1], mod: +a[3] || 4, deg: +a[5] || 0, ecc: (a[2] || "M").trim().toUpperCase(), text: unesc(a[a.length - 1]), tspl: true });
     } else if (!TSPL_IGNORE.has(cmd)) {
@@ -1329,11 +1351,34 @@ function parseZPL(t, dpi) {
       case "BC": field = { kind: "c128", rot: (a[0] || fw).toUpperCase(), h: +a[1] || 100, hri: a[2] !== "N", mode: (a[5] || "").toUpperCase() }; break;
       case "BX": field = { kind: "dm", rot: (a[0] || fw).toUpperCase(), mod: +a[1] || 4, esc: a[6] || "~" }; break;
       case "BQ": field = { kind: "qr", rot: (a[0] || fw).toUpperCase(), mod: +a[2] || 4 }; break;
+      case "B8": case "BU": case "B9": case "B2": case "BA": case "BI": case "BJ": case "B5": case "BZ":
+      case "BK": case "B1": case "BM": case "BP": case "B7": case "BF": case "B0": case "BO": case "BD": case "BR": {
+        const R = (a[0] || fw).toUpperCase(), hAt1 = +a[1] || 100, hAt2 = +a[2] || 100;
+        const map = { B8: ["ean8", hAt1, a[2]], BU: ["upca", hAt1, a[2]], B9: ["upce", hAt1, a[2]], B2: [a[4] === "Y" ? "itf14" : "interleaved2of5", hAt1, a[2]], BA: ["code93", hAt1, a[2]], BI: ["industrial2of5", hAt1, a[2]],
+          BJ: ["code2of5", hAt1, a[2]], B5: ["planet", hAt1, "N"], BZ: [a[4] === "3" ? "onecode" : "postnet", hAt1, "N"], BK: ["rationalizedCodabar", hAt2, a[3]], B1: ["code11", hAt2, a[3]], BM: ["msi", hAt2, a[3]], BP: ["plessey", hAt2, a[3]] }[cmd];
+        if (map) field = { kind: "gen", bcid: map[0], rot: R, h: map[1], hri: map[2] !== "N", cs: cmd === "BK" ? [a[5] || "A", a[6] || "B"] : null };
+        else if (cmd === "B7") field = { kind: "gen2", bcid: a[5] === "Y" ? "pdf417compact" : "pdf417", rot: R, rowH: +a[1] || 10 };
+        else if (cmd === "BF") field = { kind: "gen2", bcid: "micropdf417", rot: R, rowH: +a[1] || 10 };
+        else if (cmd === "B0" || cmd === "BO") field = { kind: "gen2", bcid: "azteccode", rot: R, mag: +a[1] || 2 };
+        else if (cmd === "BD") field = { kind: "gen2", bcid: "maxicode", rot: "N" };
+        else field = { kind: "gen2", bcid: ["", "databaromni", "databartruncated", "databarstacked", "databarstackedomni", "databarlimited", "databarexpanded"][+a[1] || 1] || "databaromni", rot: R, mag: +a[2] || 2 };
+        break;
+      }
       case "FD": {
         const data = rest, pos = { x: fo[0], y: fo[1], anchor };
         if (!field) m.items.push({ k: "text", ...pos, em: font.h, sx: font.w ? font.w / font.h : 1, rot: font.rot || "N", s: data, cond: true, zpl: true });
         else if (field.kind === "ean13") m.items.push({ k: "bar", ...pos, rot: field.rot, h: field.h, mod: by, bcid: "ean13", text: data, hri: field.hri, hriText: ean13Full(data) });
         else if (field.kind === "c39") m.items.push({ k: "bar", ...pos, rot: field.rot, h: field.h, mod: by, bcid: "code39", text: data, hri: field.hri, hriText: data });
+        else if (field.kind === "gen") { const d = field.cs ? field.cs[0] + data + field.cs[1] : field.bcid === "itf14" ? String(data).replace(/\D/g, "").slice(0, 13) : data;
+          if (bwipCanvas({ bcid: field.bcid, text: d, height: 5 })) m.items.push({ k: "bar", ...pos, rot: field.rot, h: field.h, mod: by, bcid: field.bcid, text: d, hri: field.hri, hriText: d });
+          else m.warn.push("Barcode ^FD not previewed: " + field.bcid); }
+        else if (field.kind === "gen2") { let it = null; const b = field.bcid, base = { ...pos, rot: field.rot };
+          if (b === "pdf417" || b === "pdf417compact") it = pvBar(b, data, { ...base, mod: by, stack: true, rowScale: field.rowH / 3 });
+          else if (b === "micropdf417") it = pvBar(b, data, { ...base, mod: by, stack: true, rowScale: field.rowH / 2 });
+          else if (b === "azteccode") it = pvBar(b, data, { ...base, mod: field.mag, square: true });
+          else if (b === "maxicode") { const c = bwipCanvas({ bcid: "maxicode", text: data }); it = c && pvBar(b, data, { ...base, mod: (dpi || 203) * 1.11 / c.width, square: true }); }
+          else it = pvBar(b, data, { ...base, mod: field.mag, stack: true });
+          if (it) m.items.push(it); else m.warn.push("Barcode ^FD not previewed: " + b); }
         else if (field.kind === "c128") {
           const gs1 = field.mode === "D" || data.startsWith(">;>8");
           const txt = field.mode === "D" ? data : (gs1 ? gs1Paren("\x1d" + data.replace(/^>;>8/, "")) : data.replace(/^>[0-9:;]/, ""));
@@ -2281,6 +2326,55 @@ function gs1Raw(paren, sep) {
 }
 function twoDModules(kind, text) { const c = bwipCanvas({ bcid: kind === "qrcode" ? "qrcode" : /^\(\d/.test(text) ? "gs1datamatrix" : "datamatrix", text, ...(kind === "qrcode" ? { eclevel: "M" } : {}) }); return c ? (kind === "qrcode" ? qrModules(c) : dmModules(c)) : 0; }
 function normSym(s) { s = String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); if (/qr/.test(s)) return "qrcode"; if (/matrix|dm/.test(s)) return "datamatrix"; if (/ean13|ean/.test(s)) return "ean13"; if (/upc/.test(s)) return "upca"; if (/gs1|ucc|ean128/.test(s)) return "gs1-128"; if (/39/.test(s)) return "code39"; if (/pdf/.test(s)) return "pdf417"; return "code128"; }
+/* Barcodes beyond Code 128 / GS1-128 / EAN / UPC-A / Code 39 / QR / DataMatrix, in the printer's own commands.
+   Sizes come from the same barcode engine that draws the preview, so the printed symbol fills the designed box. */
+function dzExtBarcode(e, data, lang, c) {
+  const sym = e.symbology, { x, y, w, h, rot, mp, zo, ZR, D, out, warn } = c;
+  if (!["TSPL", "ZPL", "EPL2"].includes(lang) || DZ_CLASSIC_SYM.has(sym) || !dzSymNative(sym, lang)) return false;
+  const dig = s => String(s).replace(/\D/g, ""), q = tsplQ, zq = s => String(s).replace(/[\^~]/g, " ");
+  const gtin13 = () => { let d = dig(String(data).replace(/^\(01\)/, "")); if (d.length >= 14) d = d.slice(0, 13); return d.padStart(13, "0"); };
+  const LIN = { ean8: ["EAN8", "^B8", "E80", 0], interleaved2of5: ["25", "^B2", "2", 1], itf14: ["ITF14", "^B2", null, 1], code93: ["93", "^BA", "9", 0], rationalizedCodabar: ["CODA", "^BK", "K", 1],
+    code11: ["11", "^B1", null, 1], msi: ["MSI", "^BM", null, 1], plessey: ["PLESSEY", "^BP", null, 1], telepen: ["TELEPEN", null, null, 0], industrial2of5: ["25I", "^BI", null, 1], code2of5: ["25S", "^BJ", null, 1],
+    postnet: ["POST", "^BZ", "P", 0], planet: ["PLANET", "^B5", null, 0], onecode: [null, "^BZ", null, 0], code49: ["CODE49", null, null, 0] };
+  if (LIN[sym]) {
+    let d = data;
+    if (sym === "ean8") d = dig(d).slice(0, 7); else if (sym === "itf14") d = dig(d).slice(0, 13);
+    else if (/^(interleaved2of5|industrial2of5|code2of5|postnet|planet|onecode|msi|code11)$/.test(sym)) d = dig(d);
+    const mods = linearModules(sym, sym === "ean8" ? d : data) || 80, ratio = LIN[sym][3];
+    let n = Math.max(1, Math.min(10, Math.round(w / mods))); while (n > 1 && mods * n > w * 1.01) n--;
+    const bh = Math.max(D(4), Math.round(h * 0.78)), bx = x + Math.max(0, Math.round((w - mods * n) / 2)), wide = ratio ? n * 3 : n;
+    if (/^(postnet|planet|onecode)$/.test(sym)) e = Object.assign({}, e, { hriOff: true }); // postal codes carry no digits line
+    if (lang === "TSPL") { const [ax, ay] = mp(bx - x, 0); out.push(`BARCODE ${ax},${ay},"${LIN[sym][0]}",${bh},${e.hriOff ? 0 : 1},${rot},${n},${wide},"${q(d)}"`); return true; }
+    if (lang === "ZPL") {
+      const [fx, fy] = zo(bx - x, 0, mods * n, h), YN = e.hriOff ? "N" : "Y", by = ratio ? `^BY${n},3` : `^BY${n}`, f = `^FO${fx},${fy}`;
+      const cmd = { ean8: `^B8${ZR},${bh},${YN},N`, interleaved2of5: `^B2${ZR},${bh},${YN},N,N`, itf14: `^B2${ZR},${bh},${YN},N,Y`, code93: `^BA${ZR},${bh},${YN},N,N`,
+        code11: `^B1${ZR},N,${bh},${YN},N`, msi: `^BM${ZR},A,${bh},${YN},N,N`, plessey: `^BP${ZR},N,${bh},${YN},N`, industrial2of5: `^BI${ZR},${bh},${YN},N`, code2of5: `^BJ${ZR},${bh},${YN},N`,
+        postnet: `^BZ${ZR},${bh},${YN},N,0`, planet: `^B5${ZR},${bh},${YN},N`, onecode: `^BZ${ZR},${bh},${YN},N,3` }[sym];
+      if (sym === "rationalizedCodabar") { const m = String(d).match(/^([A-Da-d])?(.*?)([A-Da-d])?$/); out.push(`${by}${f}^BK${ZR},N,${bh},${YN},N,${(m[1] || "A").toUpperCase()},${(m[3] || "B").toUpperCase()}^FD${zq(m[2])}^FS`); return true; }
+      if (!cmd) return false; out.push(`${by}${f}${cmd}^FD${zq(d)}^FS`); return true; }
+    if (lang === "EPL2" && LIN[sym][2]) { const [ax, ay] = mp(bx - x, 0); out.push(`B${ax},${ay},${rot / 90},${LIN[sym][2]},${n},${wide},${bh},${e.hriOff ? "N" : "B"},"${String(d).replace(/"/g, '\\"')}"`); return true; }
+    return false;
+  }
+  if (rot) return false; // 2D and stacked symbols below are only sent unturned (turned ones go as a graphic)
+  const cv = bwipCanvas({ bcid: sym, text: data }); if (!cv) { warn.push(`${(DZ_SYM[sym] || {}).name || sym}: the data does not fit this barcode.`); return true; }
+  const cols = cv.width, rows3 = cv.height;
+  if (sym === "pdf417" || sym === "pdf417compact") {
+    const rows = Math.max(3, Math.round(rows3 / 3)), n = Math.max(2, Math.min(9, Math.floor(w / cols) || 2)), rh = Math.max(4, Math.min(99, Math.round(h / rows)));
+    if (lang === "TSPL") out.push(`PDF417 ${x},${y},${w},${h},0,W${n},H${rh}${sym === "pdf417compact" ? ",T1" : ""},"${q(data)}"`);
+    else out.push(`^BY${n}^FO${x},${y}^B7N,${rh},,,,${sym === "pdf417compact" ? "Y" : "N"}^FD${zq(data)}^FS`);
+    if (cols * n > w * 1.05) warn.push("PDF417 is wider than its box at the narrowest module the printer allows; make the box wider.");
+    return true;
+  }
+  if (sym === "micropdf417") { const rows = Math.max(4, Math.round(rows3 / 2)), n = Math.max(1, Math.floor(w / cols) || 1), rh = Math.max(1, Math.round(h / rows)); out.push(`MPDF417 ${x},${y},0,W${n},H${rh},"${q(data)}"`); return true; }
+  if (sym === "azteccode") { const cell = Math.max(1, Math.round(Math.min(w, h) / cols)); out.push(lang === "TSPL" ? `AZTEC ${x},${y},0,${Math.min(20, cell)},"${q(data)}"` : `^FO${x},${y}^B0N,${Math.min(10, cell)},N,0^FD${zq(data)}^FS`); return true; }
+  if (sym === "maxicode") { out.push(lang === "TSPL" ? `MAXICODE ${x},${y},4,"${q(data)}"` : `^FO${x},${y}^BD4,1,1^FD${zq(data)}^FS`); if (Math.min(w, h) < D(25)) warn.push("MaxiCode prints at its fixed size of about 28 × 27 mm."); return true; }
+  const RSS = { databaromni: ["RSS14", 1], databartruncated: ["RSS14T", 2], databarstacked: ["RSS14S", 3], databarstackedomni: ["RSS14SO", 4], databarlimited: ["RSSLIM", 5] }[sym];
+  if (RSS) { const n = Math.max(1, Math.min(10, Math.round(w / cols))), g = gtin13();
+    out.push(lang === "TSPL" ? `RSS ${x},${y},"${RSS[0]}",0,${n},1,"${g}"` : `^FO${x},${y}^BRN,${RSS[1]},${n},1,${Math.max(D(4), h)},22^FD${g}^FS`); return true; }
+  if (sym === "codablockf") { const rows = Math.max(1, Math.round(rows3 / 10)), n = Math.max(1, Math.floor(w / cols) || 1), rh = Math.max(4, Math.round(h / rows));
+    out.push(lang === "TSPL" ? `CODABLOCK ${x},${y},0,${rh},${n},"${q(data)}"` : `^BY${n}^FO${x},${y}^BBN,${rh},Y,,,F^FD${zq(data)}^FS`); return true; }
+  return false;
+}
 function layoutPRN(L, lang, dpi) {
   if (NEW_LANGS.includes(lang)) return layoutPRN2(L, lang, dpi);
   const D = mm => dotsOf(mm, dpi), W = D(L.w), H = D(L.h), out = [], warn = [];
@@ -2316,6 +2410,7 @@ function layoutPRN(L, lang, dpi) {
     } else if (e.type === "barcode") {
       const sym = normSym(e.symbology); let data = String(e.data || "").trim();
       if (!data) { warn.push("A barcode had no readable data and was skipped."); continue; }
+      if (dzExtBarcode(e, data, lang, { x, y, w, h, rot, mp, zo, ZR, D, out, warn })) continue;
       if (sym === "qrcode" || sym === "datamatrix") {
         const mods = twoDModules(sym, data) || 25, cell = Math.max(1, Math.round(Math.min(w, h) / mods));
         const g1 = sym === "datamatrix" && /^\(\d{2,4}\)/.test(data);
@@ -3159,11 +3254,28 @@ const DZ_SYM_GROUPS = [
 ];
 const dzSymGroup = v => (DZ_SYM_GROUPS.find(([, l]) => l.includes(v)) || DZ_SYM_GROUPS[0])[0];
 const dzGroupOptions = g => DZ_SYM_GROUPS.map(([n, l]) => `<option value="${n}"${n === g ? " selected" : ""}>${n} (${l.length})</option>`).join("");
-const dzSymInGroup = (g, cur) => (DZ_SYM_GROUPS.find(([n]) => n === g) || DZ_SYM_GROUPS[0])[1].map(v => `<option value="${v}"${v === cur ? " selected" : ""}>${DZ_SYMS.find(x => x[0] === v)[1]}${DZ_NATIVE_SYM.has(v) ? "" : " ·"}</option>`).join("");
+const dzSymInGroup = (g, cur) => (DZ_SYM_GROUPS.find(([n]) => n === g) || DZ_SYM_GROUPS[0])[1].map(v => `<option value="${v}"${v === cur ? " selected" : ""}>${DZ_SYMS.find(x => x[0] === v)[1]}${dzSymNative(v) ? "" : " ·"}</option>`).join("");
 const DZ_SYM = Object.fromEntries(DZ_SYMS.map(([v, n, g, k]) => [v, { name: n, group: g, kind: k || "1d" }]));
 const DZ_NATIVE_SYM = new Set(["code128", "gs1-128", "ean13", "upca", "code39", "qrcode", "datamatrix"]);
+/* Barcodes each printer language prints with its own commands (from the TSC TSPL/TSPL2 and Zebra ZPL II manuals).
+   Anything else is drawn at the printer's resolution and sent as a graphic, which every printer accepts.
+   isbn / ismn / sscc18 are sent as EAN-13 / GS1-128 (see dzLayout). Micro QR has no TSPL or ZPL command. */
+const DZ_NATIVE_BY_LANG = {
+  TSPL: ["code128", "gs1-128", "ean13", "upca", "code39", "qrcode", "datamatrix", "isbn", "ismn", "sscc18", "ean8", "interleaved2of5", "itf14", "code93", "rationalizedCodabar", "code11", "msi", "plessey", "telepen", "industrial2of5", "code2of5", "postnet", "planet",
+    "pdf417", "pdf417compact", "micropdf417", "azteccode", "maxicode", "databaromni", "databartruncated", "databarstacked", "databarstackedomni", "databarlimited"],
+  ZPL: ["code128", "gs1-128", "ean13", "upca", "code39", "qrcode", "datamatrix", "isbn", "ismn", "sscc18", "ean8", "interleaved2of5", "itf14", "code93", "rationalizedCodabar", "code11", "msi", "plessey", "industrial2of5", "code2of5", "postnet", "planet", "onecode",
+    "pdf417", "pdf417compact", "azteccode", "maxicode", "databaromni", "databartruncated", "databarstacked", "databarstackedomni", "databarlimited"],
+  EPL2: ["code128", "gs1-128", "ean13", "upca", "code39", "isbn", "ismn", "sscc18", "ean8", "interleaved2of5", "code93", "rationalizedCodabar", "postnet"],
+  PGL: ["code128", "gs1-128", "ean13", "upca", "code39", "isbn", "ismn", "sscc18"],
+  DPL: ["code128", "gs1-128", "ean13", "upca", "code39", "qrcode", "datamatrix", "isbn", "ismn", "sscc18"],
+  FP: ["code128", "gs1-128", "ean13", "upca", "code39", "qrcode", "datamatrix", "isbn", "ismn", "sscc18"],
+  SBPL: ["code128", "gs1-128", "ean13", "upca", "code39", "qrcode", "datamatrix", "isbn", "ismn", "sscc18"],
+  CPCL: ["code128", "gs1-128", "ean13", "upca", "code39", "qrcode", "isbn", "ismn", "sscc18"],
+};
+const DZ_CLASSIC_SYM = new Set(["code128", "gs1-128", "ean13", "upca", "code39", "qrcode", "datamatrix", "isbn", "ismn", "sscc18"]);
+function dzSymNative(sym, lang) { return (DZ_NATIVE_BY_LANG[lang || (typeof dz !== "undefined" && dz.D && dz.D.lang) || "TSPL"] || []).includes(sym); }
 const dzSymKind = it => (DZ_SYM[it.symbology] || { kind: "1d" }).kind;
-const dzSymOptions = cur => [...new Set(DZ_SYMS.map(x => x[2]))].map(g => `<optgroup label="${g}">${DZ_SYMS.filter(x => x[2] === g).map(([v, n]) => `<option value="${v}"${v === cur ? " selected" : ""}>${n}${DZ_NATIVE_SYM.has(v) ? "" : " ·"}</option>`).join("")}</optgroup>`).join("");
+const dzSymOptions = cur => [...new Set(DZ_SYMS.map(x => x[2]))].map(g => `<optgroup label="${g}">${DZ_SYMS.filter(x => x[2] === g).map(([v, n]) => `<option value="${v}"${v === cur ? " selected" : ""}>${n}${dzSymNative(v) ? "" : " ·"}</option>`).join("")}</optgroup>`).join("");
 function dzSetSym(it, v) { // change a barcode's type: size to suit, keep the data if it still encodes, else a valid example
   if (!DZ_SYM[v]) return; const was = dzSymKind(it); it.symbology = v; const now = dzSymKind(it);
   if (!(it._grp && DZ_SYM_GROUPS.some(([n, l]) => n === it._grp && l.includes(v)))) it._grp = dzSymGroup(v);
@@ -3743,7 +3855,7 @@ function dzDims(it) { // the item's own size in mm, before any rotation
   return { w: it.w, h: it.h };
 }
 function dzBox(it) { const d = dzDims(it), r = dzRot(it) * Math.PI / 180, c = Math.abs(Math.cos(r)), sn = Math.abs(Math.sin(r)); return { w: d.w * c + d.h * sn, h: d.w * sn + d.h * c }; }
-const dzNative = it => it.type !== "shape" && !(it.type === "barcode" && (!DZ_NATIVE_SYM.has(it.symbology) || it.esc)) && dzRot(it) % 90 === 0 && !dzCurve(it) && !dzOnPath(it) && !(it.type === "text" && (it.font || dzNonLatin(it) || it.para)); // printers turn these themselves; others print as a graphic
+const dzNative = it => it.type !== "shape" && !(it.type === "barcode" && (!dzSymNative(it.symbology) || it.esc || (!DZ_CLASSIC_SYM.has(it.symbology) && dzSymKind(it) !== "1d" && dzRot(it)))) && dzRot(it) % 90 === 0 && !dzCurve(it) && !dzOnPath(it) && !(it.type === "text" && (it.font || dzNonLatin(it) || it.para)); // printers turn these themselves; others print as a graphic
 function dzTurn(it, by) { // turn about the box centre so the item stays where it was
   const b = dzBox(it), cx = it.x + b.w / 2, cy = it.y + b.h / 2;
   it.rot = Math.round((((dzRot(it) + by) % 360) + 360) % 360 * 10) / 10; const n = dzBox(it);
@@ -4482,7 +4594,7 @@ function dzLayout() {
       }
       if (o.type === "image") { o.imgEl = dzImg(it); delete o.src; }
       if (o.qrKind === "contact" && o.symbology === "qrcode") o.data = dzContact(it, D.lang === "TSPL" || D.lang === "ZPL" ? "vcard" : "mecard");
-      if (o.type === "barcode" && !dzIs2D(it) && dzNative(it) && !dzRot(it)) { // digits printed as text at the designed size; the printer's own digit font is fixed and too big on small labels
+      if (o.type === "barcode" && dzSymKind(it) === "1d" && dzNative(it) && !dzRot(it)) { // digits printed as text at the designed size; the printer's own digit font is fixed and too big on small labels
         o.hriOff = true; const hri = it.hri || "below";
         if (hri !== "none") { // the digits become a text object of their own, centred on the bars
           const th = it.hriSize > 0 ? it.hriSize : it.h * 0.2, bh = it.h - th * 1.1, txt = dzHriText(it), t = { type: "text", text: txt, h: r1(th * 0.82), font: it.hriFont, bold: it.hriBold, em1: true };
@@ -4493,6 +4605,8 @@ function dzLayout() {
           else items.push(t);
         }
       }
+      if (o.type === "barcode" && (o.symbology === "isbn" || o.symbology === "ismn")) { o.data = String(o.data || "").replace(/\D/g, "").slice(0, 12); o.symbology = "ean13"; }
+      if (o.type === "barcode" && o.symbology === "sscc18") { const d = String(o.data || "").replace(/\D/g, ""); o.data = "(00)" + d.replace(/^00/, "").slice(0, 18); o.symbology = "gs1-128"; }
       if (o.type === "barcode" && o.symbology === "upca") { o.data = "0" + String(o.data || "").replace(/\D/g, "").slice(0, 11); o.symbology = "ean13"; }
       items.push(o);
     }
