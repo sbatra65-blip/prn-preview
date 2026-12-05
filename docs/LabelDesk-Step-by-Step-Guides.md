@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.13 · **Last updated:** 5 December 2026
+**Guide version:** 1.13.1 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -229,6 +229,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.13.1 | 5 Dec 2026 | No step changes; the Windows programs show the LabelDesk logo (see manual 1.13.1) |
 | 1.13 | 5 Dec 2026 | Guide 9: more printer tools (black mark, settings print, factory reset); Guide 10: printer tools and agent reset on the agent's page |
 | 1.12 | 5 Dec 2026 | Guide 9: keep text 1 mm from the top and bottom edges |
 | 1.11 | 5 Dec 2026 | Guide 9: calibrate label sensor and move print |

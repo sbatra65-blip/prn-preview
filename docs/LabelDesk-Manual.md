@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.13 · **Last updated:** 5 December 2026
+**Manual version:** 1.13.1 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -519,6 +519,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.13.1 | 5 Dec 2026 | Windows: LabelDesk.exe and the Print Agent show the LabelDesk logo (file, taskbar, Start menu, window, tray) and their name and version in Properties |
 | 1.13 | 5 Dec 2026 | Printer tools: calibrate (gap, black mark), print printer settings and factory reset for every printer language that has a command, with on-printer steps for the rest; same tools and Reset the Print Agent on the agent's page (Print Agent and LabelDesk.exe 1.2.0) |
 | 1.12 | 5 Dec 2026 | Printing: text prints at the designer size and height (was slightly smaller and lower); print window warns about objects within 1 mm of the top or bottom edge; troubleshooting row for trimmed text |
 | 1.11 | 5 Dec 2026 | Printing: barcode digits and text print at the designed size (digits no longer use the printer's big built-in font; text no longer 20% larger or squeezed); print window gets Move print right/down per printer and Calibrate label sensor; TSC TTP-244 Plus/Pro, TE200, TTP-247, TTP-345 added; sizes slightly wider than the print head stay listed with a note |

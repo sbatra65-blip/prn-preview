@@ -35,3 +35,7 @@ GOOS=windows GOARCH=amd64 go build -tags desktop,production -trimpath -ldflags "
 go build -o dist/labeldesk-agent ./cmd/print-agent        # macOS / Linux (prints through CUPS)
 ```
 Flags: `-portable` (run without installing), `-notray`, `-background`, `-uninstall`.
+
+### Icon and version info
+
+`cmd/*/rsrc_windows_{amd64,arm64}.syso` hold the LabelDesk logo (icon group 3, which Wails uses for the window), the version info and the manifest. Go links them automatically. To change the logo or version, rebuild them from a `.rc` file with `llvm-windres --no-preprocess --target=x86_64-w64-mingw32 -O coff` (and `aarch64-w64-mingw32`).

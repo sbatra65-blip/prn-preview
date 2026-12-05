@@ -22,15 +22,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with: { go-version-file: apps/agent/go.mod }
-      - name: Windows icons and version info
-        run: |
-          go install github.com/tc-hib/go-winres@v0.3.3
-          cd cmd/labeldesk
-          go-winres simply --icon ../../icon.png --manifest gui --company-name "Infinite Solutions" --product-version 1.1.0 --file-version 1.1.0 \
-            --product-name "LabelDesk" --file-description "LabelDesk" --original-filename LabelDesk.exe
-          cd ../print-agent
-          go-winres simply --icon ../../icon.png --manifest gui --company-name "Infinite Solutions" --product-version 1.1.0 --file-version 1.1.0 \
-            --product-name "LabelDesk Print Agent" --file-description "LabelDesk Print Agent" --original-filename LabelDesk-Print-Agent.exe
       - name: Build
         run: |
           mkdir -p dist
