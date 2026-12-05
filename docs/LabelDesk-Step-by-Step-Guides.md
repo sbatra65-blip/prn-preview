@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.28 · **Last updated:** 5 December 2026
+**Guide version:** 1.29 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -68,7 +68,8 @@ See also: **LabelDesk-Manual.md** for every feature in detail.
    1. Select several objects (Shift+click), then **Align ▾ → Left**.
    2. **Insert → Line or box ▾ → Line** for a divider.
    3. Turn on **Grid** and **Snap 0.5 mm** for neat placement.
-   4. To change an object that is hard to click (small, or under another), pick it from the drop-down at the top of the properties panel and change its settings there.
+   4. To change an object that is hard to click (small, or under another), pick it in the **Objects** tab of the properties panel and change its settings there.
+   5. To fill a box: select it → **Colour** → **Fill: Colour** or **Gradient** (pick From / To and the angle).
 9. **Check.** Click **1:1** to see real size (calibrate first: File → Settings → Calibrate screen), and **Tools → Check ▾ → LMPC check** for packaged goods.
    - **GS1 Sunrise 2027:** with **Add a GS1 2D code…** ticked in Label setup (the default), the EAN-13 gets a QR code (or DataMatrix on small labels) holding the same GTIN, the batch and the expiry date. Add it by hand with **Insert → Barcode → GS1 Sunrise 2D code**. Run **Tools → Check ▾ → GS1 Sunrise 2027 check**; if anything is marked ✕, press **Re-size and re-place the 2D code**.
 10. **Print and save:** see [Guide 9](#guide-9-print-and-save).
@@ -320,6 +321,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.29 | 5 Dec 2026 | Guide 1 step 8: pick objects in the Objects tab; fill a box with a colour or gradient |
 | 1.28 | 5 Dec 2026 | No step changes; menus and the phone tools panel close by themselves after you add an object (see manual 1.28) |
 | 1.27 | 5 Dec 2026 | Before you start: on a phone, tap a tab (Edit, Insert…) to open its tools as tiles |
 | 1.26 | 5 Dec 2026 | No step changes; the website and designer look the same (see manual 1.26) |

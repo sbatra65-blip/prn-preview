@@ -464,6 +464,7 @@ body.appmode .dz-ribbon .rt .rbrand { display: flex; }
 .dz-ptabs button:focus-visible, .dz-sec summary:focus-visible, .dz-ib:focus-visible, .dz-float button:focus-visible, .dz-float input:focus-visible, .dz-float select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .dz-ph { display: flex; align-items: center; gap: 10px; padding: 2px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
 .dz-phi { width: 36px; height: 36px; flex: none; border-radius: 8px; background: var(--accent-soft); color: #0071e3; display: grid; place-items: center; }
+.dz-phn { display: block; font: 600 15px var(--font); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dz-pht { flex: 1; min-width: 0; display: grid; line-height: 1.3; }
 .dz-pht b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dz-pick { width: 100%; min-width: 0; font: 600 14px var(--font); color: var(--ink); border: 1px solid transparent; border-radius: 6px; background: transparent; padding: 3px 22px 3px 4px; margin-left: -5px; cursor: pointer; text-overflow: ellipsis; }
@@ -1135,7 +1136,7 @@ dialog input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=
     <aside class="dz-side dz-props" aria-label="Object properties">
       <button type="button" class="dz-sheet-h" id="dzSheetH" aria-expanded="true">Properties</button>
       <h3>Properties</h3>
-      <div id="dzProps"><p class="dz-empty">Select an object on the label, or add one from the left.</p></div>
+      <div id="dzProps"><p class="dz-empty">Select an object on the label, or pick it in the <b>Objects</b> tab.</p></div>
     </aside>
   </div>
   <div class="dz-foot">
@@ -3330,6 +3331,16 @@ function dzEnsureFont(it) { // canvas draws need the font file: load it, then re
   dzEnsureFont.busy = dzEnsureFont.busy || new Set(); const key = css + "|" + it.id; if (dzEnsureFont.busy.has(key)) return; dzEnsureFont.busy.add(key);
   Promise.resolve(w).then(() => document.fonts.load(css, it.text || "A")).finally(() => { dzEnsureFont.busy.delete(key); if (dzLoadFont.wait) delete dzLoadFont.wait[it.font]; }).then(() => { if (it._fit) it._fit = null; if ($("dzDlg").open) { dzRefresh(it); dzSave(); } }).catch(() => {});
 }
+/* Box fill: none, one colour, or a two-colour linear gradient at any angle (on screen, PDF, colour printers; thermal printers print it solid) */
+function dzBoxFillDark(it) { // thermal printers print one ink: a fill prints solid only when it is a dark colour (gradients: the average)
+  if (!it.fill) return false; const L = h => { const n = parseInt(String(h || "#e8e8ed").slice(1), 16); return (0.2126 * (n >> 16 & 255) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)) / 255; };
+  const l = it.fill === "gradient" ? (L(it.fillColor) + L(it.fillColor2 || "#ffffff")) / 2 : L(it.fillColor); return l < 0.45; }
+function dzBoxFillCss(it) { if (!it.fill) return "none"; const c1 = it.fillColor || "#e8e8ed"; return it.fill === "gradient" ? `linear-gradient(${+it.fillAngle || 0}deg, ${c1}, ${it.fillColor2 || "#ffffff"})` : c1; }
+function dzBoxFillCanvas(x, it, px, py, w, h) { if (!it.fill) return; const c1 = it.fillColor || "#e8e8ed";
+  if (it.fill === "gradient") { const a = ((+it.fillAngle || 0) - 90) * Math.PI / 180, cx = px + w / 2, cy = py + h / 2, r = (Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a))) / 2;
+    const g = x.createLinearGradient(cx - Math.cos(a) * r, cy - Math.sin(a) * r, cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.addColorStop(0, c1); g.addColorStop(1, it.fillColor2 || "#ffffff"); x.fillStyle = g; }
+  else x.fillStyle = c1;
+  x.fillRect(px, py, w, h); }
 const dzCol = (it, which) => which === "fill" ? (it.fillColor || (dz.D && dz.D.ink) || "#000000") : (it.color || (dz.D && dz.D.ink) || "#000000");
 const dzLum = hex => { const n = parseInt(String(hex || "#000").slice(1), 16); return ((n >> 16 & 255) * 0.299 + (n >> 8 & 255) * 0.587 + (n & 255) * 0.114) / 255; };
 const dzNonLatin = it => /[^\x00-\xFF]/.test(it.text || "");
@@ -3772,7 +3783,7 @@ function dzPaint(el, it, s) {
     }
     el.replaceChildren(c);
   }
-  else if (it.type === "box") { el.style.border = `${Math.max(1, (it.thickness || 0.3) * s)}px solid ${dzCol(it)}`; el.replaceChildren(); }
+  else if (it.type === "box") { el.style.border = +it.thickness === 0 && it.fill ? "0" : `${Math.max(1, (it.thickness || 0.3) * s)}px solid ${dzCol(it)}`; el.style.background = dzBoxFillCss(it); el.replaceChildren(); }
   else {
     const sym = it.symbology, two = dzSymKind(it) === "sq";
     if (!two) { // bars at their true width and height, digits underneath, as the printer prints them
@@ -4171,7 +4182,7 @@ function dzProps0() {
   if (dzPhone() && dz.D) { const n = dzSelIds().length; if (n !== dz.lastSelN) { dzSheet(n > 0); dz.lastSelN = n; } const h = $("dzSheetH"); if (h) h.textContent = n > 1 ? `${n} objects selected` : n ? "Properties: " + dzObjName(dz.D.items.find(i => i.id === dz.sel) || {}).slice(0, 28) : `Objects (${dz.D.items.length}) and properties`; }
   { const ids = dz.D ? dzSelIds() : []; if (ids.length > 1) {
     if ($("dzRibbonBody") && dz.tab && dz.tab !== "Label") dzRibbonShow();
-    const box = $("dzProps"); box.innerHTML = `<div class="dz-pickbar">${dzPick(null, 1).replace("Choose an object…", ids.length + " selected · edit one…")}</div>` + dzMultiPanel(ids) + dzObjList(); dzObjWire(); dzWarnCount();
+    const box = $("dzProps"); box.innerHTML = dzMultiPanel(ids) + dzObjList(); dzObjWire(); dzWarnCount();
     for (const b of box.querySelectorAll("[data-m]")) b.onclick = () => { const m = b.dataset.m; if (m === "tr") dzTurnGroup(90); else if (m === "tl") dzTurnGroup(-90); else if (m === "t2") dzTurnGroup(180); else if (m === "dx") dzDistribute("x"); else if (m === "dy") dzDistribute("y"); else if (m[0] === "l" && m !== "left") dzGroupToLabel(m); else dzAlignMany(m, ids); };
     $("dzMultiFont").onchange = e => { const v = e.target.value; if (v === "__local") dzPickLocalFont().then(f => f && dzSetFont(f)); else dzSetFont(v); };
     $("dzMultiBold").onchange = () => dzToggle("bold"); $("dzMultiItal").onchange = () => dzToggle("italic");
@@ -4182,7 +4193,7 @@ function dzProps0() {
   } }
   if ($("dzRibbonBody") && dz.tab && dz.tab !== "Label") dzRibbonShow();
   const box = $("dzProps"), it = dz.D.items.find(i => i.id === dz.sel);
-  if (!it) { box.innerHTML = (dz.D.items.length ? `<div class="dz-pickbar">${dzPick(null, 1)}</div>` : "") + '<p class="dz-empty">Select an object on the label, or add one from the left.</p>' + dzObjList(); dzObjWire(); dzWarnCount(); return; }
+  if (!it) { box.innerHTML = '<p class="dz-empty">Select an object on the label, or pick it in the <b>Objects</b> tab.</p>' + dzObjList(); dzObjWire(); dzWarnCount(); return; }
   const f = [], num = (k, label, step = 0.5, min = 0) => f.push(`<label>${label}<input data-k="${k}" type="number" step="${step}" min="${min}" value="${r1(it[k] ?? 0)}"></label>`);
   const sec = (k, t) => f.push(`\u0001${k}|${t}`);
   sec("pos", "Position"); num("x", "X, mm", 0.5, -50); num("y", "Y, mm", 0.5, -50);
@@ -4268,6 +4279,15 @@ function dzProps0() {
       if (!noLine) f.push(cl("color", "Outline colour", dzCol(it)));
       if (it.fill) f.push(cl("fillColor", "Fill colour", dzCol(it, "fill")));
       f.push(cl("textColor", "Text colour", it.textColor || (it.fill ? "#ffffff" : dzCol(it)))); }
+    else if (it.type === "box") {
+      f.push(cl("color", "Outline colour", dzCol(it)));
+      f.push(`<label>Fill<select data-bf>${[["", "None"], ["color", "Colour"], ["gradient", "Gradient"]].map(([v, n]) => `<option value="${v}"${(it.fill || "") === v ? " selected" : ""}>${n}</option>`).join("")}</select></label>`);
+      if (it.fill === "color") f.push(cl("fillColor", "Fill colour", it.fillColor || "#e8e8ed"));
+      if (it.fill === "gradient") { f.push(cl("fillColor", "From", it.fillColor || "#e8e8ed"), cl("fillColor2", "To", it.fillColor2 || "#ffffff"));
+        f.push(`<label>Angle, °<input type="number" data-bfa min="0" max="360" step="15" value="${+it.fillAngle || 0}"></label>`); }
+      if (it.fill) f.push(`<p class="dz-cap full" style="grid-column:1/-1">${dzBoxFillDark(it) ? "Thermal printers print this dark fill solid in the print colour." : "Thermal printers leave this light fill out (one ink only); it shows in PDF and colour printing."}</p>`);
+      if (it.fill) f.push(`<label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);align-self:end"><input type="checkbox" data-bfo style="width:auto"${+it.thickness === 0 ? "" : " checked"}> Outline</label>`);
+    }
     else f.push(cl("color", it.type === "text" ? "Text colour" : it.type === "barcode" ? "Bar colour" : it.type === "image" ? "Dot colour" : "Colour", dzCol(it)));
     if (it.color || it.fillColor || it.textColor) f.push(`<label style="align-self:end"><button type="button" class="btn sm" id="dzColReset">Use print colour</button></label>`);
   }
@@ -4353,6 +4373,9 @@ function dzProps0() {
   };
   for (const inp of box.querySelectorAll("[data-col]")) inp.addEventListener("input", () => { it[inp.dataset.col] = inp.value; dzRefresh(it); dzSave(); });
   for (const inp of box.querySelectorAll("[data-col]")) inp.addEventListener("change", () => dzProps());
+  for (const sel of box.querySelectorAll("[data-bf]")) sel.onchange = () => { dzHist(); if (sel.value) { it.fill = sel.value; if (!it.fillColor) it.fillColor = "#e8e8ed"; } else { delete it.fill; if (+it.thickness === 0) it.thickness = 0.3; } dzRefresh(it); dzSave(); dzProps(); };
+  for (const inp of box.querySelectorAll("[data-bfa]")) inp.oninput = () => { it.fillAngle = ((+inp.value || 0) % 360 + 360) % 360; dzRefresh(it); dzSave(); };
+  for (const cb of box.querySelectorAll("[data-bfo]")) cb.onchange = () => { dzHist(); if (cb.checked) it.thickness = it.lastTh || 0.3; else { it.lastTh = +it.thickness || 0.3; it.thickness = 0; } dzRefresh(it); dzSave(); dzProps(); };
   if ($("dzColReset")) $("dzColReset").onclick = () => { delete it.color; delete it.fillColor; delete it.textColor; dzRefresh(it); dzSave(); dzProps(); };
   for (const inp of box.querySelectorAll("[data-c]")) inp.addEventListener("input", () => { it.contact = Object.assign({}, it.contact, { [inp.dataset.c]: inp.value }); it.data = dzContact(it); dzRefresh(it); dzSave(); });
   $("dzDel").onclick = () => dzDelete(); $("dzDup").onclick = () => dzDuplicate();
@@ -4579,6 +4602,10 @@ function dzLayout() {
     for (const it of dzResolveCol(c)) {
       if (!dzPrints(it)) continue; // guides and parked objects stay in the design only
       const o = Object.assign({}, it, { x: r1(it.x + ox), y: r1(it.y) }, it.type === "text" ? { dz: true } : {});
+      if (it.type === "box" && it.fill) { // thermal printers print one colour: a dark fill prints solid; a light fill leaves just the outline
+        if (dzBoxFillDark(it)) { items.push({ type: "box", x: o.x, y: o.y, w: it.w, h: it.h, thickness: r1(Math.min(it.w, it.h) / 2 + 0.1) }); continue; }
+        if (!(+it.thickness > 0)) continue;
+      }
       if (it.type === "shape" && !dzRot(it) && !it.fill && !it.font && !dzNonLatin(it)) {
         const th = +it.thickness || 0;
         if (th > 0 && it.kind === "rect") items.push({ type: "box", x: o.x, y: o.y, w: it.w, h: it.h, thickness: th });
@@ -4665,10 +4692,10 @@ function dzBgDialog() {
       ${b.type === "image" ? `<div class="ld-row"><button type="button" class="btn" id="dzBgPick">${b.img ? "Change picture…" : "Choose picture…"}</button>${b.img ? `<img src="${b.img}" alt="" style="height:44px;border:1px solid var(--line);border-radius:6px">` : ""}</div>
         <label class="ld-f">Fit<select data-k="fit">${[["cover", "Fill the label (crop)"], ["contain", "Whole picture (may leave edges)"], ["stretch", "Stretch to the label"]].map(([v, n]) => `<option value="${v}"${(b.fit || "cover") === v ? " selected" : ""}>${n}</option>`).join("")}</select></label>` : ""}
       ${b.type !== "none" ? `<label class="ld-f">Strength ${Math.round((b.opacity ?? 1) * 100)}% <small>lower it so text and barcodes stay easy to scan</small><input type="range" min="0.1" max="1" step="0.05" data-k="opacity" value="${b.opacity ?? 1}"></label>` : ""}
-      <div class="ld-row"><button type="button" class="btn primary" id="dzBgOk">Done</button></div></div>`;
+      <div class="ld-row ld-actions"><button type="button" class="btn primary" id="dzBgOk">Done</button></div></div>`;
     d.querySelector(".x").onclick = d.querySelector("#dzBgOk").onclick = () => d.close();
-    for (const el of d.querySelectorAll("[data-bt]")) el.onclick = () => { b.type = el.dataset.bt; if (b.type !== "none" && b.opacity == null) b.opacity = b.type === "image" ? 0.35 : 1; if (b.type === "image" && !b.img) pick(); apply(); draw(); };
-    for (const el of d.querySelectorAll("[data-k]")) el.oninput = () => { const k = el.dataset.k; b[k] = el.type === "checkbox" ? el.checked : el.type === "range" ? +el.value : el.value; apply(); if (el.type !== "color" && el.tagName !== "SELECT" || k === "radial") draw(); };
+    for (const el of d.querySelectorAll("[data-bt]")) el.onclick = () => { b.type = el.dataset.bt; if (b.type !== "none" && (b.opacity == null || !b.opSet)) b.opacity = b.type === "image" ? 0.35 : 1; if (b.type === "image" && !b.img) pick(); apply(); draw(); };
+    for (const el of d.querySelectorAll("[data-k]")) el.oninput = () => { const k = el.dataset.k; if (k === "opacity") b.opSet = true; b[k] = el.type === "checkbox" ? el.checked : el.type === "range" ? +el.value : el.value; apply(); if (el.type !== "color" && el.tagName !== "SELECT" || k === "radial") draw(); };
     const pk = d.querySelector("#dzBgPick"); if (pk) pk.onclick = pick;
   };
   const apply = () => { dzDraw(); dzSave(); };
@@ -4686,7 +4713,7 @@ function dzColourPNG(ret, opt) {
       x.save(); x.beginPath(); x.rect(ox, oy, lw * k, D.h * k); x.clip(); x.fillStyle = D.stock || "#ffffff"; x.fillRect(ox, oy, lw * k, D.h * k); if (!opt.noBg) dzPaintBg(x, ox, oy, lw * k, D.h * k);
       for (const it of dzResolveCol(col)) { if (!dzPrints(it)) continue;
         const b = dzBox(it), px = ox + it.x * k, py = oy + it.y * k;
-        if (it.type === "line" || it.type === "box") { x.fillStyle = x.strokeStyle = dzCol(it); if (it.type === "line") x.fillRect(px, py, Math.max(1, it.w * k), Math.max(1, it.h * k)); else { const t = (it.thickness || 0.3) * k; x.lineWidth = t; x.strokeRect(px + t / 2, py + t / 2, it.w * k - t, it.h * k - t); } continue; }
+        if (it.type === "line" || it.type === "box") { x.fillStyle = x.strokeStyle = dzCol(it); if (it.type === "line") x.fillRect(px, py, Math.max(1, it.w * k), Math.max(1, it.h * k)); else { dzBoxFillCanvas(x, it, px, py, it.w * k, it.h * k); x.fillStyle = x.strokeStyle = dzCol(it); if (!(it.fill && +it.thickness === 0)) { const t = (it.thickness || 0.3) * k; x.lineWidth = t; x.strokeRect(px + t / 2, py + t / 2, it.w * k - t, it.h * k - t); } } continue; }
         let src = dzRenderItem(it, k, "all", false);
         if (it.type === "barcode") { const t = document.createElement("canvas"); t.width = src.width; t.height = src.height; const tx = t.getContext("2d"); tx.drawImage(src, 0, 0); tx.globalCompositeOperation = "source-in"; tx.fillStyle = dzCol(it); tx.fillRect(0, 0, t.width, t.height); src = t; }
         if (it.type === "image") { const r = rasterize(dzImg(it), src.width, src.height, it.method || "threshold", it.threshold ?? 128, !!it.invert), t = document.createElement("canvas"); t.width = src.width; t.height = src.height; const tx = t.getContext("2d"), im = tx.createImageData(t.width, t.height), cc = parseInt(dzCol(it).slice(1), 16);
@@ -4719,9 +4746,13 @@ function dzObjName(it) {
   if (it.type === "image") return "Image" + (it.name ? ": " + it.name : "");
   return it.type === "line" ? "Line" : "Box";
 }
+function dzObjNameN(it) { // "Box 1", "Box 2" when names repeat, numbered in the order they were added
+  const n = dzObjName(it), same = dz.D.items.filter(o => dzObjName(o) === n);
+  return same.length > 1 ? n + " " + (same.indexOf(it) + 1) : n;
+}
 function dzObjList() {
   const items = dz.D.items.slice().reverse(); // top of the stack first
-  return `<div class="dz-objs"><h3>Objects (${items.length}) · top first</h3>${items.map(it => `<button type="button" data-obj="${it.id}" aria-current="${dzSelIds().includes(it.id)}"><i>${DZ_ICON[it.type] || "•"}</i><span>${(dz.alignTo || "first") === "first" && it.id === dzAnchor() ? "<b style=\"color:var(--accent)\">1st · </b>" : ""}${it.link ? "🔗 " : ""}${dzObjName(it).replace(/</g, "&lt;")}</span></button>`).join("") || '<p class="dz-empty">No objects yet.</p>'}</div>`;
+  return `<div class="dz-objs"><h3>Objects (${items.length}) · top first</h3>${items.map(it => `<button type="button" data-obj="${it.id}" aria-current="${dzSelIds().includes(it.id)}"><i>${DZ_ICON[it.type] || "•"}</i><span>${(dz.alignTo || "first") === "first" && it.id === dzAnchor() ? "<b style=\"color:var(--accent)\">1st · </b>" : ""}${it.link ? "🔗 " : ""}${dzObjNameN(it).replace(/</g, "&lt;")}</span></button>`).join("") || '<p class="dz-empty">No objects yet.</p>'}</div>`;
 }
 function dzObjWire() { for (const b of $("dzProps").querySelectorAll("[data-obj]")) b.onclick = e => dzSelect(+b.dataset.obj, e.shiftKey || e.ctrlKey || e.metaKey); }
 
@@ -4748,10 +4779,10 @@ function dzPick(cur, empty) {
 document.addEventListener("change", e => { if (e.target.id !== "dzPick" || !e.target.value) return; dz.fromList = true; dz.ptab = "props"; dzSelect(+e.target.value); const el = document.querySelector(`#dzLab .dz-o[data-id="${e.target.value}"]`); if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", inline: "nearest" }); requestAnimationFrame(() => { const p = $("dzPick"); if (p) p.focus({ preventScroll: true }); }); });
 document.addEventListener("keydown", e => { if (!$("dzDlg") || !$("dzDlg").open || !e.altKey || (e.key !== "ArrowDown" && e.key !== "ArrowUp") || e.ctrlKey || e.metaKey) return; if (e.target.closest && e.target.closest("input,textarea,select")) return; const ids = dz.D.items.slice().reverse().map(i => i.id); if (!ids.length) return; let i = ids.indexOf(dz.sel); i = i < 0 ? 0 : (i + (e.key === "ArrowDown" ? 1 : -1) + ids.length) % ids.length; e.preventDefault(); dz.fromList = true; dz.ptab = "props"; dzSelect(ids[i]); });
 function dzPHead(it) {
-  const name = dzObjName(it), sub = it.type === "barcode" ? (dzContentOf(it) || "").slice(0, 40) : it.type === "text" ? `${dzToPt(it.h)} pt · ${it.font || "printer font"}` : `${r1(dzBox(it).w)} × ${r1(dzBox(it).h)} mm`;
+  const name = dzObjNameN(it), sub = it.type === "barcode" ? (dzContentOf(it) || "").slice(0, 40) : it.type === "text" ? `${dzToPt(it.h)} pt · ${it.font || "printer font"}` : `${r1(dzBox(it).w)} × ${r1(dzBox(it).h)} mm`;
   const ic = DZ_PH_ICON[it.type === "barcode" && dzIs2D(it) ? "qr" : it.type] || DZ_PH_ICON.box;
   return `<div class="dz-ph"><span class="dz-phi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">${ic}</svg></span>
-    <span class="dz-pht">${dzPick(it.id)}<small>${ldEsc(sub)}</small></span>
+    <span class="dz-pht"><b class="dz-phn">${ldEsc(name)}</b><small>${ldEsc(sub)}</small></span>
     <button type="button" class="dz-ib" id="dzDup" title="Duplicate (Ctrl+D)" aria-label="Duplicate"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 11V3h8"/></svg></button>
     <button type="button" class="dz-ib bad" id="dzDel" title="Delete (Del)" aria-label="Delete"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4h10M6 4V2.5h4V4M4.5 4l.7 9h5.6l.7-9"/></svg></button></div>`;
 }
@@ -5264,7 +5295,7 @@ for (const el of document.querySelectorAll(".dz-box [data-ic]")) el.insertAdjace
 
 /* design by prompt (typed or spoken) */
 function dzForAI() { // the design as the AI sees it: no image data, rounded numbers
-  const D = dz.D, keep = ["id", "type", "x", "y", "w", "h", "text", "data", "symbology", "thickness", "rot", "curve", "path", "pw", "ph", "kind", "fill", "align", "color", "fillColor", "textColor", "bold", "qrKind", "contact", "name"];
+  const D = dz.D, keep = ["id", "type", "x", "y", "w", "h", "text", "data", "symbology", "thickness", "rot", "curve", "path", "pw", "ph", "kind", "fill", "fillColor2", "fillAngle", "align", "color", "fillColor", "textColor", "bold", "qrKind", "contact", "name"];
   return { label: { w: r1(dzLW()), h: D.h, across: D.across }, items: D.items.map(it => Object.fromEntries(Object.entries(it).filter(([k]) => keep.includes(k)).map(([k, v]) => [k, typeof v === "number" ? r1(v) : v]))) };
 }
 async function dzAsk(text) {

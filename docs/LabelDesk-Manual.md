@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.28 · **Last updated:** 5 December 2026
+**Manual version:** 1.29 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -94,7 +94,7 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
 | **Describe bar** | Type or speak a label description (English or Hindi), then **Design it**. Tick **change current** to edit the open design instead of starting a new one. On phones it is behind the ✨ button |
 | **View controls** | Show (As designed / Portrait / Landscape), Grid, Snap, Zoom −, Fit, 1:1, + |
 | **Canvas** | The label on its liner, with rulers in mm. The size tag in the corner opens **Label setup** |
-| **Properties panel** | Two tabs. **Properties**: a header whose object name is a drop-down (pick any object to edit it without touching the label; Alt+↓ / Alt+↑ steps through them), **Duplicate** and **Delete**, then sections you can fold: Position, the object's own settings (Text, Barcode, 2D code…), Digits under the bars, Data source, Colour and Rotation. **Objects**: every object, top first. On phones it is the bottom sheet |
+| **Properties panel** | Two tabs. **Properties**: a header with the object's name (repeated names are numbered: Box 1, Box 2), **Duplicate** and **Delete**, then sections you can fold: Position, the object's own settings (Text, Barcode, 2D code…), Digits under the bars, Data source, Colour and Rotation. **Objects**: every object, top first; tap one to edit it (Alt+↓ / Alt+↑ steps through them). On phones it is the bottom sheet |
 | **Floating bar** | Appears above the selected object with the everyday settings: text and size for text; type, data and digit size for barcodes; turn 90°; **All settings** opens the full section in the panel. On phones it sits at the foot of the label area |
 
 ### Ribbon tabs
@@ -161,7 +161,7 @@ Use **Insert** on the ribbon, the right-click Insert menu, or double-click empty
 | **Date & time** | See [section 7](#7-dates-times-and-serial-numbers) |
 | **Barcodes** | 1D (Code 128, Code 39, EAN-13, EAN-8, UPC-A, ITF-14 and more), 2D (QR, DataMatrix, PDF417, Aztec), GS1-128 with AI builder, Contact QR (vCard) |
 | **Image** | BMP, JPG or PNG; logos print as printer graphics |
-| **Line or box** | Lines, boxes, and guide lines that are not printed |
+| **Line or box** | Lines, boxes, and guide lines that are not printed. A box can be **filled** (Colour section → Fill: Colour or Gradient, with From / To colours and an angle; Outline on or off). Thermal printers print a dark fill solid in the print colour and leave a light fill out; PDF and colour printers show it as set |
 | **Shapes** | Rounded box, oval, star, hexagon and more; text can sit inside a shape or follow its outline |
 | **Picture** | Picture to label (AI) or Picture to PRN, see [section 10](#10-pictures-and-ai) |
 | **Background** | Colour, gradient or picture behind the label |
@@ -172,7 +172,7 @@ Tip: when a PRN file or picture is brought in, "MRP: 120.00" is split into two o
 
 ## 6. Editing objects
 
-- **Select:** click or tap. Shift+click to select several, Ctrl+A for all. Tab moves to the next object. Or pick it from the drop-down at the top of the properties panel (also there when nothing or several objects are selected); objects under others or very small are easy to reach this way.
+- **Select:** click or tap. Shift+click to select several, Ctrl+A for all. Tab moves to the next object. Or pick it in the **Objects** tab of the properties panel; objects under others or very small are easy to reach this way.
 - **Move:** drag, or use arrow keys (Shift+arrow for bigger steps). **Snap** in View controls step size.
 - **Resize:** drag the corner handles.
 - **Edit text:** double-click (double-tap on phones).
@@ -377,6 +377,21 @@ Click **Print** at the start of the **Edit** tab (the ribbon shown when LabelDes
 - **Near the top or bottom:** the print window warns when objects are closer than 1 mm to the top or bottom edge. Labels shift by up to 1 mm as they feed, so such text can come out trimmed: move it in or make it smaller.
 
   The printer keeps tear, peel or cut settings for later jobs until changed. For other printer languages, and in Image or PDF mode, set tear, peel or cut on the printer or in its driver.
+
+### Barcodes in printer files
+
+In **Printer commands** mode each barcode is written with the printer's own barcode command where its language has one, so it prints sharp and scanners read it as the printer intended. The others are drawn at the printer's resolution and sent as a graphic, which every printer accepts. In the barcode type list, types marked **·** go as a graphic for the chosen printer language.
+
+| Language | Printer's own command |
+|---|---|
+| TSPL (TSC) | Code 128, GS1-128, EAN-13, EAN-8, UPC-A, ISBN, ISMN, SSCC-18, Code 39, Code 93, Codabar, Code 11, MSI, Plessey, Telepen, ITF-14, Interleaved / Standard / Industrial 2 of 5, Postnet, Planet, QR, DataMatrix, PDF417 (and compact), MicroPDF417, Aztec, MaxiCode, GS1 DataBar (omni, truncated, stacked, stacked omni, limited) |
+| ZPL (Zebra; Honeywell and Printronix in ZPL mode) | The same as TSPL except Telepen and MicroPDF417, plus USPS Intelligent Mail |
+| EPL2 | Code 128, GS1-128, EAN-13, EAN-8, UPC-A, ISBN, ISMN, SSCC-18, Code 39, Code 93, Codabar, Interleaved 2 of 5, Postnet |
+| DPL, Fingerprint, SBPL, CPCL, PGL | Code 128, GS1-128, EAN-13, UPC-A, ISBN, ISMN, SSCC-18, Code 39, plus QR (DPL, Fingerprint, SBPL, CPCL) and DataMatrix (DPL, Fingerprint, SBPL) |
+
+- **Always a graphic:** Micro QR (TSPL and ZPL have no Micro QR command), UPC-E, ISSN, GS1 DataBar Expanded, HIBC, Han Xin, DotCode, Codablock F, Code 16K, Code 49 and the 4-state postal codes.
+- **DPL, Fingerprint, SBPL and PGL** printer files can't hold graphics yet, so barcodes outside their list are left out with a warning. Switch those printers to ZPL mode (Honeywell, Datamax and Printronix printers accept it) or print through the driver.
+- The preview reads back every command LabelDesk writes, so what you see is what the printer is sent.
 
 ### LabelDesk Print Agent (direct printing from a computer)
 
@@ -606,6 +621,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.29 | 5 Dec 2026 | Barcodes: each printer language uses its own barcode commands for many more types (TSPL: MicroPDF417, PDF417, Aztec, MaxiCode, GS1 DataBar, EAN-8, ITF-14, Code 93, Codabar and more; ZPL likewise; EPL2 more 1D types); QR / DataMatrix are no longer dropped in EPL2, PGL and CPCL (sent as a graphic); the preview reads the new commands. Boxes: Fill (colour or gradient). Properties header shows the object name (pick objects in the Objects tab; repeated names numbered). Background: a picture starts at 35% strength |
 | 1.28 | 5 Dec 2026 | Highlights: only the open menu (File or a ▾ button) is highlighted while it is open, then the current tab again; choosing a tool or menu item closes the menu and the phone tools panel and shows the new object selected on the label; menu shortcuts show ⌘ ⇧ ⌥ on Mac and are hidden on phones; the website marks the page you are on; on phones the label sits below the label-size box instead of under it |
 | 1.27 | 5 Dec 2026 | iPhone and small phones: the top menu sits in two fixed lines (LabelDesk and light/dark on top; File, Edit, Insert, Data, View, Tools in large text below) with no sideways scrolling; tapping a tab opens its tools as a panel of large tiles over the label, which closes after a tool is used, on a tap outside, or by tapping the tab again |
 | 1.26 | 5 Dec 2026 | Website and designer share one design system: the same Apple colours in light and dark, the same buttons (regular 36, large 44 for the main website actions, 44 on touch screens), fields, corners, focus ring, light/dark button and LabelDesk wordmark |
