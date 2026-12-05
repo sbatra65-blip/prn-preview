@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.24 · **Last updated:** 5 December 2026
+**Manual version:** 1.25 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -110,7 +110,7 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
 
 Right-click (or long-press on a phone) on an object for its menu. Right-click or double-click empty canvas for the **Insert** menu.
 
-On touch screens (iPad, phones, touch laptops) buttons and fields are at least 44 points tall and text is 16 px, so they are easy to tap and the screen does not zoom when you type.
+In every window the main button is on the right, with **Cancel** to its left; ✕ at the top right closes the window. On touch screens (iPad, phones, touch laptops) buttons and fields are at least 44 points tall and text is 16 px, so they are easy to tap and the screen does not zoom when you type.
 
 **Light or dark:** the moon / sun button at the top right switches the designer between light and dark mode, and LabelDesk remembers the choice on this device. **File → Settings → Appearance** also offers **Automatic (match this device)**, which follows the phone or computer setting. The label itself always stays white, because it shows the paper. The website pages have the same button and share the choice.
 
@@ -604,6 +604,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.25 | 5 Dec 2026 | Designer checked against Apple's Human Interface Guidelines: one set of text sizes; section headings in normal capitals; text boxes and lists 36 points high in windows and 30 in toolbars (44 on touch screens); round ✕ close buttons; in windows Cancel sits left of the main button, which is always last on the right |
 | 1.24 | 5 Dec 2026 | Dark mode: moon/sun button at the top right of the designer and of every website page switches between light and dark; File → Settings → Appearance: Automatic (match this device), Light or Dark. The label itself stays white, as it prints |
 | 1.23 | 5 Dec 2026 | Button sizes made consistent (Apple guidelines): 36 points high in the app (30 for small ones), 44 on touch screens and on the website; same minimum widths; buttons side by side are the same width; one-symbol buttons are square. Download page: one **Open LabelDesk** button on iPhone, Android and Mac (Windows: Download for Windows or Open in the browser) |
 | 1.22 | 5 Dec 2026 | Buttons made consistent with Apple's guidelines on every screen: blue for the main action, light grey for other actions, light blue for a suggested extra, red only for delete; same rounded corners in the app and on the website; Apple system font in menus and dialogs. Cloud ERPs need the ERP add-on |
