@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.9 · **Last updated:** 26 November 2026
+**Manual version:** 1.10 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -121,7 +121,8 @@ Open with **File → Label setup…** or click the size tag on the canvas.
 
 **Label and media**
 - **Stock size:** common sizes that fit the printer, grouped by labels across, plus a **Wristbands** group.
-- **Width and height** in mm, **liner** width, **labels across**, **gap** between labels, **edge** margin.
+- **Label width** and **height** in mm, **labels across**, **gap** between labels, **edge** margin, and the **liner** width.
+- Type the width of **one label** (for example 25). Changing labels across, the gap or the edge keeps each label's width and works out the liner, e.g. 25 × 15 mm, 4 across, 2 mm gap, 1.5 mm edges → 109 mm liner. Typing the liner width instead shares it between the labels.
 - **Turn label 90°** switches portrait and landscape.
 - The note shows how many stock sizes fit the chosen printer.
 
@@ -492,6 +493,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.10 | 5 Dec 2026 | Label setup: label width can be typed; labels across, gap and edge keep the label width and work out the liner (fixes squeezed multi-up labels such as 25 × 15 mm, 4 across); new stock size 25 × 15 mm, 4 across |
 | 1.9 | 5 Dec 2026 | PRN import: BarTender/Seagull XPML files no longer come in empty; resolution guessed from label size; rotated text, boxes, circles (^GC/^GE) and printer-stored logo placeholders come into the designer; printer bitmap fonts (.FNT) and named TSPL TrueType fonts keep normal width |
 | 1.8.1 | 1 Dec 2026 | Print window subtitle now names the LabelDesk Print Agent (QZ Tray as alternative) |
 | 1.8 | 26 Nov 2026 | Windows app rebuilt in Go (Wails): 12 MB instead of 150 MB, Print Agent built in, download from labeldesk.app/download/LabelDesk.exe |

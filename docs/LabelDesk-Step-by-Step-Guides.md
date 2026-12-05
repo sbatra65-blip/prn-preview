@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.9 · **Last updated:** 26 November 2026
+**Guide version:** 1.10 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -41,7 +41,7 @@ See also: **LabelDesk-Manual.md** for every feature in detail.
 2. **Set up the label.**
    1. **Printer:** pick your model, e.g. TSC TE244. Language and dpi fill in; change them if your printer differs.
    2. **Stock size:** pick 100 × 50 mm, or type **Width 100** and **Height 50**.
-   3. **Gap:** usually 2–3 mm. **Labels across:** 1.
+   3. **Gap:** usually 2–3 mm. **Labels across:** 1. For rolls with several labels side by side (e.g. 25 × 15 mm, 4 across), pick that size or type **Label width 25**, **Labels across 4**: the liner width is worked out for you.
    4. Click **Close setup**.
 3. **Add the product name.**
    1. **Insert → Text ▾ → Text** (or the **Text** button at the start of the Edit tab). A text object appears.
@@ -224,6 +224,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.10 | 5 Dec 2026 | Guide 1: labels across keeps the label width |
 | 1.9 | 5 Dec 2026 | Guide 3: resolution check and printer-stored logos |
 | 1.8.1 | 1 Dec 2026 | No step changes; print window wording updated (see manual 1.8.1) |
 | 1.8 | 26 Nov 2026 | Guide 10: new LabelDesk.exe for Windows with the Print Agent built in |
