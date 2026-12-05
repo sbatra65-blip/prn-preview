@@ -365,7 +365,7 @@ body.appmode .dz-ribbon .rt .rbrand { display: flex; }
 .dz-welcome .wg { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; width: min(760px, calc(100vw - 40px)); }
 .dz-welcome { overflow: auto; align-content: start; }
 @media (min-height: 700px) { .dz-welcome { align-content: center; } }
-@media (max-width: 760px) { .dz-ribbon .rt .rbrand b { display: none; } .dz-ribbon .rt .ldchip .nm, .dz-ribbon .rt .ldchip .ai { display: none; } }
+@media (max-width: 760px) { .dz-ribbon .rt .ldchip .nm, .dz-ribbon .rt .ldchip .ai { display: none; } }
 .dz-welcome button { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; color: var(--ink); font: 13px var(--font); }
 .dz-welcome button:hover { border-color: var(--accent); background: var(--accent-soft); }
 .dz-welcome button b { font: 600 15px var(--font-head); }
@@ -745,6 +745,42 @@ dialog input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=
 
 /* Shared with the website (/theme.css): keyboard focus ring */
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
+
+/* iPhone (Apple HIG): top menu fixed in two lines, no sideways scrolling.
+   Line 1: logo + LabelDesk, then account and light/dark at the right. Line 2: File … Tools in six equal columns, 17pt. */
+@media (max-width: 760px) {
+  .dz-ribbon .rt { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; overflow: visible !important; gap: 0 !important; padding: 6px 8px 0 !important; }
+  .dz-ribbon .rt::before, .dz-ribbon .rt::after { content: none !important; }
+  .dz-ribbon .rt .rbrand { grid-row: 1; grid-column: 1 / 5; display: flex !important; gap: 8px; margin: 0; padding: 0 4px; min-height: 44px; font: 700 17px var(--font-head) !important; }
+  .dz-ribbon .rt .rbrand b { display: inline !important; font-weight: 700; }
+  .dz-ribbon .rt .rbrand img { width: 30px; height: 30px; border-radius: 7px; }
+  .dz-ribbon .rt .ldchip { grid-row: 1; grid-column: 5; justify-self: end; margin: 0 !important; }
+  .dz-ribbon .rt .ldtheme { grid-row: 1; grid-column: 6; justify-self: end; margin: 0 !important; }
+  .dz-ribbon .rt > div, .dz-ribbon .rt > button[role="tab"] { grid-row: 2; min-width: 0; }
+  .dz-ribbon .rt > div > .rfile { width: 100%; }
+  .dz-ribbon .rt > button[role="tab"], .dz-ribbon .rt .rfile { font: 600 17px var(--font) !important; color: var(--ink) !important; padding: 10px 0 11px !important; min-height: 44px; min-width: 0 !important; text-align: center; margin: 0 !important; border-radius: 0 !important; background: none !important; white-space: nowrap; }
+  .dz-ribbon .rt > button[role="tab"][aria-selected="true"] { color: var(--accent) !important; }
+  .dz-ribbon .rt > button[role="tab"][aria-selected="true"]::after { left: 18%; right: 18%; height: 3px; }
+  .dz-ribbon .rt .rfile[aria-expanded="true"] { color: var(--accent) !important; }
+}
+
+@media (max-width: 360px) { .dz-ribbon .rt > button[role="tab"], .dz-ribbon .rt .rfile { font-size: 15px !important; } }
+/* iPhone: tools panel (tiles) instead of a sideways-scrolling ribbon */
+@media (max-width: 760px) {
+  .dz-ribbon { position: relative; }
+  .dz-ribbon .rbody { display: none !important; }
+  .dz-ribbon.tools-open .rbody { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; position: absolute; left: 0; right: 0; top: 100%; z-index: 60; padding: 12px !important; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 16px 40px rgba(0, 0, 0, .22); max-height: min(70dvh, 560px); overflow-y: auto !important; overflow-x: hidden !important; }
+  .dz-ribbon.tools-open .rbody .rg, .dz-ribbon.tools-open .rbody .rr { display: contents !important; }
+  .dz-ribbon.tools-open .rbody .rl, .dz-ribbon.tools-open .rbody .rsep { display: none !important; }
+  .dz-ribbon.tools-open .rbody .rb { min-width: 0 !important; min-height: 68px !important; width: 100%; padding: 8px 4px !important; gap: 6px !important; font-size: 13px !important; line-height: 1.2; border-radius: 12px !important; background: var(--bg) !important; justify-content: center; text-align: center; white-space: normal; }
+  .dz-ribbon.tools-open .rbody .rb:disabled { opacity: .45; }
+  html[data-theme="dark"] .dz-ribbon.tools-open .rbody .rb { background: #2c2c2e !important; }
+  .dz-ribbon.tools-open .rbody .rb svg { width: 24px !important; height: 24px !important; }
+  .dz-ribbon.tools-open .rbody .rr > :not(.rb) { grid-column: span 2; min-height: 44px; align-self: center; }
+  .dz-ribbon.tools-open .rbody .rfontbtn { min-width: 0 !important; width: 100%; max-width: none !important; height: 44px !important; font-size: 16px !important; }
+  .dz-ribbon.tools-open .rbody .rsize input { height: 44px !important; font-size: 16px !important; }
+  .dz-ribbon .rt > button[role="tab"][aria-expanded="true"]::after { left: 10%; right: 10%; }
+}
 </style>
 </head>
 <body>
@@ -5035,6 +5071,8 @@ function dzRibbonDef() {
     Tools: [["", [B("back", "Designer", () => dzOpen(), () => $("dzDlg").classList.contains("viewing")), B("preview", "Preview", click("dzToViewer"), null, () => $("dzDlg").classList.contains("viewing")), filesDD, B("lib", "Templates", () => openLibrary()), checkDD, B("vcard", "Talk to us", () => openLead("talk"))]]],
   };
 }
+function dzPhoneBar() { return window.matchMedia("(max-width: 760px)").matches; }
+function dzToolsOpen(on) { const r = $("dzRibbon"); r.classList.toggle("tools-open", !!on); for (const b of r.querySelectorAll(".rt [data-tab]")) b.setAttribute("aria-expanded", on && b.dataset.tab === dz.tab ? "true" : "false"); }
 function dzRibbonShow(tab) {
   dz.tab = tab || dz.tab || "Home"; if (dz.tab === "Arrange" || dz.tab === "Text" || dz.tab === "Label" || dz.tab === "Edit") dz.tab = "Home";
   for (const b of document.querySelectorAll("#dzRibbon .rt [data-tab]")) b.setAttribute("aria-selected", b.dataset.tab === dz.tab);
@@ -5078,7 +5116,14 @@ function dzRibbonShow(tab) {
   const file = document.createElement("div"); file.style.position = "relative";
   const fb = document.createElement("button"); fb.type = "button"; fb.className = "rfile mb"; fb.textContent = "File"; fb.setAttribute("aria-haspopup", "menu"); fb.setAttribute("aria-expanded", "false");
   fb.onclick = e => { e.stopPropagation(); fb.getAttribute("aria-expanded") === "true" ? dzMenuClose() : dzMenuOpen("File", fb); }; file.append(fb); tabs.append(file);
-  for (const t of ["Home", "Insert", "Data", "View", "Tools"]) { const b = document.createElement("button"); b.type = "button"; b.dataset.tab = t; b.setAttribute("role", "tab"); b.textContent = t === "Home" ? "Edit" : t; b.onclick = () => dzRibbonShow(t); tabs.append(b); }
+  for (const t of ["Home", "Insert", "Data", "View", "Tools"]) { const b = document.createElement("button"); b.type = "button"; b.dataset.tab = t; b.setAttribute("role", "tab"); b.textContent = t === "Home" ? "Edit" : t; b.onclick = () => { if (dzPhoneBar()) { const open = r.classList.contains("tools-open") && dz.tab === t; dzRibbonShow(t); dzToolsOpen(!open); } else dzRibbonShow(t); }; tabs.append(b); }
+  /* iPhone: a tab's tools open as a panel of tiles over the canvas (Apple HIG), and close after a tool is used */
+  const host = $("dzRibbonBody");
+  host.addEventListener("click", e => { if (!dzPhoneBar()) return; const bt = e.target.closest(".rb"); if (bt && !bt.classList.contains("rdd") && !bt.hasAttribute("aria-haspopup")) setTimeout(() => dzToolsOpen(false), 0); });
+  document.addEventListener("click", e => { if (!r.classList.contains("tools-open")) return; const m = e.target.closest(".dz-drop, .dz-fontpick");
+    if (m) { if (e.target.closest('[role="menuitem"]') && !e.target.closest('[aria-haspopup]')) setTimeout(() => dzToolsOpen(false), 0); return; }
+    if (!e.target.closest("#dzRibbon")) dzToolsOpen(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && r.classList.contains("tools-open")) dzToolsOpen(false); });
   document.addEventListener("click", e => { if (e.target.closest(".dz-drop") || Date.now() - (ldMenu.at || 0) < 450) return; dzMenuClose(); });
   dzRibbonShow("Home");
 })();

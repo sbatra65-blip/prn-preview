@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.26 · **Last updated:** 5 December 2026
+**Guide version:** 1.27 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -33,6 +33,7 @@ See also: **LabelDesk-Manual.md** for every feature in detail.
 3. To print straight to a thermal printer from a computer, run the **LabelDesk Print Agent** once (Guide 10). QZ Tray also works.
 4. Button colours mean the same thing everywhere: **blue** is the main next step, **grey** is another choice, **light blue** is a suggested extra, **red** deletes something.
 5. **Light or dark:** tap the moon / sun button at the top right to switch. For "follow my device", choose **File → Settings → Appearance → Automatic**.
+6. **On a phone:** buttons such as **Insert → Text** are reached by tapping the tab (**Insert**) to open its tools, then the tile (**Text**). The panel closes by itself.
 
 ---
 
@@ -319,6 +320,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.27 | 5 Dec 2026 | Before you start: on a phone, tap a tab (Edit, Insert…) to open its tools as tiles |
 | 1.26 | 5 Dec 2026 | No step changes; the website and designer look the same (see manual 1.26) |
 | 1.25 | 5 Dec 2026 | In windows the main button is always last on the right, after Cancel (no step changes) |
 | 1.24 | 5 Dec 2026 | Before you start: switch light / dark mode with the moon / sun button |

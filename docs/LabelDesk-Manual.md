@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.26 · **Last updated:** 5 December 2026
+**Manual version:** 1.27 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -107,6 +107,8 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
 | **Data** | Connect ▾ (CSV/Excel/JSON/XML, Tally, Zoho Inventory, SAP/Oracle/ERP, ODBC/SQL) · data source info · Records · fields · Serial number |
 | **View** | Show ▾ (As designed, Portrait, Landscape, Grid) · Zoom ▾ (in, out, fit, actual size, calibrate) |
 | **Tools** | Designer · Preview · Printer files ▾ · Templates · Check ▾ (LMPC check, GS1 guide) · Talk to us |
+
+**On a phone** the top menu has two lines: LabelDesk and the light / dark button, then **File · Edit · Insert · Data · View · Tools** in large text. The ribbon is folded away so the label gets the screen: tap a tab to open its tools as large tiles over the label; the panel closes when you pick a tool, tap outside it, or tap the tab again. Tablets and computers show the full ribbon.
 
 Right-click (or long-press on a phone) on an object for its menu. Right-click or double-click empty canvas for the **Insert** menu.
 
@@ -604,6 +606,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.27 | 5 Dec 2026 | iPhone and small phones: the top menu sits in two fixed lines (LabelDesk and light/dark on top; File, Edit, Insert, Data, View, Tools in large text below) with no sideways scrolling; tapping a tab opens its tools as a panel of large tiles over the label, which closes after a tool is used, on a tap outside, or by tapping the tab again |
 | 1.26 | 5 Dec 2026 | Website and designer share one design system: the same Apple colours in light and dark, the same buttons (regular 36, large 44 for the main website actions, 44 on touch screens), fields, corners, focus ring, light/dark button and LabelDesk wordmark |
 | 1.25 | 5 Dec 2026 | Designer checked against Apple's Human Interface Guidelines: one set of text sizes; section headings in normal capitals; text boxes and lists 36 points high in windows and 30 in toolbars (44 on touch screens); round ✕ close buttons; in windows Cancel sits left of the main button, which is always last on the right |
 | 1.24 | 5 Dec 2026 | Dark mode: moon/sun button at the top right of the designer and of every website page switches between light and dark; File → Settings → Appearance: Automatic (match this device), Light or Dark. The label itself stays white, as it prints |
