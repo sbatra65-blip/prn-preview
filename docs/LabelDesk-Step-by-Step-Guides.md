@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.27 · **Last updated:** 5 December 2026
+**Guide version:** 1.28 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -320,6 +320,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.28 | 5 Dec 2026 | No step changes; menus and the phone tools panel close by themselves after you add an object (see manual 1.28) |
 | 1.27 | 5 Dec 2026 | Before you start: on a phone, tap a tab (Edit, Insert…) to open its tools as tiles |
 | 1.26 | 5 Dec 2026 | No step changes; the website and designer look the same (see manual 1.26) |
 | 1.25 | 5 Dec 2026 | In windows the main button is always last on the right, after Cancel (no step changes) |

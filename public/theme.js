@@ -13,5 +13,9 @@ function mount(){if(btn)return;btn=document.createElement("button");btn.type="bu
  btn.onclick=function(){set(d.getAttribute("data-theme")==="dark"?"light":"dark")};
  var nav=document.querySelector("header nav")||document.querySelector("header .wrap")||document.querySelector("header");
  if(nav)nav.appendChild(btn);else{btn.className+=" float";document.body.appendChild(btn)}paint()}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
+function current(){var norm=function(p){return(p||"/").replace(/index\.html$/,"").replace(/\.html$/,"").replace(/\/$/,"")||"/"};var here=norm(location.pathname);
+ document.querySelectorAll("header nav a[href], header a.navlink[href]").forEach(function(a){if(a.classList.contains("btn")||a.classList.contains("brand"))return;var u;try{u=new URL(a.getAttribute("href"),location.href)}catch(e){return}
+  if(u.origin===location.origin&&!u.hash&&norm(u.pathname)===here&&here!=="/")a.setAttribute("aria-current","page");});}
+function boot(){mount();current()}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 window.ldTheme={get:get,set:set,now:now};})();

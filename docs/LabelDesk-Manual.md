@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.27 · **Last updated:** 5 December 2026
+**Manual version:** 1.28 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -606,6 +606,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.28 | 5 Dec 2026 | Highlights: only the open menu (File or a ▾ button) is highlighted while it is open, then the current tab again; choosing a tool or menu item closes the menu and the phone tools panel and shows the new object selected on the label; menu shortcuts show ⌘ ⇧ ⌥ on Mac and are hidden on phones; the website marks the page you are on; on phones the label sits below the label-size box instead of under it |
 | 1.27 | 5 Dec 2026 | iPhone and small phones: the top menu sits in two fixed lines (LabelDesk and light/dark on top; File, Edit, Insert, Data, View, Tools in large text below) with no sideways scrolling; tapping a tab opens its tools as a panel of large tiles over the label, which closes after a tool is used, on a tap outside, or by tapping the tab again |
 | 1.26 | 5 Dec 2026 | Website and designer share one design system: the same Apple colours in light and dark, the same buttons (regular 36, large 44 for the main website actions, 44 on touch screens), fields, corners, focus ring, light/dark button and LabelDesk wordmark |
 | 1.25 | 5 Dec 2026 | Designer checked against Apple's Human Interface Guidelines: one set of text sizes; section headings in normal capitals; text boxes and lists 36 points high in windows and 30 in toolbars (44 on touch screens); round ✕ close buttons; in windows Cancel sits left of the main button, which is always last on the right |

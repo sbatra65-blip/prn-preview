@@ -694,7 +694,7 @@ body.appmode dialog.dz { background: var(--bg); color: var(--ink); font-family: 
   #dzInfo { top: 8px; bottom: auto; left: 8px; min-height: 44px !important; }
   #dzWarn { position: absolute; top: 48px; left: 8px; right: 8px; z-index: 4; font-size: 12px !important; color: #fde68a !important; }
   #dzWarn:empty { display: none; }
-  .dz-main > .dz-stage { padding-top: 64px !important; }
+  .dz-main > .dz-stage { padding-top: 88px !important; }
   .dz-main.ask-open > .dz-stage { padding-top: 32px !important; }
   .dz-main:not(.ask-open) > .dz-ask { display: none !important; }
   .dz-main.ask-open #dzInfo, .dz-main.ask-open #dzWarn { display: none; }
@@ -781,6 +781,19 @@ dialog input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=
   .dz-ribbon.tools-open .rbody .rsize input { height: 44px !important; font-size: 16px !important; }
   .dz-ribbon .rt > button[role="tab"][aria-expanded="true"]::after { left: 10%; right: 10%; }
 }
+
+/* One highlight at a time: while the File menu is open, File is highlighted and the current tab is not.
+   Any button whose menu is open shows it (Apple: the control that opened a menu stays highlighted). */
+.dz-ribbon .rt .rfile { position: relative; }
+.dz-ribbon .rt .rfile[aria-expanded="true"] { color: var(--accent) !important; background: none; }
+.dz-ribbon .rt .rfile[aria-expanded="true"]::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: -1px; height: 3px; border-radius: 2px; background: var(--accent); }
+.dz-ribbon .rt:has(.rfile[aria-expanded="true"]) > [role="tab"][aria-selected="true"] { color: var(--ink) !important; }
+.dz-ribbon .rt:has(.rfile[aria-expanded="true"]) > [role="tab"][aria-selected="true"]::after { display: none; }
+.dz-ribbon .rb[aria-expanded="true"], .dz-float button[aria-expanded="true"], .dz-props [aria-haspopup][aria-expanded="true"] { background: var(--accent-soft) !important; color: var(--accent) !important; }
+.dz-ribbon .rb[aria-expanded="true"] svg { color: var(--accent); }
+.dz-drop button.open { background: var(--accent-soft); color: var(--accent); }
+/* pressed feedback on tap (Apple: controls dim while pressed) */
+.dz-ribbon .rb:active, .dz-ribbon .rt button:active, .x:active, .dz-objs button:active { filter: brightness(.9); }
 </style>
 </head>
 <body>
@@ -4958,7 +4971,7 @@ function dzMenus() {
     View: [["Grid", () => { $("dzGrid").checked = !$("dzGrid").checked; dzDraw(); }, "", null, () => $("dzGrid").checked], "#Snap", ...[["0", "No snap"], ["0.5", "0.5 mm"], ["1", "1 mm"]].map(([v, n]) => [n, () => { $("dzSnap").value = v; }, "", null, () => $("dzSnap").value === v]), "#Zoom", ["Zoom in", click("dzZoomIn"), "Ctrl+="], ["Zoom out", click("dzZoomOut"), "Ctrl+-"], ["Fit to window", click("dzZoomFit"), "Ctrl+0"], ["Actual size", dzActual, "Ctrl+1"], ["Calibrate screen…", () => dzCalibrate()]],
   };
 }
-function dzMenuClose() { for (const d of document.querySelectorAll(".dz-drop")) d.remove(); for (const b of document.querySelectorAll("#dzRibbon .mb")) b.setAttribute("aria-expanded", "false"); }
+function dzMenuClose() { for (const d of document.querySelectorAll(".dz-drop")) d.remove(); for (const b of document.querySelectorAll('.mb[aria-expanded="true"], [aria-haspopup="menu"][aria-expanded="true"]')) if (!b.classList.contains("ldkeep")) b.setAttribute("aria-expanded", "false"); }
 /* One menu engine for the whole app: ribbon drop-downs, the File menu and right-click menus.
    Items: "-" separator · "#Heading" · [label, run, key, enabled, checked] · [label, [sub items]] for a sub-menu ▸.
    Long menus fold their "#Heading" sections into sub-menus automatically, so no menu runs down the screen. */
@@ -4972,6 +4985,10 @@ function ldGroupify(items, max = 10) {
   }
   return out;
 }
+function ldKeyText(k) { // Mac shows ⌘ ⇧ ⌥ like other Mac apps
+  if (!/Mac|iPhone|iPad/.test((navigator.userAgent || "") + " " + (navigator.platform || ""))) return k;
+  return String(k).replace(/Ctrl\+/g, "⌘").replace(/Shift\+/g, "⇧").replace(/Alt\+/g, "⌥").replace(/\bDel\b/, "⌫");
+}
 function ldMenu(items, at, level = 0) {
   ldMenu.at = Date.now(); if (!level) dzMenuClose(); else for (const d of document.querySelectorAll(".dz-drop")) if (+d.dataset.level >= level) d.remove();
   items = ldGroupify(items);
@@ -4981,7 +4998,7 @@ function ldMenu(items, at, level = 0) {
     if (m === "-") { if (drop.lastChild && drop.lastChild.tagName !== "HR") drop.append(document.createElement("hr")); continue; }
     if (typeof m === "string" && m[0] === "#") { const g = document.createElement("div"); g.className = "grp"; g.textContent = m.slice(1); drop.append(g); continue; }
     const [label, run, key, en, ck, ic] = m, sub = Array.isArray(run), b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem");
-    b.innerHTML = `<span class="ck">${!sub && ck && ck() ? "✓" : ic && typeof dzIcon === "function" ? dzIcon(ic, 16) : ""}</span><span></span>${sub ? '<b class="sub" aria-hidden="true">▸</b>' : key ? `<kbd>${key}</kbd>` : ""}`; b.children[1].textContent = label;
+    b.innerHTML = `<span class="ck">${!sub && ck && ck() ? "✓" : ic && typeof dzIcon === "function" ? dzIcon(ic, 16) : ""}</span><span></span>${sub ? '<b class="sub" aria-hidden="true">▸</b>' : key && !touch ? `<kbd>${ldKeyText(key)}</kbd>` : ""}`; b.children[1].textContent = label;
     if (en && !en()) b.disabled = true;
     if (sub) { b.setAttribute("aria-haspopup", "menu"); const open = () => { for (const x of drop.querySelectorAll(".open")) x.classList.remove("open"); b.classList.add("open");
         if (touch || innerWidth < 700) { // small screens: the sub-menu replaces this one, with a Back row
@@ -4989,7 +5006,7 @@ function ldMenu(items, at, level = 0) {
           const back = c.querySelector("button"); back.classList.add("back"); back.onclick = e => { e.stopPropagation(); c.remove(); drop.style.display = ""; b.classList.remove("open"); }; return; }
         ldMenu(run, b, level + 1); };
       b.onclick = e => { e.stopPropagation(); open(); }; if (!touch) b.onmouseenter = () => { clearTimeout(ldMenu.t); ldMenu.t = setTimeout(open, 120); }; }
-    else { b.onclick = e => { e.stopPropagation(); dzMenuClose(); run(); if (typeof dzRibbonShow === "function" && $("dzDlg") && $("dzDlg").open) dzRibbonShow(); };
+    else { b.onclick = e => { e.stopPropagation(); dzMenuClose(); if (typeof dzToolsOpen === "function") dzToolsOpen(false); run(); if (typeof dzRibbonShow === "function" && $("dzDlg") && $("dzDlg").open) dzRibbonShow(); };
       if (!touch) b.onmouseenter = () => { clearTimeout(ldMenu.t); ldMenu.t = setTimeout(() => { for (const d of document.querySelectorAll(".dz-drop")) if (+d.dataset.level > level) d.remove(); for (const x of drop.querySelectorAll(".open")) x.classList.remove("open"); }, 150); }; }
     drop.append(b);
   }
@@ -5115,8 +5132,8 @@ function dzRibbonShow(tab) {
   tabs.insertAdjacentHTML("afterbegin", '<a class="rbrand" href="/?home=1" title="LabelDesk home page"><img class="mark logo" src="/icons/icon.svg" alt="" aria-hidden="true"><b>Label<span>Desk</span></b></a>');
   const file = document.createElement("div"); file.style.position = "relative";
   const fb = document.createElement("button"); fb.type = "button"; fb.className = "rfile mb"; fb.textContent = "File"; fb.setAttribute("aria-haspopup", "menu"); fb.setAttribute("aria-expanded", "false");
-  fb.onclick = e => { e.stopPropagation(); fb.getAttribute("aria-expanded") === "true" ? dzMenuClose() : dzMenuOpen("File", fb); }; file.append(fb); tabs.append(file);
-  for (const t of ["Home", "Insert", "Data", "View", "Tools"]) { const b = document.createElement("button"); b.type = "button"; b.dataset.tab = t; b.setAttribute("role", "tab"); b.textContent = t === "Home" ? "Edit" : t; b.onclick = () => { if (dzPhoneBar()) { const open = r.classList.contains("tools-open") && dz.tab === t; dzRibbonShow(t); dzToolsOpen(!open); } else dzRibbonShow(t); }; tabs.append(b); }
+  fb.onclick = e => { e.stopPropagation(); if (typeof dzToolsOpen === "function") dzToolsOpen(false); fb.getAttribute("aria-expanded") === "true" ? dzMenuClose() : dzMenuOpen("File", fb); }; file.append(fb); tabs.append(file);
+  for (const t of ["Home", "Insert", "Data", "View", "Tools"]) { const b = document.createElement("button"); b.type = "button"; b.dataset.tab = t; b.setAttribute("role", "tab"); b.textContent = t === "Home" ? "Edit" : t; b.onclick = () => { dzMenuClose(); if (dzPhoneBar()) { const open = r.classList.contains("tools-open") && dz.tab === t; dzRibbonShow(t); dzToolsOpen(!open); } else dzRibbonShow(t); }; tabs.append(b); }
   /* iPhone: a tab's tools open as a panel of tiles over the canvas (Apple HIG), and close after a tool is used */
   const host = $("dzRibbonBody");
   host.addEventListener("click", e => { if (!dzPhoneBar()) return; const bt = e.target.closest(".rb"); if (bt && !bt.classList.contains("rdd") && !bt.hasAttribute("aria-haspopup")) setTimeout(() => dzToolsOpen(false), 0); });
