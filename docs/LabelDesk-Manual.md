@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.21 · **Last updated:** 5 December 2026
+**Manual version:** 1.22 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -248,7 +248,7 @@ The Zebra printer clock knows only YYYY, YY, MMM, MM, DD, HH, hh, mm, ss and A. 
 
 After connecting, link an object to a column with **Content comes from → field**.
 
-Connecting to any data is part of **LabelDesk Pro** once licensing is switched on (see [section 20](#labeldesk-pro-licence-users-and-invoices)). The **14-day trial** covers Excel, CSV, JSON and XML files, Tally item master exports and Zoho Inventory. Cloud ERP and web API connections, and office databases, need paid Pro. Designs that already hold data keep it.
+Connecting to any data is part of **LabelDesk Pro** once licensing is switched on (see [section 20](#labeldesk-pro-licence-users-and-invoices)). The **14-day trial** covers Excel, CSV, JSON and XML files, Tally item master exports and Zoho Inventory. Office databases need paid Pro. Cloud ERP and web API connections (SAP, Oracle, Business Central, Odoo, HubSpot, any web API) need paid Pro plus the **ERP add-on**, one per ERP system, with an optional one-time setup. Designs that already hold data keep it.
 
 ### Pick records to print
 
@@ -601,6 +601,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.22 | 5 Dec 2026 | Buttons made consistent with Apple's guidelines on every screen: blue for the main action, light grey for other actions, light blue for a suggested extra, red only for delete; same rounded corners in the app and on the website; Apple system font in menus and dialogs. Cloud ERPs need the ERP add-on |
 | 1.21 | 5 Dec 2026 | Buttons, links and highlights in Apple system blue, with the Apple system font (Human Interface Guidelines); orange stays only in the logo. Guide pages: PRN file viewer, labels from Tally, GS1 Sunrise 2027, LabelDesk or BarTender; sitemap; cookie-free visitor stats; sign-in screen shows the Pro trial and price |
 | 1.20 | 5 Dec 2026 | ERP add-on for SAP, Oracle and other ERPs (₹49,999 + GST per ERP system per year, renews with Pro, part-year when added) and one-time ERP setup (₹25,000 + GST per system); invoices list each item; pricing and home pages show it |
 | 1.19 | 5 Dec 2026 | New home page at labeldesk.app (browser or app choice, features, pricing); the designer moved to labeldesk.app/app/ (old links, invites, installed apps and the phone print screen still work); download page at labeldesk.app/download with the right option for each device and early-access requests for Android and iPhone; File → LabelDesk home page, Download the apps |

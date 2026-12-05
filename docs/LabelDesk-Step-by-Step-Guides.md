@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.21 · **Last updated:** 5 December 2026
+**Guide version:** 1.22 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -31,6 +31,7 @@ See also: **LabelDesk-Manual.md** for every feature in detail.
 1. Open **https://labeldesk.app** and press **Open LabelDesk** (or go straight to **https://labeldesk.app/app/**). To install an app instead, see **https://labeldesk.app/download** (Guide 10).
 2. Know your **printer model**, its **language** (TSC = TSPL, Zebra = ZPL) and **dpi** (on the printer's sticker or self-test print), and your **label size** in mm (width × height, gap between labels).
 3. To print straight to a thermal printer from a computer, run the **LabelDesk Print Agent** once (Guide 10). QZ Tray also works.
+4. Button colours mean the same thing everywhere: **blue** is the main next step, **grey** is another choice, **light blue** is a suggested extra, **red** deletes something.
 
 ---
 
@@ -142,7 +143,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 ## Guide 6: Connect your data (one label per record)
 
-**Needs:** LabelDesk Pro. The 14-day trial covers Excel, CSV, JSON/XML, Tally and Zoho Inventory; cloud ERPs and office databases need paid Pro.
+**Needs:** LabelDesk Pro. The 14-day trial covers Excel, CSV, JSON/XML, Tally and Zoho Inventory; office databases need paid Pro; cloud ERPs need paid Pro plus the ERP add-on.
 **In the app:** **Data → Connect ▾ → Step-by-step help…** shows these same steps, with a button to start each one.
 
 ### A. Excel or CSV file
@@ -317,6 +318,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.22 | 5 Dec 2026 | Button colours: the blue button is always the main step; grey buttons are other choices; red buttons delete. Guide 6: cloud ERPs need the ERP add-on |
 | 1.21 | 5 Dec 2026 | Guide 3: open a PRN from the PRN file viewer page; buttons now Apple blue (no step changes) |
 | 1.20 | 5 Dec 2026 | Guide 11: ERP add-on and ERP setup; Guide 6E needs the ERP add-on |
 | 1.19 | 5 Dec 2026 | Before you start and Guide 10: home page, designer at /app/, download page |

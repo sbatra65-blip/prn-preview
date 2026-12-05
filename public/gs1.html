@@ -13,7 +13,7 @@
 @media (prefers-color-scheme: dark) { :root { --bg: #0f141a; --surface: #161d25; --ink: #e8edf2; --muted: #a2adba; --line: #2a3542; --accent: #ff7a3d; --accent-ink: #ffa070; --accent-soft: #3a2418; --good: #6fd39c; --bad: #ff9b8a; } }
 * { box-sizing: border-box; }
 html, body { overflow-x: hidden; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 Inter, system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
 a { color: var(--accent); } a:hover { color: var(--accent-ink); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding: 14px clamp(16px, 4vw, 40px); background: var(--surface); border-bottom: 1px solid var(--line); }
@@ -39,8 +39,8 @@ table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14p
 th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 code, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.92em; }
-.btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; cursor: pointer; }
-.btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid transparent; background: var(--accent); color: #fff; font: 600 14px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.btn.ghost { background: #e8e8ed; color: var(--ink); border-color: transparent; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .calc input { height: 42px; width: min(360px, 100%); border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; font: 16px "JetBrains Mono", monospace; background: var(--surface); color: var(--ink); }
 .calc output { display: block; margin-top: 10px; font-size: 15px; min-height: 1.5em; }
