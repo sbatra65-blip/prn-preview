@@ -135,8 +135,11 @@ export async function connectors(request, env, url) {
   const sc = await scope(env, request); if (!sc) return J({ error: "Sign in and open a company to use connections.", signin: true }, 401);
   if (needsPro(env, sc)) return J({ error: "ERP and API connections are part of LabelDesk Pro. Ask your company owner to buy or renew it.", pro: true }, 402);
   // The 14-day trial covers files, Tally and Zoho Inventory; other ERP and API connections need paid Pro.
-  const trialOnly = env.LICENSING === "on" && sc.plan && sc.plan.trial;
-  const TRIAL_MSG = "Cloud ERP and API connections are part of paid LabelDesk Pro. The trial covers Excel, CSV, Tally and Zoho Inventory.";
+  // SAP, Oracle and other ERP / API connections need the ERP add-on (one per ERP system). The trial and plain Pro cover files, Tally and Zoho.
+  const erpGate = env.LICENSING === "on", erpPaid = sc.plan && sc.plan.erp ? sc.plan.erp : 0;
+  const TRIAL_MSG = sc.plan && sc.plan.trial ? "SAP, Oracle and other ERP connections need paid LabelDesk Pro with the ERP add-on. The trial covers Excel, CSV, Tally and Zoho Inventory."
+    : "SAP, Oracle and other ERP connections need the ERP add-on (₹49,999 + GST per ERP system per year). Your company owner can add it under LabelDesk Pro.";
+  const trialOnly = erpGate && !erpPaid;
   const manage = ["owner", "admin"].includes(sc.role);
   if (p === "/api/zoho/connect") {
     if (!manage) return J({ error: "Only an owner or admin can connect Zoho." }, 403);
@@ -154,7 +157,9 @@ export async function connectors(request, env, url) {
   if (p === "/api/connect/save" && m === "POST") {
     if (!manage) return J({ error: "Only an owner or admin can add connections." }, 403);
     const kind = String(b.kind || ""); if (!KINDS[kind] || kind === "zoho") return J({ error: "Unknown connection type" }, 400);
-    if (trialOnly) return J({ error: TRIAL_MSG, pro: true }, 402);
+    if (trialOnly) return J({ error: TRIAL_MSG, pro: true, erp: true }, 402);
+    if (erpGate && !b.id) { const n = (await env.LEADS.prepare("SELECT COUNT(*) AS n FROM integrations WHERE company_id = ?1 AND kind != 'zoho'").bind(sc.cid).first()).n;
+      if (n >= erpPaid) return J({ error: `Your ERP add-on covers ${erpPaid} ERP system${erpPaid > 1 ? "s" : ""}, already connected. Remove one, or add another ERP system under LabelDesk Pro.`, pro: true, erp: true }, 402); }
     const cfg = Object.fromEntries(Object.entries(b.cfg || {}).map(([a, v]) => [a, String(v ?? "").trim().slice(0, 2000)]));
     let id = /^[A-Za-z0-9]{10}$/.test(b.id || "") ? b.id : null, old = null;
     if (id) { const r = await env.LEADS.prepare("SELECT * FROM integrations WHERE id = ?1 AND company_id = ?2").bind(id, sc.cid).first(); if (r) { old = await open(k, `${sc.cid}|${id}`, r); for (const s of ["pass", "token", "value", "client_secret", "key"]) if (!cfg[s] && old[s]) cfg[s] = old[s]; } else id = null; }
@@ -169,7 +174,7 @@ export async function connectors(request, env, url) {
   if (p === "/api/connect/fetch" && m === "POST") {
     const r = await env.LEADS.prepare("SELECT * FROM integrations WHERE id = ?1 AND company_id = ?2").bind(String(b.id || ""), sc.cid).first();
     if (!r) return J({ error: "Connection not found" }, 404);
-    if (trialOnly && r.kind !== "zoho") return J({ error: TRIAL_MSG, pro: true }, 402);
+    if (trialOnly && r.kind !== "zoho") return J({ error: TRIAL_MSG, pro: true, erp: true }, 402);
     let cfg; try { cfg = await open(k, `${sc.cid}|${r.id}`, r); } catch (e) { return J({ error: "This connection's settings could not be opened." }, 409); }
     try { const rows = (await KINDS[r.kind].rows(cfg, env)).slice(0, MAX_ROWS).map(x => flat(x)); return J({ name: r.name, kind: (KINDS[r.kind] || {}).name, rows }); }
     catch (e) { return J({ error: e.message }, 502); }

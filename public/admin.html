@@ -39,13 +39,14 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; } th, td { text
 <section><h2>Record a bank transfer or cheque</h2>
   <div class="row">
     <label>Company code<input id="bCode" size="10" style="text-transform:uppercase"></label>
-    <label>What<select id="bKind"><option value="new">Start Pro (12 months)</option><option value="seats">Add users to the current year</option><option value="renew">Renew 12 months</option></select></label>
-    <label>Users<input id="bSeats" type="number" min="1" value="1" style="width:80px"></label>
+    <label>What<select id="bKind"><option value="new">Start Pro (12 months)</option><option value="seats">Add users to the current year</option><option value="renew">Renew 12 months</option><option value="erp">Add ERP systems to the current year</option><option value="setup">ERP setup service (one-time)</option></select></label>
+    <label>Users<input id="bSeats" type="number" min="0" value="1" style="width:80px"></label>
+    <label>ERP systems<input id="bErp" type="number" min="0" max="20" placeholder="keep" style="width:80px"></label>
     <label>State code (if no GSTIN)<input id="bState" size="4" placeholder="07"></label>
     <label>Bank reference / UTR<input id="bRef" size="22"></label>
     <button class="p" id="bGo">Record payment and give seats</button>
   </div>
-  <p class="msg">Uses the same price and GST as the website (₹6,999 + GST per user per year; added users pay for the days left). Makes the invoice.</p>
+  <p class="msg">Same prices and GST as the website: ₹6,999 + GST per user per year; ERP add-on ₹49,999 + GST per ERP system per year (renews with Pro); ERP setup ₹25,000 + GST once per system. Added users and ERP systems pay for the days left. Makes the invoice. For "Add ERP systems" and "ERP setup", put the number in ERP systems.</p>
   <div id="bOut"></div>
 </section>
 <section><h2>Payments</h2><div id="pays" class="msg">—</div></section>
@@ -79,7 +80,7 @@ $("pays").onclick = async e => { const no = e.target.dataset.inv; if (!no) retur
   const r = await fetch("/api/admin/invoice?no=" + encodeURIComponent(no), { headers: { "x-admin-key": key } }); const w = window.open("", "_blank"); if (w) { w.document.write(await r.text()); w.document.close(); } };
 $("bGo").onclick = async () => {
   if (!confirm(`Record a ${$("bKind").value} payment for ${$("bSeats").value} user(s) for ${$("bCode").value.toUpperCase()}? The seats are given now.`)) return;
-  try { const j = await api("/api/admin/bank", { code: $("bCode").value, kind: $("bKind").value, seats: +$("bSeats").value, state: $("bState").value.trim(), ref: $("bRef").value });
+  try { const j = await api("/api/admin/bank", { code: $("bCode").value, kind: $("bKind").value, seats: +$("bSeats").value, erp: $("bErp").value === "" ? undefined : +$("bErp").value, state: $("bState").value.trim(), ref: $("bRef").value });
     $("bOut").innerHTML = `<p>Done: invoice <b>${esc(j.payment.invoice_no)}</b>, ${inr(j.payment.total)}, valid to ${esc(j.payment.valid_until)}.</p>`; load(); loadPays();
   } catch (e) { $("bOut").innerHTML = `<p style="color:#b42318">${esc(e.message)}</p>`; }
 };

@@ -43,6 +43,9 @@ export const PLANS = {
   pro: { name: "Pro", users: 1, printers: 500, designs: 0, ai: 200 },
 };
 export const PRICE_PAISE = 699900, GRACE_DAYS = 7, TRIAL_SEATS = 5;
+// ERP add-on (SAP, Oracle, Business Central, Odoo, HubSpot, web APIs): per ERP system per year, renewed with Pro.
+// Setup: one-time integration service per ERP system. Both before GST.
+export const ERP_PAISE = 4999900, SETUP_PAISE = 2500000;
 export const TRIAL_AI = 50;
 const month = () => new Date().toISOString().slice(0, 7);
 // A paid plan keeps working for GRACE_DAYS after its end date (status "grace"); trials end on the day.
@@ -55,7 +58,8 @@ export function planOf(co) {
   const days = end ? Math.round((Date.parse(end + "T00:00:00Z") - Date.parse(today() + "T00:00:00Z")) / 864e5) : null;
   return { key, name: p.name + (live && co.trial ? " trial" : ""), users, seats: users, printers: live && co.printers_max ? co.printers_max : p.printers,
     designs: p.designs, ai: live && co.trial ? TRIAL_AI : key === "pro" ? p.ai * users : p.ai, trial: !!(live && co.trial), valid_until: co.plan === "free" ? null : co.valid_until,
-    lapsed: !!(paid && !live), bought: co.plan, pro: live, status, days_left: days, grace_until: grace ? addDays(end, GRACE_DAYS) : null };
+    lapsed: !!(paid && !live), bought: co.plan, pro: live, status, days_left: days, grace_until: grace ? addDays(end, GRACE_DAYS) : null,
+    erp: live && !co.trial ? (co.erp_systems || 0) : 0 };
 }
 const addDays = (iso, n) => new Date(Date.parse(iso + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 

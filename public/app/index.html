@@ -5741,9 +5741,9 @@ async function ldAccount(open) {
     <label class="ld-f" style="grid-column:1/-1">Type DELETE to confirm<input name="confirm" required autocapitalize="characters" autocomplete="off"></label><p class="ld-err" role="alert" style="grid-column:1/-1"></p>
     <button class="btn danger" type="submit" style="grid-column:1/-1">Delete my account</button></form></details>`;
   const $$ = id => document.getElementById(id);
-  if (L && !L.offline) ldLicWire(body, L, open === "buy");
+  if (L && !L.offline) ldLicWire(body, L, open === "buy" ? "buy" : open === "erp" ? "erp" : "");
   if (open === "redeem" && $$("ldCodeSec")) { $$("ldCodeSec").open = true; $$("ldCodeSec").scrollIntoView({ block: "center" }); const i = $$("ldCodeSec").querySelector("input"); if (i) i.focus(); }
-  if (open === "buy" && $$("ldBuy")) $$("ldBuy").scrollIntoView({ block: "center" });
+  if ((open === "buy" || open === "erp") && $$("ldBuy")) $$("ldBuy").scrollIntoView({ block: "center" });
   $$("ldSwitch").onclick = () => { dlg.close(); LD.me = null; ldCompanies(); };
   $$("ldOut").onclick = ldSignout;
   if ($$("ldAdopt")) $$("ldAdopt").onclick = ldAdopt;
@@ -5817,10 +5817,11 @@ function ldLicSection(L) {
   return `<h3>LabelDesk Pro</h3>
   <div class="ld-lic ${pl.status}"><p style="margin:0">${head}</p>
     <div class="ld-cards" style="margin-top:10px"><div class="ld-stat"><small>Users</small><b>${L.used} / ${pl.seats}</b>${ldBar(L.used, pl.seats)}${L.used >= pl.seats && pl.pro ? "<small>All seats taken</small>" : ""}</div>
+    ${pl.pro && !pl.trial ? `<div class="ld-stat"><small>ERP add-on</small><b>${pl.erp ? `${L.erp_used || 0} / ${pl.erp}` : "None"}</b><small>${pl.erp ? "ERP systems connected / paid" : "for SAP, Oracle and other ERPs"}</small></div>` : ""}
     ${L.credit ? `<div class="ld-stat"><small>Credit</small><b>${ldInr(L.credit)}</b><small>taken off your next payment</small></div>` : ""}</div>
-    ${buyable ? `<div class="ld-row" style="margin-top:10px">${can.buy ? '<button type="button" class="btn primary" data-buy="new">Buy Pro…</button>' : ""}${can.seats ? '<button type="button" class="btn primary" data-buy="seats">Add users…</button>' : ""}${can.renew ? `<button type="button" class="btn${can.seats ? "" : " primary"}" data-buy="renew">Renew…</button>` : ""}</div>
+    ${buyable ? `<div class="ld-row" style="margin-top:10px">${can.buy ? '<button type="button" class="btn primary" data-buy="new">Buy Pro…</button>' : ""}${can.seats ? '<button type="button" class="btn primary" data-buy="seats">Add users…</button>' : ""}${can.erp ? `<button type="button" class="btn" data-buy="erp">${pl.erp ? "Add an ERP system…" : "Add the ERP add-on…"}</button>` : ""}${can.setup && pl.erp ? '<button type="button" class="btn" data-buy="setup">ERP setup service…</button>' : ""}${can.renew ? `<button type="button" class="btn${can.seats ? "" : " primary"}" data-buy="renew">Renew…</button>` : ""}</div>
     <div id="ldBuy"></div>` : ""}
-    ${!ldStoreApp() ? `<p class="dz-cap" style="margin:8px 0 0">${ldInr(L.price)} + GST per user per year. Users added during the year pay only for the days left, so everyone renews on the same date. <a href="/pricing" target="_blank" rel="noopener">What Pro includes</a></p>` : ""}
+    ${!ldStoreApp() ? `<p class="dz-cap" style="margin:8px 0 0">${ldInr(L.price)} + GST per user per year. ERP add-on for SAP, Oracle and other ERPs: ${ldInr(L.erp_price)} + GST per ERP system per year, with a one-time setup of ${ldInr(L.setup_price)} + GST. Users and ERP systems added during the year pay only for the days left, so everything renews on the same date. <a href="/pricing" target="_blank" rel="noopener">What Pro includes</a></p>` : ""}
   </div>
   ${L.manage && !(window.ldNative && window.ldNative.platform === "ios") ? `<details class="ld-sec" id="ldCodeSec"><summary>Redeem a licence code</summary><form id="ldLic" class="ld-row" style="margin-top:10px"><input name="key" placeholder="LD-XXXXX-XXXXX-XXXXX-XXXXX" style="flex:1;min-width:240px;text-transform:uppercase" required aria-label="Licence code"><button class="btn" type="submit">Redeem</button></form><p class="ld-err" id="ldLicErr"></p>
   <p class="dz-cap" style="margin:0">Codes come with printers from Infinite Solutions and its dealers. On a company that already has Pro, a code adds its users; any part of its year you can't use yet becomes credit.</p></details>` : ""}
@@ -5829,18 +5830,22 @@ function ldLicSection(L) {
 function ldLicWire(body, L, open) {
   const box = body.querySelector("#ldBuy");
   body.querySelectorAll("[data-buy]").forEach(b => b.onclick = () => ldBuyForm(box, L, b.dataset.buy));
-  if (open && box) { const k = L.can.renew && !L.can.seats ? "renew" : L.can.buy ? "new" : L.can.seats ? "seats" : null; if (k) ldBuyForm(box, L, k); }
+  if (open && box) { const k = open === "erp" && L.can.erp ? "erp" : L.can.renew && !L.can.seats ? "renew" : L.can.buy ? "new" : L.can.seats ? "seats" : null; if (k) ldBuyForm(box, L, k); }
   const inv = body.querySelector("#ldInvSec");
   if (inv) inv.addEventListener("toggle", async () => { if (!inv.open) return; const out = body.querySelector("#ldInvList");
     try { const r = await ldApi("/api/billing/payments");
-      out.innerHTML = r.payments.length ? `<table class="ld-tbl"><thead><tr><th>Date</th><th>For</th><th>Total</th><th>Invoice</th></tr></thead><tbody>${r.payments.map(x => `<tr><td>${ldEsc((x.paid_at || "").slice(0, 10))}</td><td>${x.kind === "seats" ? `${x.seats} more user(s) to ${ldEsc(x.valid_until)}` : `${x.seats} user(s), ${ldEsc(x.valid_from)} to ${ldEsc(x.valid_until)}`}</td><td>${ldInr(x.total)}</td><td><a href="/api/billing/invoice?no=${encodeURIComponent(x.invoice_no)}" target="_blank" rel="noopener">${ldEsc(x.invoice_no)}</a></td></tr>`).join("")}</tbody></table>` : '<p class="dz-cap" style="margin:0">No invoices yet.</p>';
+      out.innerHTML = r.payments.length ? `<table class="ld-tbl"><thead><tr><th>Date</th><th>For</th><th>Total</th><th>Invoice</th></tr></thead><tbody>${r.payments.map(x => `<tr><td>${ldEsc((x.paid_at || "").slice(0, 10))}</td><td>${x.label ? ldEsc(x.label) : x.kind === "seats" ? `${x.seats} more user(s) to ${ldEsc(x.valid_until)}` : `${x.seats} user(s), ${ldEsc(x.valid_from)} to ${ldEsc(x.valid_until)}`}</td><td>${ldInr(x.total)}</td><td><a href="/api/billing/invoice?no=${encodeURIComponent(x.invoice_no)}" target="_blank" rel="noopener">${ldEsc(x.invoice_no)}</a></td></tr>`).join("")}</tbody></table>` : '<p class="dz-cap" style="margin:0">No invoices yet.</p>';
     } catch (e) { out.textContent = e.message; } });
 }
 async function ldBuyForm(box, L, kind) {
   const cfg = await ldLicConfig(), co = L.company, seats0 = kind === "seats" ? 1 : Math.max(L.used, kind === "renew" ? L.plan.seats : 1);
+  const erpKind = kind === "erp" || kind === "setup", erp0 = erpKind ? 1 : kind === "renew" ? (L.plan.erp || 0) : 0;
   const st = co.gstin ? "" : `<label class="ld-f">State <small>for GST</small><select name="state" required><option value="">Choose…</option>${Object.entries(cfg.states).sort((a, b) => a[1].localeCompare(b[1])).map(([k, v]) => `<option value="${k}"${k === co.state ? " selected" : ""}>${ldEsc(v)}</option>`).join("")}</select></label>`;
-  box.innerHTML = `<form id="ldBuyF" class="ld-buy"><h4 style="margin:0 0 8px">${kind === "new" ? "Buy LabelDesk Pro for 12 months" : kind === "seats" ? "Add users until " + ldDate(L.plan.valid_until) : "Renew for 12 months"}</h4>
-    <div class="ld-grid2"><label class="ld-f">${kind === "seats" ? "More users" : "Users"}<input name="seats" type="number" min="${kind === "seats" ? 1 : Math.max(1, L.used)}" max="500" value="${seats0}" required></label>${st}
+  const title = { new: "Buy LabelDesk Pro for 12 months", seats: "Add users until " + ldDate(L.plan.valid_until), renew: "Renew for 12 months", erp: "ERP add-on until " + ldDate(L.plan.valid_until), setup: "ERP integration setup (one-time)" }[kind];
+  box.innerHTML = `<form id="ldBuyF" class="ld-buy"><h4 style="margin:0 0 8px">${title}</h4>
+    ${erpKind ? `<p class="dz-cap" style="margin:0">${kind === "erp" ? "Connects LabelDesk to SAP S/4HANA, SAP Business One, Oracle Fusion, Business Central, Odoo, HubSpot or any web API: one per ERP system. It renews with Pro." : "Infinite Solutions maps your ERP's item fields to LabelDesk and tests them with your ERP team. Paid once per ERP system."}</p>` : ""}
+    <div class="ld-grid2">${erpKind ? "" : `<label class="ld-f">${kind === "seats" ? "More users" : "Users"}<input name="seats" type="number" min="${kind === "seats" ? 1 : Math.max(1, L.used)}" max="500" value="${seats0}" required></label>`}
+    ${kind === "seats" ? "" : `<label class="ld-f">${erpKind ? "ERP systems" : "ERP systems <small>(SAP, Oracle… add-on)</small>"}<input name="erp" type="number" min="${erpKind ? 1 : 0}" max="20" value="${erp0}"></label>`}${st}
     <label class="ld-f" style="grid-column:1/-1">Billing address <small>printed on the GST invoice</small><textarea name="address" rows="2" maxlength="300">${ldEsc(co.address || "")}</textarea></label></div>
     ${co.gstin ? `<p class="dz-cap" style="margin:0">Invoice to ${ldEsc(co.name)} · GSTIN ${ldEsc(co.gstin)}</p>` : `<p class="dz-cap" style="margin:0">To claim GST input credit, add your GSTIN under Company below before paying.</p>`}
     <div id="ldQuote" class="ld-quote" aria-live="polite"></div><p class="ld-err" role="alert"></p>
@@ -5851,16 +5856,16 @@ async function ldBuyForm(box, L, kind) {
   let tm, last = null;
   const q = async () => { const v = Object.fromEntries(new FormData(f)); err.textContent = ""; pay.disabled = true;
     if (!co.gstin && !v.state) { out.innerHTML = ""; return; }
-    try { const r = await ldApi("/api/billing/quote", { kind, seats: +v.seats, state: v.state }); last = r;
-      out.innerHTML = `<table class="ld-tbl"><tbody><tr><td>${ldEsc(r.label)}</td><td style="text-align:right">${ldInr(r.gross)}</td></tr>${r.credit_used ? `<tr><td>Credit</td><td style="text-align:right">−${ldInr(r.credit_used)}</td></tr>` : ""}
+    try { const r = await ldApi("/api/billing/quote", { kind, seats: +v.seats || 0, erp: v.erp === undefined ? undefined : +v.erp, state: v.state }); last = r;
+      out.innerHTML = `<table class="ld-tbl"><tbody>${r.lines.map(l => `<tr><td>${ldEsc(l.desc)}</td><td style="text-align:right">${ldInr(l.amount)}</td></tr>`).join("")}${r.credit_used ? `<tr><td>Credit</td><td style="text-align:right">−${ldInr(r.credit_used)}</td></tr>` : ""}
         ${r.igst ? `<tr><td>IGST 18%</td><td style="text-align:right">${ldInr(r.igst)}</td></tr>` : `<tr><td>CGST 9% + SGST 9%</td><td style="text-align:right">${ldInr(r.cgst + r.sgst)}</td></tr>`}<tr><th>Total</th><th style="text-align:right">${ldInr(r.total)}</th></tr></tbody></table>`;
       pay.textContent = "Pay " + ldInr(r.total); pay.disabled = !L.payments_on;
     } catch (e) { out.innerHTML = ""; err.textContent = e.message; } };
   f.oninput = () => { clearTimeout(tm); tm = setTimeout(q, 250); }; q();
   f.onsubmit = async e => { e.preventDefault(); if (!last) return; pay.disabled = true; err.textContent = "";
     const v = Object.fromEntries(new FormData(f));
-    try { const o = await ldApi("/api/billing/order", { kind, seats: +v.seats, state: v.state, address: v.address });
-      await ldRazorpay(o, async resp => { const r = await ldApi("/api/billing/verify", resp); toast(`LabelDesk Pro: ${r.payment.kind === "seats" ? `${r.payment.seats} user(s) added` : `active until ${ldDate(r.payment.valid_until)}`}. Invoice ${r.payment.invoice_no}.`, 6000);
+    try { const o = await ldApi("/api/billing/order", { kind, seats: +v.seats || 0, erp: v.erp === undefined ? undefined : +v.erp, state: v.state, address: v.address });
+      await ldRazorpay(o, async resp => { const r = await ldApi("/api/billing/verify", resp); toast(`${{ seats: `${r.payment.seats} user(s) added`, erp: "ERP add-on updated", setup: "ERP setup booked: we'll call you to plan it" }[r.payment.kind] || `LabelDesk Pro active until ${ldDate(r.payment.valid_until)}`}. Invoice ${r.payment.invoice_no}.`, 6000);
         if (r.company) { LD.company = r.company; ldChip(); } await ldLicLoad(); ldAccount(); });
     } catch (x) { err.textContent = x.message; } finally { pay.disabled = false; } };
 }
@@ -5904,6 +5909,13 @@ async function ldBoot() {
   await ldAfterSignin();
 }
 if (typeof APP !== "undefined" && APP) ldBoot();
+// A PRN file dropped on labeldesk.app/prn-file-viewer arrives here (?prn) and opens in the viewer.
+if (typeof APP !== "undefined" && APP && new URLSearchParams(location.search).has("prn")) setTimeout(() => {
+  try { const h = JSON.parse(sessionStorage.getItem("ld-prn-handoff") || "null"); sessionStorage.removeItem("ld-prn-handoff");
+    history.replaceState(null, "", location.pathname + location.hash); dzShowViewer();
+    if (h && h.b64) { const bin = atob(h.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); const dt = new DataTransfer(); dt.items.add(new File([u8], h.name || "label.prn")); const fi = $("fileIn"); fi.files = dt.files; fi.dispatchEvent(new Event("change")); }
+  } catch (e) { dzShowViewer(); }
+}, 600);
 </script>
 
 <!-- LabelDesk one-click printing through QZ Tray (the same local print helper Amazon Seller Central uses) -->
@@ -7057,7 +7069,9 @@ async function ldConnOpen() {
     const kind = $("ldConnKind").value, box = $("ldConnForm");
     if (kind === "zoho") { box.innerHTML = L.zoho ? `<p class="dz-cap">You sign in to Zoho and allow LabelDesk to <b>read items</b>. Nothing in Zoho is changed.</p><div class="ld-row"><label class="ld-f" style="margin:0">Zoho data centre<select id="ldZdc"><option value="in" selected>India (zoho.in)</option><option value="com">US (zoho.com)</option><option value="eu">Europe (zoho.eu)</option><option value="com.au">Australia</option><option value="jp">Japan</option><option value="ca">Canada</option><option value="sa">Saudi Arabia</option></select></label><button type="button" class="btn primary" id="ldZgo" style="align-self:end">Connect Zoho Inventory</button></div>` : `<p class="dz-warn">Zoho is not set up on this server yet: the owner needs to register LabelDesk in the Zoho API console and add ZOHO_CLIENT_ID and ZOHO_CLIENT_SECRET. Meanwhile, export Items from Zoho Inventory (Items → ⋯ → Export) and use Connect file.</p>`;
       if ($("ldZgo")) $("ldZgo").onclick = () => { location.href = "/api/zoho/connect?dc=" + encodeURIComponent($("ldZdc").value); }; return; }
-    if (kind !== "zoho" && typeof LDL !== "undefined" && LDL.on && LDL.lic && LDL.lic.plan && LDL.lic.plan.status === "trial") { box.innerHTML = `<p class="dz-warn">Cloud ERP and API connections are part of paid LabelDesk Pro. Your trial covers Excel, CSV, JSON/XML, Tally and Zoho Inventory.</p>${LDL.lic.manage && !ldStoreAppNo() ? '<button type="button" class="btn primary" id="ldConnBuy">Buy Pro</button>' : ""}`; if ($("ldConnBuy")) $("ldConnBuy").onclick = () => { dlg.close(); ldAccount("buy"); }; return; }
+    if (kind !== "zoho" && typeof LDL !== "undefined" && LDL.on && LDL.lic && LDL.lic.plan && !(LDL.lic.plan.erp > 0)) { const tr = LDL.lic.plan.status === "trial", buy = LDL.lic.manage && !ldStoreAppNo();
+      box.innerHTML = `<p class="dz-warn">${tr ? "SAP, Oracle and other ERP connections need paid LabelDesk Pro with the ERP add-on. Your trial covers Excel, CSV, JSON/XML, Tally and Zoho Inventory." : `SAP, Oracle and other ERP connections need the <b>ERP add-on</b>${buy ? `: ${ldInr(LDL.lic.erp_price)} + GST per ERP system per year, renewed with Pro. Setup by Infinite Solutions is ${ldInr(LDL.lic.setup_price)} + GST once.` : ". Ask your company owner to add it."}`}</p>${buy ? `<button type="button" class="btn primary" id="ldConnBuy">${tr ? "Buy Pro" : "Add the ERP add-on"}</button>` : ""}`;
+      if ($("ldConnBuy")) $("ldConnBuy").onclick = () => { dlg.close(); ldAccount(tr ? "buy" : "erp"); }; return; }
     if (kind === "onprem") { box.innerHTML = `<p>Systems inside your office network (SAP ECC / S/4HANA on-premise, SAP Business One on-premise, Oracle E-Business Suite, JD Edwards, live TallyPrime, Busy, Marg, Microsoft SQL Server, MySQL, PostgreSQL, Oracle Database, Access and any ODBC source) connect through the <b>LabelDesk agent</b>: a small program for Windows or Mac on one computer in that network. It reads the item master locally and prints, so the database is never opened to the internet.</p><p class="dz-cap">Until the agent is available: export the items as CSV, Excel, XML or JSON (most ERPs can do this on a schedule) and use Connect file. Field links made now keep working with the live connection later.</p>`; return; }
     const F = LD_CONN_FORMS[kind], v = (edit && edit.pub) || {};
     box.innerHTML = `<p class="dz-cap">${F.note}</p><div class="ld-grid2"><label class="ld-f">Name for this connection<input id="ldCnName" value="${ldEsc(edit ? edit.name : F.name)}"></label>${F.f.map(([k, lab, ph, t]) => t && t.startsWith("select:") ? `<label class="ld-f">${lab}<select data-cf="${k}">${t.slice(7).split(",").map(o => { const [val, n] = o.split("="); return `<option value="${val}"${(v[k] || ph) === val ? " selected" : ""}>${n}</option>`; }).join("")}</select></label>` : `<label class="ld-f">${lab}<input data-cf="${k}" ${t === "password" ? 'type="password" autocomplete="new-password"' : ""} value="${ldEsc(v[k] || (t === "password" ? "" : ""))}" placeholder="${ldEsc(edit && t === "password" ? "(unchanged)" : ph || "")}"></label>`).join("")}</div>
@@ -7128,7 +7142,7 @@ const LD_DATA = {
     actions: [["zoho", "Connect Zoho Inventory…", 1]] },
   erp: { name: "Cloud ERP and web APIs", trial: false, icon: "☁",
     intro: "SAP S/4HANA Cloud, SAP Business One (Service Layer), Oracle Fusion, Microsoft Dynamics 365 Business Central, Odoo, HubSpot, or any web API that returns JSON.",
-    need: ["Paid LabelDesk Pro", "API details from your ERP administrator or partner (address, user or key)", "The LabelDesk company's owner or admin to set it up"],
+    need: ["Paid LabelDesk Pro with the ERP add-on (one per ERP system); Infinite Solutions can do the setup for you as a one-time service", "API details from your ERP administrator or partner (address, user or key)", "The LabelDesk company's owner or admin to set it up"],
     steps: [
       "<b>Data → Connect ▾ → Business software → SAP / Oracle / other ERP…</b>",
       "Under <b>Add a connection</b>, pick your <b>System</b>. The note under it says what your ERP administrator must set up (for SAP S/4HANA: a Communication Arrangement SAP_COM_0009; for Odoo: an API key; for Business Central: an Entra app).",
@@ -7154,12 +7168,12 @@ function dzDataHelp(key) {
   let d = $("ldDataHelp");
   if (!d) { d = document.createElement("dialog"); d.id = "ldDataHelp"; d.className = "ldh"; d.setAttribute("aria-labelledby", "ldhH"); document.body.append(d); }
   const trial = typeof LDL !== "undefined" && LDL.on && LDL.lic && LDL.lic.plan && LDL.lic.plan.status === "trial";
-  const tag = k => LD_DATA[k].trial ? '<span class="ldh-tag ok">Trial and Pro</span>' : '<span class="ldh-tag">Paid Pro</span>';
+  const tag = k => LD_DATA[k].trial ? '<span class="ldh-tag ok">Trial and Pro</span>' : k === "erp" ? '<span class="ldh-tag">Pro + ERP add-on</span>' : '<span class="ldh-tag">Paid Pro</span>';
   const it = LD_DATA[key];
   d.innerHTML = `<div class="dlg-head"><div><h2 id="ldhH">Connect your data: step by step</h2><div class="sub">Print one label per record from a sheet, Tally, Zoho or your ERP.</div></div><button type="button" class="x" aria-label="Close">×</button></div>
     <div class="ldh-body"><nav class="ldh-nav" aria-label="Data sources">${Object.entries(LD_DATA).map(([k, v]) => `<button type="button" data-k="${k}" aria-current="${k === key}"><i aria-hidden="true">${v.icon}</i><span><b>${v.name}</b>${tag(k)}</span></button>`).join("")}</nav>
     <article class="ldh-main"><h3>${it.name} ${tag(key)}</h3><p>${it.intro}</p>
-      ${!it.trial && trial ? '<p class="dz-warn" style="margin:0 0 10px">Your trial covers Excel, CSV, JSON/XML, Tally and Zoho. This one needs paid LabelDesk Pro.</p>' : ""}
+      ${!it.trial && trial ? `<p class="dz-warn" style="margin:0 0 10px">Your trial covers Excel, CSV, JSON/XML, Tally and Zoho. This one needs paid LabelDesk Pro${key === "erp" ? " with the ERP add-on" : ""}.</p>` : ""}
       <h4>You need</h4><ul>${it.need.map(x => `<li>${x}</li>`).join("")}</ul>
       <h4>Steps</h4><ol class="ld-steps ldh-steps">${it.steps.map(x => `<li>${x}</li>`).join("")}</ol>
       ${LD_DATA_AFTER}

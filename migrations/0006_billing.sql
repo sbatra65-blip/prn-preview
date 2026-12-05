@@ -3,9 +3,10 @@
 ALTER TABLE companies ADD COLUMN state TEXT;                 -- 2-digit GST state code for place of supply (from GSTIN when there is one)
 ALTER TABLE companies ADD COLUMN address TEXT;               -- billing address printed on invoices
 ALTER TABLE companies ADD COLUMN credit INTEGER DEFAULT 0;   -- paise, before GST, taken off the next payment
+ALTER TABLE companies ADD COLUMN erp_systems INTEGER DEFAULT 0; -- ERP add-on: SAP / Oracle / other ERP systems paid for, renewed with Pro
 CREATE TABLE IF NOT EXISTS payments (
-  id TEXT PRIMARY KEY, company_id TEXT NOT NULL, user_id TEXT, kind TEXT NOT NULL,  -- new | seats | renew
-  seats INTEGER NOT NULL, days INTEGER, gross INTEGER NOT NULL, credit_used INTEGER DEFAULT 0, taxable INTEGER NOT NULL,
+  id TEXT PRIMARY KEY, company_id TEXT NOT NULL, user_id TEXT, kind TEXT NOT NULL,  -- new | seats | renew | erp | setup
+  seats INTEGER NOT NULL, erp INTEGER DEFAULT 0, days INTEGER, label TEXT, lines TEXT, gross INTEGER NOT NULL, credit_used INTEGER DEFAULT 0, taxable INTEGER NOT NULL,
   cgst INTEGER DEFAULT 0, sgst INTEGER DEFAULT 0, igst INTEGER DEFAULT 0, total INTEGER NOT NULL,
   state TEXT, gstin TEXT, bill_name TEXT, address TEXT,
   method TEXT NOT NULL,                                       -- razorpay | bank | admin

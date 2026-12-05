@@ -50,7 +50,7 @@ Turn it off again by removing the variable; nothing is lost.
 ## What is where
 | Thing | Place |
 |---|---|
-| Prices, GST, grace days, trial seats | `src/auth.js` (`PRICE_PAISE`, `GRACE_DAYS`, `TRIAL_SEATS`, `PLANS.pro`) |
+| Prices, GST, grace days, trial seats | `src/auth.js` (`PRICE_PAISE` ₹6,999/user/yr, `ERP_PAISE` ₹49,999/ERP system/yr, `SETUP_PAISE` ₹25,000/system once, `GRACE_DAYS`, `TRIAL_SEATS`, `PLANS.pro`) |
 | Payments, invoices, webhook, licence pass | `src/billing.js` |
 | Pro locks in the app | `ldPro(...)` calls in the designer (Excel/ERP data, wristbands, print station, printer tools, Sunrise) |
 | Admin: codes, bank payments, invoices | https://labeldesk.app/admin.html |

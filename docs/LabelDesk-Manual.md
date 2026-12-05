@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.19 · **Last updated:** 5 December 2026
+**Manual version:** 1.20 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -508,7 +508,8 @@ Switched on once the administrator turns on licensing. Prices: https://labeldesk
 | Price | ₹0 | ₹6,999 + GST per user per year |
 | Designer, barcodes, PRN files, printing (Print Agent, QZ Tray, PDF, Wi-Fi) | ✓ | ✓ |
 | Calibrate label sensor | ✓ | ✓ |
-| Connecting to data: CSV, Excel, JSON, XML files, Tally, Zoho (also in the trial); SAP and other ERPs, web APIs, ODBC/SQL databases (paid Pro) | | ✓ |
+| Connecting to data: CSV, Excel, JSON, XML files, Tally, Zoho (also in the trial) | | ✓ |
+| SAP, Oracle, Business Central, Odoo, HubSpot, web APIs | | ERP add-on: ₹49,999 + GST per ERP system per year, plus one-time setup ₹25,000 + GST per system |
 | GS1 Sunrise 2D codes and check | | ✓ |
 | Wristbands | | ✓ |
 | Print station (phones print on the office printer) | | ✓ |
@@ -528,6 +529,8 @@ A Pro feature on Free shows what it needs; the owner or admin can buy from there
 4. Pro changes as soon as the payment is confirmed, and the invoice appears under **Invoices**. **Print or save as PDF** on the invoice.
 
 - **Users added during the year** pay only for the days left, so every user renews on the same date.
+- **ERP add-on** (**Add the ERP add-on…** / **Add an ERP system…**): one per ERP system (SAP, Oracle, Business Central, Odoo, HubSpot or any web API). Added during the year it costs only the days left, and it renews with Pro; at renewal you choose how many ERP systems to keep. The Account window shows ERP systems connected out of paid. Without it, those connections say they need the ERP add-on.
+- **ERP setup service…**: Infinite Solutions maps your ERP's item fields and tests them with your ERP team, paid once per ERP system (₹25,000 + GST). Shown once the ERP add-on is bought.
 - **Renew** opens 60 days before the renewal date. You can renew fewer users, but not fewer than the people in the company: remove people first.
 - **Bank transfer:** ask Infinite Solutions for an invoice; the users are added when the payment arrives.
 - The Android and iPhone apps don't sell Pro: buy on the website, and the apps pick it up when you sign in.
@@ -598,6 +601,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.20 | 5 Dec 2026 | ERP add-on for SAP, Oracle and other ERPs (₹49,999 + GST per ERP system per year, renews with Pro, part-year when added) and one-time ERP setup (₹25,000 + GST per system); invoices list each item; pricing and home pages show it |
 | 1.19 | 5 Dec 2026 | New home page at labeldesk.app (browser or app choice, features, pricing); the designer moved to labeldesk.app/app/ (old links, invites, installed apps and the phone print screen still work); download page at labeldesk.app/download with the right option for each device and early-access requests for Android and iPhone; File → LabelDesk home page, Download the apps |
 | 1.18 | 5 Dec 2026 | Data → Connect → Step-by-step help: a guide for each data source, shown the first time a source is picked; Tally steps updated for TallyPrime (Ctrl+H Change View); sample sheet download. Trial: Excel, CSV, JSON/XML, Tally and Zoho; cloud ERPs and databases need paid Pro |
 | 1.17.1 | 5 Dec 2026 | Every data connection is Pro: CSV, Excel, JSON and XML files as well as Tally, Zoho, ERPs and ODBC/SQL |

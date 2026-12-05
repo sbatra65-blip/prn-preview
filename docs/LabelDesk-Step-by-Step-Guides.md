@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.19 · **Last updated:** 5 December 2026
+**Guide version:** 1.20 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -174,8 +174,8 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 4. Back in LabelDesk the connection is saved for the company. Anyone presses **Load items** to get the current list.
 - To stop: **Remove** it in LabelDesk, and revoke LabelDesk in Zoho under **My Account → Security → Connected Apps**.
 
-### E. Cloud ERP and web APIs (paid Pro)
-SAP S/4HANA Cloud, SAP Business One (Service Layer), Oracle Fusion, Dynamics 365 Business Central, Odoo, HubSpot, or any https API that returns JSON.
+### E. Cloud ERP and web APIs (paid Pro + ERP add-on)
+SAP S/4HANA Cloud, SAP Business One (Service Layer), Oracle Fusion, Dynamics 365 Business Central, Odoo, HubSpot, or any https API that returns JSON. Needs the **ERP add-on** (one per ERP system, see Guide 11); Infinite Solutions can set it up for you.
 1. **Data → Connect ▾ → Business software → SAP / Oracle / other ERP…**
 2. Pick the **System**; the note under it says what your ERP administrator must set up.
 3. Enter the address and sign-in details, and a name → **Test and save**. Check the first few items shown.
@@ -295,9 +295,15 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 2. Type how many more users. You pay only for the days left until the renewal date.
 3. **Pay ₹…**. Then invite the people (Account → **Users** → **Create invite link**).
 
+### Add the ERP add-on (SAP, Oracle and other ERPs)
+1. Account → **LabelDesk Pro** → **Add the ERP add-on…** (or **Add an ERP system…** for another one).
+2. Type how many **ERP systems**. You pay only for the days left until the renewal date.
+3. **Pay ₹…**. Then connect the ERP (Guide 6, part E).
+4. Want us to set it up? **ERP setup service…** → number of systems → **Pay ₹…**. We call you to plan it with your ERP team.
+
 ### Renew
 1. From 60 days before the renewal date, **Renew…** appears (the banner on the designer also has **Renew** in the last 15 days).
-2. Check the number of users, then **Pay ₹…**. The new year starts from the old renewal date, not from today.
+2. Check the number of users and ERP systems, then **Pay ₹…**. The new year starts from the old renewal date, not from today.
 3. Missed it? Pro works for 7 more days. After that Pro features stop until you renew; nothing is deleted.
 
 ### Redeem a licence code (from a printer box)
@@ -311,6 +317,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.20 | 5 Dec 2026 | Guide 11: ERP add-on and ERP setup; Guide 6E needs the ERP add-on |
 | 1.19 | 5 Dec 2026 | Before you start and Guide 10: home page, designer at /app/, download page |
 | 1.18 | 5 Dec 2026 | Guide 6 rewritten: step by step for Excel/CSV, JSON/XML, Tally, Zoho, cloud ERPs and office databases, matching Data → Connect → Step-by-step help in the app; trial vs paid Pro |
 | 1.17.1 | 5 Dec 2026 | Guide 6: needs LabelDesk Pro |
