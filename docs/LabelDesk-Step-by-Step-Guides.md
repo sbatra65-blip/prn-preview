@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.20 · **Last updated:** 5 December 2026
+**Guide version:** 1.21 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -98,7 +98,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 ### A. Open a PRN file
 
-1. **Tools → Printer files ▾ → Open .prn…** (or the welcome card **Open a PRN file**).
+1. **Tools → Printer files ▾ → Open .prn…** (or the welcome card **Open a PRN file**, or drop the file on https://labeldesk.app/prn-file-viewer).
 2. Choose the file. LabelDesk detects the language (TSPL, ZPL, EPL2, DPL, SBPL, Fingerprint, CPCL) and, when the file gives the label size in mm, the resolution (203 or 300 dpi). Check the resolution if the preview looks too small or cut off.
 3. **Preview** shows the label exactly as it will print, with size and dpi.
 4. To print it unchanged, press **Print**.
@@ -317,6 +317,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.21 | 5 Dec 2026 | Guide 3: open a PRN from the PRN file viewer page; buttons now Apple blue (no step changes) |
 | 1.20 | 5 Dec 2026 | Guide 11: ERP add-on and ERP setup; Guide 6E needs the ERP add-on |
 | 1.19 | 5 Dec 2026 | Before you start and Guide 10: home page, designer at /app/, download page |
 | 1.18 | 5 Dec 2026 | Guide 6 rewritten: step by step for Excel/CSV, JSON/XML, Tally, Zoho, cloud ERPs and office databases, matching Data → Connect → Step-by-step help in the app; trial vs paid Pro |

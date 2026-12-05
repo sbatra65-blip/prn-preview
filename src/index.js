@@ -430,6 +430,15 @@ async function qzTray(request, env, url) {
 
 const APP_HOST = "labeldesk.app", OLD_HOST = "labels.infinitesolutions.co.in";
 
+// Visitor stats: Cloudflare Web Analytics (no cookies, no personal data). Set the Worker variable CF_ANALYTICS_TOKEN
+// to the site token from Cloudflare → Analytics & Logs → Web Analytics, and every HTML page gets the beacon.
+function withAnalytics(res, env) {
+  const tok = env.CF_ANALYTICS_TOKEN;
+  if (!tok || !/^[a-f0-9]{32}$/i.test(tok) || !(res.headers.get("content-type") || "").includes("text/html")) return res;
+  const tag = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${tok}"}'></script>`;
+  return new HTMLRewriter().on("body", { element(e) { e.append(tag, { html: true }); } }).transform(res);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -454,6 +463,6 @@ export default {
     if (url.pathname.startsWith("/api/billing/") || url.pathname === "/api/licence" || url.pathname === "/api/licence/key" || ["/api/admin/payments", "/api/admin/bank", "/api/admin/invoice"].includes(url.pathname)) return billing(request, env, url);
     if (url.pathname.startsWith("/api/auth/") || url.pathname.startsWith("/api/company") || url.pathname.startsWith("/api/admin/")) return accounts(request, env, url);
     if (url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
-    return env.ASSETS.fetch(request);
+    return withAnalytics(await env.ASSETS.fetch(request), env);
   },
 };

@@ -54,21 +54,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=IBM+Plex+Mono:wght@500;600&family=Roboto+Condensed:wght@700&display=swap" rel="stylesheet">
 <style>
 /* Pic2Label PRN Studio: showcase header, start cards, then the viewer (preview + settings column).
-   Palette: slate ink on a cool grey ground, burnt-orange accent; the label itself is always white. */
+   Palette: slate ink on a cool grey ground, Apple system blue for actions (Human Interface Guidelines); the label itself is always white. */
 :root {
   --bg: #f5f6f8; --surface: #ffffff; --ink: #101828; --muted: #5b6475; --line: #e3e6ec;
-  --accent: #c2410c; --accent-ink: #9a3412; --accent-soft: #fff1e8; --accent-line: #f6d3bf;
+  --accent: #0071e3; --accent-ink: #0058b9; --accent-soft: #e8f2fd; --accent-line: #c3dcf9;
   --good: #1b6b3a; --good-soft: #e7f5ec; --warn: #7a4f00; --warn-soft: #fff4d6; --bad: #b42318; --bad-soft: #fde8e2;
   --code-bg: #fbfbfc; --stage: #1e2633;
-  --font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-head: "Space Grotesk", Inter, system-ui, sans-serif;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, system-ui, sans-serif;
+  --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0f141a; --surface: #161d25; --ink: #e8edf2; --muted: #a2adba; --line: #2a3542;
-    --accent: #ff7a3d; --accent-ink: #ffa070; --accent-soft: #3a2418; --accent-line: #5a3420;
+    --accent: #0a84ff; --accent-ink: #5eb0ff; --accent-soft: #0f2540; --accent-line: #1d3f66;
     --good: #6fd39c; --good-soft: #17301f; --warn: #f2c96b; --warn-soft: #3a2f12; --bad: #ff9b8a; --bad-soft: #3d1c17;
     --code-bg: #121820; --stage: #0b1016;
   }
@@ -268,7 +268,7 @@ dialog.dz { width: 100vw; height: 100vh; height: 100dvh; max-width: 100vw; max-h
 .dz-zf button { font: 600 18px Inter, system-ui, sans-serif; min-width: 46px; height: 44px; border: 0; background: none; color: #0f172a; } .dz-zf button + button { border-left: 1px solid #e3e6ec; } .dz-zf button:nth-child(2), .dz-zf button:nth-child(4), .dz-zf button:nth-child(5) { font-size: 14px; }
 @media (pointer: coarse) { .dz-zf { display: flex; } .dz-stage { touch-action: pan-x pan-y; } }
 .dz-objmenu { position: fixed; z-index: 90; background: #fff; border: 1px solid #d5dae2; border-radius: 12px; box-shadow: 0 10px 30px rgba(15,23,42,.25); padding: 4px; display: grid; min-width: 190px; }
-.dz-objmenu button { font: 500 15px Inter, system-ui, sans-serif; text-align: left; padding: 11px 14px; border: 0; background: none; border-radius: 8px; color: #0f172a; } .dz-objmenu button:active { background: #f1f5f9; } .dz-objmenu button.bad { color: #b91c1c; } .dz-objmenu kbd { float: right; font: 12px Inter, system-ui, sans-serif; color: #94a3b8; margin-left: 18px; } .dz-objmenu.mouse button { padding: 7px 12px; font-size: 14px; } .dz-objmenu.mouse { min-width: 200px; } #ldPkBody tr { cursor: pointer; } #ldPkBody tr.cur td { background: var(--accent-soft, #fff7ed); } .dz-objmenu { max-height: calc(100dvh - 16px); overflow: auto; } .dz-objmenu .grp { font: 600 11px Inter, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #64748b; padding: 8px 12px 2px; }
+.dz-objmenu button { font: 500 15px Inter, system-ui, sans-serif; text-align: left; padding: 11px 14px; border: 0; background: none; border-radius: 8px; color: #0f172a; } .dz-objmenu button:active { background: #f1f5f9; } .dz-objmenu button.bad { color: #b91c1c; } .dz-objmenu kbd { float: right; font: 12px Inter, system-ui, sans-serif; color: #94a3b8; margin-left: 18px; } .dz-objmenu.mouse button { padding: 7px 12px; font-size: 14px; } .dz-objmenu.mouse { min-width: 200px; } #ldPkBody tr { cursor: pointer; } #ldPkBody tr.cur td { background: var(--accent-soft, #f2f7fe); } .dz-objmenu { max-height: calc(100dvh - 16px); overflow: auto; } .dz-objmenu .grp { font: 600 11px Inter, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #64748b; padding: 8px 12px 2px; }
 .dz-paper { position: relative; background: #d9d4c7; margin: 0 auto; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
 .dz-ruler { position: absolute; left: 0; right: 0; top: -22px; height: 18px; color: #cbd5e1; font: 12px var(--font-mono); }
 .dz-ruler span { position: absolute; top: 0; transform: translateX(-50%); }
@@ -383,7 +383,7 @@ body.appmode .dz-ribbon .rt .rbrand { display: flex; }
 .dz-fontpick input { margin: 8px; padding: 9px 10px; border: 1px solid #d5dae2; border-radius: 8px; font: 15px Inter, system-ui, sans-serif; }
 .dz-fontpick .fl { overflow: auto; padding: 0 4px 6px; } .dz-fontpick .fg { font: 600 11px Inter, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #64748b; padding: 10px 10px 4px; }
 .dz-fontpick button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; font-size: 19px; line-height: 1.25; color: #0f172a; border-radius: 8px; cursor: pointer; }
-.dz-fontpick button:hover, .dz-fontpick button:focus-visible { background: #f1f5f9; } .dz-fontpick button[aria-selected="true"] { background: #fff7ed; box-shadow: inset 3px 0 0 var(--accent); }
+.dz-fontpick button:hover, .dz-fontpick button:focus-visible { background: #f1f5f9; } .dz-fontpick button[aria-selected="true"] { background: #f2f7fe; box-shadow: inset 3px 0 0 var(--accent); }
 .dz-setup { display: flex; align-items: stretch; overflow-x: auto; padding: 6px 8px 2px; min-height: 84px; }
 .dz-setup[hidden] { display: none; }
 .dz-setup .sf { gap: 8px; align-items: end; padding-top: 2px; }
@@ -440,7 +440,7 @@ body.appmode .dz-ribbon .rt .rbrand { display: flex; }
 .dz-ptabs button[aria-selected="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(15, 23, 42, .1); }
 .dz-ptabs button:focus-visible, .dz-sec summary:focus-visible, .dz-ib:focus-visible, .dz-float button:focus-visible, .dz-float input:focus-visible, .dz-float select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .dz-ph { display: flex; align-items: center; gap: 10px; padding: 2px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
-.dz-phi { width: 36px; height: 36px; flex: none; border-radius: 8px; background: #fff7ed; color: #c2410c; display: grid; place-items: center; }
+.dz-phi { width: 36px; height: 36px; flex: none; border-radius: 8px; background: #f2f7fe; color: #0071e3; display: grid; place-items: center; }
 .dz-pht { flex: 1; min-width: 0; display: grid; line-height: 1.3; }
 .dz-pht b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dz-pick { width: 100%; min-width: 0; font: 600 14px var(--font); color: var(--ink); border: 1px solid transparent; border-radius: 6px; background: transparent; padding: 3px 22px 3px 4px; margin-left: -5px; cursor: pointer; text-overflow: ellipsis; }
@@ -463,7 +463,7 @@ details.dz-sec > .dz-f { padding: 2px 0 14px; }
 .dz-float select { max-width: 150px; }
 .dz-float button { height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: #1f2937; color: #fff; display: grid; place-items: center; cursor: pointer; font: 500 13px var(--font); }
 .dz-float button[aria-pressed="true"] { background: #374151; box-shadow: inset 0 0 0 1px #9ca3af; }
-.dz-float .more { background: #ea580c; font-weight: 600; padding: 0 12px; display: inline-flex; }
+.dz-float .more { background: #0071e3; font-weight: 600; padding: 0 12px; display: inline-flex; }
 .dz-float .fl { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #d1d5db; padding: 0 2px; }
 @media (prefers-reduced-motion: reduce) { details.dz-sec > summary::before { transition: none; } }
 /* phones: the bar docks at the foot of the label area, one scrolling row, in place of the zoom buttons */
@@ -546,7 +546,7 @@ body.appmode dialog.dz { background: #f6f7f9; color: #0f172a; font-family: Inter
 .dz-ask { background: #fff; border-bottom: 1px solid #eceef2; padding: 10px 14px; }
 .dz-ask input#dzAskIn { border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
 .dz-ask input#dzAskIn:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
-.dz-ask .ai { background: linear-gradient(135deg, #c2410c, #ea580c); border-radius: 7px; padding: 5px 7px; }
+.dz-ask .ai { background: linear-gradient(135deg, #0071e3, #0071e3); border-radius: 7px; padding: 5px 7px; }
 .dz-bar { background: #fff; border-bottom: 1px solid #eceef2; padding: 7px 14px; }
 .dz-main { background: #1b2230; }
 .dz-stage { background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, .06) 1px, transparent 0) 0 0 / 18px 18px; }
@@ -562,7 +562,7 @@ body.appmode dialog.dz { background: #f6f7f9; color: #0f172a; font-family: Inter
 .dz-welcome { background: rgba(15, 23, 42, .92); backdrop-filter: blur(3px); }
 .dz-welcome button { border-radius: 14px; border: 1px solid transparent; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); transition: transform .12s ease; }
 .dz-welcome button:hover { transform: translateY(-2px); border-color: var(--accent); }
-.dz-welcome button[data-w="ai"] { background: linear-gradient(135deg, #fff7ed, #fff); border-color: var(--accent-line); }
+.dz-welcome button[data-w="ai"] { background: linear-gradient(135deg, #f2f7fe, #fff); border-color: var(--accent-line); }
 .dz-viewhost { background: #eef0f4; }
 @media (prefers-reduced-motion: reduce) { .dz-ribbon .rb svg, .dz-welcome button { transition: none; } }
 
@@ -684,7 +684,7 @@ body.appmode dialog.dz { background: #f6f7f9; color: #0f172a; font-family: Inter
   html.dz-on {
     color-scheme: light;
     --bg: #f5f6f8; --surface: #ffffff; --ink: #101828; --muted: #5b6475; --line: #e3e6ec;
-    --accent: #c2410c; --accent-ink: #9a3412; --accent-soft: #fff1e8; --accent-line: #f6d3bf;
+    --accent: #0071e3; --accent-ink: #0058b9; --accent-soft: #e8f2fd; --accent-line: #c3dcf9;
     --good: #1b6b3a; --good-soft: #e7f5ec; --warn: #7a4f00; --warn-soft: #fff4d6; --bad: #b42318; --bad-soft: #fde8e2;
     --code-bg: #fbfbfc; --stage: #1e2633;
   }
@@ -3324,7 +3324,7 @@ function dzCalibrate(thenActual) {
   d.innerHTML = `<div class="dlg-head"><div><h2>Calibrate screen size</h2><div class="sub">So “Actual size” shows labels at their real size on this screen.</div></div><button type="button" class="x" aria-label="Close">×</button></div>
     <div style="padding:16px 20px"><div id="dzCalScr" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:14px"></div>
     <b style="font-size:14px">Fine-tune with a card</b><p style="margin:4px 0 12px" id="dzCalTip"></p>
-    <div style="overflow:hidden;padding:4px 0"><div id="dzCalCard" style="border:2px solid #c2410c;border-radius:3.2mm;background:repeating-linear-gradient(45deg,#fff7ed 0 8px,#ffedd5 8px 16px);display:grid;place-items:center;font:600 14px Inter,system-ui,sans-serif;color:#9a3412">85.6 × 54 mm</div></div>
+    <div style="overflow:hidden;padding:4px 0"><div id="dzCalCard" style="border:2px solid #0071e3;border-radius:3.2mm;background:repeating-linear-gradient(45deg,#f2f7fe 0 8px,#dceafc 8px 16px);display:grid;place-items:center;font:600 14px Inter,system-ui,sans-serif;color:#0058b9">85.6 × 54 mm</div></div>
     <input type="range" id="dzCalR" min="2" max="12" step="0.01" style="width:100%;margin:14px 0 6px">
     <div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn sm" id="dzCalM">−</button><button type="button" class="btn sm" id="dzCalP">+</button><span class="dz-cap" id="dzCalV" style="flex:1;margin:0"></span>
     <button type="button" class="btn" id="dzCalReset">Reset</button><button type="button" class="btn primary" id="dzCalOk">Save</button></div></div>`;
@@ -5497,7 +5497,7 @@ if (!APP && new URLSearchParams(location.search).has("design")) setTimeout(dzOpe
 .ldh-body { display: grid; grid-template-columns: 250px 1fr; min-height: 0; max-height: calc(92vh - 80px); }
 .ldh-nav { border-right: 1px solid var(--line); padding: 10px; overflow: auto; display: grid; align-content: start; gap: 4px; }
 .ldh-nav button { display: flex; gap: 10px; align-items: flex-start; text-align: left; border: 1px solid transparent; background: none; border-radius: 10px; padding: 9px 10px; min-height: 44px; cursor: pointer; font: inherit; color: inherit; }
-.ldh-nav button:hover { background: var(--bg); } .ldh-nav button[aria-current="true"] { background: #fff1e8; border-color: #fed7aa; }
+.ldh-nav button:hover { background: var(--bg); } .ldh-nav button[aria-current="true"] { background: #e8f2fd; border-color: #b9d6fb; }
 .ldh-nav i { font-style: normal; width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--bg); font-weight: 700; font-size: 13px; }
 .ldh-nav span { display: grid; gap: 2px; } .ldh-nav b { font-size: 14px; }
 .ldh-tag { justify-self: start; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: #f2f4f7; color: #475467; vertical-align: middle; }
@@ -5513,7 +5513,7 @@ if (!APP && new URLSearchParams(location.search).has("design")) setTimeout(dzOpe
 .ld-buy { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); display: grid; gap: 8px; }
 .ld-buy textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
 .ld-quote .ld-tbl td, .ld-quote .ld-tbl th { padding: 4px 6px; }
-.ldchip .tier { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #fff1e8; color: #c2410c; margin-left: 6px; }
+.ldchip .tier { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #e8f2fd; color: #0071e3; margin-left: 6px; }
 .ldchip .tier.trial { background: #eff8ff; color: #175cd3; } .ldchip .tier.expired, .ldchip .tier.free { background: #f2f4f7; color: #475467; }
 .ld-pill.warn { background: #fffaeb; border-color: #fedf89; color: #b54708; }
 </style>
@@ -5534,10 +5534,10 @@ if (!APP && new URLSearchParams(location.search).has("design")) setTimeout(dzOpe
       <div class="ld-allow">
         <b>What a new account gets</b>
         <table>
-          <tr><td>14-day trial (Business)</td><td>10 users · unlimited designs</td></tr>
+          <tr><td>14-day Pro trial</td><td>5 users · unlimited designs · Excel, Tally, Zoho</td></tr>
           <tr><td>AI labels in the trial</td><td>50</td></tr>
-          <tr><td>After the trial (Free)</td><td>3 designs · 10 AI labels / month</td></tr>
-          <tr><td>Starter / Business / Automation</td><td>100 / 500 / 2,000 AI a month</td></tr>
+          <tr><td>After the trial (Free)</td><td>3 cloud designs · 10 AI labels / month</td></tr>
+          <tr><td>Pro</td><td>₹6,999 + GST per user per year · 200 AI labels / user / month</td></tr>
         </table>
       </div>
     </div>
@@ -5871,7 +5871,7 @@ async function ldBuyForm(box, L, kind) {
 }
 function ldRazorpay(o, done) {
   return new Promise((ok, no) => {
-    const go = () => { try { const rz = new Razorpay({ key: o.key, order_id: o.order_id, amount: o.amount, currency: o.currency, name: o.name, description: o.description, prefill: o.prefill, notes: o.notes, theme: { color: "#c2410c" },
+    const go = () => { try { const rz = new Razorpay({ key: o.key, order_id: o.order_id, amount: o.amount, currency: o.currency, name: o.name, description: o.description, prefill: o.prefill, notes: o.notes, theme: { color: "#0071e3" },
       handler: resp => done(resp).then(ok, e => { toast(e.message, 6000); no(e); }), modal: { ondismiss: () => ok() } });
       rz.on("payment.failed", r => toast("Payment failed: " + ((r.error && r.error.description) || "try again"), 6000)); rz.open(); } catch (e) { no(e); } };
     if (window.Razorpay) return go();
@@ -5910,7 +5910,8 @@ async function ldBoot() {
 }
 if (typeof APP !== "undefined" && APP) ldBoot();
 // A PRN file dropped on labeldesk.app/prn-file-viewer arrives here (?prn) and opens in the viewer.
-if (typeof APP !== "undefined" && APP && new URLSearchParams(location.search).has("prn")) setTimeout(() => {
+if (typeof APP !== "undefined" && APP && new URLSearchParams(location.search).has("prn")) setTimeout(function prnIn() {
+  const auth = $("ldAuth"); if (auth && !auth.hidden) return setTimeout(prnIn, 500); // after sign-in, if it is asked for
   try { const h = JSON.parse(sessionStorage.getItem("ld-prn-handoff") || "null"); sessionStorage.removeItem("ld-prn-handoff");
     history.replaceState(null, "", location.pathname + location.hash); dzShowViewer();
     if (h && h.b64) { const bin = atob(h.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); const dt = new DataTransfer(); dt.items.add(new File([u8], h.name || "label.prn")); const fi = $("fileIn"); fi.files = dt.files; fi.dispatchEvent(new Event("change")); }
@@ -6580,7 +6581,7 @@ function ldVarPanel() {
     ${need.fields.length ? `<div class="ld-row" style="margin:8px 0">${dz.db ? `<label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="radio" name="ldVarSrc" value="db" checked> Database: ${ldEsc(dz.db.name)} (${dz.db.rows.length})</label>` : ""}<label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="radio" name="ldVarSrc" value="typed"${dz.db ? "" : " checked"}> Type the values</label><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="radio" name="ldVarSrc" value="file"> From a CSV or Excel file</label></div>
     ${dz.db ? `<div id="ldVarDb"><label class="ld-f">Records <small>blank = all ${dz.db.rows.length} · e.g. 1, 3, 5-9, 14-25(3) · (3) = 3 copies of each label</small><input id="ldRecSel" placeholder="All ${dz.db.rows.length} records" autocomplete="off" style="font:15px var(--font-mono, monospace)"></label><p class="ld-err" id="ldRecErr" style="margin:2px 0 0"></p></div>` : ""}
     <div id="ldVarTyped" class="ld-grid2"${dz.db || !need.fields.some(f => !f.ask) ? " hidden" : ""}>${need.fields.filter(f => !f.ask).map(f => `<label class="ld-f">${ldEsc(f.name)}<input data-fv="${ldEsc(f.name)}" value="${ldEsc(f.sample || "")}"></label>`).join("")}</div>
-    ${need.fields.some(f => f.ask) ? `<div class="ld-sec" style="border:1px solid var(--accent-line, #fed7aa);background:#fffaf5;border-radius:10px;padding:10px 12px;margin:6px 0"><b style="font-size:14px">Enter for this label</b><div class="ld-grid2" id="ldAskForm" style="margin-top:6px">${need.fields.filter(f => f.ask).map(ldAskInput).join("")}</div></div>` : ""}
+    ${need.fields.some(f => f.ask) ? `<div class="ld-sec" style="border:1px solid var(--accent-line, #c3dcf9);background:var(--accent-soft, #e8f2fd);border-radius:10px;padding:10px 12px;margin:6px 0"><b style="font-size:14px">Enter for this label</b><div class="ld-grid2" id="ldAskForm" style="margin-top:6px">${need.fields.filter(f => f.ask).map(ldAskInput).join("")}</div></div>` : ""}
     <div class="ld-row" id="ldPickRow" style="margin:6px 0"${dz.db ? "" : " hidden"}><button type="button" class="btn sm soft" id="ldPickGo">Browse and tick records…</button><span class="dz-cap" id="ldPickInfo" style="margin:0"></span></div>
     <div id="ldVarFile" hidden><input type="file" id="ldVarIn" accept=".csv,.txt,.xlsx,.xls,.ods,.json,.xml"><p class="dz-cap" id="ldVarInfo">Columns are matched to the field names: ${need.fields.map(f => ldEsc(f.name)).join(", ")}. A column named qty or quantity sets copies per row.</p></div>` : ""}
     ${need.serial ? ldSerialPanel() : ""}</div>`;
@@ -7324,7 +7325,7 @@ document.addEventListener("drop", e => { const f = [...(e.dataTransfer.files || 
 #ldQP .qp-row { display: flex; gap: 8px; align-items: center; }
 #ldQP select, #ldQP input { font: 16px Inter, system-ui, sans-serif; padding: 11px 12px; border: 1px solid #d5dae2; border-radius: 10px; background: #fff; color: #0f172a; width: 100%; min-width: 0; box-sizing: border-box; }
 #ldQP .qp-btn { font: 600 15px Inter, system-ui, sans-serif; padding: 11px 14px; border-radius: 10px; border: 1px solid #d5dae2; background: #fff; color: #0f172a; white-space: nowrap; }
-#ldQP .qp-btn.pri { background: var(--accent, #c2410c); border-color: transparent; color: #fff; }
+#ldQP .qp-btn.pri { background: var(--accent, #0071e3); border-color: transparent; color: #fff; }
 #ldQP .qp-btn:disabled { opacity: .5; }
 #ldQP .qp-scan { flex: none; width: 48px; height: 46px; display: grid; place-items: center; padding: 0; }
 #ldQP .qp-prev { display: grid; place-items: center; background: #e7e2d6; border-radius: 10px; padding: 10px; min-height: 120px; }

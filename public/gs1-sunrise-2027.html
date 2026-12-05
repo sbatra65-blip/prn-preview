@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GS1 Sunrise 2027: 2D barcodes on product labels in India · LabelDesk</title>
+<meta name="description" content="GS1 Sunrise 2027 explained for Indian brands and packers: what changes on your labels, QR with GS1 Digital Link vs GS1 DataMatrix, size and placement next to the EAN-13, and how to add the 2D code in LabelDesk.">
+<link rel="canonical" href="https://labeldesk.app/gs1-sunrise-2027">
+<link rel="icon" href="/favicon.ico"><link rel="icon" type="image/svg+xml" href="/icons/icon.svg"><link rel="stylesheet" href="/site.css">
+<meta property="og:title" content="GS1 Sunrise 2027: adding 2D barcodes to your labels"><meta property="og:url" content="https://labeldesk.app/gs1-sunrise-2027"><meta property="og:image" content="https://labeldesk.app/img/designer.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I have to remove the EAN-13?","acceptedAnswer":{"@type":"Answer","text":"No. During the transition GS1 recommends keeping the EAN-13 or UPC-A and adding a GS1 2D code next to it, until shops everywhere can scan 2D codes."}},{"@type":"Question","name":"Is a normal QR code with my website enough?","acceptedAnswer":{"@type":"Answer","text":"No. Tills read the GTIN from the code, so it must follow GS1 standards: a QR code holding a GS1 Digital Link address, or a GS1 DataMatrix."}},{"@type":"Question","name":"QR or DataMatrix?","acceptedAnswer":{"@type":"Answer","text":"A QR code with GS1 Digital Link also opens a web page on phones, so it suits consumer packs. GS1 DataMatrix is smaller for the same data and common in healthcare and on small items."}},{"@type":"Question","name":"What extra data can the 2D code carry?","acceptedAnswer":{"@type":"Answer","text":"The same GTIN as the EAN, plus batch or lot (AI 10), expiry (AI 17) or best-before (AI 15), serial number (AI 21) and more."}},{"@type":"Question","name":"Do I need new printers?","acceptedAnswer":{"@type":"Answer","text":"Thermal label printers from the last decade print QR and DataMatrix codes. Check the resolution: 300 dpi gives finer control of module size on small labels."}}]}</script>
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="brand" href="/?home=1"><img src="/icons/icon.svg" alt="" width="32" height="32"><b>Label<span>Desk</span></b></a>
+<nav aria-label="Main"><a class="hide-s" href="/pricing">Pricing</a><a class="hide-s" href="/download/">Download</a><a class="btn p" href="/app/" style="min-height:44px;padding:8px 16px">Open<span class="hide-s">&nbsp;LabelDesk</span></a></nav></div></header>
+<main>
+<section class="hero"><div class="wrap narrow">
+  <p class="crumbs"><a href="/?home=1">LabelDesk</a> › GS1 Sunrise 2027</p>
+  <h1>GS1 Sunrise 2027: adding 2D barcodes to your labels</h1>
+  <p class="lead">Shops are moving to scanning 2D barcodes at the till by the end of 2027. Here is what that means for the labels you print, and how LabelDesk adds a GS1 2D code next to your EAN-13 automatically.</p>
+  <div class="cta"><a class="btn p" href="/app/">Try it in LabelDesk</a><a class="btn" href="/gs1.html">GS1 barcode guide</a></div>
+</div></section>
+<article><div class="wrap narrow">
+<h2>What is GS1 Sunrise 2027?</h2>
+<p>GS1, the body behind the EAN-13 barcode, and the retail industry have set a goal: by the end of 2027, retail point-of-sale systems should be able to read GS1 2D barcodes as well as today's linear barcodes. GS1 India describes it the same way: the transition to 2D barcodes at the point of sale by the end of 2027 is called "GS1 Sunrise 2027". <a href="https://gs1india.org/blog/what-is-next-generation-of-barcodes" rel="noopener">Read GS1 India's note</a>.</p>
+<p>A 2D code can carry much more than the product number: the batch, the expiry date, a serial number, or a web address for product information. That lets shops stop the sale of expired or recalled stock at the till.</p>
+<h2>What changes on your label</h2>
+<ul><li><b>Keep the EAN-13 (or UPC-A).</b> Most tills still read only linear barcodes, so packs carry both during the transition.</li>
+<li><b>Add a GS1 2D code</b> close to it: a <b>QR code with GS1 Digital Link</b> or a <b>GS1 DataMatrix</b>.</li>
+<li><b>Same GTIN in both.</b> The 2D code must carry the same product number as the EAN, plus any extra data such as batch and expiry.</li></ul>
+<h2>QR with GS1 Digital Link, or GS1 DataMatrix?</h2>
+<div class="scroll"><table><thead><tr><th></th><th>QR with GS1 Digital Link</th><th>GS1 DataMatrix</th></tr></thead><tbody>
+<tr><td>Read by tills</td><td>Yes (2D-capable scanners)</td><td>Yes (2D-capable scanners)</td></tr>
+<tr><td>Opens on a phone</td><td>Yes: a web address, e.g. <code>https://id.gs1.org/01/08901234567890/10/B2611A</code></td><td>No (data only)</td></tr>
+<tr><td>Size</td><td>Larger</td><td>Smaller for the same data</td></tr>
+<tr><td>Best for</td><td>Consumer packs, food, FMCG</td><td>Small items, healthcare, industrial</td></tr></tbody></table></div>
+<h2>Size and placement</h2>
+<ul><li><b>Module size</b> (one square of the code): GS1's target for retail is about 0.5 mm, and never below about 0.4 mm. On a printer it should be a whole number of dots: 4 dots at 203 dpi, 6 at 300 dpi.</li>
+<li><b>Quiet zone:</b> clear space around the code: 4 modules for QR, 1 module for DataMatrix.</li>
+<li><b>Place it near the EAN</b> so a cashier finds both, and keep text and lines out of the quiet zone.</li>
+<li><b>Dates</b> in the code are YYMMDD, for example 271205 for 5 Dec 2027.</li></ul>
+<h2>How LabelDesk does it for you</h2>
+<ol><li>Designs with an EAN-13, UPC-A or EAN-8 (made from a description, a photo or the library) get the 2D code automatically. Or add it with <b>Insert → Barcode → GS1 Sunrise 2D code</b>.</li>
+<li>The 2D code <b>follows the label</b>: it takes the GTIN from the EAN, the batch from the "Batch" text and the date from the "EXP" or "Best before" date. Print from Excel or Tally and every label gets its own 2D code.</li>
+<li>Labels 40 × 30 mm or larger get a QR with GS1 Digital Link; smaller ones a GS1 DataMatrix. You can switch.</li>
+<li>Size, quiet zone and position are set to GS1's numbers for your printer's resolution.</li>
+<li><b>Tools → Check → GS1 Sunrise 2027 check</b> lists anything to fix: same GTIN, check digit, date format, module size, quiet zone, distance from the EAN.</li></ol>
+<div class="note"><b>Print quality still needs a verifier.</b> A check in software can't measure ink spread or contrast on the real label. For retail supply, verify printed codes with a barcode verifier (ISO/IEC 15415 for 2D). Infinite Solutions can help with verifiers and printers.</div>
+<h2>Questions</h2>
+<details><summary>Do I have to remove the EAN-13?</summary><p>No. During the transition GS1 recommends keeping the EAN-13 or UPC-A and adding a GS1 2D code next to it, until shops everywhere can scan 2D codes.</p></details><details><summary>Is a normal QR code with my website enough?</summary><p>No. Tills read the GTIN from the code, so it must follow GS1 standards: a QR code holding a GS1 Digital Link address, or a GS1 DataMatrix.</p></details><details><summary>QR or DataMatrix?</summary><p>A QR code with GS1 Digital Link also opens a web page on phones, so it suits consumer packs. GS1 DataMatrix is smaller for the same data and common in healthcare and on small items.</p></details><details><summary>What extra data can the 2D code carry?</summary><p>The same GTIN as the EAN, plus batch or lot (AI 10), expiry (AI 17) or best-before (AI 15), serial number (AI 21) and more.</p></details><details><summary>Do I need new printers?</summary><p>Thermal label printers from the last decade print QR and DataMatrix codes. Check the resolution: 300 dpi gives finer control of module size on small labels.</p></details>
+<h2>More from LabelDesk</h2>
+<div class="more"><a href="/prn-file-viewer"><b>PRN file viewer</b><span>Open and convert TSPL, ZPL and EPL files</span></a><a href="/tally-barcode-labels"><b>Barcode labels from Tally</b><span>Print stock item labels from a Tally export</span></a><a href="/labeldesk-vs-bartender"><b>LabelDesk or BarTender?</b><span>Which label software fits your work</span></a></div>
+</div></article>
+</main>
+<footer class="site"><div class="wrap"><span>© Infinite Solutions, New Delhi</span><a href="/?home=1">Home</a><a href="/app/">Open LabelDesk</a><a href="/download/">Download</a><a href="/pricing">Pricing</a><a href="/privacy">Privacy</a></div></footer>
+</body>
+</html>

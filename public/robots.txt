@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin.html
+Disallow: /leads.html
+Sitemap: https://labeldesk.app/sitemap.xml

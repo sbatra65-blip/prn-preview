@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Print barcode labels from Tally (TallyPrime, Tally.ERP 9) · LabelDesk</title>
+<meta name="description" content="Print barcode and MRP labels for your Tally stock items: export the item master from TallyPrime as XML or Excel, connect it in LabelDesk and print on TSC, Zebra or Honeywell label printers.">
+<link rel="canonical" href="https://labeldesk.app/tally-barcode-labels">
+<link rel="icon" href="/favicon.ico"><link rel="icon" type="image/svg+xml" href="/icons/icon.svg"><link rel="stylesheet" href="/site.css">
+<meta property="og:title" content="Print barcode labels from Tally stock items"><meta property="og:url" content="https://labeldesk.app/tally-barcode-labels"><meta property="og:image" content="https://labeldesk.app/img/designer.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does LabelDesk change anything in Tally?","acceptedAnswer":{"@type":"Answer","text":"No. It only reads the file you export from Tally. Your Tally data is not touched."}},{"@type":"Question","name":"Which Tally versions work?","acceptedAnswer":{"@type":"Answer","text":"TallyPrime and Tally.ERP 9. Export the stock items as XML (Data Interchange) or Excel."}},{"@type":"Question","name":"Where does the barcode number come from?","acceptedAnswer":{"@type":"Answer","text":"From a column in the export, such as the item alias, part number or a barcode field you keep in Tally. If items have no number yet, LabelDesk can print a serial or the item code as Code 128."}},{"@type":"Question","name":"Is MRP included?","acceptedAnswer":{"@type":"Answer","text":"Yes, when MRP is set on the stock item in Tally. Otherwise type it, or keep prices in an Excel sheet and connect that instead."}},{"@type":"Question","name":"Can it read Tally live without exporting?","acceptedAnswer":{"@type":"Answer","text":"Not yet. A live connection through the LabelDesk agent on your office PC is planned; until then, export again when items or prices change."}}]}</script>
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="brand" href="/?home=1"><img src="/icons/icon.svg" alt="" width="32" height="32"><b>Label<span>Desk</span></b></a>
+<nav aria-label="Main"><a class="hide-s" href="/pricing">Pricing</a><a class="hide-s" href="/download/">Download</a><a class="btn p" href="/app/" style="min-height:44px;padding:8px 16px">Open<span class="hide-s">&nbsp;LabelDesk</span></a></nav></div></header>
+<main>
+<section class="hero"><div class="wrap narrow">
+  <p class="crumbs"><a href="/?home=1">LabelDesk</a> › Tally barcode labels</p>
+  <h1>Print barcode labels from Tally stock items</h1>
+  <p class="lead">Export your item master from TallyPrime or Tally.ERP 9, connect it in LabelDesk, and print one label per item: name, MRP, HSN, unit and a barcode. Works with TSC, Zebra, Honeywell and other label printers.</p>
+  <div class="cta"><a class="btn p" href="/app/">Open LabelDesk</a><a class="btn" href="/pricing">Pricing and free trial</a></div>
+</div></section>
+<article><div class="wrap narrow">
+<p>Tally can print a barcode in some reports, but not a sticker sized for your label roll. LabelDesk reads the Tally export and prints proper labels on a thermal printer, 50 or 5,000 at a time.</p>
+<h2>What you need</h2>
+<ul><li>TallyPrime or Tally.ERP 9 with your company open</li><li>A label printer (TSC, Zebra, Honeywell, Printronix or any other) and labels in the roll</li><li>LabelDesk in your browser or the Windows app. Data connections are part of LabelDesk Pro and included in the 14-day free trial</li></ul>
+<h2>Step 1: export stock items from Tally</h2>
+<ol><li>In <b>TallyPrime</b>: <b>Gateway of Tally → Display More Reports → List of Accounts</b>.</li>
+<li>Change the view to <b>Stock Items</b> (press <b>Ctrl+H</b>, Change View).</li>
+<li>Press <b>Alt+E</b> (Export) → <b>Current</b>. Set <b>File Format</b> to <b>XML (Data Interchange)</b> or <b>Excel</b>, note the folder, press <b>Export</b>.</li>
+<li>In <b>Tally.ERP 9</b>: <b>Display → List of Accounts</b>, show Stock Items, then <b>Alt+E</b> with format <b>XML (Data Interchange)</b>.</li></ol>
+<h2>Step 2: connect the file in LabelDesk</h2>
+<ol><li>Open LabelDesk and design your label, or start from a ready-made one in the library (LMPC labels for packaged goods are there).</li>
+<li><b>Data → Connect → Business software → Tally → Choose Tally export…</b> and pick the file.</li>
+<li>Columns such as <code>name</code>, <code>group</code>, <code>unit</code>, <code>hsn</code>, <code>gst</code> and <code>mrp</code> appear.</li></ol>
+<h2>Step 3: link the label to the columns</h2>
+<ol><li>Select the product name text → <b>Content comes from → field → name</b>.</li>
+<li>Do the same for MRP (or build <code>MRP: ₹</code> + mrp with <b>Built from parts</b>) and the barcode.</li>
+<li>Step through items with ◀ ▶ to check long names fit.</li></ol>
+<h2>Step 4: pick items and print</h2>
+<ol><li><b>Data → Records</b>: tick items, or type <code>1-20,35,40-45(3)</code> for 3 copies of items 40 to 45. Filters and plain-English search help, for example "group is Rice and MRP above 100".</li>
+<li><b>Print → Print 1 test label</b>, check alignment, then print the rest.</li></ol>
+<div class="note"><b>Tip:</b> new items or price changes in Tally? Export again and connect the new file. Links to columns with the same names keep working.</div>
+<h2>Good label sizes for Tally items</h2>
+<div class="scroll"><table><thead><tr><th>Use</th><th>Size</th><th>Typical content</th></tr></thead><tbody>
+<tr><td>Retail shelf or product sticker</td><td>50 × 25 mm or 38 × 25 mm</td><td>Name, MRP, barcode</td></tr>
+<tr><td>Packaged goods (LMPC)</td><td>100 × 50 mm or 100 × 75 mm</td><td>Name, net quantity, MRP, batch, dates, manufacturer, customer care, barcode</td></tr>
+<tr><td>Small parts, jewellery</td><td>25 × 15 mm, several across</td><td>Code, short name, small barcode</td></tr></tbody></table></div>
+<p>Need a printer for it? Infinite Solutions sells and services TSC, Honeywell and Printronix printers across India: <a href="https://www.buytscprinters.com" rel="noopener">buytscprinters.com</a>.</p>
+<h2>Questions</h2>
+<details><summary>Does LabelDesk change anything in Tally?</summary><p>No. It only reads the file you export from Tally. Your Tally data is not touched.</p></details><details><summary>Which Tally versions work?</summary><p>TallyPrime and Tally.ERP 9. Export the stock items as XML (Data Interchange) or Excel.</p></details><details><summary>Where does the barcode number come from?</summary><p>From a column in the export, such as the item alias, part number or a barcode field you keep in Tally. If items have no number yet, LabelDesk can print a serial or the item code as Code 128.</p></details><details><summary>Is MRP included?</summary><p>Yes, when MRP is set on the stock item in Tally. Otherwise type it, or keep prices in an Excel sheet and connect that instead.</p></details><details><summary>Can it read Tally live without exporting?</summary><p>Not yet. A live connection through the LabelDesk agent on your office PC is planned; until then, export again when items or prices change.</p></details>
+<h2>More from LabelDesk</h2>
+<div class="more"><a href="/prn-file-viewer"><b>PRN file viewer</b><span>Open and convert TSPL, ZPL and EPL files</span></a><a href="/gs1-sunrise-2027"><b>GS1 Sunrise 2027</b><span>Add the 2D code to your EAN labels</span></a><a href="/labeldesk-vs-bartender"><b>LabelDesk or BarTender?</b><span>Which label software fits your work</span></a></div>
+</div></article>
+</main>
+<footer class="site"><div class="wrap"><span>© Infinite Solutions, New Delhi</span><a href="/?home=1">Home</a><a href="/app/">Open LabelDesk</a><a href="/download/">Download</a><a href="/pricing">Pricing</a><a href="/privacy">Privacy</a></div></footer>
+</body>
+</html>

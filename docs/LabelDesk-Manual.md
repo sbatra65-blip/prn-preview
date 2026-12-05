@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.20 · **Last updated:** 5 December 2026
+**Manual version:** 1.21 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -297,7 +297,7 @@ AI uses a monthly allowance per account or company. The picture is used only to 
 
 ## 11. PRN files: preview, paste and convert
 
-- **Open .prn:** Tools → Printer files → Open .prn…, or the welcome card.
+- **Open .prn:** Tools → Printer files → Open .prn…, or the welcome card. Or drop the file on **https://labeldesk.app/prn-file-viewer**: it opens in the viewer (after sign-in, if asked).
 - **Paste printer code:** paste TSPL, ZPL, EPL2, DPL, SBPL, Fingerprint/DP or CPCL code.
 - **Preview** shows the label exactly as the printer will print it, with the language detected automatically.
 - **Edit in designer** (or **Bring into designer**) converts the code into editable objects.
@@ -601,6 +601,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.21 | 5 Dec 2026 | Buttons, links and highlights in Apple system blue, with the Apple system font (Human Interface Guidelines); orange stays only in the logo. Guide pages: PRN file viewer, labels from Tally, GS1 Sunrise 2027, LabelDesk or BarTender; sitemap; cookie-free visitor stats; sign-in screen shows the Pro trial and price |
 | 1.20 | 5 Dec 2026 | ERP add-on for SAP, Oracle and other ERPs (₹49,999 + GST per ERP system per year, renews with Pro, part-year when added) and one-time ERP setup (₹25,000 + GST per system); invoices list each item; pricing and home pages show it |
 | 1.19 | 5 Dec 2026 | New home page at labeldesk.app (browser or app choice, features, pricing); the designer moved to labeldesk.app/app/ (old links, invites, installed apps and the phone print screen still work); download page at labeldesk.app/download with the right option for each device and early-access requests for Android and iPhone; File → LabelDesk home page, Download the apps |
 | 1.18 | 5 Dec 2026 | Data → Connect → Step-by-step help: a guide for each data source, shown the first time a source is picked; Tally steps updated for TallyPrime (Ctrl+H Change View); sample sheet download. Trial: Excel, CSV, JSON/XML, Tally and Zoho; cloud ERPs and databases need paid Pro |

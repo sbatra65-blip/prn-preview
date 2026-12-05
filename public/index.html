@@ -27,8 +27,8 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"LabelDesk","applicationCategory":"BusinessApplication","operatingSystem":"Web, Windows, Android, iOS","url":"https://labeldesk.app/","image":"https://labeldesk.app/img/designer.jpg","publisher":{"@type":"Organization","name":"Infinite Solutions","address":{"@type":"PostalAddress","addressLocality":"New Delhi","addressCountry":"IN"}},"offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"INR"},{"@type":"Offer","name":"Pro, per user per year, plus GST","price":"6999","priceCurrency":"INR"}]}</script>
 <style>
 *{box-sizing:border-box}
-:root{--ink:#111827;--mu:#4b5563;--line:#e5e7eb;--ac:#c2410c;--acd:#9a3412;--bg:#f9fafb;--card:#fff}
-body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--card)}
+:root{--ink:#111827;--mu:#4b5563;--line:#e5e7eb;--ac:#0071e3;--acd:#0058b9;--bg:#f9fafb;--card:#fff}
+body{margin:0;font:17px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;color:var(--ink);background:var(--card)}
 a{color:var(--ac)}img{max-width:100%;height:auto;display:block}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
@@ -37,8 +37,8 @@ header .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
 nav.top{margin-left:auto;display:flex;align-items:center;gap:18px;font-size:15px}nav.top a{color:var(--ink);text-decoration:none}nav.top a:hover{color:var(--ac)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:10px;border:1px solid #d1d5db;background:#fff;color:var(--ink);font-weight:600;font-size:16px;text-decoration:none;cursor:pointer}
 .btn:hover{border-color:#9ca3af}.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}.btn.p:hover{background:var(--acd)}
-.btn:focus-visible,a:focus-visible{outline:3px solid #fdba74;outline-offset:2px}
-.hero{padding:56px 0 32px;background:linear-gradient(180deg,#fff7ed 0,#fff 70%)}
+.btn:focus-visible,a:focus-visible{outline:3px solid #80b5f7;outline-offset:2px}
+.hero{padding:56px 0 32px;background:linear-gradient(180deg,#f2f7fe 0,#fff 70%)}
 .hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
 h1{font-size:clamp(32px,4.4vw,50px);line-height:1.12;margin:0 0 16px;letter-spacing:-.02em}
 .lead{font-size:19px;color:#374151;margin:0 0 24px;max-width:36em}
@@ -49,7 +49,7 @@ h2{font-size:clamp(26px,3vw,34px);line-height:1.2;margin:0 0 10px;letter-spacing
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
 .card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;color:#374151;font-size:15.5px}
-.ic{width:40px;height:40px;border-radius:10px;background:#fff1e8;color:var(--ac);display:grid;place-items:center;margin-bottom:12px;font-weight:700}
+.ic{width:40px;height:40px;border-radius:10px;background:#e8f2fd;color:var(--ac);display:grid;place-items:center;margin-bottom:12px;font-weight:700}
 .ways .card{display:flex;flex-direction:column}.ways .card .btn{margin-top:auto}.ways ul{margin:10px 0 16px;padding-left:20px;font-size:15.5px;color:#374151}
 .tag{display:inline-block;align-self:flex-start;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#ecfdf3;color:#067647;margin-bottom:8px}
 .tag.soon{background:#f2f4f7;color:#475467}
@@ -128,6 +128,17 @@ footer{border-top:1px solid var(--line);padding:28px 0 calc(28px + env(safe-area
   <img class="shot" src="/img/phone.jpg" width="390" height="560" alt="LabelDesk on a phone, editing the same rice label" style="max-width:300px;justify-self:center">
 </div></section>
 
+<section class="alt"><div class="wrap">
+  <h2>Guides</h2>
+  <p class="sub">Practical help for everyday label jobs.</p>
+  <div class="grid4">
+    <a class="card" href="/prn-file-viewer" style="text-decoration:none;color:inherit"><h3>PRN file viewer</h3><p>Open and convert TSPL, ZPL and EPL files</p></a>
+    <a class="card" href="/tally-barcode-labels" style="text-decoration:none;color:inherit"><h3>Labels from Tally</h3><p>Print stock item labels from a Tally export</p></a>
+    <a class="card" href="/gs1-sunrise-2027" style="text-decoration:none;color:inherit"><h3>GS1 Sunrise 2027</h3><p>Add the 2D code next to your EAN-13</p></a>
+    <a class="card" href="/labeldesk-vs-bartender" style="text-decoration:none;color:inherit"><h3>LabelDesk or BarTender?</h3><p>Which label software fits your work</p></a>
+  </div>
+</div></section>
+
 <section><div class="wrap">
   <h2>Simple pricing</h2>
   <p class="sub">Start free. Upgrade when your team prints every day.</p>
@@ -152,7 +163,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 calc(28px + env(safe-area
 
 <footer><div class="wrap">
   <span>© Infinite Solutions, New Delhi</span>
-  <a href="/app/">Open LabelDesk</a><a href="/download/">Download</a><a href="/pricing">Pricing</a><a href="/redeem">Redeem a code</a><a href="/gs1.html">GS1 guide</a><a href="/privacy">Privacy</a><a href="/delete-account">Delete account</a>
+  <a href="/app/">Open LabelDesk</a><a href="/download/">Download</a><a href="/pricing">Pricing</a><a href="/redeem">Redeem a code</a><a href="/prn-file-viewer">PRN file viewer</a><a href="/tally-barcode-labels">Labels from Tally</a><a href="/gs1-sunrise-2027">GS1 Sunrise 2027</a><a href="/labeldesk-vs-bartender">LabelDesk or BarTender</a><a href="/gs1.html">GS1 guide</a><a href="/privacy">Privacy</a><a href="/delete-account">Delete account</a>
 </div></footer>
 </body>
 </html>

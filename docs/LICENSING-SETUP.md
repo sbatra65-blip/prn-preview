@@ -56,6 +56,13 @@ Turn it off again by removing the variable; nothing is lost.
 | Admin: codes, bank payments, invoices | https://labeldesk.app/admin.html |
 | Public pages | /pricing, /redeem |
 
+## Visitor stats (Cloudflare Web Analytics)
+1. Cloudflare → **Analytics & Logs → Web Analytics → Add a site** → `labeldesk.app` → choose the manual (JavaScript) option.
+2. Copy the **token** from the snippet (32 letters and numbers after `"token":`). It is not secret.
+3. Worker → Settings → Variables: add **`CF_ANALYTICS_TOKEN`** = that token.
+Every page (home, guides, pricing, the app) then reports visits, with no cookies.
+Also submit https://labeldesk.app/sitemap.xml in Google Search Console.
+
 ## Not built yet
 - Buying inside the iPhone/iPad/Mac and Google Play apps (Apple/Google in-app purchase): needs the developer accounts and store products. The apps already pick up Pro bought on the website.
 - Automatic yearly charging (Razorpay subscriptions / UPI AutoPay): renewal is a payment the owner makes, with reminders in the app.

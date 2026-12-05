@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PRN file viewer online: open TSPL, ZPL, EPL label files free · LabelDesk</title>
+<meta name="description" content="Open and preview a .prn label file online, free. See exactly what TSC (TSPL), Zebra (ZPL), EPL, Honeywell (DPL, Fingerprint), SATO and CPCL printers will print, then edit it or convert it to another printer language.">
+<link rel="canonical" href="https://labeldesk.app/prn-file-viewer">
+<link rel="icon" href="/favicon.ico"><link rel="icon" type="image/svg+xml" href="/icons/icon.svg"><link rel="stylesheet" href="/site.css">
+<meta property="og:title" content="PRN file viewer online: TSPL, ZPL, EPL and more"><meta property="og:url" content="https://labeldesk.app/prn-file-viewer"><meta property="og:image" content="https://labeldesk.app/img/designer.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What is a PRN file?","acceptedAnswer":{"@type":"Answer","text":"A PRN file holds the commands a label printer understands, in its own language such as TSPL for TSC or ZPL for Zebra. Software such as BarTender, ERPs and printer drivers create them with 'print to file'."}},
+{"@type":"Question","name":"Is my file uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The file is read and drawn in your browser. It is not sent to a server."}},
+{"@type":"Question","name":"Can I edit a PRN file?","acceptedAnswer":{"@type":"Answer","text":"Yes. Open it, press Edit in designer, and the text, barcodes, lines and boxes become objects you can move and change. Then save a new PRN for the same or another printer language."}},
+{"@type":"Question","name":"Which printer languages are supported?","acceptedAnswer":{"@type":"Answer","text":"TSPL and TSPL2 (TSC), ZPL and ZPL II (Zebra, and Honeywell or Printronix in ZPL mode), EPL2, DPL (Datamax, Honeywell), Fingerprint and Direct Protocol (Honeywell, Intermec), SBPL (SATO), PGL (Printronix) and CPCL (mobile printers)."}}]}</script>
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="brand" href="/?home=1"><img src="/icons/icon.svg" alt="" width="32" height="32"><b>Label<span>Desk</span></b></a>
+<nav aria-label="Main"><a class="hide-s" href="/pricing">Pricing</a><a class="hide-s" href="/download/">Download</a><a class="btn p" href="/app/" style="min-height:44px;padding:8px 16px">Open<span class="hide-s">&nbsp;LabelDesk</span></a></nav></div></header>
+<main>
+<section class="hero"><div class="wrap narrow">
+  <p class="crumbs"><a href="/?home=1">LabelDesk</a> › PRN file viewer</p>
+  <h1>PRN file viewer: see what your label printer will print</h1>
+  <p class="lead">Open a .prn file and see the label exactly as the printer draws it: text, barcodes, QR codes, lines and logos. Free, in your browser, and the file stays on your computer.</p>
+  <div class="drop" id="drop">
+    <b>Drop a .prn file here</b>
+    <p>or choose one: .prn, .txt, .zpl, .tspl, .epl, .dpl, .cpcl</p>
+    <label class="btn p" for="pf">Choose PRN file</label><input id="pf" type="file" accept=".prn,.txt,.zpl,.tspl,.epl,.pgl,.dpl,.cpcl,.lbl" hidden>
+    <p class="crumbs" id="dmsg" role="status" style="margin:12px 0 0"></p>
+  </div>
+  <p class="crumbs">No file? <a href="/app/?prn">Open the viewer</a> and paste printer code instead.</p>
+</div></section>
+<article><div class="wrap narrow">
+<h2>What is a PRN file?</h2>
+<p>A PRN file holds the commands a label printer understands, in that printer's own language. BarTender, ERPs and Windows printer drivers make one when you choose <b>Print to file</b>, and many companies send labels to their printers this way. You can't see the label by opening the file in Notepad: it is just lines such as <code>TEXT 40,30,"3",0,1,1,"BASMATI RICE"</code> or <code>^FO40,30^A0N,40,40^FDBASMATI RICE^FS</code>.</p>
+
+<h2>Printer languages LabelDesk can open</h2>
+<div class="scroll"><table><thead><tr><th>Language</th><th>Printers</th><th>Starts like</th></tr></thead><tbody>
+<tr><td>TSPL / TSPL2</td><td>TSC (TTP-244, TE200, TE244, TE310, MH, MX…)</td><td><code>SIZE 100 mm, 50 mm</code></td></tr>
+<tr><td>ZPL / ZPL II</td><td>Zebra, and Honeywell or Printronix in ZPL mode</td><td><code>^XA</code></td></tr>
+<tr><td>EPL2</td><td>Older Zebra and Eltron</td><td><code>N</code> then <code>q812</code></td></tr>
+<tr><td>DPL</td><td>Datamax and Honeywell</td><td><code>&lt;STX&gt;L</code></td></tr>
+<tr><td>Fingerprint / Direct Protocol</td><td>Honeywell and Intermec</td><td><code>PRPOS</code>, <code>PRTXT</code></td></tr>
+<tr><td>SBPL</td><td>SATO</td><td><code>&lt;ESC&gt;A</code></td></tr>
+<tr><td>PGL</td><td>Printronix</td><td><code>~CREATE</code></td></tr>
+<tr><td>CPCL</td><td>Mobile receipt and label printers</td><td><code>! 0 200 200</code></td></tr>
+</tbody></table></div>
+<p>LabelDesk detects the language by itself. Files from BarTender and Seagull drivers with <code>&lt;xpml&gt;</code> lines open too.</p>
+
+<h2>How to view a PRN file</h2>
+<ol>
+<li>Drop the file in the box above, or press <b>Choose PRN file</b>.</li>
+<li>The label is drawn at its real size. Check the <b>resolution</b> (203, 300 or 600 dpi): a file stores positions in printer dots, so the wrong dpi makes the label look too small or cut off. LabelDesk guesses it when the file gives the label size in mm.</li>
+<li>To change something, press <b>Edit in designer</b>. Text, barcodes, QR and DataMatrix codes, lines, boxes, circles and logos in the file become objects you can move and edit.</li>
+<li>Save it again with <b>File → Save → Download .prn</b>, for the same printer or another one.</li>
+</ol>
+
+<h2>Convert a PRN file to another printer</h2>
+<p>Have a ZPL file from a customer but a TSC printer? Open it, press <b>Edit in designer</b>, then <b>File → Label setup</b> → choose your printer (the language and dpi follow) and <b>Download .prn</b>. LabelDesk writes the same label in the new language. Logos kept only in the old printer's memory show as a dashed box: add the logo with <b>Insert → Image</b>.</p>
+
+<div class="note"><b>Your file stays with you.</b> The viewer reads and draws the file in your browser; it isn't uploaded. Only the optional AI features send anything to a server, and only when you use them.</div>
+
+<h2>Questions</h2>
+<details><summary>Does it cost anything?</summary><p>No. Viewing, editing and converting PRN files is free. If LabelDesk asks you to sign in, a free account is enough, and your file opens straight after.</p></details>
+<details><summary>Can I print the file from here?</summary><p>Yes. Press <b>Print</b>. To send the commands straight to a thermal printer from a computer, run the free <a href="/download/">LabelDesk Print Agent</a>, or use the Windows app.</p></details>
+<details><summary>The preview is blank or cut off.</summary><p>Usually the resolution: switch between 203 and 300 dpi in the viewer. If the file only calls a logo stored in the printer, that part shows as an empty box.</p></details>
+<details><summary>Can I make a PRN from a photo of a label?</summary><p>Yes: <b>Insert → Picture → Picture to PRN</b> turns a logo into printer graphics, or a label photo into printer code with AI.</p></details>
+
+<h2>More from LabelDesk</h2>
+<div class="more">
+<a href="/tally-barcode-labels"><b>Barcode labels from Tally</b><span>Print stock item labels from a Tally export</span></a>
+<a href="/gs1-sunrise-2027"><b>GS1 Sunrise 2027</b><span>Add the 2D code to your EAN labels</span></a>
+<a href="/labeldesk-vs-bartender"><b>LabelDesk or BarTender?</b><span>Which label software fits your work</span></a>
+</div>
+</div></article>
+</main>
+<footer class="site"><div class="wrap"><span>© Infinite Solutions, New Delhi</span><a href="/?home=1">Home</a><a href="/app/">Open LabelDesk</a><a href="/download/">Download</a><a href="/pricing">Pricing</a><a href="/privacy">Privacy</a></div></footer>
+<script>
+(function () {
+  var drop = document.getElementById("drop"), pf = document.getElementById("pf"), msg = document.getElementById("dmsg");
+  function open(f) {
+    if (!f) return; if (f.size > 4 * 1024 * 1024) { msg.textContent = "That file is over 4 MB. Open it from inside LabelDesk instead: Tools → Printer files → Open .prn."; return; }
+    var r = new FileReader(); r.onload = function () { var u = new Uint8Array(r.result), s = ""; for (var i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768));
+      try { sessionStorage.setItem("ld-prn-handoff", JSON.stringify({ name: f.name, b64: btoa(s) })); } catch (e) { msg.textContent = "Your browser blocked the hand-over. Open LabelDesk and use Tools → Printer files → Open .prn."; return; }
+      msg.textContent = "Opening " + f.name + "…"; location.href = "/app/?prn"; };
+    r.readAsArrayBuffer(f);
+  }
+  pf.onchange = function () { open(pf.files[0]); };
+  ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function (e) { open(e.dataTransfer.files[0]); });
+})();
+</script>
+</body>
+</html>
