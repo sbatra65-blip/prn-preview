@@ -339,8 +339,10 @@ dialog.dz { width: 100vw; height: 100vh; height: 100dvh; max-width: 100vw; max-h
 .dz-o canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 .dz-o .h { position: absolute; right: -5px; bottom: -5px; width: 9px; height: 9px; background: var(--accent); border: 1.5px solid #fff; border-radius: 0; cursor: nwse-resize; display: none; }
 .dz-o.sel .h { display: block; }
+.dz-o .h-sw { left: -5px; right: auto; cursor: nesw-resize; } .dz-o .h-ne { top: -5px; bottom: auto; cursor: nesw-resize; } .dz-o .h-nw { left: -5px; top: -5px; right: auto; bottom: auto; cursor: nwse-resize; }
 #dzInfo { display: none !important; } /* label size lives in File → Label setup */
 @media (pointer: coarse) {
+  .dz-o .h-sw, .dz-o .h-nw { left: -11px; } .dz-o .h-ne, .dz-o .h-nw { top: -11px; }
   .dz-o .h { width: 20px; height: 20px; right: -11px; bottom: -11px; border-radius: 50%; border-width: 2px; touch-action: none; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
   .dz-o .h::after { content: ""; position: absolute; inset: -12px; }
 }
@@ -3756,9 +3758,9 @@ function dzEl(it, s, live, col = 0) {
   const el = document.createElement("div"); el.className = "dz-o" + (live && dzSelIds().includes(it.id) ? " sel" : ""); el.dataset.id = it.id; el.dataset.col = col;
   dzPaint(el, it, s);
   if (live) {
-    const h = document.createElement("span"); h.className = "h"; el.append(h);
+    for (const c of it.type === "line" ? ["se"] : ["se", "sw", "ne", "nw"]) { const h = document.createElement("span"); h.className = "h h-" + c; h.dataset.c = c; el.append(h); }
     if (it.type !== "line" && it.type !== "box") { const rh = document.createElement("span"); rh.className = "rh"; rh.title = "Drag to turn (Shift: 15° steps)"; el.append(rh); }
-    el.addEventListener("pointerdown", e => e.target.classList.contains("rh") ? dzSpin(e, it) : dzGrab(e, it, e.target === h));
+    el.addEventListener("pointerdown", e => e.target.classList.contains("rh") ? dzSpin(e, it) : dzGrab(e, it, e.target.classList.contains("h") ? e.target.dataset.c || "se" : false));
   }
   return el;
 }
@@ -3768,7 +3770,7 @@ function dzPaint(el, it, s) {
   if (it.type === "barcode" && DZ_CD[it.symbology] && !it.parts) { const r = dzCheckFull(it.symbology, it.data); el.classList.toggle("cd-bad", !!r && (!!r.err || (r.typed !== null && !r.ok))); el.title = r && r.err ? r.err : r && !r.ok ? `Check digit should be ${r.cd}` : ""; }
   Object.assign(el.style, { left: it.x * s + "px", top: it.y * s + "px", width: Math.max(1, bx.w * s) + "px", height: Math.max(1, bx.h * s) + "px", border: "", background: "" });
 
-  const keep = el.querySelector(".h"), keepR = el.querySelector(".rh");
+  const keep = [...el.querySelectorAll(":scope > .h")], keepR = el.querySelector(".rh");
   if (it.type === "shape") {
     dzEnsureFont(it); const pr = Math.min(3, (window.devicePixelRatio || 1) * 1.5), c = dzRenderItem(it, s * pr, "all", true); c.style.cssText = "width:100%;height:100%;image-rendering:auto"; el.replaceChildren(c);
   } else if (it.type === "text" && (dzCurve(it) || dzOnPath(it) || it.font || dzNonLatin(it) || it.para)) {
@@ -3817,7 +3819,7 @@ function dzPaint(el, it, s) {
     Object.assign(inn.style, { position: "absolute", left: 0, top: 0, width: dm.w * s + "px", height: dm.h * s + "px", transformOrigin: "0 0", transform: `translate(${bx.w * s / 2}px,${bx.h * s / 2}px) rotate(${r}deg) translate(${-dm.w * s / 2}px,${-dm.h * s / 2}px)` });
     el.replaceChildren(inn);
   }
-  if (keep) el.append(keep);
+  for (const k of keep) el.append(k);
   if (keepR) el.append(keepR);
   dzMark(el, it); dzWarnCount();
 }
@@ -4108,7 +4110,8 @@ function dzGrab(e, it, resize) {
       for (const g of gs) { g.it.x = sn(g.x + dx); g.it.y = sn(g.y + dy); for (const el of document.querySelectorAll(`#dzPaperEl .dz-o[data-id="${g.it.id}"]`)) { el.style.left = g.it.x * s + "px"; el.style.top = g.it.y * s + "px"; dzMark(el, g.it); } }
       dzWarnCount(); return;
     }
-    const rr = dzRot(it);
+    const rr = dzRot(it), cw = resize && /w/.test(resize), cn = resize && /n/.test(resize), b0 = resize && dzBox(Object.assign({}, it, o));
+    if (resize && !rr) { if (cw) dx = -dx; if (cn) dy = -dy; }
     if (resize && rr % 180 === 90) [dx, dy] = [dy, dx];
     else if (resize && rr % 90) { const b = dzBox(Object.assign({}, it, o)), f = Math.max((b.w + dx) / b.w, (b.h + dy) / b.h); dx = o.w * (f - 1); dy = o.h * (f - 1); }
     if (!resize) { it.x = sn(o.x + dx); it.y = sn(o.y + dy); }
@@ -4119,6 +4122,7 @@ function dzGrab(e, it, resize) {
     else if (it.type === "line") { if (o.w >= o.h) it.w = Math.max(1, sn(o.w + dx)); else it.h = Math.max(1, sn(o.h + dy)); }
     else if (it.type === "image" && it.lock !== false) { it.w = Math.max(2, sn(o.w + dx)); it.h = r1(it.w * (it.ratio || o.h / o.w)); }
     else { it.w = Math.max(2, sn(o.w + dx)); it.h = Math.max(2, sn(o.h + dy)); }
+    if (resize && !rr && (cw || cn)) { const b1 = dzBox(it); if (cw) it.x = r1(o.x + b0.w - b1.w); if (cn) it.y = r1(o.y + b0.h - b1.h); }
     for (const el of document.querySelectorAll(`#dzPaperEl .dz-o[data-id="${it.id}"]`)) {
       if (resize && it.type !== "line" && it.type !== "box" && it.type !== "image") dzPaint(el, it, s);
       else { const b = dzBox(it); Object.assign(el.style, { left: it.x * s + "px", top: it.y * s + "px", width: b.w * s + "px", height: b.h * s + "px" }); dzMark(el, it); dzWarnCount(); }

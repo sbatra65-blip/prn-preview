@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.30 · **Last updated:** 5 December 2026
+**Manual version:** 1.31 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -174,7 +174,7 @@ Tip: when a PRN file or picture is brought in, "MRP: 120.00" is split into two o
 
 - **Select:** click or tap. Shift+click to select several, Ctrl+A for all. Tab moves to the next object. Or pick it in the **Objects** tab of the properties panel; objects under others or very small are easy to reach this way.
 - **Move:** drag, or use arrow keys (Shift+arrow for bigger steps). **Snap** in View controls step size.
-- **Resize:** drag the round handle at the bottom-right corner. On phones and tablets the handle is large, and the bar under the label has **Size − / +** (10% a tap); pinching on the selected object also resizes it.
+- **Resize:** drag any of the four round corner handles; the opposite corner stays where it is (lines have one handle, at the end). On phones and tablets the handles are large, and the bar under the label has **Size − / +** (10% a tap); pinching on the selected object also resizes it.
 - **Edit text:** double-click (double-tap on phones).
 - **Font and size:** Edit tab → Font and pt box, or right-click → Font.
 - **Bold, Italic:** work with screen fonts. Printer fonts use their own weight.
@@ -473,7 +473,7 @@ LabelDesk still works with QZ Tray when the Print Agent is not running.
 | Two-finger tap | Undo |
 | Three-finger swipe up | Print |
 | ✨ button | Describe bar |
-| Drag the round corner handle | Resize the selected object (or **Size − / +** in the bar) |
+| Drag a round corner handle (any of the four) | Resize the selected object (or **Size − / +** in the bar) |
 | Floating bar | Zoom −, Fit, +, 1:1, ? (gesture help) |
 
 ---
@@ -621,6 +621,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.31 | 5 Dec 2026 | Resize from any of the four corners (the opposite corner stays put); phones load the update at once |
 | 1.30 | 5 Dec 2026 | Label-size tag removed from the canvas (size is in File → Label setup); phones and tablets: larger resize handle that no longer opens the long-press menu, and Size − / + in the bar under the label |
 | 1.29 | 5 Dec 2026 | Barcodes: each printer language uses its own barcode commands for many more types (TSPL: MicroPDF417, PDF417, Aztec, MaxiCode, GS1 DataBar, EAN-8, ITF-14, Code 93, Codabar and more; ZPL likewise; EPL2 more 1D types); QR / DataMatrix are no longer dropped in EPL2, PGL and CPCL (sent as a graphic); the preview reads the new commands. Boxes: Fill (colour or gradient). Properties header shows the object name (pick objects in the Objects tab; repeated names numbered). Background: a picture starts at 35% strength |
 | 1.28 | 5 Dec 2026 | Highlights: only the open menu (File or a ▾ button) is highlighted while it is open, then the current tab again; choosing a tool or menu item closes the menu and the phone tools panel and shows the new object selected on the label; menu shortcuts show ⌘ ⇧ ⌥ on Mac and are hidden on phones; the website marks the page you are on; on phones the label sits below the label-size box instead of under it |
