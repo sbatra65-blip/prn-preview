@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.17.1 · **Last updated:** 5 December 2026
+**Guide version:** 1.18 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -16,7 +16,7 @@ See also: **LabelDesk-Manual.md** for every feature in detail.
 - [Guide 3: New label from a PRN file or printer code](#guide-3-new-label-from-a-prn-file-or-printer-code)
 - [Guide 4: Picture to PRN (logo or label photo)](#guide-4-picture-to-prn-logo-or-label-photo)
 - [Guide 5: Describe it, get a design](#guide-5-describe-it-get-a-design)
-- [Guide 6: Labels from Excel (one label per row)](#guide-6-labels-from-excel-one-label-per-row)
+- [Guide 6: Connect your data (one label per record)](#guide-6-connect-your-data-one-label-per-record)
 - [Guide 7: Labels typed in at print time](#guide-7-labels-typed-in-at-print-time)
 - [Guide 8: Hospital wristband](#guide-8-hospital-wristband)
 - [Guide 9: Print and save](#guide-9-print-and-save)
@@ -140,16 +140,55 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 ---
 
-## Guide 6: Labels from Excel (one label per row)
+## Guide 6: Connect your data (one label per record)
 
-**Needs:** LabelDesk Pro (or the 14-day trial). Connecting to any file or database is a Pro feature.
+**Needs:** LabelDesk Pro. The 14-day trial covers Excel, CSV, JSON/XML, Tally and Zoho Inventory; cloud ERPs and office databases need paid Pro.
+**In the app:** **Data → Connect ▾ → Step-by-step help…** shows these same steps, with a button to start each one.
 
-1. **Prepare the sheet.** The first row holds column names (e.g. Product, MRP, Batch, EAN); one row per label.
-2. **Data → Connect ▾ → CSV / Excel / JSON / XML file…** and choose the file.
-3. **Link objects to columns.** Select an object → **Content comes from → field** → pick the column. The label shows the first row as a sample.
-4. **Combine values if needed.** **Content comes from → Built from parts**, e.g. `MRP: ₹` + MRP field.
-5. **Pick rows.** **Data → Records**, then tick rows or type `1,3,5-9,14-25(3)`, where `(3)` means 3 copies of each. Filters and "Ask in words" search are available.
-6. **Preview** the selected labels page by page, then **Print**.
+### A. Excel or CSV file
+1. **Prepare the sheet.** Row 1: column names such as `Product`, `MRP`, `Batch`, `EAN`, `Expiry`. One row per label below. LabelDesk reads the **first sheet**.
+2. **Keep barcode numbers as text:** select the EAN/code column → **Format Cells → Text** before typing or pasting, so leading zeros stay and long numbers don't become 8.9E+12.
+3. **Dates:** keep them as Excel dates, or as text exactly as they should print (e.g. `DEC 2027`).
+4. **Save** the file (.xlsx, .xls, .ods or .csv). From Google Sheets: **File → Download → Microsoft Excel**.
+5. **Data → Connect ▾ → CSV / Excel / JSON / XML file…** and choose it. The Data tab shows how many records and fields came in.
+- Not sure how to start? **Download a sample sheet** in the help, change it, and choose it.
+- ₹ or Hindi looks wrong from a CSV: save as **CSV UTF-8**.
+
+### B. JSON or XML file
+1. Export the list (products, items, assets) from your software as JSON or XML.
+2. JSON: a list `[{…},{…}]` or an object holding one (`{"items": [ … ]}`); nested values become `parent.child` columns. XML: each repeating element becomes a record.
+3. **Data → Connect ▾ → CSV / Excel / JSON / XML file…** and choose it.
+
+### C. Tally item master (XML)
+1. **TallyPrime:** **Gateway of Tally → Display More Reports → List of Accounts**.
+2. Press **Ctrl+H** (Change View) → **Stock Items**.
+3. Press **Alt+E** (Export) → **Current**. Set **File Format** to **XML (Data Interchange)** (or **Excel**), note the folder, press **Export**.
+4. **Tally.ERP 9:** **Display → List of Accounts**, show Stock Items, **Alt+E** with format **XML (Data Interchange)**.
+5. In LabelDesk: **Data → Connect ▾ → Business software → Tally → Choose Tally export…** and pick the file. Columns such as `name`, `group`, `unit`, `hsn`, `gst`, `mrp` appear.
+- MRP comes through only when it is set on the stock item in Tally. New items or prices: export again and connect the new file.
+
+### D. Zoho Inventory
+1. **Data → Connect ▾ → Business software → Zoho Inventory** (company owner or admin, once).
+2. Choose the **Zoho data centre**: **India (zoho.in)** for most Indian accounts.
+3. **Connect Zoho** → sign in to Zoho → **Accept**. LabelDesk only reads items and settings.
+4. Back in LabelDesk the connection is saved for the company. Anyone presses **Load items** to get the current list.
+- To stop: **Remove** it in LabelDesk, and revoke LabelDesk in Zoho under **My Account → Security → Connected Apps**.
+
+### E. Cloud ERP and web APIs (paid Pro)
+SAP S/4HANA Cloud, SAP Business One (Service Layer), Oracle Fusion, Dynamics 365 Business Central, Odoo, HubSpot, or any https API that returns JSON.
+1. **Data → Connect ▾ → Business software → SAP / Oracle / other ERP…**
+2. Pick the **System**; the note under it says what your ERP administrator must set up.
+3. Enter the address and sign-in details, and a name → **Test and save**. Check the first few items shown.
+4. From then on anyone presses **Load items**. Passwords and keys are sealed and never shown again.
+
+### F. Office databases (paid Pro)
+SQL Server, MySQL, PostgreSQL, Oracle, Access, live Tally, Busy, Marg and systems inside your office network: for now, have them export the items as Excel or CSV (many can do it nightly) and use **A**. The LabelDesk agent will read them directly later.
+
+### Then, on the label (all sources)
+1. **Link objects to columns:** select an object → **Content comes from → field** → pick the column. The label shows the first record.
+2. **Combine values if needed:** **Content comes from → Built from parts**, e.g. `MRP: ₹` + MRP field.
+3. **Pick rows:** **Data → Records**, tick rows or type `1,3,5-9,14-25(3)` (`(3)` = 3 copies each). Filters and "Ask in words" search are available.
+4. **Preview** the selected labels page by page, then **Print** (test label first).
 
 ---
 
@@ -270,6 +309,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.18 | 5 Dec 2026 | Guide 6 rewritten: step by step for Excel/CSV, JSON/XML, Tally, Zoho, cloud ERPs and office databases, matching Data → Connect → Step-by-step help in the app; trial vs paid Pro |
 | 1.17.1 | 5 Dec 2026 | Guide 6: needs LabelDesk Pro |
 | 1.17 | 5 Dec 2026 | Guide 11: buy LabelDesk Pro, add users, renew, redeem a code |
 | 1.16 | 5 Dec 2026 | Guide 1 step 8: pick an object from the properties panel drop-down |
