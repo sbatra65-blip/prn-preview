@@ -62,7 +62,7 @@ window.ldTheme={get:function(){try{return localStorage.getItem("ld-theme")||"aut
 /* Pic2Label PRN Studio: showcase header, start cards, then the viewer (preview + settings column).
    Palette: slate ink on a cool grey ground, Apple system blue for actions (Human Interface Guidelines); the label itself is always white. */
 :root {
-  --bg: #f5f6f8; --surface: #ffffff; --ink: #101828; --muted: #5b6475; --line: #e3e6ec;
+  --bg: #f5f5f7; --surface: #ffffff; --ink: #1d1d1f; --muted: #6e6e73; --line: #d2d2d7;
   --accent: #0071e3; --accent-ink: #0058b9; --accent-soft: #e8f2fd; --accent-line: #c3dcf9;
   --fill: #e8e8ed; --fill-hover: #dcdce1; --danger: #d70015; --danger-ink: #b50012;
   --good: #1b6b3a; --good-soft: #e7f5ec; --warn: #7a4f00; --warn-soft: #fff4d6; --bad: #b42318; --bad-soft: #fde8e2;
@@ -74,7 +74,7 @@ window.ldTheme={get:function(){try{return localStorage.getItem("ld-theme")||"aut
 }
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #161618; --surface: #1e1e20; --ink: #f5f5f7; --muted: #a1a1a6; --line: #38383a;
+  --bg: #000000; --surface: #1c1c1e; --ink: #f5f5f7; --muted: #a1a1a6; --line: #38383a;
   --accent: #0a84ff; --accent-ink: #409cff; --accent-soft: #0b2a4a; --accent-line: #17477a;
   --fill: #3a3a3c; --fill-hover: #48484a; --danger: #ff453a; --danger-ink: #ff6961;
   --good: #30d158; --good-soft: #10301b; --warn: #ffd60a; --warn-soft: #33290a; --bad: #ff6961; --bad-soft: #3a1714;
@@ -350,7 +350,7 @@ body.appmode .dz-head { display: none; }
 .dz-ribbon .rt .rbrand { display: none; text-decoration: none; align-items: center; gap: 8px; margin-right: 10px; padding-bottom: 5px; font: 700 14px var(--font-head); color: var(--ink); white-space: nowrap; }
 body.appmode .dz-ribbon .rt .rbrand { display: flex; }
 .dz-ribbon .rt .rbrand .mark { width: 24px; height: 24px; border-radius: 6px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 11px; }
-.dz-ribbon .rt .rbrand span:last-child { color: var(--muted); font-weight: 500; }
+.dz-ribbon .rt .rbrand b span { color: var(--accent); font-weight: inherit; }
 .dz-brand { display: flex; align-items: center; gap: 10px; }
 .dz-brand .mark { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font: 700 13px var(--font-head); }
 .dz-brand span:last-child { color: var(--muted); font-weight: 500; }
@@ -513,7 +513,7 @@ body.appmode .dz-ribbon { padding-top: env(safe-area-inset-top); }
 body.appmode .dz-props { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 body.appmode .dz-body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
 /* ---------- app shell: modern software look ---------- */
-body.appmode { background: #eef0f4; overflow: hidden; overscroll-behavior: none; }
+body.appmode { background: var(--bg); overflow: hidden; overscroll-behavior: none; }
 /* ---------- phones: compact ribbon, one-line AI bar, big canvas, properties as a bottom sheet ---------- */
 .dz-sheet-h { display: none; }
 @media (max-width: 760px) {
@@ -649,7 +649,7 @@ body.appmode dialog.dz { background: var(--bg); color: var(--ink); font-family: 
 .dz-ribbon .rt .rbrand, .dz-ribbon .rt .rbrand b, .dz-props b { font-weight: 600; }
 .dz-ribbon .rfontbtn b { font-weight: 400; }
 .dz-ribbon .rt button.ldchip { border-color: transparent; background: none; padding: 4px 10px; }
-.dz-ribbon .rt .ldtheme { margin-left: auto; align-self: center; width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.dz-ribbon .rt .ldtheme { margin-left: auto; align-self: center; width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
 .dz-ribbon .rt .ldtheme:hover { background: var(--hover); color: var(--ink); }
 .dz-ribbon .rt .ldtheme + .ldchip { margin-left: 6px; }
 @media (pointer: coarse) { .dz-ribbon .rt .ldtheme { width: 44px; height: 44px; } }
@@ -742,6 +742,9 @@ dialog input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=
   .x { width: 44px; height: 44px; }
   .field select, .sel { height: 44px; }
 }
+
+/* Shared with the website (/theme.css): keyboard focus ring */
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
 </style>
 </head>
 <body>

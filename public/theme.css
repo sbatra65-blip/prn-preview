@@ -1,14 +1,14 @@
 /* LabelDesk website appearance: light by default, dark when html[data-theme="dark"] (set by /theme.js).
    Page styles use these --w-* colours; the page's own variables are re-set here for dark mode. */
-:root{--ac:#0071e3;--w-link:#0058b9;--w-bg:#f9fafb;--w-card:#fff;--w-ink:#111827;--w-mu:#4b5563;--w-mu2:#374151;--w-line:#e5e7eb;--w-line2:#d1d5db;--w-soft:#f2f7fe;--w-soft2:#e8f2fd;--w-softline:#b9d6fb;--w-fill:#e8e8ed;--w-fillh:#dcdce1;--w-good:#067647;--w-goodsoft:#ecfdf3;--w-head:rgba(255,255,255,.95);--w-focus:#80b5f7;color-scheme:light}
+:root,html[data-theme="light"]{--ac:#0071e3;--acd:#0058b9;--w-link:#0058b9;--w-bg:#f5f5f7;--w-card:#fff;--w-ink:#1d1d1f;--w-mu:#6e6e73;--w-mu2:#424245;--w-line:#d2d2d7;--w-line2:#c7c7cc;--w-soft:#f2f7fe;--w-soft2:#e8f2fd;--w-softline:#b9d6fb;--w-fill:#e8e8ed;--w-fillh:#dcdce1;--w-good:#067647;--w-goodsoft:#ecfdf3;--w-head:rgba(255,255,255,.92);--w-focus:#0071e3;color-scheme:light;--ink:#1d1d1f;--mu:#6e6e73;--mute:#6e6e73;--muted:#6e6e73;--line:#d2d2d7;--accent:#0071e3;--acc:#0071e3;--accent-ink:#0058b9;--bg:#f5f5f7;--card:#fff;--surface:#fff;--s:#fff}
 html[data-theme="dark"]{color-scheme:dark;
- --w-bg:#000;--w-card:#1c1c1e;--w-ink:#f5f5f7;--w-mu:#a1a1a6;--w-mu2:#c7c7cc;--w-line:#38383a;--w-line2:#48484a;--w-soft:#0b2a4a;--w-soft2:#0b2a4a;--w-softline:#17477a;--w-fill:#3a3a3c;--w-fillh:#48484a;--w-good:#30d158;--w-goodsoft:#10301b;--w-head:rgba(22,22,24,.9);--w-focus:#409cff;--w-link:#409cff;
+ --w-bg:#000;--w-focus:#0a84ff;--w-card:#1c1c1e;--w-ink:#f5f5f7;--w-mu:#a1a1a6;--w-mu2:#c7c7cc;--w-line:#38383a;--w-line2:#48484a;--w-soft:#0b2a4a;--w-soft2:#0b2a4a;--w-softline:#17477a;--w-fill:#3a3a3c;--w-fillh:#48484a;--w-good:#30d158;--w-goodsoft:#10301b;--w-head:rgba(22,22,24,.9);--w-link:#409cff;
  --ink:#f5f5f7;--mu:#a1a1a6;--mute:#a1a1a6;--muted:#a1a1a6;--line:#38383a;--ac:#0a84ff;--acc:#0a84ff;--accent:#0a84ff;--acd:#409cff;--accent-ink:#409cff;--bg:#000;--card:#1c1c1e;--surface:#1c1c1e;--accent-soft:#0b2a4a;--good:#30d158;--ok:#30d158;--bad:#ff6961;--s:#1c1c1e}
 html[data-theme="dark"] body{background:var(--w-bg);color:var(--w-ink)}
 html[data-theme="dark"] a.btn{color:var(--w-ink)}html[data-theme="dark"] a.btn.p,html[data-theme="dark"] .btn.p{color:#fff}
 html[data-theme="dark"] img[src$=".jpg"],html[data-theme="dark"] img[src$=".png"]{filter:brightness(.92)}
 html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:var(--w-card);color:var(--w-ink);border-color:var(--w-line2)}
-.ld-themebtn{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;color:var(--w-mu);cursor:pointer;flex:none}
+.ld-themebtn{display:inline-grid;place-items:center;padding:0;border:0;background:none;color:var(--w-mu);cursor:pointer;flex:none}
 .ld-themebtn:hover{background:var(--w-fill);color:var(--w-ink)}
 .ld-themebtn:focus-visible{outline:3px solid var(--w-focus);outline-offset:2px}
 .ld-themebtn.float{position:fixed;top:12px;right:12px;z-index:50;background:var(--w-card);border:1px solid var(--w-line);box-shadow:0 2px 8px rgba(0,0,0,.08)}
@@ -16,3 +16,20 @@ html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="da
 html[data-theme="dark"] .btn.p,html[data-theme="dark"] button.p{background:#0071e3;border-color:#0071e3}
 html[data-theme="dark"] .btn.p:hover,html[data-theme="dark"] button.p:hover{background:#0077ed}
 html[data-theme="dark"] :is(p,li,td,th,dd,small,article,.lead,.note,.muted) a:not(.btn){color:var(--w-link)}
+
+/* ---- Shared with the designer: one control system (Apple HIG) ----
+   Buttons: regular 36 (14px), large 44 (17px) for main calls to action; 44 on touch screens. 8px corners.
+   Fields: 36 high (44 on touch), 8px corners. Focus: 3px blue ring. Theme switch: 36 (44 on touch). */
+html[data-theme] .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:auto;min-height:36px;min-width:88px;max-width:100%;padding:8px 16px;box-sizing:border-box;border-radius:8px;border:1px solid transparent;background:var(--w-fill);color:var(--w-ink);font:600 14px/1.25 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;text-decoration:none;text-align:center;white-space:normal;cursor:pointer}
+html[data-theme] .btn:hover{background:var(--w-fillh)}
+html[data-theme] .btn.p,html[data-theme] button.p{background:#0071e3;border-color:#0071e3;color:#fff}
+html[data-theme] .btn.p:hover,html[data-theme] button.p:hover{background:var(--acd)}
+html[data-theme="dark"] .btn.p:hover,html[data-theme="dark"] button.p:hover{background:#0077ed}
+html[data-theme] .btn.lg,html[data-theme] .cta .btn,html[data-theme] .card .btn,html[data-theme] .mine .btn,html[data-theme] .plan .btn,html[data-theme] .drop .btn{min-height:44px;padding:10px 20px;font-size:17px;min-width:220px}
+html[data-theme] .card .btn{min-width:0}
+html[data-theme] header .btn,html[data-theme] nav .btn{min-width:0}
+html[data-theme] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]),html[data-theme] select{min-height:36px;box-sizing:border-box;border-radius:8px;border:1px solid var(--w-line2);background:var(--w-card);color:var(--w-ink);font-size:15px;padding:6px 10px}
+html[data-theme] :focus-visible{outline:3px solid color-mix(in srgb,var(--w-focus) 55%,transparent);outline-offset:2px}
+.ld-themebtn{width:36px;height:36px;border-radius:8px}
+@media (pointer:coarse){html[data-theme] .btn{min-height:44px}html[data-theme] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]),html[data-theme] select{min-height:44px;font-size:16px}.ld-themebtn{width:44px;height:44px}}
+.brand span:not(.mark),.brand b span{color:var(--ac)}html[data-theme="dark"] .brand span{color:#0a84ff}

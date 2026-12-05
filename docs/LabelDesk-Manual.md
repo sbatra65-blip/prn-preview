@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.25 · **Last updated:** 5 December 2026
+**Manual version:** 1.26 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -604,6 +604,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.26 | 5 Dec 2026 | Website and designer share one design system: the same Apple colours in light and dark, the same buttons (regular 36, large 44 for the main website actions, 44 on touch screens), fields, corners, focus ring, light/dark button and LabelDesk wordmark |
 | 1.25 | 5 Dec 2026 | Designer checked against Apple's Human Interface Guidelines: one set of text sizes; section headings in normal capitals; text boxes and lists 36 points high in windows and 30 in toolbars (44 on touch screens); round ✕ close buttons; in windows Cancel sits left of the main button, which is always last on the right |
 | 1.24 | 5 Dec 2026 | Dark mode: moon/sun button at the top right of the designer and of every website page switches between light and dark; File → Settings → Appearance: Automatic (match this device), Light or Dark. The label itself stays white, as it prints |
 | 1.23 | 5 Dec 2026 | Button sizes made consistent (Apple guidelines): 36 points high in the app (30 for small ones), 44 on touch screens and on the website; same minimum widths; buttons side by side are the same width; one-symbol buttons are square. Download page: one **Open LabelDesk** button on iPhone, Android and Mac (Windows: Download for Windows or Open in the browser) |
