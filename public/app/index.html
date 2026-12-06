@@ -1208,7 +1208,7 @@ dialog input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=
             <button type="button" data-w="open"><b>Open a PRN file</b><span>See how a printer file will print, in any of 8 printer languages</span></button>
             <button type="button" data-w="paste"><b>Paste printer code</b><span>Paste TSPL, ZPL, EPL or other code to preview or edit it</span></button>
             <button type="button" data-w="pic"><b>Turn a picture into PRN</b><span>A logo becomes a printer graphic; a label photo becomes editable code with AI</span></button>
-            <button type="button" data-w="lib"><b>Start from the library</b><span>LMPC, GS1, courier, pharma, jewellery, asset and bin labels</span></button>
+            <button type="button" data-w="lib"><b>Start from the library</b><span>LMPC, GS1, courier, address, pharma, jewellery, asset and bin labels</span></button>
           </div>
           <div class="dz-recentw" id="dzRecentW" hidden><h3>Recent designs</h3><div class="rl2"></div></div>
         </div>
@@ -2806,7 +2806,7 @@ function regenSource(lang, dpi, first) {
   }
   const L = p2l.layout; if (!L) return; state.sizeHint = [L.w, L.h];
   const d = lang === "EPL2" ? 203 : dpi; if (lang !== "EPL2") state.dpi = dpi;
-  const { prn, warn } = layoutPRN(L, lang, d);
+  const { prn, warn } = layoutPRN(L.items.some(i => i.noprint) ? { ...L, items: L.items.filter(i => !i.noprint) } : L, lang, d);
   showGenerated(prn, `${src.lib || (src.design ? "design" : "pic2label")}_${lang}_${d}dpi.prn`, [...(src.lib || src.design ? [] : ["AI draft from a photo: check every text line and barcode value against the original before printing."]), ...warn]);
   state.source = { kind: "ai", lib: src.lib, design: src.design }; srcBadge();
 }
@@ -2890,6 +2890,11 @@ const LIB = [
       LN(2, 84, 96, 0.4, 0.4), T(5, 87, 3, "Order: SO-26-004512"), T(55, 87, 3, "Weight: 1.25 kg"),
       BX(55, 94, 40, 14, 0.6), T(59, 98, 6, "COD 1,499"), T(5, 96, 3, "Dimensions: 30x20x10 cm"),
       LN(2, 112, 96, 0.4, 0.4), T(5, 115, 3, "FROM: Infinite Solutions, New Delhi-110020"), T(5, 121, 3, "Return to origin if undelivered")] },
+  { code: "ADR-01", cat: "Logistics", name: "Address label (100 × 50)", w: 100, h: 50,
+    short: "Sticker for parcels and letters: recipient name, address, PIN in large type, phone, and the sender's address.",
+    items: [T(4, 3, 2.4, "TO", 20), T(4, 7, 4.2, "Mr. Rahul Sharma", 92), T(4, 13, 3, "Flat 402, Lotus Residency, Sector 21", 92), T(4, 17.5, 3, "Gurugram, Haryana", 92),
+      T(4, 22.5, 5, "PIN 122016", 60), T(4, 29.5, 3, "Ph: +91 98100 00000", 60),
+      LN(3, 35, 94, 0.3, 0.3), T(4, 37, 2.2, "FROM", 20), T(4, 40.5, 2.4, "Infinite Solutions, Okhla Phase-II, New Delhi 110020", 92), T(4, 44.5, 2.4, "Ph: +91 11 0000 0000", 92)] },
   { code: "PRD-01", cat: "Retail", name: "Product barcode label", w: 50, h: 25,
     short: "Small shelf / product label: name, EAN-13 and MRP.",
     items: [T(2.5, 1.8, 2.6, "BASMATI RICE 1 KG"), BC(5, 6, 40, 12, "ean13", "8901234567890"), T(2.5, 21, 2.4, "MRP Rs. 185.00 (incl. of all taxes)")] },
@@ -2900,6 +2905,11 @@ const LIB = [
   { code: "JWL-01", cat: "Retail", name: "Jewellery tag", w: 60, h: 12,
     short: "Narrow tag: item code, gross / net weight, purity and Code 128.",
     items: [T(1.5, 1, 2, "RNG-22K-0457"), T(1.5, 4.2, 1.8, "G.Wt 4.120 g  N.Wt 3.980 g"), T(1.5, 7.4, 1.8, "22K (916) BIS HUID AB12CD"), BC(34, 1.5, 24, 8, "code128", "RNG0457")] },
+  { code: "JWL-02", cat: "Retail", name: "Jewellery tag with tail (100 × 16)", w: 100, h: 16,
+    short: "Barbell tag: a 50 mm body in two halves (code and barcode | weight, purity, price) and a 50 mm tail. The fold line between the halves shows on screen only.",
+    items: [T(1.5, 1, 2.2, "RNG-22K-0457", 22), BC(1.5, 4.3, 22, 7.4, "code128", "RNG0457"), T(1.5, 12.5, 1.9, "HUID AB12CD", 22),
+      Object.assign(LN(25, 0, 0.3, 16, 0.3), { noprint: true, name: "Fold line" }),
+      T(26.5, 1, 1.9, "G.Wt 4.120 g", 22), T(26.5, 4.6, 1.9, "N.Wt 3.980 g", 22), T(26.5, 8.2, 1.9, "22K (916)", 22), T(26.5, 11.8, 2.2, "Rs. 28,450", 22)] },
   { code: "PH-01", cat: "Pharma", name: "Pharma carton label", w: 75, h: 50,
     short: "Batch, Mfg / Exp, MRP, licence number and GS1 DataMatrix (GTIN, batch, expiry, serial).",
     items: [T(3, 2.5, 3.6, "PARACETAMOL TABLETS IP 500 mg"), T(3, 8, 2.2, "Each uncoated tablet contains Paracetamol IP 500 mg"),
@@ -5763,7 +5773,7 @@ function dzFromModel(model, lang, dpi, Lpre) {
   const L = Lpre || modelToLayout(model), items = [];
   let id = 1, odd = 0;
   for (const e of L.items) {
-    const b = { id: id++, x: r1(e.x), y: r1(e.y) };
+    const b = Object.assign({ id: id++, x: r1(e.x), y: r1(e.y) }, e.noprint ? { noprint: true } : {}, e.name ? { name: e.name } : {});
     if (e.type === "text") items.push(Object.assign(b, { type: "text", h: Math.max(1, r1(e.h)), text: e.text }, e.rot ? { rot: e.rot } : {}));
     else if (e.type === "barcode") { const sym = DZ_SYM_IN[e.symbology] || (odd++, "code128"); items.push(Object.assign(b, { type: "barcode", symbology: sym, data: String(e.data || ""), w: r1(e.w), h: r1(sym === "qrcode" || sym === "datamatrix" ? e.w : e.h) })); }
     else if (e.type === "box" && !e.solid) items.push(Object.assign(b, { type: "box", w: r1(e.w), h: r1(e.h), thickness: Math.max(0.1, r1(e.thickness)) }));
@@ -5812,7 +5822,8 @@ $("dzPasteGo").onclick = () => { if (dzImportText($("dzPasteText").value, +$("dz
 if ($("dzBack")) $("dzBack").onclick = () => {
   if (state.source && state.source.design) return dzOpen();
   const m = state.lastModel; if (!m || !m.items.length) return toast("Open a label first");
-  const notes = dzFromModel(m, state.lastLang || state.lang, m.dpi); if (state.source && state.source.kind === "ai") notes.push(...sunAdd(dz.D)); dzOpen(); dzSave();
+  const libE = state.source && state.source.lib ? libraryList().find(x => x.code === state.source.lib && x.tplIndex == null) : null;
+  const notes = dzFromModel(m, state.lastLang || state.lang, m.dpi, libE ? libLayout(libE) : undefined); if (state.source && state.source.kind === "ai") notes.push(...sunAdd(dz.D)); dzOpen(); dzSave();
   $("dzStatus").textContent = `Brought in ${dz.D.items.length} objects from the viewer${notes.length ? " · " + notes.join(" · ") : ""}.`;
 };
 if (!APP && new URLSearchParams(location.search).has("design")) setTimeout(dzOpen, 300);
@@ -7692,7 +7703,7 @@ const LD_HELP = {
   ask: { t: "Asked when printing", i: "Details typed in at print time, such as a weight, a batch or a name.", s: ["Set the question and the type (text, number, date, list, scan).", "Mark it required, or keep the last value.", "When you print, the form appears in the Print window; <b>Print and next</b> clears it for the next label."], g: "manual#9-asked-when-printing-data-entry-form" },
   picture: { t: "Picture to label", i: "Turn a photo of a label into an editable design, or a logo into a printer graphic.", s: ["Take the photo straight on, flat, in good light, the whole label in the frame.", "Upload it or use the camera.", "Check the result: fix misread text, check barcode data."], x: ["Very small text reads less well: take the photo closer."], g: "manual#10-pictures-and-ai" },
   paste: { t: "Paste printer code", i: "Paste TSPL, ZPL, EPL2, DPL, SBPL, Fingerprint or CPCL code to preview it.", s: ["Paste the code.", "The preview shows the label as the printer prints it.", "<b>Edit in designer</b> turns it into objects."], g: "manual#11-prn-files-preview-paste-and-convert" },
-  library: { t: "Templates", i: "Ready-made LMPC, GS1, courier, pharma, jewellery, asset and bin labels.", s: ["Pick a template.", "Change the text and the barcode data.", "Check Label setup for your printer and size."], g: "manual#2-getting-started" },
+  library: { t: "Templates", i: "Ready-made LMPC, GS1, courier, address, pharma, jewellery, asset and bin labels.", s: ["Pick a template.", "Change the text and the barcode data.", "Check Label setup for your printer and size."], g: "manual#2-getting-started" },
   lmpc: { t: "LMPC check", i: "Checks the label against the Legal Metrology (Packaged Commodities) rules for packaged goods in India.", s: ["Fill in what the label must declare.", "Fix anything marked ✕."], g: "manual#22-glossary" },
   sunrise: { t: "GS1 Sunrise 2027", i: "Retail tills are moving to 2D barcodes. Until most read them, packs carry the EAN/UPC and a 2D code with the same GTIN.", s: ["Run the check.", "Anything marked ✕: press <b>Re-size and re-place</b>, or move text away from the 2D code."], x: ["Print quality still needs a barcode verifier (ISO/IEC 15415)."], g: "manual#gs1-sunrise-2027-2d-codes-for-retail-tills" },
   gs1: { t: "GS1-128 builder", i: "Builds the barcode data from GS1 Application Identifiers.", s: ["Pick an AI, e.g. (01) GTIN or (17) expiry.", "Type its value.", "Add more AIs, then <b>Use</b>."], g: "manual#22-glossary" },
