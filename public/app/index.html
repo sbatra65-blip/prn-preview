@@ -2917,6 +2917,10 @@ const LIB = [
       T(3, 13, 2.4, "Batch No.: PT26110"), T(3, 17.5, 2.4, "Mfg. Date: 10/2026"), T(3, 22, 2.4, "Exp. Date: 09/2029"), T(3, 26.5, 2.4, "M.R.P. Rs. 25.00 for 10 tablets"),
       T(3, 31, 2.2, "(incl. of all taxes)"), T(3, 36, 2.2, "Mfg. Lic. No.: DL-25-1234"), T(3, 40.5, 2.2, "Mfd. by: Sample Pharma Ltd, Baddi-173205"),
       BC(52, 13, 20, 20, "datamatrix", "(01)08901234567890(17)290930(10)PT26110(21)A1B2C3D4")] },
+  { code: "PH-02", cat: "Pharma", name: "Medicine label, 4 across (25 × 15)", w: 25, h: 15, across: 4, gap: 2, edge: 1.5, vgap: 2,
+    short: "Small strip or bottle label, four across a 109 mm roll: medicine name, batch, expiry, MRP and a DataMatrix of the batch.",
+    items: [T(1, 1.2, 1.9, "PARACETAMOL 500mg", 23), T(1, 4, 1.7, "B.No. PT26110", 15), T(1, 6.6, 1.7, "EXP 09/2029", 15), T(1, 9.2, 1.7, "MRP Rs. 25.00", 15), T(1, 11.8, 1.5, "10 tablets", 15),
+      BC(17, 5.5, 7, 7, "datamatrix", "PT26110")] },
   { code: "AST-01", cat: "Assets", name: "Fixed asset tag", w: 50, h: 25,
     short: "Asset ID with QR code and Code 128 for audits and stock-takes.",
     items: [T(2.5, 2, 2.6, "INFINITE SOLUTIONS", 27), T(2.5, 6.5, 2, "Property of IS · Do not remove", 25), T(2.5, 10.5, 3.4, "FA-000123"), BC(2.5, 15.5, 27, 7, "code128", "FA-000123"),
@@ -2947,6 +2951,13 @@ function openLibrary() {
 function loadLibrary(code) {
   const e = libraryList().find(x => x.code === code); if (!e) return;
   if (e.tplIndex != null) { state.tpl = e.tplIndex; state.edited = false; loadFile(); syncButtons(); return; }
+  if (e.across > 1 && typeof APP !== "undefined" && APP) { // several labels across the roll: build the design directly, with the roll layout
+    const lang = state.lang || "TSPL", dpi = lang === "EPL2" ? 203 : (state.dpi || 203);
+    dzFromModel({ dpi, items: [] }, lang, dpi, libLayout(e));
+    Object.assign(dz.D, { across: e.across, hgap: e.gap || 2, edge: e.edge || 1, vgap: e.vgap ?? 2, paper: r1(e.across * e.w + (e.across - 1) * (e.gap || 2) + 2 * (e.edge || 1)) });
+    dzOpen(); dzSave(); $("dzStatus").textContent = `${e.name}: ${e.across} labels across, each ${e.w} × ${e.h} mm. Change the text, then check File → Label setup for your printer.`;
+    return;
+  }
   p2l.layout = libLayout(e); p2l.lastW = e.w; p2l.lastH = e.h;
   state.source = { kind: "ai", lib: e.code };
   regenSource(state.lang, state.dpi, true);

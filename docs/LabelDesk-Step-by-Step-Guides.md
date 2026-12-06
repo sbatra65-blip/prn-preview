@@ -343,7 +343,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
-| 1.36 | 6 Dec 2026 | No step changes; new Address label and Jewellery tag with tail templates in the library (see manual 1.36) |
+| 1.36 | 6 Dec 2026 | No step changes; new Address label, Medicine label 4 across and Jewellery tag with tail templates in the library (see manual 1.36) |
 | 1.35.6 | 6 Dec 2026 | Before you start: the Help menu is the round ? in the top-right corner |
 | 1.35.5 | 6 Dec 2026 | No step changes; Talk to us and Get an expert review removed (see manual 1.35.5) |
 | 1.35.4 | 6 Dec 2026 | No step changes; Talk to Infinite Solutions buttons removed (see manual 1.35.4) |
