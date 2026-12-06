@@ -1096,7 +1096,7 @@ dialog input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=
       <div class="src">Source: <a href="https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf">LMPC Rules 2011, as amended to 13 Feb 2026</a></div>
     </details>
   </div>
-  <div class="dlg-foot"><button type="button" class="btn soft" data-lead="lmpc" style="margin-right:auto">Get an expert review</button><button type="button" class="btn" id="lmpcPdf">Download report (PDF)</button><button type="button" class="btn" id="lmpcCopy">Copy report</button><button type="button" class="btn primary" data-close>Done</button></div>
+  <div class="dlg-foot"><button type="button" class="btn" id="lmpcPdf">Download report (PDF)</button><button type="button" class="btn" id="lmpcCopy">Copy report</button><button type="button" class="btn primary" data-close>Done</button></div>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3166,7 +3166,7 @@ function suggestPrinter() {
   else if (dpi >= 300) main = "TSC TE344 or TX310 (300 dpi desktop); TSC MH341 for high volume";
   else main = "TSC TE244 or TX210 (203 dpi desktop); TSC MH241 or Printronix T6000 for high volume";
   if (["ZPL", "EPL2", "DPL"].includes(lang)) note = `This is a ${lang} file. TSC printers run ${lang} emulation, so it prints without redesigning.`;
-  else if (["SBPL", "FP", "PGL"].includes(lang)) note = `Moving off ${lang === "FP" ? "Fingerprint" : lang}? TSC printers can run most of these files; ask us which model.`;
+  else if (["SBPL", "FP", "PGL"].includes(lang)) note = `Moving off ${lang === "FP" ? "Fingerprint" : lang}? TSC printers can run most of these files.`;
   else if (wmm) note = `Label about ${Math.round(wmm)} mm wide at ${dpi} dpi.`;
   $("sgMain").textContent = main; $("sgNote").textContent = note;
   state.suggestion = main;
@@ -3206,7 +3206,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-lead
 // ask once per browser, the first time someone downloads; the download always happens
 for (const id of ["dlBtn", "pngBtn", "pdfBtn", "sheetBtn"]) {
   const run = $(id).onclick;
-  $(id).onclick = ev => { if (store.get("p2l-lead-asked") || store.get("p2l-contact")) return run(ev); openLead("download", () => run(ev)); };
+  $(id).onclick = run;
 }
 
 buildList(); syncButtons(); loadFile();
@@ -5374,7 +5374,7 @@ function dzRibbonDef() {
     Insert: [["", [textDD, dtDD, { symsel: true }, B("image", "Image", () => $("dzImgFile").click()), linesDD, shapesDD, pictureDD, B("grid", "Background", dzBgDialog, null, () => !!(dz.D && dz.D.bg && dz.D.bg.type && dz.D.bg.type !== "none"), "Colour, gradient or picture behind the label")]]],
     Data: [["", [connectDD, { dbinfo: true }, B("lib", "Records", () => ldPickRecords(), () => !!(dz.db && dz.db.rows && dz.db.rows.length), null, "Browse the records, pick which to print: 1, 3, 5-9, 14-25(3) where (3) = copies of each"), { dbfields: true }, B("dup", "Serial number", serial, null, null, "Make the selected object (or a new text) a serial number")]]],
     View: [["", [showDD, zoomDD]]],
-    Tools: [["", [B("back", "Designer", () => dzOpen(), () => $("dzDlg").classList.contains("viewing")), B("preview", "Preview", click("dzToViewer"), null, () => $("dzDlg").classList.contains("viewing")), filesDD, B("lib", "Templates", () => openLibrary()), checkDD, B("vcard", "Talk to us", () => openLead("talk"))]]],
+    Tools: [["", [B("back", "Designer", () => dzOpen(), () => $("dzDlg").classList.contains("viewing")), B("preview", "Preview", click("dzToViewer"), null, () => $("dzDlg").classList.contains("viewing")), filesDD, B("lib", "Templates", () => openLibrary()), checkDD]]],
   };
 }
 function dzPhoneBar() { return window.matchMedia("(max-width: 760px)").matches; }
@@ -7621,7 +7621,6 @@ const LD_DATA = {
       "<b>Today:</b> ask your IT person or ERP partner for a saved query or report of the items, exported as <b>Excel or CSV</b> (many systems can save one every night to a shared folder).",
       "Connect that file as in <b>Excel, Numbers or CSV file</b>. Connect it again when the export is refreshed.",
       "<b>Soon:</b> the LabelDesk agent will read the database inside your network over ODBC and send only the records to the label, so the database is never opened to the internet."],
-    tips: ["Tell us which database and version you use (Tools → Talk to us): it decides what the agent supports first."],
     actions: [["file", "Choose an exported file…", 1]] },
 };
 const ldStoreAppNo = () => typeof ldStoreApp === "function" && ldStoreApp();
@@ -7712,7 +7711,7 @@ const ldPhoneHelp = () => matchMedia("(max-width: 760px)").matches;
 function ldHelpHTML(h, phone) {
   const li = a => (a || []).map(x => `<li>${x}</li>`).join("");
   return `${h.i ? `<p class="hi">${h.i}</p>` : ""}${h.need && h.need.length ? `<div class="hk">You need</div><ul>${li(h.need)}</ul>` : ""}<ol>${li(h.s)}</ol>${h.x && h.x.length ? `<div class="hx">${h.x.map(x => `<div>${x}</div>`).join("")}</div>` : ""}
-    <div class="hl"><a href="#" data-hg="${h.g || ""}">Open full guide ›</a>${phone ? `<a href="#" data-ht="1">Talk to us ›</a>` : `<span class="kb">${ldIsMac() ? "⌘?" : "Ctrl+?"}</span>`}</div>`;
+    <div class="hl"><a href="#" data-hg="${h.g || ""}">Open full guide ›</a>${phone ? "" : `<span class="kb">${ldIsMac() ? "⌘?" : "Ctrl+?"}</span>`}</div>`;
 }
 function ldIsMac() { return (/Mac/.test(navigator.platform || "") || /Macintosh/.test(navigator.userAgent)) && !/iPhone|iPad/.test(navigator.userAgent); }
 function ldHelpGuide(g) {
@@ -7786,7 +7785,7 @@ function ldHelpMenu() {
   return [["Search help…", () => ldHelpSearch()], ["Help for this screen", () => ldHelpShow(front()), "Ctrl+?"], "-",
     ["Step-by-step guides", () => ldHelpGuide("guides")], ["LabelDesk manual", () => ldHelpGuide("manual")], ["How to connect data…", () => dzDataHelp("excel")], "-",
     ldPhoneHelp() || matchMedia("(pointer: coarse)").matches ? ["Touch gestures", () => dzGestureHelp()] : ["Keyboard shortcuts", () => ldHelpGuide("manual#18-keyboard-shortcuts")],
-    ["What's new", () => ldHelpGuide("manual#23-change-log")], "-", ["Talk to us…", () => openLead("talk")]];
+    ["What's new", () => ldHelpGuide("manual#23-change-log")]];
 }
 function ldHelpSearch() {
   const items = Object.entries(LD_HELP).map(([k, h]) => ({ k, t: h.t, txt: (h.t + " " + h.i + " " + (h.s || []).join(" ") + " " + (h.x || []).join(" ")).replace(/<[^>]+>/g, "") }))

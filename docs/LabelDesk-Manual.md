@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.35.4 · **Last updated:** 6 December 2026
+**Manual version:** 1.35.5 · **Last updated:** 6 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -106,7 +106,7 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
 | **Insert** | Text ▾ · Date & time ▾ · Barcodes ▾ · Image · Line or box ▾ · Shapes ▾ · Picture ▾ (Picture to label, Picture to PRN) · Background |
 | **Data** | Connect ▾ (files, Google Sheets, Zoho Sheet, Airtable, FileMaker, Zoho Inventory, Tally, ERPs, office databases) · data source info · Records · fields · Serial number |
 | **View** | Show ▾ (As designed, Portrait, Landscape, Grid) · Zoom ▾ (in, out, fit, actual size, calibrate) |
-| **Tools** | Designer · Preview · Printer files ▾ · Templates · Check ▾ (LMPC check, GS1 guide) · Talk to us |
+| **Tools** | Designer · Preview · Printer files ▾ · Templates · Check ▾ (LMPC check, GS1 guide) |
 
 **On a phone** the top menu has two lines: LabelDesk and the light / dark button, then **File · Edit · Insert · Data · View · Tools** in large text. The ribbon is folded away so the label gets the screen: tap a tab to open its tools as large tiles over the label; the panel closes when you pick a tool, tap outside it, or tap the tab again. Tablets and computers show the full ribbon.
 
@@ -118,7 +118,7 @@ In every window the main button is on the right, with **Cancel** to its left; �
 
 Every window has a round **?** button. On a Mac or PC it sits at the bottom-left of the window, and help opens as a panel beside the window's fields, so nothing is covered; **Hide** or **?** again closes it. On a phone **?** is at the top of the window, left of ✕, and help opens as a half sheet from the bottom; **Done** closes it. Help shows what the window does, the steps, tips, and **Open full guide** (this manual or the step-by-step guides, online at https://labeldesk.app/help/manual.html and https://labeldesk.app/help/guides.html). ⌘? (Ctrl+? on Windows) opens help for the window in front.
 
-The **Help** menu (last in the top bar; on a phone the round **?** beside light / dark) has: **Search help…**, **Help for this screen**, **Step-by-step guides**, **LabelDesk manual**, **How to connect data…**, **Keyboard shortcuts** (Touch gestures on a phone), **What's new** and **Talk to us…**.
+The **Help** menu (last in the top bar; on a phone the round **?** beside light / dark) has: **Search help…**, **Help for this screen**, **Step-by-step guides**, **LabelDesk manual**, **How to connect data…**, **Keyboard shortcuts** (Touch gestures on a phone) and **What's new**.
 
 Windows show only what you fill in and real warnings, in one line with a button (for example "Print Agent isn't running on this computer · Download · Try again"). Settings you change rarely are folded under a heading with ›: click it to open them. On touch screens (iPad, phones, touch laptops) buttons and fields are at least 44 points tall and text is 16 px, so they are easy to tap and the screen does not zoom when you type.
 
@@ -609,13 +609,13 @@ A Pro feature on Free shows what it needs; the owner or admin can buy from there
 | "… is part of LabelDesk Pro" | The company is on Free, or its Pro has ended: the owner buys or renews under **LabelDesk Pro** |
 | "… has used all … user places" when joining | All seats are taken: the owner adds users (**Add users…**) or removes someone |
 | Signed out on another device | A user can be signed in on 3 devices; the 4th sign-in signs out the oldest |
-| Paid but Pro did not change | Wait a minute and reopen the Account window: the payment is confirmed by Razorpay's message. If it still shows the old plan, contact us with the Razorpay payment ID |
+| Paid but Pro did not change | Wait a minute and reopen the Account window: the payment is confirmed by Razorpay's message. If it still shows the old plan, contact Infinite Solutions (infinitesolutions.co.in) with the Razorpay payment ID |
 | "Google did not share this sheet" | In Google Sheets: Share → General access → Anyone with the link → Viewer |
 | Zoho Sheet: "This link opens the sheet's web page" | Use the **downloadable link** from Share → Publish with Allow download turned on |
 | FileMaker refused the account | Give the account's privilege set the extended privilege **fmrest**, and switch on the Data API in Admin Console |
 | Object off the label | The properties panel warns "off the label"; drag it back or reduce the size |
 
-Help: **Tools → Talk to us**.
+More help: the **?** in each window and the **Help** menu.
 
 ---
 
@@ -643,6 +643,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.35.5 | 6 Dec 2026 | All contact requests removed: **Talk to us** (Tools and Help menus, phone help sheet), **Get an expert review** (LMPC check) and the contact form that appeared before the first download in the PRN viewer; website pages no longer point to Talk to us |
 | 1.35.4 | 6 Dec 2026 | **Talk to Infinite Solutions** buttons removed from the top of the PRN viewer and the designer; **Talk to us** stays in the Tools and Help menus |
 | 1.35.3 | 6 Dec 2026 | Quote requests removed: **Get a printer quote** button in the PRN viewer, "quote" wording in the Talk to us form, and the quote links on the pricing and LabelDesk vs BarTender pages. Talk to us stays for questions |
 | 1.35.2 | 6 Dec 2026 | Moving objects: a tap or click followed quickly by a drag no longer opens the text for editing (and the object now moves); double-click and double-tap to edit work only when the pointer or finger stays still |
