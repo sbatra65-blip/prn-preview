@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabelDesk step-by-step guides</title><meta name="description" content="LabelDesk step-by-step guides: how to design and print labels with LabelDesk.">
+<link rel="stylesheet" href="/theme.css"><script src="/theme.js"></script>
+<style>
+body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;background:var(--bg,#f5f5f7);color:var(--ink,#1d1d1f)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#d2d2d7)}
+header a{color:var(--ink,#1d1d1f);text-decoration:none;font-weight:600} header nav{display:flex;gap:16px;margin-left:auto;align-items:center} header nav a{font-weight:500;color:var(--accent-ink,#0058b9)}
+main{max-width:880px;margin:0 auto;padding:24px 20px 80px} h1{font-size:32px;line-height:1.2} h2{font-size:24px;margin-top:40px;scroll-margin-top:70px} h3{scroll-margin-top:70px}
+a{color:var(--accent-ink,#0058b9)} code{background:var(--fill,#e8e8ed);padding:1px 5px;border-radius:5px;font-size:.92em}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto;font-size:14px;margin:12px 0} th,td{border:1px solid var(--line,#d2d2d7);padding:6px 10px;text-align:left;vertical-align:top} th{background:var(--fill,#e8e8ed)}
+blockquote{margin:0;padding:8px 14px;border-radius:8px;background:var(--fill,#e8e8ed)} hr{border:0;border-top:1px solid var(--line,#d2d2d7);margin:32px 0}
+:target{background:color-mix(in srgb,var(--accent,#0071e3) 12%,transparent);border-radius:6px}
+</style></head><body>
+<header><a href="/"><img src="/icons/icon.svg" alt="" width="24" height="24" style="vertical-align:middle;border-radius:6px"> Label<span style="color:#0071e3">Desk</span></a>
+<nav><a href="/help/manual.html">Manual</a><a href="/app/">Open LabelDesk</a></nav></header>
+<main><h1 id="labeldesk-step-by-step-guides">LabelDesk Step-by-Step Guides</h1>
+<p><strong>Website:</strong> https://labeldesk.app
+<strong>Guide version:</strong> 1.35 · <strong>Last updated:</strong> 6 December 2026
+See also: <strong>LabelDesk-Manual.md</strong> for every feature in detail.</p>
+<blockquote>
+<p>To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.</p>
+</blockquote>
+<hr />
+<h2 id="contents">Contents</h2>
+<ul>
+<li><a href="#before-you-start-all-guides">Before you start (all guides)</a></li>
+<li><a href="#guide-1-new-label-by-placing-objects">Guide 1: New label by placing objects</a></li>
+<li><a href="#guide-2-new-label-from-a-picture-ai">Guide 2: New label from a picture (AI)</a></li>
+<li><a href="#guide-3-new-label-from-a-prn-file-or-printer-code">Guide 3: New label from a PRN file or printer code</a></li>
+<li><a href="#guide-4-picture-to-prn-logo-or-label-photo">Guide 4: Picture to PRN (logo or label photo)</a></li>
+<li><a href="#guide-5-describe-it-get-a-design">Guide 5: Describe it, get a design</a></li>
+<li><a href="#guide-6-connect-your-data-one-label-per-record">Guide 6: Connect your data (one label per record)</a></li>
+<li><a href="#guide-7-labels-typed-in-at-print-time">Guide 7: Labels typed in at print time</a></li>
+<li><a href="#guide-8-hospital-wristband">Guide 8: Hospital wristband</a></li>
+<li><a href="#guide-9-print-and-save">Guide 9: Print and save</a></li>
+<li><a href="#guide-10-install-the-app-android-iphone-windows">Guide 10: Install the app (Android, iPhone, Windows)</a></li>
+<li><a href="#guide-11-buy-labeldesk-pro-add-users-renew-redeem-a-code">Guide 11: Buy LabelDesk Pro, add users, renew, redeem a code</a></li>
+<li><a href="#change-log">Change log</a></li>
+</ul>
+<hr />
+<h2 id="before-you-start-all-guides">Before you start (all guides)</h2>
+<ol>
+<li>Open <strong>https://labeldesk.app</strong> and press <strong>Open LabelDesk</strong> (or go straight to <strong>https://labeldesk.app/app/</strong>). To install an app instead, see <strong>https://labeldesk.app/download</strong> (Guide 10).</li>
+<li>Know your <strong>printer model</strong>, its <strong>language</strong> (TSC = TSPL, Zebra = ZPL) and <strong>dpi</strong> (on the printer's sticker or self-test print), and your <strong>label size</strong> in mm (width × height, gap between labels).</li>
+<li>To print straight to a thermal printer from a computer, run the <strong>LabelDesk Print Agent</strong> once (Guide 10). QZ Tray also works.</li>
+<li>Button colours mean the same thing everywhere: <strong>blue</strong> is the main next step, <strong>grey</strong> is another choice, <strong>light blue</strong> is a suggested extra, <strong>red</strong> deletes something.</li>
+<li><strong>Light or dark:</strong> tap the moon / sun button at the top right to switch. For "follow my device", choose <strong>File → Settings → Appearance → Automatic</strong>.</li>
+<li><strong>On a phone:</strong> buttons such as <strong>Insert → Text</strong> are reached by tapping the tab (<strong>Insert</strong>) to open its tools, then the tile (<strong>Text</strong>). The panel closes by itself.</li>
+<li><strong>Stuck?</strong> Press <strong>?</strong> in any window (bottom-left on a computer, top on a phone) for that window's steps, or use the <strong>Help</strong> menu.</li>
+</ol>
+<hr />
+<h2 id="guide-1-new-label-by-placing-objects">Guide 1: New label by placing objects</h2>
+<p><strong>Example:</strong> 100 × 50 mm product label with name, MRP, batch, expiry date and EAN-13 barcode.</p>
+<ol>
+<li><strong>Start a new design.</strong> On the welcome screen click <strong>Design a new label</strong>, or <strong>File → New design</strong>. The <strong>Label setup</strong> form opens.</li>
+<li><strong>Set up the label.</strong></li>
+<li><strong>Printer:</strong> pick your model, e.g. TSC TE244. Language and dpi fill in; change them if your printer differs.</li>
+<li><strong>Stock size:</strong> pick 100 × 50 mm, or type <strong>Width 100</strong> and <strong>Height 50</strong>.</li>
+<li><strong>Gap:</strong> usually 2–3 mm. <strong>Labels across:</strong> 1. For rolls with several labels side by side (e.g. 25 × 15 mm, 4 across), pick that size or type <strong>Label width 25</strong>, <strong>Labels across 4</strong>: the liner width is worked out for you.</li>
+<li>Click <strong>Done</strong>.</li>
+<li><strong>Add the product name.</strong></li>
+<li><strong>Insert → Text ▾ → Text</strong> (or the <strong>Text</strong> button at the start of the Edit tab). A text object appears.</li>
+<li>Double-click it and type <code>BASMATI RICE 1 KG</code> (or type in the floating bar that appears above the selected object).</li>
+<li>In <strong>Edit</strong>, set the size (e.g. 16 pt). Pick a font, or keep the printer font for the sharpest print.</li>
+<li>Drag it to the top left.</li>
+<li><strong>Add the MRP.</strong></li>
+<li><strong>Insert → Text ▾ → Text</strong>, then type <code>MRP: ₹145.00 (incl. of all taxes)</code>.</li>
+<li>To line up "MRP:" and the value separately, use two text objects and <strong>Align ▾ → Left</strong> on each column.</li>
+<li><strong>Add the batch number.</strong> <strong>Insert → Text</strong>, then type <code>Batch: B2411</code>.</li>
+<li><strong>Add the expiry date.</strong></li>
+<li><strong>Insert → Date &amp; time ▾ → Expiry date (EXP, today + 6 months).</strong></li>
+<li>In the properties panel set <strong>Add or subtract</strong> (e.g. 12 months) and <strong>Format</strong> (e.g. MMM YYYY).</li>
+<li><strong>Takes the date and time:</strong> keep <strong>When printing starts</strong>.</li>
+<li><strong>Add the barcode.</strong></li>
+<li><strong>Insert → Barcodes ▾ → 1D ▸ EAN-13</strong> (the same <strong>Barcodes ▾</strong> button is also on the Edit tab).</li>
+<li>In properties, type the 12 or 13 digits; the check digit is worked out.</li>
+<li>Drag any round corner handle to size it (on a phone, or tap <strong>Size − / +</strong> in the bar under the label). Keep the white space at both sides (quiet zone).</li>
+<li><strong>Tidy up.</strong></li>
+<li>Drag an object near another: it snaps into line and a red guide shows (blue = label edge or centre). Or select several objects (Shift+click), then <strong>Align ▾ → Left</strong>.</li>
+<li><strong>Insert → Line or box ▾ → Line</strong> for a divider.</li>
+<li>Turn on <strong>Grid</strong> and <strong>Snap 0.5 mm</strong> for neat placement.</li>
+<li>To change an object that is hard to click (small, or under another), pick it in the <strong>Objects</strong> tab of the properties panel and change its settings there.</li>
+<li>To fill a box: select it → <strong>Colour</strong> → <strong>Fill: Colour</strong> or <strong>Gradient</strong> (pick From / To and the angle).</li>
+<li><strong>Check.</strong> Click <strong>1:1</strong> to see real size (calibrate first: File → Settings → Calibrate screen), and <strong>Tools → Check ▾ → LMPC check</strong> for packaged goods.
+   - <strong>GS1 Sunrise 2027:</strong> with <strong>Add a GS1 2D code…</strong> ticked in Label setup (the default), the EAN-13 gets a QR code (or DataMatrix on small labels) holding the same GTIN, the batch and the expiry date. Add it by hand with <strong>Insert → Barcode → GS1 Sunrise 2D code</strong>. Run <strong>Tools → Check ▾ → GS1 Sunrise 2027 check</strong>; if anything is marked ✕, press <strong>Re-size and re-place the 2D code</strong>.</li>
+<li><strong>Print and save:</strong> see <a href="#guide-9-print-and-save">Guide 9</a>.</li>
+</ol>
+<hr />
+<h2 id="guide-2-new-label-from-a-picture-ai">Guide 2: New label from a picture (AI)</h2>
+<p><strong>Use it when:</strong> you have an existing printed label and want an editable copy.</p>
+<ol>
+<li><strong>Take a good photo.</strong> Straight on, flat, in good light, with the whole label in the frame and no glare on barcodes.</li>
+<li><strong>Open the picture tool.</strong> <strong>Insert → Picture ▾ → Picture to label (AI)…</strong> (or the welcome card <strong>Turn a picture into PRN</strong>).</li>
+<li><strong>Add the photo.</strong> Upload it, or take it with the phone camera.</li>
+<li><strong>Let AI read it.</strong> LabelDesk reads the text, finds barcodes and QR codes, and reads their data from the picture.</li>
+<li><strong>Check the result.</strong> The design opens as normal objects (text, barcodes, lines). Compare it with the photo:
+   - Fix any misread text by double-clicking it.
+   - Check barcode data in properties.
+   - Lines such as "Batch: B2411" come in as separate label and value objects.</li>
+<li><strong>Set the printer and size.</strong> <strong>File → Label setup…</strong> → choose your printer and the real label size. Objects keep their positions.</li>
+<li><strong>Make it reusable.</strong> Turn changing values into fields: select an object → <strong>Content comes from → field / date / serial / asked when printing</strong>.</li>
+<li><strong>Print and save:</strong> see <a href="#guide-9-print-and-save">Guide 9</a>.</li>
+</ol>
+<p>Tip: very small text or a crumpled label reads less well. Take the photo again closer, or type those lines in.</p>
+<hr />
+<h2 id="guide-3-new-label-from-a-prn-file-or-printer-code">Guide 3: New label from a PRN file or printer code</h2>
+<p><strong>Use it when:</strong> you have a .prn file from BarTender, an ERP or a supplier, or code like TSPL or ZPL.</p>
+<h3 id="a-open-a-prn-file">A. Open a PRN file</h3>
+<ol>
+<li><strong>Tools → Printer files ▾ → Open .prn…</strong> (or the welcome card <strong>Open a PRN file</strong>, or drop the file on https://labeldesk.app/prn-file-viewer).</li>
+<li>Choose the file. LabelDesk detects the language (TSPL, ZPL, EPL2, DPL, SBPL, Fingerprint, CPCL) and, when the file gives the label size in mm, the resolution (203 or 300 dpi). Check the resolution if the preview looks too small or cut off.</li>
+<li><strong>Preview</strong> shows the label exactly as it will print, with size and dpi.</li>
+<li>To print it unchanged, press <strong>Print</strong>.</li>
+</ol>
+<h3 id="b-paste-printer-code">B. Paste printer code</h3>
+<ol>
+<li><strong>Tools → Printer files ▾ → Paste printer code…</strong> (or <strong>File → Open → Printer code (paste)…</strong>).</li>
+<li>Paste the code, for example text copied from an email or ERP.</li>
+<li>The preview appears.</li>
+</ol>
+<h3 id="c-turn-it-into-an-editable-design">C. Turn it into an editable design</h3>
+<ol>
+<li>In the preview, click <strong>Edit in designer</strong> (or <strong>Bring into designer</strong>).</li>
+<li>The code becomes objects: text, barcodes, lines, boxes and graphics.</li>
+<li>Check fonts and positions, then edit as in Guide 1. Rotated text keeps its rotation. A dashed box marks a logo stored in the printer; replace it with <strong>Insert → Image</strong>.</li>
+<li>To change the printer language (e.g. a ZPL file for a TSC printer): <strong>File → Label setup</strong> → change printer and language, then <strong>File → Save → Download .prn</strong> for new code.</li>
+</ol>
+<hr />
+<h2 id="guide-4-picture-to-prn-logo-or-label-photo">Guide 4: Picture to PRN (logo or label photo)</h2>
+<ol>
+<li><strong>Insert → Picture ▾ → Picture to PRN…</strong></li>
+<li>Choose the <strong>printer language</strong> and <strong>dpi</strong>.</li>
+<li>Upload the picture.
+   - <strong>Logo:</strong> becomes a black-and-white printer graphic.
+   - <strong>Label photo:</strong> AI builds printer code for the whole label.</li>
+<li>Preview the result, then <strong>Download .prn</strong>, print it, or bring it into the designer.</li>
+</ol>
+<hr />
+<h2 id="guide-5-describe-it-get-a-design">Guide 5: Describe it, get a design</h2>
+<ol>
+<li>Click the describe bar (on phones, tap <strong>✨</strong>).</li>
+<li>Type or speak (English or Hindi), for example:
+   <code>100×50 mm label for 1 kg rice with product name, MRP, batch, expiry and EAN-13</code></li>
+<li>Click <strong>Design it</strong>. A design appears in a few seconds.</li>
+<li>To change it, tick <strong>change current</strong> and type, for example <code>make the MRP bigger and move the barcode to the right</code>.</li>
+<li>Fine-tune by hand as in Guide 1. A design with an EAN-13 or UPC-A also gets the GS1 Sunrise 2D code (see Guide 1, step 9).</li>
+</ol>
+<hr />
+<h2 id="guide-6-connect-your-data-one-label-per-record">Guide 6: Connect your data (one label per record)</h2>
+<p><strong>Needs:</strong> LabelDesk Pro. The 14-day trial covers files (Excel, Numbers, CSV, JSON/XML), Google Sheets, Zoho Sheet, Airtable, FileMaker, Tally and Zoho Inventory; office databases need paid Pro; cloud ERPs need paid Pro plus the ERP add-on.
+<strong>In the app:</strong> <strong>Data → Connect ▾ → How to connect…</strong> shows these same steps, with a button to start each one; <strong>?</strong> in each Connect window shows that source's steps. The Connect menu is one list in sections: <strong>Files</strong>, <strong>Online sheets</strong>, <strong>Business apps</strong>, <strong>ERP and databases</strong>.</p>
+<h3 id="a-excel-numbers-or-csv-file">A. Excel, Numbers or CSV file</h3>
+<ol>
+<li><strong>Prepare the sheet.</strong> Row 1: column names such as <code>Product</code>, <code>MRP</code>, <code>Batch</code>, <code>EAN</code>, <code>Expiry</code>. One row per label below. LabelDesk reads the <strong>first sheet</strong>.</li>
+<li><strong>Keep barcode numbers as text:</strong> select the EAN/code column → <strong>Format Cells → Text</strong> before typing or pasting, so leading zeros stay and long numbers don't become 8.9E+12.</li>
+<li><strong>Dates:</strong> keep them as Excel dates, or as text exactly as they should print (e.g. <code>DEC 2027</code>).</li>
+<li><strong>Save</strong> the file (.xlsx, .xls, .ods, .numbers or .csv). From Google Sheets: <strong>File → Download → Microsoft Excel</strong>. <strong>Apple Numbers:</strong> use the .numbers file as it is (first table on the first sheet); set the EAN column to <strong>Format → Text</strong>. If the file can't be chosen, in Numbers use <strong>File → Advanced → Change File Type → Single File</strong>.</li>
+<li><strong>Data → Connect ▾ → Excel, Numbers or CSV file…</strong> and choose it. The Data tab shows how many records and fields came in.
+- Not sure how to start? <strong>Download a sample sheet</strong> in the help, change it, and choose it.
+- ₹ or Hindi looks wrong from a CSV: save as <strong>CSV UTF-8</strong>.</li>
+</ol>
+<h3 id="b-json-or-xml-file">B. JSON or XML file</h3>
+<ol>
+<li>Export the list (products, items, assets) from your software as JSON or XML.</li>
+<li>JSON: a list <code>[{…},{…}]</code> or an object holding one (<code>{"items": [ … ]}</code>); nested values become <code>parent.child</code> columns. XML: each repeating element becomes a record.</li>
+<li><strong>Data → Connect ▾ → JSON or XML file…</strong> and choose it.</li>
+</ol>
+<h3 id="c-tally-item-master-xml">C. Tally item master (XML)</h3>
+<ol>
+<li><strong>TallyPrime:</strong> <strong>Gateway of Tally → Display More Reports → List of Accounts</strong>.</li>
+<li>Press <strong>Ctrl+H</strong> (Change View) → <strong>Stock Items</strong>.</li>
+<li>Press <strong>Alt+E</strong> (Export) → <strong>Current</strong>. Set <strong>File Format</strong> to <strong>XML (Data Interchange)</strong> (or <strong>Excel</strong>), note the folder, press <strong>Export</strong>.</li>
+<li><strong>Tally.ERP 9:</strong> <strong>Display → List of Accounts</strong>, show Stock Items, <strong>Alt+E</strong> with format <strong>XML (Data Interchange)</strong>.</li>
+<li>In LabelDesk: <strong>Data → Connect ▾ → Tally export…</strong> → <strong>Choose Tally export…</strong> and pick the file. Columns such as <code>name</code>, <code>group</code>, <code>unit</code>, <code>hsn</code>, <code>gst</code>, <code>mrp</code> appear.
+- MRP comes through only when it is set on the stock item in Tally. New items or prices: export again and connect the new file.</li>
+</ol>
+<h3 id="d-zoho-inventory">D. Zoho Inventory</h3>
+<ol>
+<li><strong>Data → Connect ▾ → Zoho Inventory…</strong> (company owner or admin, once).</li>
+<li>Choose the <strong>Zoho data centre</strong>: <strong>India (zoho.in)</strong> for most Indian accounts.</li>
+<li><strong>Connect Zoho</strong> → sign in to Zoho → <strong>Accept</strong>. LabelDesk only reads items and settings.</li>
+<li>Back in LabelDesk the connection is saved for the company. Anyone presses <strong>Load items</strong> to get the current list.
+- To stop: <strong>Remove</strong> it in LabelDesk, and revoke LabelDesk in Zoho under <strong>My Account → Security → Connected Apps</strong>.</li>
+</ol>
+<h3 id="e-cloud-erp-and-web-apis-paid-pro--erp-add-on">E. Cloud ERP and web APIs (paid Pro + ERP add-on)</h3>
+<p>SAP S/4HANA Cloud, SAP Business One (Service Layer), Oracle Fusion, Dynamics 365 Business Central, Odoo, HubSpot, or any https API that returns JSON. Needs the <strong>ERP add-on</strong> (one per ERP system, see Guide 11); Infinite Solutions can set it up for you.
+1. <strong>Data → Connect ▾ → SAP, Oracle or other ERP…</strong>
+2. Pick the <strong>System</strong>; the note under it says what your ERP administrator must set up.
+3. Enter the address and sign-in details, and a name → <strong>Test and save</strong>. Check the first few items shown.
+4. From then on anyone presses <strong>Load items</strong>. Passwords and keys are sealed and never shown again.</p>
+<h3 id="g-google-sheets-linked-always-the-latest-rows">G. Google Sheets (linked: always the latest rows)</h3>
+<ol>
+<li>Row 1: column names; one row per label. Format the EAN column as <strong>Format → Number → Plain text</strong>.</li>
+<li><strong>Share → General access → Anyone with the link → Viewer → Copy link.</strong> To read a particular tab, open that tab and copy the address from the browser (it ends in <code>#gid=…</code>).</li>
+<li><strong>Data → Connect ▾ → Google Sheets…</strong>, paste the link, give it a name, <strong>Connect</strong> (signed in).</li>
+<li>LabelDesk reads the sheet again each time you open <strong>Print</strong>. While designing: <strong>Data</strong> tab → <strong>Get latest rows</strong>.</li>
+</ol>
+<h3 id="h-zoho-sheet-linked">H. Zoho Sheet (linked)</h3>
+<ol>
+<li>Row 1: column names; EAN column as Text.</li>
+<li><strong>Share → Publish</strong> → the workbook or the label sheet → turn on <strong>Allow download</strong>, format <strong>CSV</strong> → copy the <strong>downloadable link</strong> (not the editing link).</li>
+<li><strong>Data → Connect ▾ → Zoho Sheet…</strong>, paste it, <strong>Connect</strong>. It refreshes before each print like Google Sheets.</li>
+</ol>
+<h3 id="i-airtable">I. Airtable</h3>
+<ol>
+<li>Airtable: <strong>Builder hub → Personal access tokens → Create token</strong>, scope <strong>data.records:read</strong>, add the base, copy the token.</li>
+<li>Open the table (and view) and copy its address.</li>
+<li><strong>Data → Connect ▾ → Airtable…</strong> (owner or admin): paste the address and the token → <strong>Test and save</strong>. Anyone then presses <strong>Load</strong>.</li>
+</ol>
+<h3 id="j-filemaker">J. FileMaker</h3>
+<ol>
+<li>FileMaker Server Admin Console: <strong>Connectors → FileMaker Data API → On</strong>. In the file, give the account's privilege set <strong>fmrest</strong>. Make a layout with the label fields.</li>
+<li><strong>Data → Connect ▾ → FileMaker…</strong> (owner or admin): server address, file name, layout, account, password → <strong>Test and save</strong>. Anyone then presses <strong>Load</strong>.
+- FileMaker Pro on one Mac, or FileMaker Cloud: <strong>File → Export Records</strong> as Excel or CSV and use <strong>A</strong>.</li>
+</ol>
+<h3 id="k-office-databases-paid-pro">K. Office databases (paid Pro)</h3>
+<p>SQL Server, MySQL, PostgreSQL, Oracle, Access, live Tally, Busy, Marg and systems inside your office network: for now, have them export the items as Excel or CSV (many can do it nightly) and use <strong>A</strong>. The LabelDesk agent will read them directly later.</p>
+<h3 id="then-on-the-label-all-sources">Then, on the label (all sources)</h3>
+<ol>
+<li><strong>Link objects to columns:</strong> select an object → <strong>Content comes from → field</strong> → pick the column. The label shows the first record.</li>
+<li><strong>Combine values if needed:</strong> <strong>Content comes from → Built from parts</strong>, e.g. <code>MRP: ₹</code> + MRP field.</li>
+<li><strong>Pick rows:</strong> <strong>Data → Records</strong>, tick rows or type <code>1,3,5-9,14-25(3)</code> (<code>(3)</code> = 3 copies each). Filters and "Ask in words" search are available.</li>
+<li><strong>Preview</strong> the selected labels page by page, then <strong>Print</strong> (test label first).</li>
+</ol>
+<hr />
+<h2 id="guide-7-labels-typed-in-at-print-time">Guide 7: Labels typed in at print time</h2>
+<p><strong>Use it when:</strong> each label needs a value typed in, such as a weight, a batch or a name.</p>
+<ol>
+<li>Select the object → <strong>Content comes from → Asked when printing</strong>.</li>
+<li>Set the question (e.g. "Net weight"), type (text, number, date, list or scan), required, and <strong>keep last value</strong>.</li>
+<li>Click <strong>Print</strong> (Edit tab). The form appears in the print window.</li>
+<li>Fill it in and press <strong>Print and next</strong>. It prints and clears for the next label.</li>
+</ol>
+<hr />
+<h2 id="guide-8-hospital-wristband">Guide 8: Hospital wristband</h2>
+<ol>
+<li><strong>File → New wristband ▸ Hospital: adult</strong> (or child or infant).</li>
+<li>The band opens with name, MRN, DOB, sex, ward, admission date and barcodes. The printer is set to a wristband printer if yours is too narrow.</li>
+<li>Load wristbands in the printer and do one <strong>test print</strong>. If text falls on the clasp, drag it along the band.</li>
+<li>Click <strong>Print</strong> (Edit tab), fill in the patient details (scan the MRN if you have a scanner), then <strong>Print and next</strong> for the next patient.</li>
+<li>Patient details are not saved in the design.</li>
+</ol>
+<hr />
+<h2 id="guide-9-print-and-save">Guide 9: Print and save</h2>
+<h3 id="print">Print</h3>
+<ol>
+<li>Click <strong>Print</strong> at the start of the <strong>Edit</strong> tab, or <strong>File → Print label…</strong> (Ctrl+P).</li>
+<li>Choose the <strong>printer</strong> and <strong>mode</strong>:
+   - <strong>Printer commands</strong> for thermal label printers (the Print Agent or QZ Tray must be running).
+   - <strong>Image via driver</strong> for any printer or colour.
+   - <strong>PDF to the printer</strong> for PDF-capable printers and Mac.</li>
+<li>Set copies, records, and the form fields if any.
+   <strong>After printing:</strong> choose <strong>Tear off</strong>, <strong>Peel off each label</strong>, <strong>Cut after every label</strong>, <strong>Cut after every … labels</strong> (type the number) or <strong>Cut once at the end of the job</strong>. Peel and cut need the peeler or cutter fitted on the printer.</li>
+<li>Press <strong>Print 1 test label</strong> first. Check alignment, then print the full job.
+   - New roll, or blank labels coming out between printed ones? Under <strong>Printer settings and fine-tuning</strong> press <strong>Calibrate label sensor</strong> (a few labels feed), and check <strong>Gap below</strong> in Label setup matches the roll.
+   - Black-mark labels, settings to check, or a printer to start fresh? Use <strong>More printer tools ▾</strong> next to Calibrate: <strong>Calibrate: black-mark labels</strong>, <strong>Print printer settings</strong>, or <strong>Factory reset…</strong> (asks first; calibrate again afterwards).
+   - Top or bottom text trimmed? Keep text at least 1 mm from the top and bottom edges (the print window lists objects closer than that; they are amber in the designer).
+   - Print a little off-centre or too low? Open <strong>Printer settings and fine-tuning</strong> and set <strong>Move print right</strong> / <strong>Move print down</strong> in mm (negative moves left / up) and print another test label. LabelDesk remembers it for that printer.</li>
+</ol>
+<h3 id="save">Save</h3>
+<ul>
+<li><strong>Quick:</strong> the design is kept automatically in this browser and appears in <strong>Recent designs</strong>.</li>
+<li><strong>Permanent:</strong> <strong>File → Save → Save as .ldl file…</strong> keeps the file on your device. Open it anywhere with <strong>File → Open → LabelDesk file (.ldl)</strong>.</li>
+<li><strong>All devices:</strong> <strong>File → Save → Save to cloud</strong> (after sign-in).</li>
+<li><strong>For other software:</strong> <strong>File → Save → Download .prn</strong>.</li>
+<li><strong>In the Android or iPhone app:</strong> every save opens the share sheet. Pick <strong>Save to Files</strong> (or Drive), WhatsApp, email or <strong>Print</strong>.</li>
+</ul>
+<hr />
+<h2 id="guide-10-install-the-app-android-iphone-windows">Guide 10: Install the app (Android, iPhone, Windows)</h2>
+<p>All options are on <strong>https://labeldesk.app/download</strong>, with the one for your device shown first (on iPhone, Android and Mac: <strong>Open LabelDesk</strong>). Android and iPhone users can request early access there until the apps are in the stores.</p>
+<h3 id="android">Android</h3>
+<ol>
+<li>Copy <strong>LabelDesk.apk</strong> to the phone (WhatsApp to yourself, Drive or USB) and tap it.</li>
+<li>If Android asks, allow <strong>Install unknown apps</strong> for the app you opened it from (Files, Chrome or WhatsApp), then tap <strong>Install</strong>.</li>
+<li>Open <strong>LabelDesk</strong> from the home screen. The first time you use Picture to label, allow the camera.</li>
+<li>Once LabelDesk is on Google Play, install from there instead; updates then come automatically.</li>
+</ol>
+<h3 id="print-from-the-phone-to-a-wi-fi-printer-android-iphone-ipad-apps">Print from the phone to a Wi-Fi printer (Android, iPhone, iPad apps)</h3>
+<ol>
+<li>Connect the phone to the same Wi-Fi as the label printer.</li>
+<li>On the print screen tap <strong>Add Wi-Fi</strong> (in the designer: Print → <strong>Add a Wi-Fi printer</strong>). Type a name, the printer's IP address and port <strong>9100</strong>, then <strong>Add printer</strong>. On iPhone allow <strong>Local Network</strong> when asked.</li>
+<li>Choose the design and the number of labels, then <strong>Print</strong>. No computer is needed.</li>
+<li>No internet? Tap <strong>Work offline</strong>: designing and Wi-Fi printing still work.</li>
+</ol>
+<h3 id="iphone--ipad">iPhone / iPad</h3>
+<ol>
+<li>Install <strong>TestFlight</strong> from the App Store and open the LabelDesk invite link (once the app is published, install LabelDesk from the App Store).</li>
+<li>Tap <strong>Install</strong>, then open LabelDesk. Allow the camera when asked.</li>
+<li>Until then, Safari → Share → <strong>Add to Home Screen</strong> gives the same LabelDesk.</li>
+</ol>
+<h3 id="windows">Windows</h3>
+<ol>
+<li>Download <strong>LabelDesk.exe</strong> from https://labeldesk.app/download/LabelDesk.exe and run it. If Windows shows "Windows protected your PC", click <strong>More info → Run anyway</strong> (shown until the app is code-signed).</li>
+<li>It installs itself for your Windows user (no admin rights) and adds <strong>LabelDesk</strong> to the Start menu. Next time, open it from there.</li>
+<li>Press <strong>Print</strong>: printers installed on the computer are listed straight away; the Print Agent is built in. To add a network printer, open http://127.0.0.1:41951 in your browser.</li>
+<li>Windows 10 without the Edge WebView2 runtime is asked to install it once (Windows 11 has it).</li>
+</ol>
+<h3 id="print-agent-for-phone-printing-with-labeldesk-closed-or-when-you-use-labeldesk-in-a-browser">Print Agent (for phone printing with LabelDesk closed, or when you use LabelDesk in a browser)</h3>
+<ol>
+<li>Download <strong>LabelDesk-Print-Agent.exe</strong> from https://labeldesk.app/download/LabelDesk-Print-Agent.exe, or click <strong>Download it for Windows</strong> in LabelDesk's print window.</li>
+<li>Run it. If Windows shows "Windows protected your PC", click <strong>More info → Run anyway</strong>. Its page opens and a LabelDesk icon appears in the tray near the clock.</li>
+<li><strong>Network printer?</strong> On the agent's page, under <strong>Add a network printer</strong>, type a name and the printer's IP address (from its network-settings print), keep port <strong>9100</strong>, click <strong>Add printer</strong>.</li>
+<li>In LabelDesk press <strong>Print</strong>: your printers are listed. Press <strong>Print 1 test label</strong>.</li>
+<li><strong>Printer tools:</strong> on the agent's page, under <strong>Printer tools</strong>, pick the printer and language, then <strong>Calibrate label sensor</strong>, <strong>Print printer settings</strong> or <strong>Factory reset printer…</strong> (type RESET). <strong>Settings → Reset the Print Agent…</strong> removes added network printers and phone pairing.</li>
+<li><strong>Phones without a browser on the PC:</strong> File → Print more → Print station → choose the printer → <strong>Let the Print Agent receive</strong>, then scan the QR code with each phone.</li>
+</ol>
+<hr />
+<h2 id="guide-11-buy-labeldesk-pro-add-users-renew-redeem-a-code">Guide 11: Buy LabelDesk Pro, add users, renew, redeem a code</h2>
+<p><strong>Who:</strong> the company owner or an admin, on labeldesk.app or the Windows app.</p>
+<h3 id="buy-pro">Buy Pro</h3>
+<ol>
+<li>Click your company name at the top right → the Account window opens. Find <strong>LabelDesk Pro</strong>.</li>
+<li>Press <strong>Buy Pro…</strong>.</li>
+<li>Type the number of <strong>Users</strong> (at least the people already in the company).</li>
+<li>No GSTIN saved? Choose your <strong>State</strong>. To claim GST input credit, close this, save the GSTIN under <strong>Company</strong>, then come back.</li>
+<li>Type the <strong>Billing address</strong> for the invoice.</li>
+<li>Check the total (₹6,999 per user + 18% GST), then press <strong>Pay ₹…</strong> and pay on Razorpay's page (UPI, card or net banking).</li>
+<li>Pro starts at once. Open <strong>Invoices</strong> → the invoice number → <strong>Print or save as PDF</strong>.</li>
+</ol>
+<h3 id="add-users-during-the-year">Add users during the year</h3>
+<ol>
+<li>Account → <strong>LabelDesk Pro</strong> → <strong>Add users…</strong>.</li>
+<li>Type how many more users. You pay only for the days left until the renewal date.</li>
+<li><strong>Pay ₹…</strong>. Then invite the people (Account → <strong>Users</strong> → <strong>Create invite link</strong>).</li>
+</ol>
+<h3 id="add-the-erp-add-on-sap-oracle-and-other-erps">Add the ERP add-on (SAP, Oracle and other ERPs)</h3>
+<ol>
+<li>Account → <strong>LabelDesk Pro</strong> → <strong>Add the ERP add-on…</strong> (or <strong>Add an ERP system…</strong> for another one).</li>
+<li>Type how many <strong>ERP systems</strong>. You pay only for the days left until the renewal date.</li>
+<li><strong>Pay ₹…</strong>. Then connect the ERP (Guide 6, part E).</li>
+<li>Want us to set it up? <strong>ERP setup service…</strong> → number of systems → <strong>Pay ₹…</strong>. We call you to plan it with your ERP team.</li>
+</ol>
+<h3 id="renew">Renew</h3>
+<ol>
+<li>From 60 days before the renewal date, <strong>Renew…</strong> appears (the banner on the designer also has <strong>Renew</strong> in the last 15 days).</li>
+<li>Check the number of users and ERP systems, then <strong>Pay ₹…</strong>. The new year starts from the old renewal date, not from today.</li>
+<li>Missed it? Pro works for 7 more days. After that Pro features stop until you renew; nothing is deleted.</li>
+</ol>
+<h3 id="redeem-a-licence-code-from-a-printer-box">Redeem a licence code (from a printer box)</h3>
+<ol>
+<li>Open https://labeldesk.app/redeem → <strong>Redeem my code</strong>, and sign in (or create an account and company).</li>
+<li>In <strong>Redeem a licence code</strong>, type the code <code>LD-XXXXX-…</code> → <strong>Redeem</strong>.</li>
+<li>The company gets one more Pro user for a year. On a company that already has Pro, any part of the year after your renewal date becomes credit on the next payment.</li>
+</ol>
+<hr />
+<h2 id="change-log">Change log</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.35</td>
+<td>6 Dec 2026</td>
+<td>Before you start: ? help on every window; Guide 1: Label setup closes with Done; Guide 9: calibrate and move print are under Printer settings and fine-tuning</td>
+</tr>
+<tr>
+<td>1.34</td>
+<td>6 Dec 2026</td>
+<td>Guide 6: new Connect menu names; G Google Sheets, H Zoho Sheet, I Airtable, J FileMaker; office databases now K</td>
+</tr>
+<tr>
+<td>1.33</td>
+<td>6 Dec 2026</td>
+<td>Guide 6A: Apple Numbers files</td>
+</tr>
+<tr>
+<td>1.32</td>
+<td>5 Dec 2026</td>
+<td>Guide 1 step 8: alignment guides while dragging</td>
+</tr>
+<tr>
+<td>1.31</td>
+<td>5 Dec 2026</td>
+<td>Guide 1 step 7: resize from any corner</td>
+</tr>
+<tr>
+<td>1.30</td>
+<td>5 Dec 2026</td>
+<td>Guide 1 step 7: resize on a phone with the large handle or Size − / +</td>
+</tr>
+<tr>
+<td>1.29</td>
+<td>5 Dec 2026</td>
+<td>Guide 1 step 8: pick objects in the Objects tab; fill a box with a colour or gradient</td>
+</tr>
+<tr>
+<td>1.28</td>
+<td>5 Dec 2026</td>
+<td>No step changes; menus and the phone tools panel close by themselves after you add an object (see manual 1.28)</td>
+</tr>
+<tr>
+<td>1.27</td>
+<td>5 Dec 2026</td>
+<td>Before you start: on a phone, tap a tab (Edit, Insert…) to open its tools as tiles</td>
+</tr>
+<tr>
+<td>1.26</td>
+<td>5 Dec 2026</td>
+<td>No step changes; the website and designer look the same (see manual 1.26)</td>
+</tr>
+<tr>
+<td>1.25</td>
+<td>5 Dec 2026</td>
+<td>In windows the main button is always last on the right, after Cancel (no step changes)</td>
+</tr>
+<tr>
+<td>1.24</td>
+<td>5 Dec 2026</td>
+<td>Before you start: switch light / dark mode with the moon / sun button</td>
+</tr>
+<tr>
+<td>1.23</td>
+<td>5 Dec 2026</td>
+<td>Guide 10: the download page shows one <strong>Open LabelDesk</strong> button on iPhone, Android and Mac; button sizes made consistent (no step changes)</td>
+</tr>
+<tr>
+<td>1.22</td>
+<td>5 Dec 2026</td>
+<td>Button colours: the blue button is always the main step; grey buttons are other choices; red buttons delete. Guide 6: cloud ERPs need the ERP add-on</td>
+</tr>
+<tr>
+<td>1.21</td>
+<td>5 Dec 2026</td>
+<td>Guide 3: open a PRN from the PRN file viewer page; buttons now Apple blue (no step changes)</td>
+</tr>
+<tr>
+<td>1.20</td>
+<td>5 Dec 2026</td>
+<td>Guide 11: ERP add-on and ERP setup; Guide 6E needs the ERP add-on</td>
+</tr>
+<tr>
+<td>1.19</td>
+<td>5 Dec 2026</td>
+<td>Before you start and Guide 10: home page, designer at /app/, download page</td>
+</tr>
+<tr>
+<td>1.18</td>
+<td>5 Dec 2026</td>
+<td>Guide 6 rewritten: step by step for Excel/CSV, JSON/XML, Tally, Zoho, cloud ERPs and office databases, matching Data → Connect → Step-by-step help in the app; trial vs paid Pro</td>
+</tr>
+<tr>
+<td>1.17.1</td>
+<td>5 Dec 2026</td>
+<td>Guide 6: needs LabelDesk Pro</td>
+</tr>
+<tr>
+<td>1.17</td>
+<td>5 Dec 2026</td>
+<td>Guide 11: buy LabelDesk Pro, add users, renew, redeem a code</td>
+</tr>
+<tr>
+<td>1.16</td>
+<td>5 Dec 2026</td>
+<td>Guide 1 step 8: pick an object from the properties panel drop-down</td>
+</tr>
+<tr>
+<td>1.15</td>
+<td>5 Dec 2026</td>
+<td>Guide 1: floating bar; Guide 10: print from the phone to a Wi-Fi printer, work offline</td>
+</tr>
+<tr>
+<td>1.14</td>
+<td>5 Dec 2026</td>
+<td>Guide 1 step 9 and Guide 5: GS1 Sunrise 2027 2D code and check</td>
+</tr>
+<tr>
+<td>1.13.1</td>
+<td>5 Dec 2026</td>
+<td>No step changes; the Windows programs show the LabelDesk logo (see manual 1.13.1)</td>
+</tr>
+<tr>
+<td>1.13</td>
+<td>5 Dec 2026</td>
+<td>Guide 9: more printer tools (black mark, settings print, factory reset); Guide 10: printer tools and agent reset on the agent's page</td>
+</tr>
+<tr>
+<td>1.12</td>
+<td>5 Dec 2026</td>
+<td>Guide 9: keep text 1 mm from the top and bottom edges</td>
+</tr>
+<tr>
+<td>1.11</td>
+<td>5 Dec 2026</td>
+<td>Guide 9: calibrate label sensor and move print</td>
+</tr>
+<tr>
+<td>1.10</td>
+<td>5 Dec 2026</td>
+<td>Guide 1: labels across keeps the label width</td>
+</tr>
+<tr>
+<td>1.9</td>
+<td>5 Dec 2026</td>
+<td>Guide 3: resolution check and printer-stored logos</td>
+</tr>
+<tr>
+<td>1.8.1</td>
+<td>1 Dec 2026</td>
+<td>No step changes; print window wording updated (see manual 1.8.1)</td>
+</tr>
+<tr>
+<td>1.8</td>
+<td>26 Nov 2026</td>
+<td>Guide 10: new LabelDesk.exe for Windows with the Print Agent built in</td>
+</tr>
+<tr>
+<td>1.7</td>
+<td>26 Nov 2026</td>
+<td>Print Agent: install, network printers, phone printing with the browser closed (Guide 10); Before you start and Guide 9 mention it</td>
+</tr>
+<tr>
+<td>1.6</td>
+<td>26 Nov 2026</td>
+<td>Guide 10: install the Android, iPhone and Windows apps; saving from the phone apps</td>
+</tr>
+<tr>
+<td>1.5</td>
+<td>26 Nov 2026</td>
+<td>Text, Barcodes, Image and Database buttons are also on the Edit tab, before Print</td>
+</tr>
+<tr>
+<td>1.4</td>
+<td>26 Nov 2026</td>
+<td>No step changes; button tips no longer pop up on phones (see manual 1.4)</td>
+</tr>
+<tr>
+<td>1.3</td>
+<td>26 Nov 2026</td>
+<td>Print is on the Edit tab ribbon</td>
+</tr>
+<tr>
+<td>1.2</td>
+<td>26 Nov 2026</td>
+<td>Printing starts from the printer icon or File → Print label…</td>
+</tr>
+<tr>
+<td>1.1</td>
+<td>26 Nov 2026</td>
+<td>Guide 9: peel-off and cutter choices</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>26 Nov 2026</td>
+<td>First guides: placing objects, picture to label (AI), PRN files and code, picture to PRN, describe it, Excel, typed at print time, wristband, print and save</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><em>Add new rows above this line</em></td>
+</tr>
+</tbody>
+</table></main></body></html>

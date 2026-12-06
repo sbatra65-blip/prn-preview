@@ -1,6 +1,6 @@
 // LabelDesk service worker: network first, so updates arrive at once; the last copy opens when offline.
 // The designer lives at /app/; the home page at /. Offline, either address opens the last copy of the designer.
-const C = "ld-shell-v4", APP = "/app/";
+const C = "ld-shell-v5", APP = "/app/";
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll([APP, "/icons/icon.svg", "/icons/icon-192.png", "/manifest.webmanifest"])).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {

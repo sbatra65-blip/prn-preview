@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.34 · **Last updated:** 6 December 2026
+**Guide version:** 1.35 · **Last updated:** 6 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -34,6 +34,7 @@ See also: **LabelDesk-Manual.md** for every feature in detail.
 4. Button colours mean the same thing everywhere: **blue** is the main next step, **grey** is another choice, **light blue** is a suggested extra, **red** deletes something.
 5. **Light or dark:** tap the moon / sun button at the top right to switch. For "follow my device", choose **File → Settings → Appearance → Automatic**.
 6. **On a phone:** buttons such as **Insert → Text** are reached by tapping the tab (**Insert**) to open its tools, then the tile (**Text**). The panel closes by itself.
+7. **Stuck?** Press **?** in any window (bottom-left on a computer, top on a phone) for that window's steps, or use the **Help** menu.
 
 ---
 
@@ -46,7 +47,7 @@ See also: **LabelDesk-Manual.md** for every feature in detail.
    1. **Printer:** pick your model, e.g. TSC TE244. Language and dpi fill in; change them if your printer differs.
    2. **Stock size:** pick 100 × 50 mm, or type **Width 100** and **Height 50**.
    3. **Gap:** usually 2–3 mm. **Labels across:** 1. For rolls with several labels side by side (e.g. 25 × 15 mm, 4 across), pick that size or type **Label width 25**, **Labels across 4**: the liner width is worked out for you.
-   4. Click **Close setup**.
+   4. Click **Done**.
 3. **Add the product name.**
    1. **Insert → Text ▾ → Text** (or the **Text** button at the start of the Edit tab). A text object appears.
    2. Double-click it and type `BASMATI RICE 1 KG` (or type in the floating bar that appears above the selected object).
@@ -147,7 +148,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 ## Guide 6: Connect your data (one label per record)
 
 **Needs:** LabelDesk Pro. The 14-day trial covers files (Excel, Numbers, CSV, JSON/XML), Google Sheets, Zoho Sheet, Airtable, FileMaker, Tally and Zoho Inventory; office databases need paid Pro; cloud ERPs need paid Pro plus the ERP add-on.
-**In the app:** **Data → Connect ▾ → How to connect…** shows these same steps, with a button to start each one. The Connect menu is one list in sections: **Files**, **Online sheets**, **Business apps**, **ERP and databases**.
+**In the app:** **Data → Connect ▾ → How to connect…** shows these same steps, with a button to start each one; **?** in each Connect window shows that source's steps. The Connect menu is one list in sections: **Files**, **Online sheets**, **Business apps**, **ERP and databases**.
 
 ### A. Excel, Numbers or CSV file
 1. **Prepare the sheet.** Row 1: column names such as `Product`, `MRP`, `Batch`, `EAN`, `Expiry`. One row per label below. LabelDesk reads the **first sheet**.
@@ -250,10 +251,10 @@ SQL Server, MySQL, PostgreSQL, Oracle, Access, live Tally, Busy, Marg and system
 3. Set copies, records, and the form fields if any.
    **After printing:** choose **Tear off**, **Peel off each label**, **Cut after every label**, **Cut after every … labels** (type the number) or **Cut once at the end of the job**. Peel and cut need the peeler or cutter fitted on the printer.
 4. Press **Print 1 test label** first. Check alignment, then print the full job.
-   - New roll, or blank labels coming out between printed ones? Press **Calibrate label sensor** (a few labels feed), and check **Gap below** in Label setup matches the roll.
+   - New roll, or blank labels coming out between printed ones? Under **Printer settings and fine-tuning** press **Calibrate label sensor** (a few labels feed), and check **Gap below** in Label setup matches the roll.
    - Black-mark labels, settings to check, or a printer to start fresh? Use **More printer tools ▾** next to Calibrate: **Calibrate: black-mark labels**, **Print printer settings**, or **Factory reset…** (asks first; calibrate again afterwards).
    - Top or bottom text trimmed? Keep text at least 1 mm from the top and bottom edges (the print window lists objects closer than that; they are amber in the designer).
-   - Print a little off-centre or too low? Set **Move print right** / **Move print down** in mm (negative moves left / up) and print another test label. LabelDesk remembers it for that printer.
+   - Print a little off-centre or too low? Open **Printer settings and fine-tuning** and set **Move print right** / **Move print down** in mm (negative moves left / up) and print another test label. LabelDesk remembers it for that printer.
 
 ### Save
 
@@ -342,6 +343,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.35 | 6 Dec 2026 | Before you start: ? help on every window; Guide 1: Label setup closes with Done; Guide 9: calibrate and move print are under Printer settings and fine-tuning |
 | 1.34 | 6 Dec 2026 | Guide 6: new Connect menu names; G Google Sheets, H Zoho Sheet, I Airtable, J FileMaker; office databases now K |
 | 1.33 | 6 Dec 2026 | Guide 6A: Apple Numbers files |
 | 1.32 | 5 Dec 2026 | Guide 1 step 8: alignment guides while dragging |

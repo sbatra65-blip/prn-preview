@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.34 · **Last updated:** 6 December 2026
+**Manual version:** 1.35 · **Last updated:** 6 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -89,7 +89,7 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
 
 | Area | What it holds |
 |---|---|
-| **Top bar** | Logo, **File** menu, ribbon tabs (Edit, Insert, Data, View, Tools) |
+| **Top bar** | Logo, **File** menu, ribbon tabs (Edit, Insert, Data, View, Tools), **Help** menu |
 | **Ribbon** | Buttons for the chosen tab. Buttons with ▾ open a menu; ▸ in a menu opens a sub-menu |
 | **Describe bar** | Type or speak a label description (English or Hindi), then **Design it**. Tick **change current** to edit the open design instead of starting a new one. On phones it is behind the ✨ button |
 | **View controls** | Show (As designed / Portrait / Landscape), Grid, Snap, Zoom −, Fit, 1:1, + |
@@ -112,7 +112,15 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
 
 Right-click (or long-press on a phone) on an object for its menu. Right-click or double-click empty canvas for the **Insert** menu.
 
-In every window the main button is on the right, with **Cancel** to its left; ✕ at the top right closes the window. On touch screens (iPad, phones, touch laptops) buttons and fields are at least 44 points tall and text is 16 px, so they are easy to tap and the screen does not zoom when you type.
+In every window the main button is on the right, with **Cancel** to its left; ✕ at the top right closes the window.
+
+### Help
+
+Every window has a round **?** button. On a Mac or PC it sits at the bottom-left of the window, and help opens as a panel beside the window's fields, so nothing is covered; **Hide** or **?** again closes it. On a phone **?** is at the top of the window, left of ✕, and help opens as a half sheet from the bottom; **Done** closes it. Help shows what the window does, the steps, tips, and **Open full guide** (this manual or the step-by-step guides, online at https://labeldesk.app/help/manual.html and https://labeldesk.app/help/guides.html). ⌘? (Ctrl+? on Windows) opens help for the window in front.
+
+The **Help** menu (last in the top bar; on a phone the round **?** beside light / dark) has: **Search help…**, **Help for this screen**, **Step-by-step guides**, **LabelDesk manual**, **How to connect data…**, **Keyboard shortcuts** (Touch gestures on a phone), **What's new** and **Talk to us…**.
+
+Windows show only what you fill in and real warnings, in one line with a button (for example "Print Agent isn't running on this computer · Download · Try again"). Settings you change rarely are folded under a heading with ›: click it to open them. On touch screens (iPad, phones, touch laptops) buttons and fields are at least 44 points tall and text is 16 px, so they are easy to tap and the screen does not zoom when you type.
 
 **Light or dark:** the moon / sun button at the top right switches the designer between light and dark mode, and LabelDesk remembers the choice on this device. **File → Settings → Appearance** also offers **Automatic (match this device)**, which follows the phone or computer setting. The label itself always stays white, because it shows the paper. The website pages have the same button and share the choice.
 
@@ -146,7 +154,7 @@ Open with **File → Label setup…**.
 - Label colour, print colour, and **Background…** (colour, gradient or picture).
 - Backgrounds show on screen, in PDF and in image printing. Thermal printer commands print black only.
 
-Out-of-range numbers are corrected automatically and a yellow note says what was used. The form updates the label as you type; close it with **Close setup**, ✕ or Esc.
+Out-of-range numbers are corrected automatically and a yellow note says what was used. The form updates the label as you type. **Colours and background** and **GS1 Sunrise 2027** are folded: click their name to open them. Close with **Done**, ✕ or Esc.
 
 ---
 
@@ -254,7 +262,7 @@ The menu lists every source in one place, in sections:
 | **Online sheets** | **Google Sheets…** · **Zoho Sheet…** | Paste the sheet's link. LabelDesk keeps the link with the design and reads the latest rows **before every print**; **Get latest rows** on the Data tab refreshes while designing. Google: share as *Anyone with the link → Viewer*. Zoho Sheet: *Share → Publish* with *Allow download* (CSV) and paste the downloadable link. Needs sign-in. Without internet at print time, the rows read last are used |
 | **Business apps** | **Airtable…** · **FileMaker…** · **Zoho Inventory…** · **Tally export…** | Airtable: a personal access token with data.records:read and the table's address. FileMaker: FileMaker Server on the internet with the Data API on, a file, a layout and an account with the fmrest privilege (FileMaker Pro on one Mac or FileMaker Cloud: export as Excel or CSV). Saved once per company by the owner or admin, passwords sealed; anyone presses **Load** |
 | **ERP and databases** | **SAP, Oracle or other ERP…** · **Office database (SQL, ODBC)…** | ERP and web API connections need the ERP add-on; office databases: see the help |
-| | **Saved connections…** · **How to connect…** · **Disconnect** | How to connect opens step-by-step help for every source; the first time you pick a source its guide opens first. Disconnect: objects keep their field links and show sample values |
+| | **Saved connections…** · **How to connect…** · **Disconnect** | How to connect opens step-by-step help for every source; in each Connect window **?** shows that source's steps. Disconnect: objects keep their field links and show sample values |
 
 After connecting, link an object to a column with **Content comes from → field**.
 
@@ -350,8 +358,11 @@ Click **Print** at the start of the **Edit** tab (the ribbon shown when LabelDes
 | **PDF to the printer** | Printers that print PDF, and Mac drivers |
 
 **Print window**
-- Printer, copies, record selection, the data entry form, **Print 1 test label**.
-- **Label outline** for PDF and laser printing: none, square, or rounded corners.
+- Printer, number of labels, start position, record selection, the data entry form, **Send as** and **After printing**.
+- Buttons along the bottom: **?**, **Print 1 test label**, **Preview**, then **Print** (and **Print and next** with a data entry form). On a phone they are large buttons at the bottom of the screen.
+- **Printer settings and fine-tuning** (folded): resolution, printer language, **Move print right / down**, **Calibrate label sensor** and **More printer tools**.
+- **Save as PDF or printer file** (folded; open when no printer is found): PDF layout, label outline, **Download PDF**, **Download .prn**.
+- **Label outline** for PDF and laser printing (under Save as PDF or printer file): none, square, or rounded corners.
 - **After printing** (Printer commands mode, TSC TSPL and Zebra ZPL):
 
   | Choice | What the printer does | Needs |
@@ -500,6 +511,7 @@ On a Mac, use ⌘ instead of Ctrl.
 | Ctrl+B / Ctrl+I | Bold / Italic | Ctrl+] / Ctrl+[ | Bigger / smaller text |
 | R / Shift+R | Turn 90° right / left | Ctrl+= / Ctrl+- | Zoom in / out |
 | Ctrl+0 | Fit to window | Ctrl+1 | Actual size |
+| Ctrl+? | Help for the window in front | | |
 
 ---
 
@@ -630,6 +642,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.35 | 6 Dec 2026 | Help moved behind a **?** on every window (Mac: bottom-left, opens a panel beside the window; phone: top of the window, opens a half sheet); new **Help** menu with search, guides, manual, shortcuts and what's new; manual and guides online at labeldesk.app/help; windows trimmed to fields and one-line warnings; Print window: buttons along the bottom, **Printer settings and fine-tuning** and **Save as PDF or printer file** folded, full-screen with large buttons on phones; Label setup: **Done**, Colours and GS1 Sunrise folded; data-source guides no longer open by themselves |
 | 1.34 | 6 Dec 2026 | Data → Connect menu redesigned (Apple style: one list in sections — Files, Online sheets, Business apps, ERP and databases); new sources: **Google Sheets** and **Zoho Sheet** (linked, re-read before every print, Get latest rows), **Airtable** and **FileMaker** (Data API); these and Zoho Inventory don't need the ERP add-on |
 | 1.33 | 6 Dec 2026 | Data: Apple Numbers (.numbers) files connect like Excel (Mac, iPhone, iPad) |
 | 1.32 | 5 Dec 2026 | Alignment guides: dragged objects snap into line with other objects (left, centre, right, top, middle, bottom) and with the label's edges and centre, shown by red / blue guide lines; Alt turns it off while dragging |

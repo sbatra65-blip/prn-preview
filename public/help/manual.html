@@ -1,0 +1,1428 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabelDesk manual</title><meta name="description" content="LabelDesk manual: how to design and print labels with LabelDesk.">
+<link rel="stylesheet" href="/theme.css"><script src="/theme.js"></script>
+<style>
+body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;background:var(--bg,#f5f5f7);color:var(--ink,#1d1d1f)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#d2d2d7)}
+header a{color:var(--ink,#1d1d1f);text-decoration:none;font-weight:600} header nav{display:flex;gap:16px;margin-left:auto;align-items:center} header nav a{font-weight:500;color:var(--accent-ink,#0058b9)}
+main{max-width:880px;margin:0 auto;padding:24px 20px 80px} h1{font-size:32px;line-height:1.2} h2{font-size:24px;margin-top:40px;scroll-margin-top:70px} h3{scroll-margin-top:70px}
+a{color:var(--accent-ink,#0058b9)} code{background:var(--fill,#e8e8ed);padding:1px 5px;border-radius:5px;font-size:.92em}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto;font-size:14px;margin:12px 0} th,td{border:1px solid var(--line,#d2d2d7);padding:6px 10px;text-align:left;vertical-align:top} th{background:var(--fill,#e8e8ed)}
+blockquote{margin:0;padding:8px 14px;border-radius:8px;background:var(--fill,#e8e8ed)} hr{border:0;border-top:1px solid var(--line,#d2d2d7);margin:32px 0}
+:target{background:color-mix(in srgb,var(--accent,#0071e3) 12%,transparent);border-radius:6px}
+</style></head><body>
+<header><a href="/"><img src="/icons/icon.svg" alt="" width="24" height="24" style="vertical-align:middle;border-radius:6px"> Label<span style="color:#0071e3">Desk</span></a>
+<nav><a href="/help/guides.html">Step-by-step guides</a><a href="/app/">Open LabelDesk</a></nav></header>
+<main><h1 id="labeldesk-user-manual">LabelDesk User Manual</h1>
+<p><strong>Product:</strong> LabelDesk, the online label designer and PRN previewer
+<strong>Website:</strong> https://labeldesk.app
+<strong>Made by:</strong> Infinite Solutions, New Delhi
+<strong>Manual version:</strong> 1.35 · <strong>Last updated:</strong> 6 December 2026</p>
+<blockquote>
+<p>How to keep this manual current: add a line to the <strong>Change log</strong> at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).</p>
+</blockquote>
+<hr />
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#1-what-labeldesk-does">What LabelDesk does</a></li>
+<li><a href="#2-getting-started">Getting started</a></li>
+<li><a href="#3-the-screen">The screen</a></li>
+<li><a href="#4-label-setup-printer-size-and-colours">Label setup: printer, size and colours</a></li>
+<li><a href="#5-adding-objects">Adding objects</a></li>
+<li><a href="#6-editing-objects">Editing objects</a></li>
+<li><a href="#7-dates-times-and-serial-numbers">Dates, times and serial numbers</a></li>
+<li><a href="#8-data-excel-databases-and-records">Data: Excel, databases and records</a></li>
+<li><a href="#9-asked-when-printing-data-entry-form">Asked when printing (data entry form)</a>
+   - <a href="#gs1-sunrise-2027-2d-codes-for-retail-tills">GS1 Sunrise 2027 (2D codes for retail tills)</a></li>
+<li><a href="#10-pictures-and-ai">Pictures and AI</a></li>
+<li><a href="#11-prn-files-preview-paste-and-convert">PRN files: preview, paste and convert</a></li>
+<li><a href="#12-wristbands">Wristbands</a></li>
+<li><a href="#13-printing">Printing</a></li>
+<li><a href="#14-printing-from-a-phone">Printing from a phone</a></li>
+<li><a href="#15-saving-and-opening-designs">Saving and opening designs</a></li>
+<li><a href="#16-privacy-encryption-and-pin">Privacy, encryption and PIN</a></li>
+<li><a href="#17-phones-and-tablets-touch-gestures">Phones and tablets: touch gestures</a></li>
+<li><a href="#18-keyboard-shortcuts">Keyboard shortcuts</a></li>
+<li><a href="#19-settings">Settings</a></li>
+<li><a href="#20-accounts-and-companies">Accounts and companies</a><ul>
+<li><a href="#labeldesk-pro-licence-users-and-invoices">LabelDesk Pro: licence, users and invoices</a></li>
+</ul>
+</li>
+<li><a href="#21-troubleshooting">Troubleshooting</a></li>
+<li><a href="#22-glossary">Glossary</a></li>
+<li><a href="#23-change-log">Change log</a></li>
+</ol>
+<hr />
+<h2 id="1-what-labeldesk-does">1. What LabelDesk does</h2>
+<p>LabelDesk designs and prints barcode labels from any web browser on Windows, Mac, Android or iPhone. Nothing needs to be installed except the free <strong>LabelDesk Print Agent</strong> (or QZ Tray) on computers that print directly to a label printer.</p>
+<ul>
+<li>Design labels to the millimetre with text, 60+ barcode types, QR codes, lines, shapes, images, dates and serial numbers.</li>
+<li>Print to thermal label printers in their own language (TSPL, ZPL, EPL2, DPL, SBPL, Fingerprint, CPCL), or as an image or PDF to any printer.</li>
+<li>Open, preview and edit existing PRN printer files.</li>
+<li>Turn a photo of a label into an editable design or into PRN code with AI.</li>
+<li>Fill labels from Excel, Numbers, CSV, JSON, XML, Google Sheets, Zoho Sheet, Airtable, FileMaker, Tally, Zoho, SAP and other ERPs, and pick which records to print.</li>
+<li>Print wristbands, LMPC, GS1, courier, pharma, jewellery, asset and bin labels.</li>
+</ul>
+<hr />
+<h2 id="2-getting-started">2. Getting started</h2>
+<ol>
+<li>Open <strong>https://labeldesk.app</strong> in Chrome, Edge, Safari or Firefox and press <strong>Open LabelDesk</strong> (the designer itself is at <strong>https://labeldesk.app/app/</strong>). Once you have used LabelDesk on a device, labeldesk.app opens the designer straight away; <strong>File → LabelDesk home page</strong> shows the home page again.
+   - <strong>Apps:</strong> https://labeldesk.app/download lists every option (browser, Windows app, Print Agent, Android, iPhone, Mac) and puts the one for your device first: on iPhone, Android and Mac that is <strong>Open LabelDesk</strong>; on Windows, <strong>Download for Windows</strong> or <strong>Open in the browser</strong>. Android and iPhone users can ask for early access there.</li>
+<li>The welcome screen offers:
+   - <strong>Continue my last design</strong>: reopens the draft kept in this browser.
+   - <strong>Describe it, get a design</strong>: type or speak what the label should show.
+   - <strong>Design a new label</strong>: pick printer and size, then add objects.
+   - <strong>Open a PRN file</strong>: preview any printer file.
+   - <strong>Paste printer code</strong>: paste TSPL, ZPL, EPL or other code.
+   - <strong>Turn a picture into PRN</strong>: a logo becomes printer graphics, a label photo becomes editable code.
+   - <strong>Start from the library</strong>: ready-made LMPC, GS1, courier, pharma, jewellery, asset and bin labels.
+   - <strong>Recent designs</strong>: the last 5 designs worked on in this browser.</li>
+<li>To use it like an app, install it:
+   - <strong>iPhone/iPad:</strong> Safari → Share → <strong>Add to Home Screen</strong>.
+   - <strong>Android:</strong> Chrome menu → <strong>Install app</strong>.
+   - <strong>Windows/Mac:</strong> Chrome or Edge address bar → <strong>Install</strong> icon.</li>
+</ol>
+<p>An installed app keeps its saved data more reliably, especially on iPhone.</p>
+<ol start="4">
+<li><strong>LabelDesk apps.</strong> Native apps open the same LabelDesk, so website updates reach them at once:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>App</th>
+<th>Get it</th>
+<th>Differences from the website</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Android</strong></td>
+<td>Install the LabelDesk .apk (Google Play once published)</td>
+<td>Save, Download and PDF open the share sheet: save to Files or Drive, send by WhatsApp, or print. Camera for Picture to label</td>
+</tr>
+<tr>
+<td><strong>iPhone / iPad</strong></td>
+<td>TestFlight, then the App Store once published</td>
+<td>Same as Android</td>
+</tr>
+<tr>
+<td><strong>Windows</strong></td>
+<td>Download and run <strong>LabelDesk.exe</strong> (about 12 MB) from https://labeldesk.app/download/LabelDesk.exe</td>
+<td>Its own window and Start-menu icon, remembers its size. <strong>Print Agent built in</strong>: prints straight to installed and network printers with no QZ Tray. Other websites open in your browser; files save to Downloads</td>
+</tr>
+</tbody>
+</table>
+<p>Without internet the Android and iPhone apps offer <strong>Work offline</strong>: a copy of the designer built into the app. Designing, PRN preview, PDF and Wi-Fi printing work; AI, cloud designs and sign-in come back with <strong>Go online</strong>. The offline copy keeps its own drafts on the phone; move designs between them as .ldl files. The Windows app shows <strong>Try again</strong>.
+   The phone apps print straight to Wi-Fi and Ethernet label printers (see <a href="#14-printing-from-a-phone">section 14</a>).</p>
+<hr />
+<h2 id="3-the-screen">3. The screen</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Top bar</strong></td>
+<td>Logo, <strong>File</strong> menu, ribbon tabs (Edit, Insert, Data, View, Tools), <strong>Help</strong> menu</td>
+</tr>
+<tr>
+<td><strong>Ribbon</strong></td>
+<td>Buttons for the chosen tab. Buttons with ▾ open a menu; ▸ in a menu opens a sub-menu</td>
+</tr>
+<tr>
+<td><strong>Describe bar</strong></td>
+<td>Type or speak a label description (English or Hindi), then <strong>Design it</strong>. Tick <strong>change current</strong> to edit the open design instead of starting a new one. On phones it is behind the ✨ button</td>
+</tr>
+<tr>
+<td><strong>View controls</strong></td>
+<td>Show (As designed / Portrait / Landscape), Grid, Snap, Zoom −, Fit, 1:1, +</td>
+</tr>
+<tr>
+<td><strong>Canvas</strong></td>
+<td>The label on its liner, with rulers in mm. Label size, printer and dpi are in <strong>File → Label setup</strong></td>
+</tr>
+<tr>
+<td><strong>Properties panel</strong></td>
+<td>Two tabs. <strong>Properties</strong>: a header with the object's name (repeated names are numbered: Box 1, Box 2), <strong>Duplicate</strong> and <strong>Delete</strong>, then sections you can fold: Position, the object's own settings (Text, Barcode, 2D code…), Digits under the bars, Data source, Colour and Rotation. <strong>Objects</strong>: every object, top first; tap one to edit it (Alt+↓ / Alt+↑ steps through them). On phones it is the bottom sheet</td>
+</tr>
+<tr>
+<td><strong>Floating bar</strong></td>
+<td>Appears above the selected object with the everyday settings: text and size for text; type, data and digit size for barcodes; turn 90°; <strong>All settings</strong> opens the full section in the panel. On phones it sits at the foot of the label area</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ribbon-tabs">Ribbon tabs</h3>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>Buttons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>File</strong> (menu)</td>
+<td>New design · New wristband ▸ · Label setup… · Open ▸ (Recent, My designs, .ldl file, paste code) · Save ▸ (cloud, .ldl, .prn, PNG) · Print label… · Print more ▸ · Settings ▸ · LabelDesk home page · Download the apps · Privacy policy</td>
+</tr>
+<tr>
+<td><strong>Edit</strong> (opens first)</td>
+<td>Quick insert: <strong>Text</strong> · <strong>Barcodes ▾</strong> · <strong>Image</strong> · <strong>Database ▾</strong> (same as Data → Connect) · <strong>Print</strong> · Clipboard ▾ (paste, copy, duplicate, delete) · Undo · Redo · Font · Size (pt) · Bold · Italic · Curve ▾ · Don't print · Align ▾ · Order ▾ · Rotate ▾</td>
+</tr>
+<tr>
+<td><strong>Insert</strong></td>
+<td>Text ▾ · Date &amp; time ▾ · Barcodes ▾ · Image · Line or box ▾ · Shapes ▾ · Picture ▾ (Picture to label, Picture to PRN) · Background</td>
+</tr>
+<tr>
+<td><strong>Data</strong></td>
+<td>Connect ▾ (files, Google Sheets, Zoho Sheet, Airtable, FileMaker, Zoho Inventory, Tally, ERPs, office databases) · data source info · Records · fields · Serial number</td>
+</tr>
+<tr>
+<td><strong>View</strong></td>
+<td>Show ▾ (As designed, Portrait, Landscape, Grid) · Zoom ▾ (in, out, fit, actual size, calibrate)</td>
+</tr>
+<tr>
+<td><strong>Tools</strong></td>
+<td>Designer · Preview · Printer files ▾ · Templates · Check ▾ (LMPC check, GS1 guide) · Talk to us</td>
+</tr>
+</tbody>
+</table>
+<p><strong>On a phone</strong> the top menu has two lines: LabelDesk and the light / dark button, then <strong>File · Edit · Insert · Data · View · Tools</strong> in large text. The ribbon is folded away so the label gets the screen: tap a tab to open its tools as large tiles over the label; the panel closes when you pick a tool, tap outside it, or tap the tab again. Tablets and computers show the full ribbon.</p>
+<p>Right-click (or long-press on a phone) on an object for its menu. Right-click or double-click empty canvas for the <strong>Insert</strong> menu.</p>
+<p>In every window the main button is on the right, with <strong>Cancel</strong> to its left; ✕ at the top right closes the window.</p>
+<h3 id="help">Help</h3>
+<p>Every window has a round <strong>?</strong> button. On a Mac or PC it sits at the bottom-left of the window, and help opens as a panel beside the window's fields, so nothing is covered; <strong>Hide</strong> or <strong>?</strong> again closes it. On a phone <strong>?</strong> is at the top of the window, left of ✕, and help opens as a half sheet from the bottom; <strong>Done</strong> closes it. Help shows what the window does, the steps, tips, and <strong>Open full guide</strong> (this manual or the step-by-step guides, online at https://labeldesk.app/help/manual.html and https://labeldesk.app/help/guides.html). ⌘? (Ctrl+? on Windows) opens help for the window in front.</p>
+<p>The <strong>Help</strong> menu (last in the top bar; on a phone the round <strong>?</strong> beside light / dark) has: <strong>Search help…</strong>, <strong>Help for this screen</strong>, <strong>Step-by-step guides</strong>, <strong>LabelDesk manual</strong>, <strong>How to connect data…</strong>, <strong>Keyboard shortcuts</strong> (Touch gestures on a phone), <strong>What's new</strong> and <strong>Talk to us…</strong>.</p>
+<p>Windows show only what you fill in and real warnings, in one line with a button (for example "Print Agent isn't running on this computer · Download · Try again"). Settings you change rarely are folded under a heading with ›: click it to open them. On touch screens (iPad, phones, touch laptops) buttons and fields are at least 44 points tall and text is 16 px, so they are easy to tap and the screen does not zoom when you type.</p>
+<p><strong>Light or dark:</strong> the moon / sun button at the top right switches the designer between light and dark mode, and LabelDesk remembers the choice on this device. <strong>File → Settings → Appearance</strong> also offers <strong>Automatic (match this device)</strong>, which follows the phone or computer setting. The label itself always stays white, because it shows the paper. The website pages have the same button and share the choice.</p>
+<p>Hover over a button to see its name and shortcut. With the keyboard, Tab to a button to see the same tip. Tips don't pop up on their own when a window opens, and phones and tablets don't show them.</p>
+<hr />
+<h2 id="4-label-setup-printer-size-and-colours">4. Label setup: printer, size and colours</h2>
+<p>Open with <strong>File → Label setup…</strong>.</p>
+<p><strong>Printer</strong>
+- <strong>Printer:</strong> TSC, Zebra, Honeywell, Printronix, SATO, Citizen, Godex and others, including wristband printers.
+- <strong>Language:</strong> the printer's command language, for example TSPL for TSC or ZPL for Zebra.
+- <strong>Resolution:</strong> 203, 300 or 600 dpi.
+- The note under the printer shows its print width and what it can do.</p>
+<p><strong>Label and media</strong>
+- <strong>Stock size:</strong> common sizes that fit the printer, grouped by labels across, plus a <strong>Wristbands</strong> group. Sizes a little wider than the print head are listed with "wider than the print head" (the outer edge of the last label won't print).
+- <strong>Label width</strong> and <strong>height</strong> in mm, <strong>labels across</strong>, <strong>gap</strong> between labels, <strong>edge</strong> margin, and the <strong>liner</strong> width.
+- Type the width of <strong>one label</strong> (for example 25). Changing labels across, the gap or the edge keeps each label's width and works out the liner, e.g. 25 × 15 mm, 4 across, 2 mm gap, 1.5 mm edges → 109 mm liner. Typing the liner width instead shares it between the labels.
+- <strong>Turn label 90°</strong> switches portrait and landscape.
+- The note shows how many stock sizes fit the chosen printer.</p>
+<p><strong>GS1 Sunrise 2027</strong>
+- <strong>Add a GS1 2D code (QR or DataMatrix) next to EAN and UPC barcodes:</strong> on by default for new and generated designs. Untick it to remove the added 2D codes (Undo brings them back).
+- <strong>Digital Link domain:</strong> the web address in the QR code, e.g. <code>https://id.yourbrand.in</code> if you run product pages; empty uses GS1's <code>https://id.gs1.org</code>. Remembered for the next designs.
+- <strong>Sunrise check</strong> opens the check (see <a href="#gs1-sunrise-2027-2d-codes-for-retail-tills">GS1 Sunrise 2027</a>).</p>
+<p><strong>Colours</strong>
+- Label colour, print colour, and <strong>Background…</strong> (colour, gradient or picture).
+- Backgrounds show on screen, in PDF and in image printing. Thermal printer commands print black only.</p>
+<p>Out-of-range numbers are corrected automatically and a yellow note says what was used. The form updates the label as you type. <strong>Colours and background</strong> and <strong>GS1 Sunrise 2027</strong> are folded: click their name to open them. Close with <strong>Done</strong>, ✕ or Esc.</p>
+<hr />
+<h2 id="5-adding-objects">5. Adding objects</h2>
+<p>Use <strong>Insert</strong> on the ribbon, the right-click Insert menu, or double-click empty canvas.</p>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Text</strong></td>
+<td>One line. Printer font prints sharpest; 60+ screen fonts and your own uploaded fonts are available</td>
+</tr>
+<tr>
+<td><strong>Paragraph</strong></td>
+<td>Text that wraps inside a box</td>
+</tr>
+<tr>
+<td><strong>Date &amp; time</strong></td>
+<td>See <a href="#7-dates-times-and-serial-numbers">section 7</a></td>
+</tr>
+<tr>
+<td><strong>Barcodes</strong></td>
+<td>1D (Code 128, Code 39, EAN-13, EAN-8, UPC-A, ITF-14 and more), 2D (QR, DataMatrix, PDF417, Aztec), GS1-128 with AI builder, Contact QR (vCard)</td>
+</tr>
+<tr>
+<td><strong>Image</strong></td>
+<td>BMP, JPG or PNG; logos print as printer graphics</td>
+</tr>
+<tr>
+<td><strong>Line or box</strong></td>
+<td>Lines, boxes, and guide lines that are not printed. A box can be <strong>filled</strong> (Colour section → Fill: Colour or Gradient, with From / To colours and an angle; Outline on or off). Thermal printers print a dark fill solid in the print colour and leave a light fill out; PDF and colour printers show it as set</td>
+</tr>
+<tr>
+<td><strong>Shapes</strong></td>
+<td>Rounded box, oval, star, hexagon and more; text can sit inside a shape or follow its outline</td>
+</tr>
+<tr>
+<td><strong>Picture</strong></td>
+<td>Picture to label (AI) or Picture to PRN, see <a href="#10-pictures-and-ai">section 10</a></td>
+</tr>
+<tr>
+<td><strong>Background</strong></td>
+<td>Colour, gradient or picture behind the label</td>
+</tr>
+</tbody>
+</table>
+<p>Tip: when a PRN file or picture is brought in, "MRP: 120.00" is split into two objects (label and value) so they line up neatly.</p>
+<hr />
+<h2 id="6-editing-objects">6. Editing objects</h2>
+<ul>
+<li><strong>Select:</strong> click or tap. Shift+click to select several, Ctrl+A for all. Tab moves to the next object. Or pick it in the <strong>Objects</strong> tab of the properties panel; objects under others or very small are easy to reach this way.</li>
+<li><strong>Move:</strong> drag, or use arrow keys (Shift+arrow for bigger steps). <strong>Snap</strong> in View controls step size.</li>
+<li><strong>Alignment guides:</strong> while you drag, an object that lines up with another object (left, centre or right edge; top, middle or bottom) is pulled into line and a <strong>red</strong> guide line shows; a <strong>blue</strong> line means it lines up with the label's edge or centre. Phones give a small vibration where supported. Hold <strong>Alt</strong> while dragging to place freely.</li>
+<li><strong>Resize:</strong> drag any of the four round corner handles; the opposite corner stays where it is (lines have one handle, at the end). On phones and tablets the handles are large, and the bar under the label has <strong>Size − / +</strong> (10% a tap); pinching on the selected object also resizes it.</li>
+<li><strong>Edit text:</strong> double-click (double-tap on phones).</li>
+<li><strong>Font and size:</strong> Edit tab → Font and pt box, or right-click → Font.</li>
+<li><strong>Bold, Italic:</strong> work with screen fonts. Printer fonts use their own weight.</li>
+<li><strong>Curve:</strong> Straight, Arch up, Arch down.</li>
+<li><strong>Align:</strong> Left, Centre, Right, Top, Middle, Bottom on the label, or space several objects evenly.</li>
+<li><strong>Order:</strong> Bring to front, Forward, Backward, Send to back.</li>
+<li><strong>Rotate:</strong> 90° right, 90° left, Straighten, or any angle in properties.</li>
+<li><strong>Don't print:</strong> keeps the object on screen only, for notes and guides.</li>
+<li><strong>Delete:</strong> Del key, Clipboard → Delete, or right-click → Delete. Ctrl+Z undoes it.</li>
+</ul>
+<h3 id="properties-panel">Properties panel</h3>
+<p>Shows position (X, Y), size, rotation, font, alignment and <strong>Content comes from</strong>:</p>
+<ul>
+<li><strong>Typed text:</strong> what you type.</li>
+<li><strong>A field:</strong> a database column or an "asked when printing" field.</li>
+<li><strong>Serial number:</strong> counts up or down on each label.</li>
+<li><strong>Date or time:</strong> today, expiry, clock (section 7).</li>
+<li><strong>Built from parts:</strong> combine text, fields, dates, serials and special characters, for example <code>Batch-</code> + batch field + <code>-</code> + date.</li>
+</ul>
+<hr />
+<h2 id="7-dates-times-and-serial-numbers">7. Dates, times and serial numbers</h2>
+<h3 id="insert-a-date-or-time">Insert a date or time</h3>
+<p><strong>Insert → Date &amp; time ▾</strong></p>
+<ul>
+<li><strong>Date ▸</strong> 15 formats, for example DD/MM/YYYY, DD-MM-YY, DDMMYY, YYYYMMDD, MM/YY, MMM-YY, DD MMM YYYY.</li>
+<li><strong>Time ▸</strong> 7 formats, for example 19:45, 19:45:25, 07:45 PM, 1945.</li>
+<li><strong>Date and time ▸</strong> combined formats.</li>
+<li><strong>Manufacturing date (MFG)</strong>, <strong>Expiry date</strong> (today + 6 months), <strong>Best before</strong> (today + 30 days), <strong>Packed on</strong>.</li>
+<li><strong>Custom format…</strong></li>
+</ul>
+<h3 id="date-and-time-settings-properties-panel">Date and time settings (properties panel)</h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Choices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Type</td>
+<td>Date · Time · Date and time</td>
+</tr>
+<tr>
+<td>Format</td>
+<td>Pick from the list or <strong>Custom format…</strong></td>
+</tr>
+<tr>
+<td>Add or subtract</td>
+<td>Days, months, years (date); minutes, hours (time). Use a minus number to go back</td>
+</tr>
+<tr>
+<td>Takes the date and time</td>
+<td><strong>When printing starts</strong> (same on all labels of the job) · <strong>Each label, when LabelDesk sends it</strong> · <strong>Printer's own clock</strong> (Zebra ZPL printers with a clock) · <strong>Fixed: taken once and kept</strong>, with <strong>Take now</strong> and a date-time picker</td>
+</tr>
+<tr>
+<td>Text before / after</td>
+<td>For example <code>EXP:</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="custom-format-codes">Custom format codes</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Prints</th>
+<th>Code</th>
+<th>Prints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>YYYY / YY</td>
+<td>2026 / 26</td>
+<td>HH / H</td>
+<td>19 / 19 (24-hour)</td>
+</tr>
+<tr>
+<td>MMMM / MMM</td>
+<td>November / NOV</td>
+<td>hh / h</td>
+<td>07 / 7 (12-hour)</td>
+</tr>
+<tr>
+<td>MM / M</td>
+<td>11 / 11</td>
+<td>mm / ss</td>
+<td>minutes / seconds</td>
+</tr>
+<tr>
+<td>DD / D</td>
+<td>05 / 5</td>
+<td>A / a</td>
+<td>PM / pm</td>
+</tr>
+<tr>
+<td>DDD</td>
+<td>day of year 001–366</td>
+<td>WW</td>
+<td>week 01–53</td>
+</tr>
+<tr>
+<td>dddd / ddd</td>
+<td>Wednesday / WED</td>
+<td>Q</td>
+<td>quarter 1–4</td>
+</tr>
+</tbody>
+</table>
+<p>Put words in <strong>[square brackets]</strong> so their letters print as typed: <code>[Batch] YYDDD</code> → Batch 26329.</p>
+<p>The Zebra printer clock knows only YYYY, YY, MMM, MM, DD, HH, hh, mm, ss and A. For other codes, or for other printer languages, LabelDesk fills the value in as each label is sent.</p>
+<h3 id="serial-numbers">Serial numbers</h3>
+<p><strong>Data → Serial number</strong> (or Content comes from → Serial number): start value, step, number of digits, count up or down, change every N labels, and text before or after.</p>
+<hr />
+<h2 id="8-data-excel-databases-and-records">8. Data: Excel, databases and records</h2>
+<h3 id="connect">Connect</h3>
+<p><strong>Data → Connect ▾</strong>
+The menu lists every source in one place, in sections:</p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Items</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Files</strong></td>
+<td><strong>Excel, Numbers or CSV file…</strong> · <strong>JSON or XML file…</strong></td>
+<td>.xlsx, .xls, .ods, <strong>.numbers</strong> (Apple Numbers on Mac, iPhone, iPad), .csv, .json, .xml. LabelDesk reads the first table on the first sheet. A Numbers file saved as a package (a folder): in Numbers choose File → Advanced → Change File Type → Single File</td>
+</tr>
+<tr>
+<td><strong>Online sheets</strong></td>
+<td><strong>Google Sheets…</strong> · <strong>Zoho Sheet…</strong></td>
+<td>Paste the sheet's link. LabelDesk keeps the link with the design and reads the latest rows <strong>before every print</strong>; <strong>Get latest rows</strong> on the Data tab refreshes while designing. Google: share as <em>Anyone with the link → Viewer</em>. Zoho Sheet: <em>Share → Publish</em> with <em>Allow download</em> (CSV) and paste the downloadable link. Needs sign-in. Without internet at print time, the rows read last are used</td>
+</tr>
+<tr>
+<td><strong>Business apps</strong></td>
+<td><strong>Airtable…</strong> · <strong>FileMaker…</strong> · <strong>Zoho Inventory…</strong> · <strong>Tally export…</strong></td>
+<td>Airtable: a personal access token with data.records:read and the table's address. FileMaker: FileMaker Server on the internet with the Data API on, a file, a layout and an account with the fmrest privilege (FileMaker Pro on one Mac or FileMaker Cloud: export as Excel or CSV). Saved once per company by the owner or admin, passwords sealed; anyone presses <strong>Load</strong></td>
+</tr>
+<tr>
+<td><strong>ERP and databases</strong></td>
+<td><strong>SAP, Oracle or other ERP…</strong> · <strong>Office database (SQL, ODBC)…</strong></td>
+<td>ERP and web API connections need the ERP add-on; office databases: see the help</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Saved connections…</strong> · <strong>How to connect…</strong> · <strong>Disconnect</strong></td>
+<td>How to connect opens step-by-step help for every source; in each Connect window <strong>?</strong> shows that source's steps. Disconnect: objects keep their field links and show sample values</td>
+</tr>
+</tbody>
+</table>
+<p>After connecting, link an object to a column with <strong>Content comes from → field</strong>.</p>
+<p>Connecting to any data is part of <strong>LabelDesk Pro</strong> once licensing is switched on (see <a href="#labeldesk-pro-licence-users-and-invoices">section 20</a>). The <strong>14-day trial</strong> covers files (Excel, Numbers, CSV, JSON, XML), Google Sheets, Zoho Sheet, Airtable, FileMaker, Tally exports and Zoho Inventory; none of these need the ERP add-on. Office databases need paid Pro. Cloud ERP and web API connections (SAP, Oracle, Business Central, Odoo, HubSpot, any web API) need paid Pro plus the <strong>ERP add-on</strong>, one per ERP system, with an optional one-time setup. Designs that already hold data keep it.</p>
+<h3 id="pick-records-to-print">Pick records to print</h3>
+<p><strong>Data → Records</strong> (or in the Print window) shows the rows.
+- Tick rows, or type a selection: <code>1,3,5-9,14-25(3)</code>.
+  - <code>5-9</code> = records 5 to 9.
+  - <code>(3)</code> = 3 copies of each label in that range.
+- <strong>Filters:</strong> column, condition and value. Several filters can be combined.
+- <strong>Ask in words:</strong> type or speak, for example "MRP above 500 and name has rice, 2 copies each".
+- <strong>Preview selected labels</strong> shows them page by page before printing.</p>
+<hr />
+<h2 id="9-asked-when-printing-data-entry-form">9. Asked when printing (data entry form)</h2>
+<p>Use this for details typed in at print time, such as a patient name, a batch number or a weight.</p>
+<ol>
+<li>Select the object → <strong>Content comes from → Asked when printing</strong>.</li>
+<li>Set the <strong>question</strong>, <strong>type</strong> (text, number, date, list, scan), maximum length, <strong>required</strong>, and <strong>keep last value</strong>.</li>
+<li>When you press <strong>Print</strong>, the form appears in the print window.</li>
+<li><strong>Print and next</strong> prints and clears the form for the next label. Values marked "keep" stay filled in.</li>
+</ol>
+<h3 id="gs1-sunrise-2027-2d-codes-for-retail-tills">GS1 Sunrise 2027 (2D codes for retail tills)</h3>
+<p>Retail tills are moving to 2D barcodes by the end of 2027. Until most tills read them, packs carry both: the EAN-13 / UPC-A stays, and a 2D code carries the same GTIN plus batch and date.</p>
+<ul>
+<li><strong>Added for you:</strong> designs made with <strong>Describe it</strong>, <strong>Picture to label</strong> and the <strong>library</strong> get the 2D code automatically when they have an EAN-13, UPC-A or EAN-8 with a complete number. To add one yourself: <strong>Insert → Barcode → GS1 Sunrise 2D code (follows the EAN / UPC)</strong>, or tick the box in Label setup.</li>
+<li><strong>Which code:</strong> labels 40 mm wide and 30 mm high or more get a <strong>QR Code with GS1 Digital Link</strong> (tills read it, and phones open your product page); smaller labels get a <strong>GS1 DataMatrix</strong>. Change it in the properties panel: QR Code with GS1 Digital Link, GS1 DataMatrix, or Data Matrix with GS1 Digital Link.</li>
+<li><strong>Its data follows the label:</strong> the GTIN comes from the EAN/UPC, the batch from the "Batch / Lot" text, and the expiry (AI 17) or best-before (AI 15) date from the "EXP / Use by / Best before" text or date object. Change them, or print from Excel, and the 2D code changes with them. Example: <code>https://id.gs1.org/01/08901234567890/10/B2611A?17=271205</code>.</li>
+<li><strong>Size and place:</strong> module size in whole printer dots at the GS1 target of about 0.5 mm (never under 0.396 mm), with a clear quiet zone (4 modules for QR, 1 for DataMatrix), within 50 mm of the linear barcode. <strong>Re-size and re-place</strong> in the properties panel does it again after you move things; changing the resolution re-sizes it.</li>
+<li><strong>Type data by hand</strong> stops the 2D code following the label.</li>
+</ul>
+<p><strong>Sunrise check</strong> (Tools → Check ▾ → GS1 Sunrise 2027 check, or Label setup) lists: EAN/UPC present and valid, 2D code present, same GTIN in both, GTIN check digit, dates in YYMMDD, batch characters, Digital Link address, module size, quiet zone, distance from the linear barcode, whether the printer language draws the 2D code itself (TSPL, ZPL), and whether the data follows the label. Print quality still needs a barcode verifier (ISO/IEC 15415).</p>
+<hr />
+<h2 id="10-pictures-and-ai">10. Pictures and AI</h2>
+<ul>
+<li><strong>Describe it, get a design:</strong> type or speak, for example "100×50 mm rice bag label with MRP, batch and EAN-13". Tick <strong>change current</strong> to adjust the open design, for example "make the MRP bigger".</li>
+<li><strong>Picture to label (AI):</strong> photograph an existing label. AI rebuilds it as editable objects, with barcodes and QR data read from the picture.</li>
+<li><strong>Picture to PRN:</strong> choose language and dpi. A logo becomes a printer graphic; a label photo becomes printer code.</li>
+</ul>
+<p>AI uses a monthly allowance per account or company. The picture is used only to build the design.</p>
+<hr />
+<h2 id="11-prn-files-preview-paste-and-convert">11. PRN files: preview, paste and convert</h2>
+<ul>
+<li><strong>Open .prn:</strong> Tools → Printer files → Open .prn…, or the welcome card. Or drop the file on <strong>https://labeldesk.app/prn-file-viewer</strong>: it opens in the viewer (after sign-in, if asked).</li>
+<li><strong>Paste printer code:</strong> paste TSPL, ZPL, EPL2, DPL, SBPL, Fingerprint/DP or CPCL code.</li>
+<li><strong>Preview</strong> shows the label exactly as the printer will print it, with the language detected automatically.</li>
+<li><strong>Edit in designer</strong> (or <strong>Bring into designer</strong>) converts the code into editable objects.</li>
+<li><strong>Download .prn</strong> (File → Save) writes the current design as printer code.</li>
+<li><strong>Files from BarTender and Seagull drivers</strong> (with <code>&lt;xpml&gt;</code> lines) open as normal; set-up blocks before the label are skipped.</li>
+<li><strong>Resolution:</strong> a file gives positions in dots but the label size in mm. If no dpi is in the file name, LabelDesk picks the resolution at which everything fits on the label (for example 300 dpi) and says so.</li>
+<li><strong>What comes into the designer:</strong> text (including rotated text), barcodes, QR and DataMatrix codes, lines, boxes, circles and ovals, and logos stored in the file. A logo kept in the printer's memory (<code>^XG</code> without the graphic in the file) shows as a dashed box; add the logo with <strong>Insert → Image</strong>.</li>
+</ul>
+<hr />
+<h2 id="12-wristbands">12. Wristbands</h2>
+<p><strong>File → New wristband ▸</strong></p>
+<table>
+<thead>
+<tr>
+<th>Band</th>
+<th>Size</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hospital: adult</td>
+<td>30 × 279 mm</td>
+<td>Name, MRN, date of birth, sex, ward/bed, admission date, Code 128 and DataMatrix of the MRN</td>
+</tr>
+<tr>
+<td>Hospital: child</td>
+<td>25 × 178 mm</td>
+<td>Same as adult, smaller text</td>
+</tr>
+<tr>
+<td>Hospital: infant</td>
+<td>25 × 152 mm</td>
+<td>Name, MRN, date of birth, sex, Code 128</td>
+</tr>
+<tr>
+<td>Event or entry pass</td>
+<td>25 × 254 mm</td>
+<td>Event, guest, valid date, running number, entry QR</td>
+</tr>
+<tr>
+<td>Blank</td>
+<td>25 × 254 mm</td>
+<td>Empty band</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Printers: Zebra ZD510-HC and HC100 (300 dpi, ZPL), or any desktop printer loaded with wristband rolls.</li>
+<li>The design runs along the band; the screen shows it the readable way round.</li>
+<li>Patient details are <strong>asked when printing</strong>, so they are never stored in the design. Use <strong>Print and next</strong> for the next patient.</li>
+<li>Do a test print first: the printable area after the clasp differs between brands.</li>
+</ul>
+<hr />
+<h2 id="13-printing">13. Printing</h2>
+<p>Click <strong>Print</strong> at the start of the <strong>Edit</strong> tab (the ribbon shown when LabelDesk opens), or <strong>File → Print label…</strong>, or press Ctrl+P.</p>
+<p><strong>Print modes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Use for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Printer commands</strong></td>
+<td>Thermal label printers. Sharpest and fastest. Needs the LabelDesk Print Agent (or QZ Tray) on the computer</td>
+</tr>
+<tr>
+<td><strong>Image via driver</strong></td>
+<td>Any printer with a Windows/Mac driver; colour labels</td>
+</tr>
+<tr>
+<td><strong>PDF to the printer</strong></td>
+<td>Printers that print PDF, and Mac drivers</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Print window</strong>
+- Printer, number of labels, start position, record selection, the data entry form, <strong>Send as</strong> and <strong>After printing</strong>.
+- Buttons along the bottom: <strong>?</strong>, <strong>Print 1 test label</strong>, <strong>Preview</strong>, then <strong>Print</strong> (and <strong>Print and next</strong> with a data entry form). On a phone they are large buttons at the bottom of the screen.
+- <strong>Printer settings and fine-tuning</strong> (folded): resolution, printer language, <strong>Move print right / down</strong>, <strong>Calibrate label sensor</strong> and <strong>More printer tools</strong>.
+- <strong>Save as PDF or printer file</strong> (folded; open when no printer is found): PDF layout, label outline, <strong>Download PDF</strong>, <strong>Download .prn</strong>.
+- <strong>Label outline</strong> for PDF and laser printing (under Save as PDF or printer file): none, square, or rounded corners.
+- <strong>After printing</strong> (Printer commands mode, TSC TSPL and Zebra ZPL):</p>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>What the printer does</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>As set on the printer</td>
+<td>Nothing is sent; the printer's own setting is used</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Tear off</td>
+<td>Stops each label at the tear bar</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Peel off each label</td>
+<td>Peels each label from the liner; the next prints when it is taken</td>
+<td>Peeler / label dispenser</td>
+</tr>
+<tr>
+<td>Cut after every label</td>
+<td>Cuts each label</td>
+<td>Cutter</td>
+</tr>
+<tr>
+<td>Cut after every … labels</td>
+<td>Cuts after the number of labels you set (e.g. every 10)</td>
+<td>Cutter</td>
+</tr>
+<tr>
+<td>Cut once at the end of the job</td>
+<td>One cut after the last label</td>
+<td>Cutter</td>
+</tr>
+</tbody>
+</table>
+<p>The choice is remembered for each printer.
+- <strong>Move print right / down</strong> (Printer commands mode): nudges everything on the label, in mm, for this printer (negative = left / up). Use it when print sits off-centre or too low; check with <strong>Print 1 test label</strong>. Remembered for each printer.
+- <strong>Calibrate label sensor</strong>: the printer feeds a few labels to measure the label and gap. Do it after loading a new roll, or when blank labels come out between labels.
+- <strong>More printer tools ▾</strong> (next to Calibrate): <strong>Calibrate: gap labels</strong>, <strong>Calibrate: black-mark labels</strong> (TSC), <strong>Print printer settings (self-test)</strong>, and <strong>Factory reset…</strong>. LabelDesk sends the command where the printer language has one:</p>
+<table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Calibrate</th>
+<th>Printer settings</th>
+<th>Factory reset</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TSPL (TSC)</td>
+<td>GAPDETECT / BLINEDETECT</td>
+<td>SELFTEST</td>
+<td>INITIALPRINTER</td>
+</tr>
+<tr>
+<td>ZPL (Zebra, and Honeywell/Printronix in ZPL mode)</td>
+<td>~JC</td>
+<td>~WC</td>
+<td>^JUF (network settings kept)</td>
+</tr>
+<tr>
+<td>EPL2</td>
+<td>xa</td>
+<td>U</td>
+<td>^default</td>
+</tr>
+<tr>
+<td>DPL (Honeywell/Datamax)</td>
+<td>Quick media calibration</td>
+<td>printer menu</td>
+<td>printer menu</td>
+</tr>
+<tr>
+<td>Fingerprint (Honeywell)</td>
+<td>TESTFEED</td>
+<td>printer menu</td>
+<td>printer menu</td>
+</tr>
+<tr>
+<td>SBPL (SATO), PGL (Printronix), CPCL</td>
+<td>printer menu</td>
+<td>printer menu</td>
+<td>printer menu</td>
+</tr>
+</tbody>
+</table>
+<p>Where it says "printer menu", LabelDesk shows the steps to do it on the printer. <strong>Factory reset</strong> asks first: it clears speed, darkness, label size, sensor type, stored fonts and logos (and, except on Zebra, perhaps the network settings). Press <strong>Calibrate label sensor</strong> afterwards.
+- <strong>Barcode digits</strong> print as text at the size set in the designer (Digits size), not in the printer's own fixed digit font.
+- <strong>Text</strong> prints at the same size and height on the label as in the designer.
+- <strong>Near the top or bottom:</strong> the print window warns when objects are closer than 1 mm to the top or bottom edge. Labels shift by up to 1 mm as they feed, so such text can come out trimmed: move it in or make it smaller.</p>
+<p>The printer keeps tear, peel or cut settings for later jobs until changed. For other printer languages, and in Image or PDF mode, set tear, peel or cut on the printer or in its driver.</p>
+<h3 id="barcodes-in-printer-files">Barcodes in printer files</h3>
+<p>In <strong>Printer commands</strong> mode each barcode is written with the printer's own barcode command where its language has one, so it prints sharp and scanners read it as the printer intended. The others are drawn at the printer's resolution and sent as a graphic, which every printer accepts. In the barcode type list, types marked <strong>·</strong> go as a graphic for the chosen printer language.</p>
+<table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Printer's own command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TSPL (TSC)</td>
+<td>Code 128, GS1-128, EAN-13, EAN-8, UPC-A, ISBN, ISMN, SSCC-18, Code 39, Code 93, Codabar, Code 11, MSI, Plessey, Telepen, ITF-14, Interleaved / Standard / Industrial 2 of 5, Postnet, Planet, QR, DataMatrix, PDF417 (and compact), MicroPDF417, Aztec, MaxiCode, GS1 DataBar (omni, truncated, stacked, stacked omni, limited)</td>
+</tr>
+<tr>
+<td>ZPL (Zebra; Honeywell and Printronix in ZPL mode)</td>
+<td>The same as TSPL except Telepen and MicroPDF417, plus USPS Intelligent Mail</td>
+</tr>
+<tr>
+<td>EPL2</td>
+<td>Code 128, GS1-128, EAN-13, EAN-8, UPC-A, ISBN, ISMN, SSCC-18, Code 39, Code 93, Codabar, Interleaved 2 of 5, Postnet</td>
+</tr>
+<tr>
+<td>DPL, Fingerprint, SBPL, CPCL, PGL</td>
+<td>Code 128, GS1-128, EAN-13, UPC-A, ISBN, ISMN, SSCC-18, Code 39, plus QR (DPL, Fingerprint, SBPL, CPCL) and DataMatrix (DPL, Fingerprint, SBPL)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Always a graphic:</strong> Micro QR (TSPL and ZPL have no Micro QR command), UPC-E, ISSN, GS1 DataBar Expanded, HIBC, Han Xin, DotCode, Codablock F, Code 16K, Code 49 and the 4-state postal codes.</li>
+<li><strong>DPL, Fingerprint, SBPL and PGL</strong> printer files can't hold graphics yet, so barcodes outside their list are left out with a warning. Switch those printers to ZPL mode (Honeywell, Datamax and Printronix printers accept it) or print through the driver.</li>
+<li>The preview reads back every command LabelDesk writes, so what you see is what the printer is sent.</li>
+</ul>
+<h3 id="labeldesk-print-agent-direct-printing-from-a-computer">LabelDesk Print Agent (direct printing from a computer)</h3>
+<ol>
+<li>Download <strong>LabelDesk-Print-Agent.exe</strong> from https://labeldesk.app/download/LabelDesk-Print-Agent.exe (or the link in the print window) and run it. No admin rights are needed.</li>
+<li>Not needed if you use the <strong>LabelDesk Windows app</strong>, which has the agent built in. Keep the separate agent for phone printing while LabelDesk is closed. It installs itself for your Windows user, adds <strong>LabelDesk Print Agent</strong> to the Start menu, starts with Windows, and sits in the tray near the clock. Its page opens once.</li>
+<li>In LabelDesk press <strong>Print</strong>. The print window says "Printing through the LabelDesk Print Agent" and lists the printers installed on the computer.</li>
+<li><strong>Network printers:</strong> tray icon → <strong>Open Print Agent</strong> → <strong>Add a network printer</strong>: name, IP address, port 9100. They then appear in LabelDesk's print window. Network printers take Printer commands only.</li>
+<li><strong>Send a printer file:</strong> on the agent's page, choose a .prn file and a printer → <strong>Print file</strong>.</li>
+<li>If the browser asks to allow labeldesk.app to reach apps on this device, choose <strong>Allow</strong>.</li>
+<li>The agent only accepts jobs from labeldesk.app and only listens on this computer. To remove it: untick <strong>Start with Windows</strong> in the tray menu, <strong>Quit</strong>, and delete the folder <code>%LOCALAPPDATA%\LabelDesk Print Agent</code>.</li>
+</ol>
+<p><strong>Printer tools on the agent's page</strong> (tray icon → <strong>Open Print Agent</strong>, or http://127.0.0.1:41951 — also there when you use the LabelDesk Windows app): pick the printer and its language, then <strong>Calibrate label sensor</strong>, <strong>Calibrate: black-mark labels</strong>, <strong>Print printer settings</strong> or <strong>Factory reset printer…</strong> (type RESET to confirm). Same commands as the table above.</p>
+<p><strong>Reset the Print Agent…</strong> (agent's page → Settings) removes the network printers added there and the phone pairing, as on a fresh install. Printers installed in Windows are not touched.</p>
+<p>Windows may say "Windows protected your PC" on first run until the agent is code-signed: <strong>More info → Run anyway</strong>.</p>
+<h3 id="qz-tray-alternative">QZ Tray (alternative)</h3>
+<p>LabelDesk still works with QZ Tray when the Print Agent is not running.</p>
+<ol>
+<li>Install <strong>QZ Tray</strong> (free) on the Windows or Mac computer connected to the printer.</li>
+<li>Start it. On the first print, allow labeldesk.app when QZ Tray asks.</li>
+<li>LabelDesk lists the printers installed on that computer.</li>
+</ol>
+<p><strong>Office, laser and inkjet printers:</strong> use Image or PDF mode. Turn on a label outline to see the cut lines.</p>
+<hr />
+<h2 id="14-printing-from-a-phone">14. Printing from a phone</h2>
+<ul>
+<li><strong>Phone print screen</strong> (File → Print more): pick a design, fill in fields, print.</li>
+<li><strong>Print station</strong> (on the PC next to the printer): File → Print more → Print station. It shows a pairing code or QR. Phones scan it once, and their jobs then print on that PC's printer.</li>
+<li><strong>With the Print Agent:</strong> in the Print station window click <strong>Let the Print Agent receive</strong>. Phone jobs then print even when no browser is open on the PC, as long as the PC is on. The agent's page shows the printer used and recent jobs.</li>
+<li><strong>Make a new pairing code</strong> disconnects old phones; they must scan again.</li>
+<li><strong>Wi-Fi printers, straight from the phone app (Android, iPhone, iPad):</strong> label printers with Wi-Fi or Ethernet print with no computer. On the print screen tap <strong>Add Wi-Fi</strong>, or in the designer's print window <strong>Add a Wi-Fi printer</strong>: give a name, the printer's IP address (from its network-settings print) and port 9100. Choose it and press <strong>Print</strong>. The phone and printer must be on the same network; on iPhone allow <strong>Local Network</strong> when asked. Wi-Fi printers take printer commands (TSPL, ZPL, EPL, DPL). Remove one with <strong>Remove the chosen one</strong>.</li>
+</ul>
+<hr />
+<h2 id="15-saving-and-opening-designs">15. Saving and opening designs</h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>How</th>
+<th>Lasts</th>
+<th>Works on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Draft in this browser</strong></td>
+<td>Automatic</td>
+<td>Until browser data is cleared</td>
+<td>This device and browser</td>
+</tr>
+<tr>
+<td><strong>Recent designs (last 5)</strong></td>
+<td>Automatic</td>
+<td>Same as draft</td>
+<td>This device and browser</td>
+</tr>
+<tr>
+<td><strong>.ldl file</strong></td>
+<td>File → Save → Save as .ldl file… (Ctrl+Shift+S)</td>
+<td>Permanent; you keep the file</td>
+<td>Any device: File → Open → LabelDesk file (Ctrl+O)</td>
+</tr>
+<tr>
+<td><strong>Cloud</strong></td>
+<td>File → Save → Save to cloud (Ctrl+S)</td>
+<td>Permanent</td>
+<td>Any device after sign-in</td>
+</tr>
+<tr>
+<td><strong>PRN</strong></td>
+<td>File → Save → Download .prn</td>
+<td>Permanent</td>
+<td>Printer code only, not an editable design</td>
+</tr>
+<tr>
+<td><strong>PNG image</strong></td>
+<td>File → Save → Export colour image</td>
+<td>Permanent</td>
+<td>Picture of the label</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>.ldl files</strong> are sealed with AES-256 encryption and can be sent by WhatsApp or email.</li>
+<li>On iPhone, Safari may clear website data after a few weeks unused. Install LabelDesk to the Home Screen, and keep important designs as .ldl or in the cloud.</li>
+</ul>
+<hr />
+<h2 id="16-privacy-encryption-and-pin">16. Privacy, encryption and PIN</h2>
+<ul>
+<li><strong>Browser copies</strong> (draft and recent designs) are always encrypted with AES-256 before they are stored.</li>
+<li><strong>Cloud designs</strong> and <strong>.ldl files</strong> are encrypted on the server.</li>
+<li><strong>PIN lock:</strong> File → Settings → <strong>Privacy and PIN…</strong></li>
+<li>Turn on, change or remove a PIN (4–32 characters; 8+ for strong protection).</li>
+<li>LabelDesk asks for the PIN when opened, and again after it has been away for 5, 15 or 60 minutes (your choice).</li>
+<li>Optional: wipe this browser's designs after 10 wrong PINs.</li>
+<li><strong>Forgot PIN</strong> wipes the designs kept on that device. Cloud designs and .ldl files are not affected. Nobody can recover them without the PIN.</li>
+<li><strong>Clear LabelDesk data…</strong> wipes this device on demand, for example on a shared PC.</li>
+<li><strong>Not covered:</strong> uploaded fonts are stored separately.</li>
+</ul>
+<hr />
+<h2 id="17-phones-and-tablets-touch-gestures">17. Phones and tablets: touch gestures</h2>
+<table>
+<thead>
+<tr>
+<th>Gesture</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pinch</td>
+<td>Zoom in and out</td>
+</tr>
+<tr>
+<td>Tap</td>
+<td>Select an object</td>
+</tr>
+<tr>
+<td>Double-tap</td>
+<td>Edit text</td>
+</tr>
+<tr>
+<td>Long-press</td>
+<td>Object menu (delete, font, order…)</td>
+</tr>
+<tr>
+<td>Long-press empty canvas</td>
+<td>Insert menu</td>
+</tr>
+<tr>
+<td>Two-finger tap</td>
+<td>Undo</td>
+</tr>
+<tr>
+<td>Three-finger swipe up</td>
+<td>Print</td>
+</tr>
+<tr>
+<td>✨ button</td>
+<td>Describe bar</td>
+</tr>
+<tr>
+<td>Drag a round corner handle (any of the four)</td>
+<td>Resize the selected object (or <strong>Size − / +</strong> in the bar)</td>
+</tr>
+<tr>
+<td>Floating bar</td>
+<td>Zoom −, Fit, +, 1:1, ? (gesture help)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="18-keyboard-shortcuts">18. Keyboard shortcuts</h2>
+<p>On a Mac, use ⌘ instead of Ctrl.</p>
+<table>
+<thead>
+<tr>
+<th>Keys</th>
+<th>Action</th>
+<th>Keys</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+P</td>
+<td>Print</td>
+<td>Ctrl+S</td>
+<td>Save to cloud</td>
+</tr>
+<tr>
+<td>Ctrl+O</td>
+<td>Open .ldl file</td>
+<td>Ctrl+Shift+S</td>
+<td>Save as .ldl</td>
+</tr>
+<tr>
+<td>Ctrl+Z / Ctrl+Y</td>
+<td>Undo / Redo</td>
+<td>Ctrl+C / Ctrl+V</td>
+<td>Copy / Paste</td>
+</tr>
+<tr>
+<td>Ctrl+D</td>
+<td>Duplicate</td>
+<td>Del</td>
+<td>Delete</td>
+</tr>
+<tr>
+<td>Ctrl+A</td>
+<td>Select all</td>
+<td>Esc</td>
+<td>Select none</td>
+</tr>
+<tr>
+<td>Alt+↓ / Alt+↑</td>
+<td>Next / previous object in the panel list</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Tab / Shift+Tab</td>
+<td>Next / previous object</td>
+<td>Arrows</td>
+<td>Move (Shift = bigger step)</td>
+</tr>
+<tr>
+<td>Ctrl+B / Ctrl+I</td>
+<td>Bold / Italic</td>
+<td>Ctrl+] / Ctrl+[</td>
+<td>Bigger / smaller text</td>
+</tr>
+<tr>
+<td>R / Shift+R</td>
+<td>Turn 90° right / left</td>
+<td>Ctrl+= / Ctrl+-</td>
+<td>Zoom in / out</td>
+</tr>
+<tr>
+<td>Ctrl+0</td>
+<td>Fit to window</td>
+<td>Ctrl+1</td>
+<td>Actual size</td>
+</tr>
+<tr>
+<td>Ctrl+?</td>
+<td>Help for the window in front</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="19-settings">19. Settings</h2>
+<p><strong>File → Settings ▸</strong>
+- <strong>Privacy and PIN…:</strong> encryption, PIN, auto-lock, clear data.
+- <strong>My fonts…:</strong> upload TTF, OTF, WOFF or WOFF2 fonts. Fonts belong to your company and are encrypted in the cloud. LabelDesk warns about proprietary fonts; confirm you hold a licence.
+- <strong>Calibrate screen…:</strong> hold a card or ruler to the screen so <strong>1:1</strong> shows labels at real size.
+- <strong>Touch gestures…:</strong> gesture help.
+- <strong>Appearance ▸</strong> Automatic (match this device), Light or Dark. The moon / sun button at the top right does the same in one tap.
+- <strong>Completion sounds:</strong> short sounds when a job, import or AI design finishes.</p>
+<hr />
+<h2 id="20-accounts-and-companies">20. Accounts and companies</h2>
+<p>These are switched on once the administrator has set up the server keys.</p>
+<ul>
+<li><strong>Create a free account:</strong> email and password. A new company gets a <strong>14-day Pro trial</strong> for up to 5 users.</li>
+<li><strong>Two-step sign-in:</strong> an authenticator app plus one-time backup codes.</li>
+<li><strong>Company code:</strong> a company gets a short code. People ask to join with the code; the owner approves them and sets their role (owner, admin, designer, printer).</li>
+<li><strong>Shared by a company:</strong> design library, fonts and an AI allowance.</li>
+<li><strong>Delete my account:</strong> company menu → <strong>Security → Delete my account</strong>: enter your password (and authenticator code), type DELETE. Your account goes, and any company where you are the only member is deleted with its cloud designs, fonts and connections. Companies others use stay; if you were the only owner, an admin (or the longest-standing member) becomes owner. Without access, request deletion at https://labeldesk.app/delete-account.html. <strong>File → Privacy policy</strong> and <strong>File → Delete my account…</strong> open these pages.</li>
+</ul>
+<h3 id="labeldesk-pro-licence-users-and-invoices">LabelDesk Pro: licence, users and invoices</h3>
+<p>Switched on once the administrator turns on licensing. Prices: https://labeldesk.app/pricing.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Free</th>
+<th>Pro</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Price</td>
+<td>₹0</td>
+<td>₹6,999 + GST per user per year</td>
+</tr>
+<tr>
+<td>Designer, barcodes, PRN files, printing (Print Agent, QZ Tray, PDF, Wi-Fi)</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Calibrate label sensor</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Connecting to data: files (Excel, Numbers, CSV, JSON, XML), Google Sheets, Zoho Sheet, Airtable, FileMaker, Tally, Zoho Inventory (also in the trial)</td>
+<td></td>
+<td>✓</td>
+</tr>
+<tr>
+<td>SAP, Oracle, Business Central, Odoo, HubSpot, web APIs</td>
+<td></td>
+<td>ERP add-on: ₹49,999 + GST per ERP system per year, plus one-time setup ₹25,000 + GST per system</td>
+</tr>
+<tr>
+<td>GS1 Sunrise 2D codes and check</td>
+<td></td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Wristbands</td>
+<td></td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Print station (phones print on the office printer)</td>
+<td></td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Printer tools: black-mark calibration, settings print, factory reset</td>
+<td></td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Cloud designs</td>
+<td>3</td>
+<td>Unlimited</td>
+</tr>
+<tr>
+<td>AI labels a month</td>
+<td>10</td>
+<td>200 per user</td>
+</tr>
+<tr>
+<td>Users</td>
+<td>1</td>
+<td>As many as bought</td>
+</tr>
+</tbody>
+</table>
+<p>A Pro feature on Free shows what it needs; the owner or admin can buy from there.</p>
+<p><strong>Where:</strong> company menu → <strong>LabelDesk Pro</strong> (in the Account window). It shows the plan, users used out of users bought, the renewal date and any credit.</p>
+<p><strong>Buy, add users, renew</strong> (owner or admin, on the website or the Windows app):
+1. Press <strong>Buy Pro…</strong>, <strong>Add users…</strong> or <strong>Renew…</strong>.
+2. Enter the number of users, your state (needed for GST when the company has no GSTIN) and the billing address. To claim GST input credit, save the GSTIN under <strong>Company</strong> first.
+3. The price, GST (CGST + SGST inside Delhi, IGST elsewhere) and total are shown. Press <strong>Pay ₹…</strong> and pay by UPI, card or net banking on Razorpay's page.
+4. Pro changes as soon as the payment is confirmed, and the invoice appears under <strong>Invoices</strong>. <strong>Print or save as PDF</strong> on the invoice.</p>
+<ul>
+<li><strong>Users added during the year</strong> pay only for the days left, so every user renews on the same date.</li>
+<li><strong>ERP add-on</strong> (<strong>Add the ERP add-on…</strong> / <strong>Add an ERP system…</strong>): one per ERP system (SAP, Oracle, Business Central, Odoo, HubSpot or any web API). Added during the year it costs only the days left, and it renews with Pro; at renewal you choose how many ERP systems to keep. The Account window shows ERP systems connected out of paid. Without it, those connections say they need the ERP add-on.</li>
+<li><strong>ERP setup service…</strong>: Infinite Solutions maps your ERP's item fields and tests them with your ERP team, paid once per ERP system (₹25,000 + GST). Shown once the ERP add-on is bought.</li>
+<li><strong>Renew</strong> opens 60 days before the renewal date. You can renew fewer users, but not fewer than the people in the company: remove people first.</li>
+<li><strong>Bank transfer:</strong> ask Infinite Solutions for an invoice; the users are added when the payment arrives.</li>
+<li>The Android and iPhone apps don't sell Pro: buy on the website, and the apps pick it up when you sign in.</li>
+</ul>
+<p><strong>Licence codes</strong> (<code>LD-XXXXX-XXXXX-XXXXX-XXXXX</code>, e.g. in a printer box): https://labeldesk.app/redeem, or <strong>LabelDesk Pro → Redeem a licence code</strong>. A code gives one user Pro for a year. On a company that already has Pro it adds the user to the current year, and the part of the code's year after your renewal date becomes <strong>credit</strong>, taken off your next payment. Each code works once. Not in the iPhone app.</p>
+<p><strong>Renewal and lapses:</strong> the owner sees a reminder 15 days before the renewal date. After the date, Pro keeps working for <strong>7 days</strong> (red banner). Then the company is on Free: designs, library, fonts and settings are kept, and Pro comes back the moment you renew.</p>
+<p><strong>Devices:</strong> each user can be signed in on up to 3 devices; signing in on a 4th signs out the oldest.</p>
+<p><strong>Offline:</strong> the Windows app and the offline phone copy keep a pass signed by the server, valid up to 30 days, so Pro works without internet. It renews whenever they are online.</p>
+<hr />
+<h2 id="21-troubleshooting">21. Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Direct printing needs the LabelDesk Print Agent"</td>
+<td>Download and run the Print Agent (or start it from the Start menu), then <strong>try again</strong></td>
+</tr>
+<tr>
+<td>"The Print Agent found no printers"</td>
+<td>Install the printer's Windows driver, or add it as a network printer on the agent's page</td>
+</tr>
+<tr>
+<td>"Network printers take printer commands only"</td>
+<td>Choose <strong>Printer commands</strong> in the print window, or print through an installed printer</td>
+</tr>
+<tr>
+<td>"No printer found on this computer"</td>
+<td>Check the printer is installed in Windows/Mac and switched on</td>
+</tr>
+<tr>
+<td>Print is blurred or text is the wrong size</td>
+<td>Use <strong>Printer commands</strong> mode and a printer font; check language and dpi in Label setup</td>
+</tr>
+<tr>
+<td>Label prints offset</td>
+<td>Check label size, gap and edge in Label setup; press <strong>Calibrate label sensor</strong> in the print window, then fine-tune with <strong>Move print right / down</strong></td>
+</tr>
+<tr>
+<td>Top or bottom text trimmed</td>
+<td>Keep text at least 1 mm (better 1.5 mm) from the top and bottom edges; the designer marks closer objects amber. Then <strong>Calibrate label sensor</strong>, and use <strong>Move print down</strong> (negative = up) if the whole print sits high or low</td>
+</tr>
+<tr>
+<td>Blank labels between printed ones</td>
+<td>Set <strong>Gap below</strong> to the real gap on the roll (measure it), then <strong>Calibrate label sensor</strong></td>
+</tr>
+<tr>
+<td>Right edge of the last label missing</td>
+<td>The liner is wider than the print head (e.g. 109 mm roll on a 104 mm TTP-244 Plus): move objects in from the edge, or try <strong>Move print right</strong> with a negative value</td>
+</tr>
+<tr>
+<td>Date shows the wrong time</td>
+<td>Check the "Takes the date and time" setting; for the printer clock, set the printer's clock</td>
+</tr>
+<tr>
+<td>"Cloud storage is not switched on here yet"</td>
+<td>Sign-in is not set up yet; use Save as .ldl</td>
+</tr>
+<tr>
+<td>"Could not reach LabelDesk"</td>
+<td>Check the internet. Designing and printing still work offline; AI and cloud need internet</td>
+</tr>
+<tr>
+<td>Menus look faded on a phone</td>
+<td>Reload the page (fixed for dark mode)</td>
+</tr>
+<tr>
+<td>Forgot PIN</td>
+<td>Use <strong>Forgot PIN</strong> on the lock screen; then open your .ldl or cloud copy</td>
+</tr>
+<tr>
+<td>PRN preview is blank or cut off</td>
+<td>Check the resolution (203 / 300 dpi) in the viewer; LabelDesk guesses it when the file gives the label size in mm</td>
+</tr>
+<tr>
+<td>"Logo is stored in the printer"</td>
+<td>The file only calls a logo saved in the printer. Add the logo picture with Insert → Image</td>
+</tr>
+<tr>
+<td>Sunrise check: "Quiet zone … objects inside it"</td>
+<td>Press <strong>Re-size and re-place</strong>, or move text away from the 2D code; on small labels make the EAN a little narrower</td>
+</tr>
+<tr>
+<td>Sunrise check: module size too small</td>
+<td>The resolution changed or the code was resized: press <strong>Re-size and re-place</strong></td>
+</tr>
+<tr>
+<td>"… is part of LabelDesk Pro"</td>
+<td>The company is on Free, or its Pro has ended: the owner buys or renews under <strong>LabelDesk Pro</strong></td>
+</tr>
+<tr>
+<td>"… has used all … user places" when joining</td>
+<td>All seats are taken: the owner adds users (<strong>Add users…</strong>) or removes someone</td>
+</tr>
+<tr>
+<td>Signed out on another device</td>
+<td>A user can be signed in on 3 devices; the 4th sign-in signs out the oldest</td>
+</tr>
+<tr>
+<td>Paid but Pro did not change</td>
+<td>Wait a minute and reopen the Account window: the payment is confirmed by Razorpay's message. If it still shows the old plan, contact us with the Razorpay payment ID</td>
+</tr>
+<tr>
+<td>"Google did not share this sheet"</td>
+<td>In Google Sheets: Share → General access → Anyone with the link → Viewer</td>
+</tr>
+<tr>
+<td>Zoho Sheet: "This link opens the sheet's web page"</td>
+<td>Use the <strong>downloadable link</strong> from Share → Publish with Allow download turned on</td>
+</tr>
+<tr>
+<td>FileMaker refused the account</td>
+<td>Give the account's privilege set the extended privilege <strong>fmrest</strong>, and switch on the Data API in Admin Console</td>
+</tr>
+<tr>
+<td>Object off the label</td>
+<td>The properties panel warns "off the label"; drag it back or reduce the size</td>
+</tr>
+</tbody>
+</table>
+<p>Help: <strong>Tools → Talk to us</strong>.</p>
+<hr />
+<h2 id="22-glossary">22. Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PRN</td>
+<td>A file of printer commands that prints a label directly</td>
+</tr>
+<tr>
+<td>TSPL / ZPL / EPL2 / DPL / SBPL / CPCL / Fingerprint</td>
+<td>Printer command languages of TSC, Zebra, older Zebra, Datamax/Honeywell, SATO, mobile printers, Honeywell/Intermec</td>
+</tr>
+<tr>
+<td>dpi</td>
+<td>Dots per inch: 203, 300 or 600</td>
+</tr>
+<tr>
+<td>Liner</td>
+<td>The backing paper the labels sit on</td>
+</tr>
+<tr>
+<td>Gap</td>
+<td>Space between labels on the roll</td>
+</tr>
+<tr>
+<td>.ldl</td>
+<td>LabelDesk's own encrypted design file</td>
+</tr>
+<tr>
+<td>LabelDesk Print Agent</td>
+<td>LabelDesk's own helper program that prints to installed and network printers and receives phone jobs</td>
+</tr>
+<tr>
+<td>QZ Tray</td>
+<td>Free third-party helper that lets a web page print directly to a printer</td>
+</tr>
+<tr>
+<td>GS1 Sunrise 2027</td>
+<td>GS1's move to 2D barcodes (QR with GS1 Digital Link, GS1 DataMatrix) at retail tills by the end of 2027</td>
+</tr>
+<tr>
+<td>GS1 Digital Link</td>
+<td>A web address that holds GS1 data, e.g. https://id.gs1.org/01/{GTIN}/10/{batch}</td>
+</tr>
+<tr>
+<td>GS1 / AI</td>
+<td>Global barcode standard; Application Identifiers such as (01) GTIN and (17) expiry</td>
+</tr>
+<tr>
+<td>LMPC</td>
+<td>Legal Metrology (Packaged Commodities) rules for labels on packaged goods in India</td>
+</tr>
+<tr>
+<td>MRN</td>
+<td>Medical record number on a patient wristband</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="23-change-log">23. Change log</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.35</td>
+<td>6 Dec 2026</td>
+<td>Help moved behind a <strong>?</strong> on every window (Mac: bottom-left, opens a panel beside the window; phone: top of the window, opens a half sheet); new <strong>Help</strong> menu with search, guides, manual, shortcuts and what's new; manual and guides online at labeldesk.app/help; windows trimmed to fields and one-line warnings; Print window: buttons along the bottom, <strong>Printer settings and fine-tuning</strong> and <strong>Save as PDF or printer file</strong> folded, full-screen with large buttons on phones; Label setup: <strong>Done</strong>, Colours and GS1 Sunrise folded; data-source guides no longer open by themselves</td>
+</tr>
+<tr>
+<td>1.34</td>
+<td>6 Dec 2026</td>
+<td>Data → Connect menu redesigned (Apple style: one list in sections — Files, Online sheets, Business apps, ERP and databases); new sources: <strong>Google Sheets</strong> and <strong>Zoho Sheet</strong> (linked, re-read before every print, Get latest rows), <strong>Airtable</strong> and <strong>FileMaker</strong> (Data API); these and Zoho Inventory don't need the ERP add-on</td>
+</tr>
+<tr>
+<td>1.33</td>
+<td>6 Dec 2026</td>
+<td>Data: Apple Numbers (.numbers) files connect like Excel (Mac, iPhone, iPad)</td>
+</tr>
+<tr>
+<td>1.32</td>
+<td>5 Dec 2026</td>
+<td>Alignment guides: dragged objects snap into line with other objects (left, centre, right, top, middle, bottom) and with the label's edges and centre, shown by red / blue guide lines; Alt turns it off while dragging</td>
+</tr>
+<tr>
+<td>1.31</td>
+<td>5 Dec 2026</td>
+<td>Resize from any of the four corners (the opposite corner stays put); phones load the update at once</td>
+</tr>
+<tr>
+<td>1.30</td>
+<td>5 Dec 2026</td>
+<td>Label-size tag removed from the canvas (size is in File → Label setup); phones and tablets: larger resize handle that no longer opens the long-press menu, and Size − / + in the bar under the label</td>
+</tr>
+<tr>
+<td>1.29</td>
+<td>5 Dec 2026</td>
+<td>Barcodes: each printer language uses its own barcode commands for many more types (TSPL: MicroPDF417, PDF417, Aztec, MaxiCode, GS1 DataBar, EAN-8, ITF-14, Code 93, Codabar and more; ZPL likewise; EPL2 more 1D types); QR / DataMatrix are no longer dropped in EPL2, PGL and CPCL (sent as a graphic); the preview reads the new commands. Boxes: Fill (colour or gradient). Properties header shows the object name (pick objects in the Objects tab; repeated names numbered). Background: a picture starts at 35% strength</td>
+</tr>
+<tr>
+<td>1.28</td>
+<td>5 Dec 2026</td>
+<td>Highlights: only the open menu (File or a ▾ button) is highlighted while it is open, then the current tab again; choosing a tool or menu item closes the menu and the phone tools panel and shows the new object selected on the label; menu shortcuts show ⌘ ⇧ ⌥ on Mac and are hidden on phones; the website marks the page you are on; on phones the label sits below the label-size box instead of under it</td>
+</tr>
+<tr>
+<td>1.27</td>
+<td>5 Dec 2026</td>
+<td>iPhone and small phones: the top menu sits in two fixed lines (LabelDesk and light/dark on top; File, Edit, Insert, Data, View, Tools in large text below) with no sideways scrolling; tapping a tab opens its tools as a panel of large tiles over the label, which closes after a tool is used, on a tap outside, or by tapping the tab again</td>
+</tr>
+<tr>
+<td>1.26</td>
+<td>5 Dec 2026</td>
+<td>Website and designer share one design system: the same Apple colours in light and dark, the same buttons (regular 36, large 44 for the main website actions, 44 on touch screens), fields, corners, focus ring, light/dark button and LabelDesk wordmark</td>
+</tr>
+<tr>
+<td>1.25</td>
+<td>5 Dec 2026</td>
+<td>Designer checked against Apple's Human Interface Guidelines: one set of text sizes; section headings in normal capitals; text boxes and lists 36 points high in windows and 30 in toolbars (44 on touch screens); round ✕ close buttons; in windows Cancel sits left of the main button, which is always last on the right</td>
+</tr>
+<tr>
+<td>1.24</td>
+<td>5 Dec 2026</td>
+<td>Dark mode: moon/sun button at the top right of the designer and of every website page switches between light and dark; File → Settings → Appearance: Automatic (match this device), Light or Dark. The label itself stays white, as it prints</td>
+</tr>
+<tr>
+<td>1.23</td>
+<td>5 Dec 2026</td>
+<td>Button sizes made consistent (Apple guidelines): 36 points high in the app (30 for small ones), 44 on touch screens and on the website; same minimum widths; buttons side by side are the same width; one-symbol buttons are square. Download page: one <strong>Open LabelDesk</strong> button on iPhone, Android and Mac (Windows: Download for Windows or Open in the browser)</td>
+</tr>
+<tr>
+<td>1.22</td>
+<td>5 Dec 2026</td>
+<td>Buttons made consistent with Apple's guidelines on every screen: blue for the main action, light grey for other actions, light blue for a suggested extra, red only for delete; same rounded corners in the app and on the website; Apple system font in menus and dialogs. Cloud ERPs need the ERP add-on</td>
+</tr>
+<tr>
+<td>1.21</td>
+<td>5 Dec 2026</td>
+<td>Buttons, links and highlights in Apple system blue, with the Apple system font (Human Interface Guidelines); orange stays only in the logo. Guide pages: PRN file viewer, labels from Tally, GS1 Sunrise 2027, LabelDesk or BarTender; sitemap; cookie-free visitor stats; sign-in screen shows the Pro trial and price</td>
+</tr>
+<tr>
+<td>1.20</td>
+<td>5 Dec 2026</td>
+<td>ERP add-on for SAP, Oracle and other ERPs (₹49,999 + GST per ERP system per year, renews with Pro, part-year when added) and one-time ERP setup (₹25,000 + GST per system); invoices list each item; pricing and home pages show it</td>
+</tr>
+<tr>
+<td>1.19</td>
+<td>5 Dec 2026</td>
+<td>New home page at labeldesk.app (browser or app choice, features, pricing); the designer moved to labeldesk.app/app/ (old links, invites, installed apps and the phone print screen still work); download page at labeldesk.app/download with the right option for each device and early-access requests for Android and iPhone; File → LabelDesk home page, Download the apps</td>
+</tr>
+<tr>
+<td>1.18</td>
+<td>5 Dec 2026</td>
+<td>Data → Connect → Step-by-step help: a guide for each data source, shown the first time a source is picked; Tally steps updated for TallyPrime (Ctrl+H Change View); sample sheet download. Trial: Excel, CSV, JSON/XML, Tally and Zoho; cloud ERPs and databases need paid Pro</td>
+</tr>
+<tr>
+<td>1.17.1</td>
+<td>5 Dec 2026</td>
+<td>Every data connection is Pro: CSV, Excel, JSON and XML files as well as Tally, Zoho, ERPs and ODBC/SQL</td>
+</tr>
+<tr>
+<td>1.17</td>
+<td>5 Dec 2026</td>
+<td>LabelDesk Pro licensing: Free and Pro, ₹6,999 + GST per user per year; buy, add users (charged for the days left), renew, Razorpay payment, GST invoices, bank transfers, licence codes with credit, 7-day grace, renewal reminders, 3 devices per user, offline pass; pricing and redeem pages. All switched on with licensing</td>
+</tr>
+<tr>
+<td>1.16</td>
+<td>5 Dec 2026</td>
+<td>Properties panel: object drop-down in the header to switch the object being edited (also with nothing or several selected); Alt+↓ / Alt+↑ steps through objects; GS1 Sunrise codes named as such in lists</td>
+</tr>
+<tr>
+<td>1.15</td>
+<td>5 Dec 2026</td>
+<td>Properties panel: Properties / Objects tabs, header with Duplicate and Delete, folding sections; floating bar on the selected object; 44-point touch controls and 16 px text on touch screens; side panel kept on tablets. Phone apps: print straight to Wi-Fi printers, Work offline copy. Accounts: Delete my account in the app and on the web; privacy policy page</td>
+</tr>
+<tr>
+<td>1.14</td>
+<td>5 Dec 2026</td>
+<td>GS1 Sunrise 2027: generated designs with an EAN/UPC get a QR Code with GS1 Digital Link or a GS1 DataMatrix whose GTIN, batch and date follow the label (also from Excel); Label setup switch and Digital Link domain; Insert → GS1 Sunrise 2D code; Sunrise check</td>
+</tr>
+<tr>
+<td>1.13.1</td>
+<td>5 Dec 2026</td>
+<td>Windows: LabelDesk.exe and the Print Agent show the LabelDesk logo (file, taskbar, Start menu, window, tray) and their name and version in Properties</td>
+</tr>
+<tr>
+<td>1.13</td>
+<td>5 Dec 2026</td>
+<td>Printer tools: calibrate (gap, black mark), print printer settings and factory reset for every printer language that has a command, with on-printer steps for the rest; same tools and Reset the Print Agent on the agent's page (Print Agent and LabelDesk.exe 1.2.0)</td>
+</tr>
+<tr>
+<td>1.12</td>
+<td>5 Dec 2026</td>
+<td>Printing: text prints at the designer size and height (was slightly smaller and lower); print window warns about objects within 1 mm of the top or bottom edge; troubleshooting row for trimmed text</td>
+</tr>
+<tr>
+<td>1.11</td>
+<td>5 Dec 2026</td>
+<td>Printing: barcode digits and text print at the designed size (digits no longer use the printer's big built-in font; text no longer 20% larger or squeezed); print window gets Move print right/down per printer and Calibrate label sensor; TSC TTP-244 Plus/Pro, TE200, TTP-247, TTP-345 added; sizes slightly wider than the print head stay listed with a note</td>
+</tr>
+<tr>
+<td>1.10</td>
+<td>5 Dec 2026</td>
+<td>Label setup: label width can be typed; labels across, gap and edge keep the label width and work out the liner (fixes squeezed multi-up labels such as 25 × 15 mm, 4 across); new stock size 25 × 15 mm, 4 across</td>
+</tr>
+<tr>
+<td>1.9</td>
+<td>5 Dec 2026</td>
+<td>PRN import: BarTender/Seagull XPML files no longer come in empty; resolution guessed from label size; rotated text, boxes, circles (^GC/^GE) and printer-stored logo placeholders come into the designer; printer bitmap fonts (.FNT) and named TSPL TrueType fonts keep normal width</td>
+</tr>
+<tr>
+<td>1.8.1</td>
+<td>1 Dec 2026</td>
+<td>Print window subtitle now names the LabelDesk Print Agent (QZ Tray as alternative)</td>
+</tr>
+<tr>
+<td>1.8</td>
+<td>26 Nov 2026</td>
+<td>Windows app rebuilt in Go (Wails): 12 MB instead of 150 MB, Print Agent built in, download from labeldesk.app/download/LabelDesk.exe</td>
+</tr>
+<tr>
+<td>1.7</td>
+<td>26 Nov 2026</td>
+<td>LabelDesk Print Agent (section 13): direct printing without QZ Tray, network printers by IP, phone printing with the browser closed (section 14), troubleshooting rows</td>
+</tr>
+<tr>
+<td>1.6</td>
+<td>26 Nov 2026</td>
+<td>Android, iPhone and Windows apps (section 2): share-sheet saving on phones, Save-as dialogs and own window on Windows, offline page</td>
+</tr>
+<tr>
+<td>1.5</td>
+<td>26 Nov 2026</td>
+<td>Edit tab ribbon starts with quick-insert buttons: Text, Barcodes ▾, Image, Database ▾ (same as the Insert tab), placed before Print</td>
+</tr>
+<tr>
+<td>1.4</td>
+<td>26 Nov 2026</td>
+<td>Button tips: shown on hover or keyboard Tab only, not when the designer opens or on touch screens (fixes "About LabelDesk" showing on the iPhone)</td>
+</tr>
+<tr>
+<td>1.3</td>
+<td>26 Nov 2026</td>
+<td>Print button moved to the start of the Edit tab ribbon (default tab); Don't print has its own crossed-out printer icon</td>
+</tr>
+<tr>
+<td>1.2</td>
+<td>26 Nov 2026</td>
+<td>Orange Print button replaced by a printer icon next to the tabs and File → Print label… (with icon); phone print screen is in File → Print more</td>
+</tr>
+<tr>
+<td>1.1</td>
+<td>26 Nov 2026</td>
+<td>Print window: After printing — tear off, peel off, cut every label, every N labels, or once per job (TSPL, ZPL)</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>26 Nov 2026</td>
+<td>First manual: designer, Label setup in File, ribbon tabs (Edit, Insert, Data, View, Tools), date and time objects with custom formats, wristbands, recent designs, encrypted browser storage with PIN, dark-mode fix, describe bar behind ✨ on phones</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><em>Add new rows above this line</em></td>
+</tr>
+</tbody>
+</table></main></body></html>

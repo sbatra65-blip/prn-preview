@@ -676,6 +676,75 @@ body.appmode dialog.dz { background: var(--bg); color: var(--ink); font-family: 
 #dzAngleR { display: none; }
 .dz-setupdlg .sf2 { justify-content: space-between; align-items: center; }
 .dz-setupdlg .sf2 .nt { color: var(--muted); font-size: 12px; }
+/* Help: ? on every window, a pane beside it on Mac, a half sheet on iPhone */
+.ld-qb { flex: none; width: 30px; height: 30px; min-width: 30px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 15px var(--font); cursor: pointer; display: inline-grid; place-items: center; margin-right: auto; }
+.ld-qb:hover { background: var(--fill); }
+.ld-qb[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.ld-qb.top { margin: 0 6px 0 auto; }
+.has-qb { display: flex; align-items: center; }
+.ld-qrow { padding: 12px 20px; border-top: 1px solid var(--line); margin: 0; }
+dialog.ld-help-on { width: min(calc(var(--ld-w, 640px) + 340px), 96vw) !important; max-width: 96vw; display: flex !important; flex-direction: row !important; overflow: hidden !important; padding: 0 !important; }
+dialog.ld-help-on > .ld-hmain { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; overflow: auto; max-height: inherit; }
+.ld-hpane { flex: 0 0 340px; border-left: 1px solid var(--line); background: var(--bg); overflow: auto; display: flex; flex-direction: column; }
+.ld-hpane .hh, .ld-hsheet .hh { display: flex; align-items: center; gap: 8px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+.ld-hpane h3, .ld-hsheet h3 { margin: 0; font-size: 15px; font-weight: 600; flex: 1; }
+.ld-hpane .hb, .ld-hsheet .hb { font-size: 11px; background: color-mix(in srgb, #34c759 18%, transparent); color: #1b6b34; border-radius: 10px; padding: 2px 8px; white-space: nowrap; }
+html[data-theme="dark"] .ld-hpane .hb, html[data-theme="dark"] .ld-hsheet .hb { color: #7ee2a0; }
+.ld-hpane .hc, .ld-hsheet .hc { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.45; }
+.ld-hpane .hc p, .ld-hsheet .hc p { margin: 0; color: var(--muted); }
+.ld-hpane ol, .ld-hpane ul, .ld-hsheet ol, .ld-hsheet ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.ld-hpane .hk, .ld-hsheet .hk { font-weight: 600; }
+.ld-hpane .hx, .ld-hsheet .hx { background: var(--fill); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.ld-hpane .hl, .ld-hsheet .hl { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ld-hpane .kb { color: var(--muted); font-size: 12px; }
+.ld-hsheet { width: min(460px, 94vw); max-height: 80vh; padding: 0; overflow: auto; }
+.ld-hsheet .grab { display: none; }
+.ld-hsheet.phone { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 14px 14px 0 0; max-height: 58vh; border: 0; padding-bottom: env(safe-area-inset-bottom); }
+.ld-hsheet.phone::backdrop { background: rgba(0, 0, 0, .18); }
+.ld-hsheet.phone .grab { display: block; width: 36px; height: 5px; border-radius: 3px; background: var(--line); margin: 6px auto 0; }
+.ld-hsheet.phone .hh { border-bottom: 0; padding: 4px 16px 2px; }
+.ld-hsheet.phone h3 { font-size: 20px; font-weight: 700; }
+.ld-hsheet.phone .hc { font-size: 15px; padding: 4px 16px 24px; }
+.ld-hsheet.phone [data-done] { font-size: 17px; font-weight: 600; min-height: 44px; }
+.ld-hfind { width: min(560px, 94vw); padding: 0; }
+.ld-hfind .hf { display: flex; gap: 8px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.ld-hfind input { flex: 1; height: 36px; font-size: 15px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; background: var(--surface); color: var(--ink); }
+.ld-hfind .hr { padding: 6px; max-height: 60vh; overflow: auto; }
+.ld-hfind .hr button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 8px; color: var(--ink); font: inherit; cursor: pointer; }
+.ld-hfind .hr button:hover, .ld-hfind .hr button:focus-visible { background: var(--fill); }
+.ld-hfind .hr span { font-size: 12px; color: var(--muted); }
+details.ld-more { border-top: 1px solid var(--line); padding: 10px 0 2px; margin-top: 10px; }
+details.ld-more > summary { cursor: pointer; font-weight: 500; font-size: 14px; min-height: 30px; display: flex; align-items: center; gap: 6px; list-style: none; }
+details.ld-more > summary::-webkit-details-marker { display: none; }
+details.ld-more > summary::before { content: "›"; display: inline-block; transition: transform .15s; color: var(--muted); font-size: 16px; width: 12px; }
+details.ld-more[open] > summary::before { transform: rotate(90deg); }
+details.ld-more[open] > summary { margin-bottom: 8px; }
+.dz-setupdlg details.ld-more { margin: 0; padding: 10px 0; border-top: 0; border-bottom: 1px solid var(--line); }
+.dz-setupdlg details.ld-more .rg { border-bottom: 0 !important; padding: 4px 0 6px !important; }
+.dz-setupdlg details.ld-more .rg::before { content: none !important; display: none !important; }
+.dz-setupdlg details.ld-more .rl, .dz-setupdlg #dzSizeNote { display: none !important; }
+.ld-banner { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; }
+.ld-banner b { flex: 1 1 200px; }
+.ld-foot { border-top: 1px solid var(--line); padding: 12px 20px; margin: 0; align-items: center; background: var(--surface); flex: none; }
+#ldPrint > .ld-acct, #ldPrint > .ld-hmain > .ld-acct { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.rhelp .q { display: none; }
+.dz-ribbon .rt .rhelpw { order: 0; }
+@media (max-width: 760px) {
+  .dz-ribbon .rt .rbrand { grid-column: 1 / 4 !important; }
+  .dz-ribbon .rt > .rhelpw { grid-row: 1 !important; grid-column: 4; justify-self: end; }
+  .dz-ribbon .rt .rhelp { width: 44px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+  .dz-ribbon .rt .rhelp .t { display: none; }
+  .dz-ribbon .rt .rhelp .q { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--fill); color: var(--accent); font: 600 16px var(--font); }
+  .dz-ribbon .rt .rhelp[aria-expanded="true"] .q { background: var(--accent); color: #fff; }
+  #ldPrint { width: 100vw !important; max-width: 100vw; height: 100dvh; max-height: 100dvh !important; margin: 0; border-radius: 0; border: 0; }
+  #ldPrint { display: flex !important; flex-direction: column; }
+  #ldPrint .ld-foot { flex-direction: column-reverse; align-items: stretch; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  #ldPrint .ld-foot > span { display: none; }
+  #ldPrint .ld-foot .btn { height: 50px !important; font-size: 17px !important; border-radius: 12px; width: 100%; }
+  #ldPrint .ld-foot .btn.primary { font-weight: 600; }
+  #ldPrint .dlg-head { flex: none; }
+}
+
 
 /* Layout pass: 4/8 spacing, size chip on the canvas, one toolbar row on wide screens, describe bar behind ✨ on phones */
 .dz-main { position: relative; }
@@ -5328,6 +5397,10 @@ function dzRibbonShow(tab) {
   const fb = document.createElement("button"); fb.type = "button"; fb.className = "rfile mb"; fb.textContent = "File"; fb.setAttribute("aria-haspopup", "menu"); fb.setAttribute("aria-expanded", "false");
   fb.onclick = e => { e.stopPropagation(); if (typeof dzToolsOpen === "function") dzToolsOpen(false); fb.getAttribute("aria-expanded") === "true" ? dzMenuClose() : dzMenuOpen("File", fb); }; file.append(fb); tabs.append(file);
   for (const t of ["Home", "Insert", "Data", "View", "Tools"]) { const b = document.createElement("button"); b.type = "button"; b.dataset.tab = t; b.setAttribute("role", "tab"); b.textContent = t === "Home" ? "Edit" : t; b.onclick = () => { dzMenuClose(); if (dzPhoneBar()) { const open = r.classList.contains("tools-open") && dz.tab === t; dzRibbonShow(t); dzToolsOpen(!open); } else dzRibbonShow(t); }; tabs.append(b); }
+  { const hw = document.createElement("div"); hw.className = "rhelpw"; hw.style.position = "relative";
+    const hb = document.createElement("button"); hb.type = "button"; hb.className = "rhelp mb"; hb.innerHTML = '<span class="t">Help</span><span class="q" aria-hidden="true">?</span>'; hb.setAttribute("aria-label", "Help"); hb.setAttribute("aria-haspopup", "menu"); hb.setAttribute("aria-expanded", "false");
+    hb.onclick = e => { e.stopPropagation(); if (typeof dzToolsOpen === "function") dzToolsOpen(false); hb.getAttribute("aria-expanded") === "true" ? dzMenuClose() : (ldMenu(ldHelpMenu(), hb), hb.setAttribute("aria-expanded", "true")); };
+    hw.append(hb); tabs.append(hw); }
   /* iPhone: a tab's tools open as a panel of tiles over the canvas (Apple HIG), and close after a tool is used */
   const host = $("dzRibbonBody");
   host.addEventListener("click", e => { if (!dzPhoneBar()) return; const bt = e.target.closest(".rb"); if (bt && !bt.classList.contains("rdd") && !bt.hasAttribute("aria-haspopup")) setTimeout(() => dzToolsOpen(false), 0); });
@@ -6219,7 +6292,7 @@ if (typeof APP !== "undefined" && APP && new URLSearchParams(location.search).ha
 
 <!-- LabelDesk one-click printing through QZ Tray (the same local print helper Amazon Seller Central uses) -->
 <dialog id="ldPrint" aria-labelledby="ldPrintH">
-  <div class="dlg-head"><div><h2 id="ldPrintH">Print labels</h2><div class="sub" id="ldPrintSub">Sends the label straight to the printer through the LabelDesk Print Agent (or QZ Tray): no print dialog, no resizing.</div></div><button type="button" class="x" id="ldPrintX" aria-label="Close">×</button></div>
+  <div class="dlg-head"><div><h2 id="ldPrintH">Print labels</h2></div><button type="button" class="x" id="ldPrintX" aria-label="Close">×</button></div>
   <div class="ld-acct">
     <div id="ldPrintBody"></div>
   </div>
@@ -6387,18 +6460,19 @@ async function ldPrintOpen() {
   catch (e) { LDQ.printers = []; LDQ.err = e && e.message || ""; }
   const saved = store.get(ldPrKey()), guess = LDQ.printers.find(n => n === saved) || LDQ.printers.find(n => new RegExp(p.brand === "Any" ? "^$" : p.brand, "i").test(n) || new RegExp(p.model.split(" ")[0].replace(/\W/g, ""), "i").test(n.replace(/\W/g, ""))) || LDQ.printers[0];
   const colourOnly = p.driver, per = D.across;
-  body.innerHTML = `${LDQ.native ? `<div class="dz-cap" style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--line,#e5e7eb);border-radius:10px">${LDQ.printers.length ? "Printing straight from this phone over Wi-Fi." : "<b>No Wi-Fi printer added yet.</b> Label printers with Wi-Fi or Ethernet print straight from this phone, with no computer."} <button type="button" class="ld-link" id="ldWifiAdd">Add a Wi-Fi printer</button>${LDQ.printers.length ? ' · <button type="button" class="ld-link" id="ldWifiDel">Remove the chosen one</button>' : ""}</div>` : LDQ.printers.length ? (LDQ.agent ? `<p class="dz-cap" style="margin:0 0 10px">Printing through the LabelDesk Print Agent · <a href="${LDA.url}/" target="_blank" rel="noopener">Add a network printer</a></p>` : "") : LDQ.agent ? `<div class="dz-warn" style="margin:0 0 12px;padding:10px 12px;border-radius:10px"><b>The Print Agent found no printers.</b> Install the printer's Windows driver, or <a href="${LDA.url}/" target="_blank" rel="noopener">add a network printer</a> by its IP address, then <button type="button" class="ld-link" id="ldQzRetry">try again</button>.</div>` : `<div class="dz-warn" style="margin:0 0 12px;padding:10px 12px;border-radius:10px"><b>Direct printing needs the LabelDesk Print Agent on this computer.</b> <a href="${LDA.dl}" rel="noopener">Download it for Windows</a> (free, about 8 MB), run it, then <button type="button" class="ld-link" id="ldQzRetry">try again</button>. QZ Tray also works. Meanwhile you can download a PDF or a printer file below.</div>`}
+  body.innerHTML = `${LDQ.native ? `<div class="dz-cap" style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--line,#e5e7eb);border-radius:10px">${LDQ.printers.length ? "Printing over Wi-Fi." : "<b>No Wi-Fi printer yet.</b>"} <button type="button" class="ld-link" id="ldWifiAdd">Add Wi-Fi printer</button>${LDQ.printers.length ? ' · <button type="button" class="ld-link" id="ldWifiDel">Remove the chosen one</button>' : ""}</div>` : LDQ.printers.length ? (LDQ.agent ? `<p class="dz-cap" style="margin:0 0 10px">Print Agent ready · <a href="${LDA.url}/" target="_blank" rel="noopener">Add a network printer</a></p>` : "") : LDQ.agent ? `<div class="dz-warn ld-banner"><b>The Print Agent found no printers.</b><a class="btn sm" href="${LDA.url}/" target="_blank" rel="noopener">Add network printer</a><button type="button" class="btn sm" id="ldQzRetry">Try again</button></div>` : `<div class="dz-warn ld-banner"><b>Print Agent isn't running on this computer.</b><a class="btn sm" href="${LDA.dl}" rel="noopener">Download</a><button type="button" class="btn sm" id="ldQzRetry">Try again</button></div>`}
     <div class="ld-grid2">
       <label class="ld-f">${LDQ.native ? "Printer" : "Printer on this computer"}<select id="ldPrName">${LDQ.printers.map(n => `<option${n === guess ? " selected" : ""}>${ldEsc(n)}</option>`).join("")}</select></label>
       <label class="ld-f">Number of labels<input id="ldPrQty" type="number" min="1" max="99999" value="${per}" step="1"></label>
     </div>
     ${ldVarPanel()}
-    <div class="ld-grid2"><label class="ld-f">Start at label position <small>Skip labels already used on a sheet or a part-printed row</small><input id="ldPrSkip" type="number" min="1" max="999" value="1"></label><div class="ld-f">&nbsp;<small id="ldPrSkipInfo"></small></div></div>
-    <div class="ld-grid2" id="ldPrRawRow">
-      <label class="ld-f">Printer resolution <small>Must match the printer, or labels print the wrong size</small><select id="ldPrDpi"><option value="203">203 dpi (8 dots/mm)</option><option value="300">300 dpi (12 dots/mm)</option><option value="600">600 dpi (24 dots/mm)</option></select></label>
+    <div class="ld-grid2"><label class="ld-f">Start at label position<input id="ldPrSkip" type="number" min="1" max="999" value="1"></label><div class="ld-f">&nbsp;<small id="ldPrSkipInfo"></small></div></div>
+    <div id="ldPrRawSlot"></div>
+    <template id="ldPrRawTpl"><div class="ld-grid2" id="ldPrRawRow">
+      <label class="ld-f">Printer resolution<select id="ldPrDpi"><option value="203">203 dpi (8 dots/mm)</option><option value="300">300 dpi (12 dots/mm)</option><option value="600">600 dpi (24 dots/mm)</option></select></label>
       <label class="ld-f">Printer language<select id="ldPrLang">${Object.keys(DZ_LANG_NAME).map(l => `<option value="${l}">${ldEsc(DZ_LANG_NAME[l])}</option>`).join("")}</select></label>
     </div>
-    <p class="dz-cap" id="ldPrDpiNote" hidden></p>
+    <p class="dz-cap" id="ldPrDpiNote" hidden></p></template>
     <div class="ld-grid2">
       <label class="ld-f">Send as<select id="ldPrMode">
         ${colourOnly ? "" : `<option value="raw" selected>Printer commands (sharpest, fastest)</option>`}
@@ -6417,20 +6491,26 @@ async function ldPrintOpen() {
       <label class="ld-f" id="ldCutNL" hidden>Labels per cut<input id="ldCutN" type="number" min="2" max="9999" value="10" inputmode="numeric"></label>
     </div>
     <p class="dz-cap" id="ldAfterNote" hidden></p>
+    <details class="ld-more" id="ldPrMore"><summary>Printer settings and fine-tuning</summary>
+    <div id="ldPrRawHere"></div>
     <div class="ld-grid2" id="ldPosRow">
       <label class="ld-f">Move print right, mm<input id="ldPosX" type="number" min="-20" max="20" step="0.5" value="0" inputmode="decimal" title="Negative moves left"></label>
       <label class="ld-f">Move print down, mm<input id="ldPosY" type="number" min="-10" max="10" step="0.5" value="0" inputmode="decimal" title="Negative moves up"></label>
     </div>
     <p class="dz-cap" id="ldPosNote" hidden></p>
-    <p class="ld-err" id="ldPrErr" role="alert"></p>
-    <div class="ld-row"><button type="button" class="btn primary" id="ldPrGo"${LDQ.printers.length ? "" : " disabled"}>Print</button><button type="button" class="btn" id="ldPrTest"${LDQ.printers.length ? "" : " disabled"}>Print 1 test label</button><button type="button" class="btn" id="ldPrCal"${LDQ.printers.length ? "" : " disabled"} title="The printer feeds a few labels to measure the label and gap. Do this after loading a new roll">Calibrate label sensor</button><select id="ldPrTool" aria-label="More printer tools" style="font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px"${LDQ.printers.length ? "" : " disabled"}>${ldToolOpts(D.lang)}</select><button type="button" class="btn" id="ldPrPrev">Preview labels</button>${dzVarNeeds().fields.some(f => f.ask) ? `<button type="button" class="btn primary" id="ldPrNext"${LDQ.printers.length ? "" : " disabled"} title="Print, then clear the form for the next label (Enter in the last box)">Print and next</button>` : ""}
-      <span style="flex:1"></span>
-      <select id="ldPdfMode" aria-label="PDF pages" style="font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px"><option value="row">PDF: labels as on the roll</option><option value="label">PDF: one label per page</option><option value="a4">PDF: A4 sheet of labels</option></select>
+    <div class="ld-row"><button type="button" class="btn" id="ldPrCal"${LDQ.printers.length ? "" : " disabled"}>Calibrate label sensor</button><select id="ldPrTool" aria-label="More printer tools"${LDQ.printers.length ? "" : " disabled"}>${ldToolOpts(D.lang)}</select></div>
+    </details>
+    <details class="ld-more" id="ldPrSave"${LDQ.printers.length ? "" : " open"}><summary>Save as PDF or printer file</summary>
+    <div class="ld-row"><select id="ldPdfMode" aria-label="PDF pages"><option value="row">PDF: labels as on the roll</option><option value="label">PDF: one label per page</option><option value="a4">PDF: A4 sheet of labels</option></select>
       ${ldOutlineSelect()}
       <button type="button" class="btn" id="ldPdfGo">Download PDF</button><button type="button" class="btn" id="ldPrnGo">Download .prn</button></div>
-    <p class="dz-cap" style="margin-top:12px">${(/Mac/.test(navigator.platform || "") || /Macintosh/.test(navigator.userAgent)) && !/iPhone|iPad/.test(navigator.userAgent) && !matchMedia("(pointer: coarse)").matches
-      ? `On a Mac: add the printer in System Settings → Printers &amp; Scanners with the maker's macOS driver (TSC, Zebra, Honeywell, SATO and Printronix provide them). Printer language mode sends the commands straight through; Image and PDF modes use the driver, so set its label size to ${r1(D.paper)} × ${r1(D.h)} mm.`
-      : `Printer language mode needs the printer set to a “Generic / Text Only” driver or the maker's driver with raw pass-through, which is the normal set-up for thermal printers. Image and PDF modes work with any driver; set the driver's label size to ${r1(D.paper)} × ${r1(D.h)} mm.`}</p>`;
+    </details>
+    <p class="ld-err" id="ldPrErr" role="alert"></p>
+    <div class="ld-row ld-actions ld-foot"><button type="button" class="btn" id="ldPrTest"${LDQ.printers.length ? "" : " disabled"}>Print 1 test label</button><button type="button" class="btn" id="ldPrPrev">Preview</button><span style="flex:1"></span>${dzVarNeeds().fields.some(f => f.ask) ? `<button type="button" class="btn" id="ldPrNext"${LDQ.printers.length ? "" : " disabled"} title="Print, then clear the form for the next label (Enter in the last box)">Print and next</button>` : ""}<button type="button" class="btn primary" id="ldPrGo"${LDQ.printers.length ? "" : " disabled"}>Print</button></div>`;
+  { const t = document.getElementById("ldPrRawTpl"); document.getElementById("ldPrRawHere").append(t.content.cloneNode(true)); t.remove(); document.getElementById("ldPrRawSlot").remove();
+    // the button row sits outside the scrolling area, pinned to the bottom of the window
+    for (const old of dlg.querySelectorAll(":scope > .ld-foot, :scope > .ld-hmain > .ld-foot, :scope > .ld-qrow, :scope > .ld-hmain > .ld-qrow")) old.remove();
+    const ft = body.querySelector(".ld-foot"); if (ft) (dlg.querySelector(":scope > .ld-hmain") || dlg).append(ft); }
   const info = () => { const q0 = Math.max(1, +document.getElementById("ldPrQty").value || 1); let q = q0; if (dzVarNeeds().any) { try { q = ldVarLabels(q0).length || q0; } catch (e) {} } const sk = ldSkip(), rows = Math.ceil((q + sk) / per);
     const si = document.getElementById("ldPrSkipInfo"); if (si) si.textContent = sk ? `${sk} label position(s) left blank first` : per > 1 ? `Positions 1–${per} across each row` : "";
     document.getElementById("ldPrInfo").textContent = `${r1(dzLW())} × ${r1(D.h)} mm · ${q} label(s)${per > 1 ? ` on ${rows} row(s), ${per} across` : ""} · ${p.brand === "Any" ? "" : p.brand + " "}${p.model}`; };
@@ -7364,7 +7444,6 @@ async function ldConnOpen() {
   let L; try { L = await ldApi("/api/connect/list"); } catch (e) { body.innerHTML = `<p class="dz-warn">${ldEsc(e.message)}</p>`; return; }
   body.innerHTML = `
     ${L.connections.length ? `<h3 style="margin-top:0">Saved connections</h3><table class="ld-tbl"><thead><tr><th>Name</th><th>System</th><th>Updated</th><th></th></tr></thead><tbody>${L.connections.map(c => `<tr><td><b>${ldEsc(c.name)}</b></td><td>${ldEsc(c.kindName)}</td><td>${ldEsc((c.updated || "").slice(0, 16))}</td><td style="white-space:nowrap"><button type="button" class="btn sm primary" data-load="${c.id}">Load items</button>${L.manage && c.kind !== "zoho" ? ` <button type="button" class="btn sm" data-edit="${c.id}">Edit</button>` : ""}${L.manage ? ` <button type="button" class="btn sm" data-del="${c.id}">Delete</button>` : ""}</td></tr>`).join("")}</tbody></table>` : ""}
-    <p class="dz-cap" style="margin:0 0 6px"><button type="button" class="ld-link" id="ldConnHelp">Step-by-step help</button></p>
     <h3>${L.connections.length ? "Add another connection" : "Add a connection"}</h3>
     ${L.manage ? `<label class="ld-f">System<select id="ldConnKind">
       <optgroup label="Business apps"><option value="airtable">Airtable</option><option value="filemaker">FileMaker</option><option value="zoho">Zoho Inventory</option></optgroup>
@@ -7385,7 +7464,7 @@ async function ldConnOpen() {
       if ($("ldConnBuy")) $("ldConnBuy").onclick = () => { dlg.close(); ldAccount(tr ? "buy" : "erp"); }; return; }
     if (kind === "onprem") { box.innerHTML = `<p>Systems inside your office network (SAP ECC / S/4HANA on-premise, SAP Business One on-premise, Oracle E-Business Suite, JD Edwards, live TallyPrime, Busy, Marg, Microsoft SQL Server, MySQL, PostgreSQL, Oracle Database, Access and any ODBC source) connect through the <b>LabelDesk agent</b>: a small program for Windows or Mac on one computer in that network. It reads the item master locally and prints, so the database is never opened to the internet.</p><p class="dz-cap">Until the agent is available: export the items as CSV, Excel, XML or JSON (most ERPs can do this on a schedule) and use Connect file. Field links made now keep working with the live connection later.</p>`; return; }
     const F = LD_CONN_FORMS[kind], v = (edit && edit.pub) || {};
-    box.innerHTML = `<p class="dz-cap">${F.note}</p><div class="ld-grid2"><label class="ld-f">Name for this connection<input id="ldCnName" value="${ldEsc(edit ? edit.name : F.name)}"></label>${F.f.map(([k, lab, ph, t]) => t && t.startsWith("select:") ? `<label class="ld-f">${lab}<select data-cf="${k}">${t.slice(7).split(",").map(o => { const [val, n] = o.split("="); return `<option value="${val}"${(v[k] || ph) === val ? " selected" : ""}>${n}</option>`; }).join("")}</select></label>` : `<label class="ld-f">${lab}<input data-cf="${k}" ${t === "password" ? 'type="password" autocomplete="new-password"' : ""} value="${ldEsc(v[k] || (t === "password" ? "" : ""))}" placeholder="${ldEsc(edit && t === "password" ? "(unchanged)" : ph || "")}"></label>`).join("")}</div>
+    box.innerHTML = `<details class="ld-more"><summary>What has to be set up first</summary><p class="dz-cap">${F.note}</p></details><div class="ld-grid2"><label class="ld-f">Name for this connection<input id="ldCnName" value="${ldEsc(edit ? edit.name : F.name)}"></label>${F.f.map(([k, lab, ph, t]) => t && t.startsWith("select:") ? `<label class="ld-f">${lab}<select data-cf="${k}">${t.slice(7).split(",").map(o => { const [val, n] = o.split("="); return `<option value="${val}"${(v[k] || ph) === val ? " selected" : ""}>${n}</option>`; }).join("")}</select></label>` : `<label class="ld-f">${lab}<input data-cf="${k}" ${t === "password" ? 'type="password" autocomplete="new-password"' : ""} value="${ldEsc(v[k] || (t === "password" ? "" : ""))}" placeholder="${ldEsc(edit && t === "password" ? "(unchanged)" : ph || "")}"></label>`).join("")}</div>
       <p class="ld-err" id="ldCnErr"></p><div class="ld-row"><button type="button" class="btn primary" id="ldCnSave">Test and save</button></div><div id="ldCnOut"></div>`;
     $("ldCnSave").onclick = async () => { const b = $("ldCnSave"), cfg = {}; for (const el of box.querySelectorAll("[data-cf]")) cfg[el.dataset.cf] = el.value;
       b.disabled = true; b.textContent = "Testing…"; $("ldCnErr").textContent = "";
@@ -7558,8 +7637,142 @@ function dzDataSample() { // a small sheet to start from (EAN kept as text)
   toast("Sample saved: open it in Excel, change it, then choose it here");
 }
 // First time a source is chosen, show its steps; afterwards go straight in (help stays in the menu).
-function dzDataGo(key, go) { if (!ldPro("Connecting to data (CSV, Excel, databases)", { paid: !LD_DATA[key].trial })) return; if (!store.get("ld-dh-seen:" + key)) return dzDataHelp(key); go(); }
+function dzDataGo(key, go) { if (!ldPro("Connecting to data (CSV, Excel, databases)", { paid: !LD_DATA[key].trial })) return; go(); }
 function dzTallyPick() { if (!ldPro("Connecting to data (CSV, Excel, databases)")) return; const i = document.createElement("input"); i.type = "file"; i.accept = ".xml,.xlsx,.xls,.csv"; i.onchange = () => { if (i.files[0]) dzDbConnect(i.files[0], "Tally"); }; i.click(); }
+/* ---------- Help: a ? on every window (Apple HIG). Mac: round ? at the bottom-left of the window, help opens as a
+   pane beside the window's fields. iPhone: ? at the right of the sheet's top bar, help opens as a half sheet.
+   Windows keep only labels, values and real warnings; explanations live here. ---------- */
+const LD_HELP = {
+  designer: { t: "LabelDesk designer", i: "Design a label to the millimetre, then print it on a thermal printer, as a PDF, or from a phone.",
+    s: ["<b>File → Label setup</b>: pick the printer and the label size.", "Add objects from <b>Insert</b> (or the Edit tab's Text, Barcodes, Image).", "Drag to move; drag a round corner handle to resize. Red and blue lines show when objects line up.", "Change an object in the panel on the right (the bottom sheet on a phone).", "<b>Print</b> (⌘P): test label first."],
+    x: ["<b>Right-click</b> (long-press on a phone) an object for its menu.", "<b>Data → Connect</b> fills labels from Excel, Google Sheets, Tally and more."], g: "manual#6-editing-objects" },
+  print: { t: "Printing labels", i: "Sends the label straight to the printer: no print dialog, no resizing.",
+    s: ["Pick the printer and the number of labels.", "Press <b>Print 1 test label</b> and check the position.", "Off a little? <b>Printer settings and fine-tuning</b> → Move print right / down.", "Press <b>Print</b>."],
+    x: ["<b>Start at label position</b> skips labels already used on a sheet or a part-printed row.", "<b>Resolution</b> must match the printer, or labels print the wrong size.", "<b>No printer listed?</b> Run the LabelDesk Print Agent once (Windows), or on a phone add a Wi-Fi printer.", "<b>Mac:</b> add the printer in System Settings → Printers &amp; Scanners with the maker's driver; for Image and PDF set the driver's label size to the label.", "<b>Calibrate label sensor</b> after loading a new roll, or when blank labels come out between labels.", "<b>Save as PDF or printer file</b> when there's no printer here."], g: "manual#13-printing" },
+  setup: { t: "Label setup", i: "The printer, its language and resolution, and the label's size. Everything on the label keeps its place in mm.",
+    s: ["<b>Printer</b>: your model; language and resolution fill in.", "<b>Label size</b>: pick a stock size, or type the width and height of one label.", "<b>Labels across</b> and the <b>gap</b>: LabelDesk works out the liner width.", "Close with <b>Done</b>."],
+    x: ["The note under the printer shows its print width and languages. Printer specs are typical values: check the model's datasheet.", "<b>Turn label 90°</b> swaps portrait and landscape.", "Backgrounds show on screen, in PDF and image printing; thermal printer commands print black only.", "<b>GS1 Sunrise 2027</b> adds a 2D code next to EAN and UPC barcodes."], g: "manual#4-label-setup-printer-size-and-colours" },
+  bg: { t: "Background", i: "A colour, gradient or picture behind the label.", s: ["Choose <b>Colour</b>, <b>Gradient</b> or <b>Picture</b>.", "Set the colours, angle or picture and its strength.", "Press <b>Done</b>."], x: ["Shows on screen, in PDF and in colour image printing. Thermal printer commands print black only, so the background is left out there."], g: "manual#4-label-setup-printer-size-and-colours" },
+  wifi: { t: "Wi-Fi printer", i: "Label printers with Wi-Fi or Ethernet print straight from the phone app, with no computer.", s: ["Find the printer's IP address on its network-settings print.", "Type a name, the IP address and port <b>9100</b>.", "Press <b>Add printer</b>, then choose it in Print."], x: ["The phone and the printer must be on the same network.", "On iPhone allow <b>Local Network</b> when asked."], g: "manual#14-printing-from-a-phone" },
+  station: { t: "Print station", i: "Phones send labels to the printer connected to this computer.", s: ["Choose the printer.", "Each phone scans the QR code once.", "Leave this window open, or press <b>Let the Print Agent receive</b> so it works with the browser closed."], x: ["<b>Make a new pairing code</b> disconnects old phones."], g: "manual#14-printing-from-a-phone" },
+  ask: { t: "Asked when printing", i: "Details typed in at print time, such as a weight, a batch or a name.", s: ["Set the question and the type (text, number, date, list, scan).", "Mark it required, or keep the last value.", "When you print, the form appears in the Print window; <b>Print and next</b> clears it for the next label."], g: "manual#9-asked-when-printing-data-entry-form" },
+  picture: { t: "Picture to label", i: "Turn a photo of a label into an editable design, or a logo into a printer graphic.", s: ["Take the photo straight on, flat, in good light, the whole label in the frame.", "Upload it or use the camera.", "Check the result: fix misread text, check barcode data."], x: ["Very small text reads less well: take the photo closer."], g: "manual#10-pictures-and-ai" },
+  paste: { t: "Paste printer code", i: "Paste TSPL, ZPL, EPL2, DPL, SBPL, Fingerprint or CPCL code to preview it.", s: ["Paste the code.", "The preview shows the label as the printer prints it.", "<b>Edit in designer</b> turns it into objects."], g: "manual#11-prn-files-preview-paste-and-convert" },
+  library: { t: "Templates", i: "Ready-made LMPC, GS1, courier, pharma, jewellery, asset and bin labels.", s: ["Pick a template.", "Change the text and the barcode data.", "Check Label setup for your printer and size."], g: "manual#2-getting-started" },
+  lmpc: { t: "LMPC check", i: "Checks the label against the Legal Metrology (Packaged Commodities) rules for packaged goods in India.", s: ["Fill in what the label must declare.", "Fix anything marked ✕."], g: "manual#22-glossary" },
+  sunrise: { t: "GS1 Sunrise 2027", i: "Retail tills are moving to 2D barcodes. Until most read them, packs carry the EAN/UPC and a 2D code with the same GTIN.", s: ["Run the check.", "Anything marked ✕: press <b>Re-size and re-place</b>, or move text away from the 2D code."], x: ["Print quality still needs a barcode verifier (ISO/IEC 15415)."], g: "manual#gs1-sunrise-2027-2d-codes-for-retail-tills" },
+  gs1: { t: "GS1-128 builder", i: "Builds the barcode data from GS1 Application Identifiers.", s: ["Pick an AI, e.g. (01) GTIN or (17) expiry.", "Type its value.", "Add more AIs, then <b>Use</b>."], g: "manual#22-glossary" },
+  fonts: { t: "My fonts", i: "Upload TTF, OTF, WOFF or WOFF2 fonts for your company's labels.", s: ["Choose the font file.", "Confirm you hold a licence for it.", "Pick it from the font list."], x: ["Fonts are encrypted in the cloud and shared with your company."], g: "manual#19-settings" },
+  calib: { t: "Calibrate screen", i: "So <b>1:1</b> shows labels at their real size.", s: ["Hold a card or ruler to the screen.", "Drag until the shape matches it.", "Press <b>Save</b>."], g: "manual#19-settings" },
+  pin: { t: "Privacy and PIN", i: "Designs kept in this browser are encrypted; a PIN locks them.", s: ["Turn the PIN on (8+ characters for strong protection).", "Choose when LabelDesk asks again.", "Optional: wipe after 10 wrong PINs."], x: ["<b>Forgot PIN</b> wipes this device's designs. Cloud designs and .ldl files stay."], g: "manual#16-privacy-encryption-and-pin" },
+  account: { t: "Account and company", i: "Your company, its people, LabelDesk Pro, invoices and security.", s: ["<b>Users</b>: invite people and set their role.", "<b>LabelDesk Pro</b>: buy, add users, renew.", "<b>Security</b>: two-step sign-in, delete my account."], g: "manual#20-accounts-and-companies" },
+  pick: { t: "Pick records", i: "Choose which rows of your data to print.", s: ["Tick rows, or type <code>1,3,5-9,14-25(3)</code> (<code>(3)</code> = 3 copies each).", "Add filters, or ask in words, e.g. \"MRP above 500\".", "Preview, then print."], g: "manual#pick-records-to-print" },
+  preview: { t: "Preview labels", i: "The selected labels page by page, as they will print.", s: ["Page through the labels.", "Close to go back to Print."], g: "manual#13-printing" },
+  cloud: { t: "My designs", i: "Designs saved to the cloud, on any device after sign-in.", s: ["Open one, or search by name.", "Save with <b>File → Save → Save to cloud</b> (⌘S)."], g: "manual#15-saving-and-opening-designs" },
+  ldl: { t: "LabelDesk file (.ldl)", i: "An encrypted design file you keep, send by WhatsApp or email, and open on any device.", s: ["Save with <b>File → Save → Save as .ldl</b>.", "Open with <b>File → Open → LabelDesk file</b>."], g: "manual#15-saving-and-opening-designs" },
+  contact: { t: "Contact QR (vCard)", i: "A QR code that adds a contact when scanned.", s: ["Fill in the name, phone and email.", "Press <b>Use</b>."], g: "manual#5-adding-objects" },
+  connlist: { t: "Saved connections", i: "Data connections saved for the company: Airtable, FileMaker, Zoho Inventory, ERPs and web APIs.", s: ["Pick one and press <b>Load</b>.", "Owners and admins add new ones: choose the system, fill in its details, <b>Test and save</b>."], x: ["Passwords and keys are sealed and never shown again."], g: "guides#guide-6-connect-your-data-one-label-per-record" }
+};
+const LD_HELP_FOR = { ldPrint: "print", dzSetupDlg: "setup", dzBgDlg: "bg", ldWifiDlg: "wifi", ldStation: "station", dzVarDlg: "ask", picDlg: "picture", dzPasteDlg: "paste", libDlg: "library", lmpcPanel: "lmpc", sunPanel: "sunrise", dzGs1Dlg: "gs1", ldFontDlg: "fonts", dzCalDlg: "calib", lvSet: "pin", ldAcct: "account", ldPickDlg: "pick", ldPrevDlg: "preview", dzCloudDlg: "cloud", ldlDlg: "ldl", dzCdDlg: "contact", dzTallyDlg: "data:tally",
+  ldGs: () => "data:" + (dz.ldGsKind || "gsheet"), ldConn: () => { const k = document.getElementById("ldConnKind"); const v = k && k.value; return v && LD_DATA[v] ? "data:" + v : v ? "data:erp" : "connlist"; } };
+function ldHelpGet(key) {
+  if (key && key.startsWith("data:")) { const k = key.slice(5), d = LD_DATA[k] || LD_DATA.erp;
+    return { t: d.name, badge: d.trial ? "Trial and Pro" : k === "erp" ? "Pro + ERP add-on" : "Paid Pro", i: d.intro, s: d.steps, x: d.tips, need: d.need, g: "data:" + (LD_DATA[k] ? k : "erp") }; }
+  return LD_HELP[key] || LD_HELP.designer;
+}
+const ldPhoneHelp = () => matchMedia("(max-width: 760px)").matches;
+function ldHelpHTML(h, phone) {
+  const li = a => (a || []).map(x => `<li>${x}</li>`).join("");
+  return `${h.i ? `<p class="hi">${h.i}</p>` : ""}${h.need && h.need.length ? `<div class="hk">You need</div><ul>${li(h.need)}</ul>` : ""}<ol>${li(h.s)}</ol>${h.x && h.x.length ? `<div class="hx">${h.x.map(x => `<div>${x}</div>`).join("")}</div>` : ""}
+    <div class="hl"><a href="#" data-hg="${h.g || ""}">Open full guide ›</a>${phone ? `<a href="#" data-ht="1">Talk to us ›</a>` : `<span class="kb">${ldIsMac() ? "⌘?" : "Ctrl+?"}</span>`}</div>`;
+}
+function ldIsMac() { return (/Mac/.test(navigator.platform || "") || /Macintosh/.test(navigator.userAgent)) && !/iPhone|iPad/.test(navigator.userAgent); }
+function ldHelpGuide(g) {
+  if (!g) g = "manual"; if (g.startsWith("data:")) { dzDataHelp(g.slice(5)); return; }
+  const [page, hash] = g.split("#"); window.open(`/help/${page === "guides" ? "guides" : "manual"}.html${hash ? "#" + hash : ""}`, "_blank", "noopener");
+}
+function ldHelpWire(root) {
+  for (const a of root.querySelectorAll("[data-hg]")) a.onclick = e => { e.preventDefault(); ldHelpGuide(a.dataset.hg); };
+  for (const a of root.querySelectorAll("[data-ht]")) a.onclick = e => { e.preventDefault(); openLead("talk"); };
+}
+function ldHelpKey(d) { const f = d && LD_HELP_FOR[d.id]; return typeof f === "function" ? f() : f || (d && d.dataset.help) || "designer"; }
+/* show help for a window (or for the designer when none is open) */
+function ldHelpShow(d, key) {
+  key = key || ldHelpKey(d); const h = ldHelpGet(key);
+  if (ldPhoneHelp() || !d || d.id === "dzDlg") return ldHelpSheet(h, d);
+  if (d.classList.contains("ld-help-on")) return ldHelpHide(d);
+  const w = d.getBoundingClientRect().width, pad = getComputedStyle(d).padding;
+  const main = document.createElement("div"); main.className = "ld-hmain"; main.style.padding = pad; while (d.firstChild) main.append(d.firstChild);
+  const pane = document.createElement("aside"); pane.className = "ld-hpane"; pane.setAttribute("aria-label", "Help");
+  pane.innerHTML = `<div class="hh"><h3>${h.t}</h3>${h.badge ? `<span class="hb">${h.badge}</span>` : ""}<button type="button" class="ld-link" data-hide>Hide</button></div><div class="hc">${ldHelpHTML(h)}</div>`;
+  d.append(main, pane); d.style.setProperty("--ld-w", w + "px"); d.classList.add("ld-help-on");
+  pane.querySelector("[data-hide]").onclick = () => ldHelpHide(d); ldHelpWire(pane);
+  for (const b of d.querySelectorAll(".ld-qb")) b.setAttribute("aria-expanded", "true");
+}
+function ldHelpHide(d) {
+  if (!d || !d.classList.contains("ld-help-on")) return;
+  const main = d.querySelector(":scope > .ld-hmain"), pane = d.querySelector(":scope > .ld-hpane");
+  if (main) { while (main.firstChild) d.insertBefore(main.firstChild, main); main.remove(); } if (pane) pane.remove();
+  d.classList.remove("ld-help-on"); d.style.removeProperty("--ld-w");
+  for (const b of d.querySelectorAll(".ld-qb")) b.setAttribute("aria-expanded", "false");
+}
+function ldHelpSheet(h, from) {
+  let s = document.getElementById("ldHelpSheet");
+  if (!s) { s = document.createElement("dialog"); s.id = "ldHelpSheet"; s.className = "ld-hsheet"; s.setAttribute("aria-labelledby", "ldHelpSheetH"); document.body.append(s);
+    s.addEventListener("click", e => { if (e.target === s) s.close(); }); s.addEventListener("close", () => { for (const b of document.querySelectorAll(".ld-qb[aria-expanded=true]")) b.setAttribute("aria-expanded", "false"); }); }
+  const phone = ldPhoneHelp();
+  s.classList.toggle("phone", phone);
+  s.innerHTML = `<div class="grab" aria-hidden="true"></div><div class="hh"><h3 id="ldHelpSheetH">${h.t}</h3>${h.badge ? `<span class="hb">${h.badge}</span>` : ""}<button type="button" class="ld-link" data-done>${phone ? "Done" : "Close"}</button></div><div class="hc">${ldHelpHTML(h, true)}</div>`;
+  s.querySelector("[data-done]").onclick = () => s.close(); ldHelpWire(s);
+  if (from) for (const b of from.querySelectorAll(".ld-qb")) b.setAttribute("aria-expanded", "true");
+  if (s.open) s.close(); s.showModal();
+}
+/* put the ? into a window: Mac bottom-left of its footer row; iPhone in its header, left of ✕ */
+function ldHelpAttach(d) {
+  if (!d || d.id === "dzDlg" || d.id === "ldHelpSheet" || !(d.id in LD_HELP_FOR || d.dataset.help)) return;
+  if (d.querySelector(".ld-qb")) return;
+  const b = document.createElement("button"); b.type = "button"; b.className = "ld-qb"; b.textContent = "?"; b.setAttribute("aria-label", "Help for this window"); b.setAttribute("aria-expanded", "false"); b.title = `Help (${ldIsMac() ? "⌘?" : "Ctrl+?"})`;
+  b.onclick = e => { e.preventDefault(); e.stopPropagation(); ldHelpShow(d); };
+  if (ldPhoneHelp()) { const x = d.querySelector(".x, .sh .x, [aria-label=Close]"); if (x && x.parentElement) { b.classList.add("top"); x.parentElement.insertBefore(b, x); return; } }
+  const foots = [...d.querySelectorAll(".ld-actions, .ld-cf-row, .sf2, .ld-foot")].filter(f => !f.closest(".ld-hpane") && !f.classList.contains("ld-qrow"));
+  const foot = foots[foots.length - 1];
+  if (foot) { foot.classList.add("has-qb"); foot.prepend(b); return; }
+  const row = document.createElement("div"); row.className = "ld-row ld-actions ld-qrow"; row.append(b); (d.querySelector(".ld-hmain") || d).append(row);
+}
+(function ldHelpBoot() {
+  const show = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function () { const r = show.apply(this, arguments); const d = this;
+    if (d.id in LD_HELP_FOR || d.dataset.help) { ldHelpAttach(d);
+      if (!d._ldHelpObs) { d._ldHelpObs = new MutationObserver(() => { if (!d.open) return; const q = d.querySelector(".ld-qb");
+          if (q && q.closest(".ld-qrow") && d.querySelector(".ld-actions:not(.ld-qrow), .ld-foot, .ld-cf-row, .sf2")) { q.closest(".ld-qrow").remove(); }
+          if (!d.querySelector(".ld-qb")) ldHelpAttach(d); }); d._ldHelpObs.observe(d, { childList: true, subtree: true }); }
+      if (!d._ldHelpClose) { d._ldHelpClose = 1; d.addEventListener("close", () => ldHelpHide(d)); } }
+    return r; };
+  document.addEventListener("keydown", e => { // ⌘? / Ctrl+? (also ⌘/ is shortcuts) : help for the front window
+    if ((e.metaKey || e.ctrlKey) && e.key === "?") { e.preventDefault(); const open = [...document.querySelectorAll("dialog[open]:not(#ldHelpSheet)")]; ldHelpShow(open[open.length - 1] || null); }
+  });
+})();
+/* Help menu (Mac: last in the top bar; iPhone: the ? beside light/dark) */
+function ldHelpMenu() {
+  const front = () => { const o = [...document.querySelectorAll("dialog[open]:not(#ldHelpSheet)")]; return o[o.length - 1] || null; };
+  return [["Search help…", () => ldHelpSearch()], ["Help for this screen", () => ldHelpShow(front()), "Ctrl+?"], "-",
+    ["Step-by-step guides", () => ldHelpGuide("guides")], ["LabelDesk manual", () => ldHelpGuide("manual")], ["How to connect data…", () => dzDataHelp("excel")], "-",
+    ldPhoneHelp() || matchMedia("(pointer: coarse)").matches ? ["Touch gestures", () => dzGestureHelp()] : ["Keyboard shortcuts", () => ldHelpGuide("manual#18-keyboard-shortcuts")],
+    ["What's new", () => ldHelpGuide("manual#23-change-log")], "-", ["Talk to us…", () => openLead("talk")]];
+}
+function ldHelpSearch() {
+  const items = Object.entries(LD_HELP).map(([k, h]) => ({ k, t: h.t, txt: (h.t + " " + h.i + " " + (h.s || []).join(" ") + " " + (h.x || []).join(" ")).replace(/<[^>]+>/g, "") }))
+    .concat(Object.entries(LD_DATA).map(([k, d]) => ({ k: "data:" + k, t: d.name, txt: (d.name + " " + d.intro + " " + d.steps.join(" ")).replace(/<[^>]+>/g, "") })));
+  let s = document.getElementById("ldHelpFind");
+  if (!s) { s = document.createElement("dialog"); s.id = "ldHelpFind"; s.className = "ld-hfind"; s.setAttribute("aria-label", "Search help"); document.body.append(s); s.addEventListener("click", e => { if (e.target === s) s.close(); }); }
+  s.innerHTML = `<div class="hf"><input type="search" placeholder="Search help, e.g. calibrate, Google Sheets, peel" aria-label="Search help"><button type="button" class="x" aria-label="Close">×</button></div><div class="hr" role="listbox"></div>`;
+  const inp = s.querySelector("input"), out = s.querySelector(".hr");
+  const draw = () => { const q = inp.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const hits = items.filter(it => q.every(w => it.txt.toLowerCase().includes(w))).slice(0, 12);
+    out.innerHTML = hits.length ? hits.map((it, i) => `<button type="button" role="option" data-k="${it.k}"><b>${ldEsc(it.t)}</b><span>${ldEsc(it.txt.slice(it.t.length + 1, it.t.length + 110))}…</span></button>`).join("") : `<p class="dz-empty">Nothing found. <a href="#" data-hg="manual">Search the manual</a></p>`;
+    for (const b of out.querySelectorAll("[data-k]")) b.onclick = () => { s.close(); ldHelpShow(null, b.dataset.k); }; ldHelpWire(out); };
+  inp.oninput = draw; s.querySelector(".x").onclick = () => s.close(); draw(); s.showModal(); inp.focus();
+}
 /* Linked online sheets (Google Sheets, Zoho Sheet): the link is kept with the design; rows come through the
    LabelDesk server and are read again before each print. */
 const LD_LINKS = {
@@ -7579,16 +7792,15 @@ async function dzLinkLoad(kind, url, opt) {
 }
 function dzLinkSheet(kind) {
   if (typeof ldPro === "function" && !ldPro("Connecting to data (CSV, Excel, databases)")) return;
-  const L = LD_LINKS[kind];
+  const L = LD_LINKS[kind]; dz.ldGsKind = kind;
   let d = document.getElementById("ldGs");
   if (!d) { d = document.createElement("dialog"); d.id = "ldGs"; d.className = "ld-cf"; d.setAttribute("aria-labelledby", "ldGsH"); document.body.appendChild(d); }
   const cur = dz.D.db && dz.D.db.linkKind === kind ? dz.D.db : null;
   d.innerHTML = `<form method="dialog" class="dz-f" style="display:block"><h2 id="ldGsH">Connect ${L.name}</h2>
-    <p>${L.how}</p>
     <label class="full" style="display:block;margin:12px 0 0">Sheet link<input id="ldGsUrl" type="url" inputmode="url" placeholder="${L.ph}" value="${cur ? ldEsc(cur.link) : ""}" required></label>
     <label class="full" style="display:block;margin:12px 0 0">Name in LabelDesk<input id="ldGsName" placeholder="e.g. Rice price list" value="${cur ? ldEsc(cur.name) : ""}"></label>
     <p class="dz-cap" id="ldGsMsg" role="status" style="min-height:0"></p>
-    <div class="ld-cf-row" style="margin-top:18px"><button type="button" class="btn" id="ldGsNo">Cancel</button><button type="submit" class="btn primary" id="ldGsGo">Connect</button></div></form>`;
+    <div class="ld-cf-row" style="margin-top:18px"><span style="flex:1"></span><button type="button" class="btn" id="ldGsNo">Cancel</button><button type="submit" class="btn primary" id="ldGsGo">Connect</button></div></form>`;
   const f = d.querySelector("form"), msg = d.querySelector("#ldGsMsg");
   d.querySelector("#ldGsNo").onclick = () => d.close();
   f.onsubmit = async e => {
@@ -8083,8 +8295,10 @@ function dzSetupOpen() {
   let d = document.getElementById("dzSetupDlg");
   if (!d) {
     d = document.createElement("dialog"); d.id = "dzSetupDlg"; d.className = "dz-setupdlg"; d.setAttribute("aria-labelledby", "dzSetupH");
-    d.innerHTML = '<div class="sh"><h2 id="dzSetupH">Label setup</h2><button type="button" class="btn sm" data-x aria-label="Close label setup">✕</button></div><div class="sb"></div><div class="sf2"><small class="nt">Printer specs are typical values; check the model\'s datasheet.</small><button type="button" class="btn primary" data-x>Close setup</button></div>';
+    d.innerHTML = '<div class="sh"><h2 id="dzSetupH">Label setup</h2><button type="button" class="x" data-x aria-label="Close">×</button></div><div class="sb"></div><div class="sf2"><span style="flex:1"></span><button type="button" class="btn primary" data-x>Done</button></div>';
     d.querySelector(".sb").append(document.getElementById("dzSetup"));
+    { const gs = d.querySelectorAll(".dz-setup > .rg"); // rarely changed: folded (Apple HIG: progressive disclosure)
+      [[gs[2], "Colours and background"], [gs[3], "GS1 Sunrise 2027"]].forEach(([g, t]) => { if (!g) return; const det = document.createElement("details"); det.className = "ld-more"; det.innerHTML = `<summary>${t}</summary>`; g.before(det); det.append(g); }); }
     d.querySelectorAll("[data-x]").forEach(b => b.onclick = () => d.close());
     d.addEventListener("click", e => { if (e.target === d) d.close(); });
     d.addEventListener("close", () => { try { dzFit(); } catch (_) {} const f = d._from; d._from = null; try { f && f.focus && f.focus(); } catch (_) {} });
