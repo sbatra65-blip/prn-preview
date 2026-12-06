@@ -5554,7 +5554,7 @@ async function dzApi(path, opts = {}) {
 }
 async function dzCloudSave() {
   const D = dz.D, cur = D.cloud;
-  const name = cur && cur.name || prompt("Name this design", "Label " + new Date().toLocaleDateString());
+  const name = cur && cur.name || prompt("Name this design", "Label " + ldDash(Date.now()));
   if (!name) return;
   const design = Object.assign({}, D); delete design.cloud;
   $("dzStatus").textContent = "Saving to cloud…";
@@ -5572,7 +5572,7 @@ async function dzCloudList() {
   try {
     const { designs } = await dzApi("");
     if (!designs.length) { box.innerHTML = '<p class="dz-empty">No designs saved yet. Use “Save to cloud” in the designer.</p>'; return; }
-    box.innerHTML = `<table class="tbl" style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr><th style="text-align:left;padding:6px">Name</th><th style="text-align:left;padding:6px">Saved</th><th></th></tr></thead><tbody>${designs.map(d => `<tr style="border-top:1px solid var(--line)"><td style="padding:8px 6px">${d.name.replace(/</g, "&lt;")}</td><td style="padding:8px 6px;color:var(--muted)">${new Date(d.updated.replace(" ", "T") + "Z").toLocaleString()}</td><td style="padding:8px 6px;text-align:right;white-space:nowrap"><button type="button" class="btn sm primary" data-open-id="${d.id}">Open</button> <button type="button" class="btn sm" data-ldl-id="${d.id}" title="Download this design as a LabelDesk file">.ldl</button> <button type="button" class="btn sm" data-del-id="${d.id}" data-name="${d.name.replace(/"/g, "&quot;")}">Delete</button></td></tr>`).join("")}</tbody></table>`;
+    box.innerHTML = `<table class="tbl" style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr><th style="text-align:left;padding:6px">Name</th><th style="text-align:left;padding:6px">Saved</th><th></th></tr></thead><tbody>${designs.map(d => `<tr style="border-top:1px solid var(--line)"><td style="padding:8px 6px">${d.name.replace(/</g, "&lt;")}</td><td style="padding:8px 6px;color:var(--muted)">${ldDash(d.updated.replace(" ", "T") + "Z", 1)}</td><td style="padding:8px 6px;text-align:right;white-space:nowrap"><button type="button" class="btn sm primary" data-open-id="${d.id}">Open</button> <button type="button" class="btn sm" data-ldl-id="${d.id}" title="Download this design as a LabelDesk file">.ldl</button> <button type="button" class="btn sm" data-del-id="${d.id}" data-name="${d.name.replace(/"/g, "&quot;")}">Delete</button></td></tr>`).join("")}</tbody></table>`;
   } catch (e) { box.innerHTML = `<p class="dz-warn">${e.message}</p>`; }
 }
 $("dzCloudList").addEventListener("click", async e => {
@@ -6138,6 +6138,8 @@ document.getElementById("ldAcctX").onclick = () => document.getElementById("ldAc
 /* ---------- LabelDesk Pro licence (server is the source of truth; a signed pass covers offline use) ---------- */
 var LDL = { on: false, lic: null, cfg: null, t: 0, tried: false }; // var: ldChip may run before this line
 const ldStoreApp = () => !!window.ldNative; // Android / iPhone / iPad apps: no buying or codes inside the app (store rules)
+/* Dates shown when saving: 06-12-2026 (dashes, not slashes, so they also work in file names) */
+const ldDash = (t, time) => { const d = new Date(t), z = n => String(n).padStart(2, "0"); return `${z(d.getDate())}-${z(d.getMonth() + 1)}-${d.getFullYear()}` + (time ? ` ${z(d.getHours())}:${z(d.getMinutes())}` : ""); };
 const ldInr = p => "₹" + (p / 100).toLocaleString("en-IN", { maximumFractionDigits: p % 100 ? 2 : 0, minimumFractionDigits: p % 100 ? 2 : 0 });
 const ldDate = iso => iso ? new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
 async function ldLicConfig() { if (LDL.cfg) return LDL.cfg; try { const r = await fetch("/api/billing/config"); if (r.ok) { LDL.cfg = await r.json(); LDL.on = !!LDL.cfg.on; } } catch (e) {} return LDL.cfg; }
@@ -7861,7 +7863,7 @@ function ldlSaveDialog2() {
   const D = dz.D, p = dzPrinter(), co = typeof LD !== "undefined" && LD.company, rows = dz.db ? dz.db.rows.length : 0;
   let d = $("ldlDlg"); if (!d) { d = document.createElement("dialog"); d.id = "ldlDlg"; d.style.cssText = "width:min(560px,96vw);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)"; document.body.append(d); }
   d.innerHTML = `<div class="dlg-head"><div><h2>Save as LabelDesk file (.ldl)</h2><div class="sub">One file with the design, printer, language, resolution, label size, fields, images and serial positions. Only LabelDesk can open it, and any change to the file stops it opening.</div></div><button type="button" class="x" aria-label="Close">×</button></div>
-    <div class="ld-acct"><label class="ld-f">File name<input id="ldlName" value="${ldEsc((D.cloud && D.cloud.name) || D.fileName || "Label " + new Date().toLocaleDateString("en-IN"))}"></label>
+    <div class="ld-acct"><label class="ld-f">File name<input id="ldlName" value="${ldEsc((D.cloud && D.cloud.name) || D.fileName || "Label " + ldDash(Date.now()))}"></label>
     <label class="ld-f">Who can open it<select id="ldlLock"><option value="any">Anyone using LabelDesk</option>${co ? `<option value="company">Only ${ldEsc(co.code)} · ${ldEsc(co.name)} (signed-in members)</option>` : ""}</select></label>
     ${rows ? `<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:10px"><input type="checkbox" id="ldlData"${rows <= 5000 ? " checked" : ""}> Include the ${rows} database records (${ldEsc(dz.D.db.name)})</label>` : ""}
     <p class="dz-cap" style="margin:0 0 10px">Printer: ${ldEsc(p.brand === "Any" ? p.model : p.brand + " " + p.model)} · ${ldEsc(D.lang)} · ${D.dpi} dpi · ${r1(dzLW())} × ${r1(D.h)} mm${D.across > 1 ? `, ${D.across} across` : ""}</p>
@@ -7913,7 +7915,7 @@ async function ldlOpen(file) {
     for (const [k, v] of Object.entries(pl.serial || {})) { const [id, pk] = k.split(":"), it = dz.D.items.find(i => i.id === +id); if (it) store.set(ldSerKey(it, +pk), v); }
     if (pl.data && pl.data.rows) { dz.db = pl.data; dz.recIdx = 0; try { const js = JSON.stringify(dz.db); if (js.length < 3e6) localStorage.setItem("ld-db-rows", js); } catch (e) {} } else dz.db = null;
     dzOpen(); if (dz.db) dzDbShow(0);
-    const pr = f.h.printer || {}; ldBeep("done"); toast(`Opened ${f.h.name} · ${pr.brand && pr.brand !== "Any" ? pr.brand + " " : ""}${pr.model || ""} · ${f.h.lang} ${f.h.dpi} dpi${f.h.modified ? " · saved " + new Date(f.h.modified).toLocaleDateString("en-IN") : ""}`);
+    const pr = f.h.printer || {}; ldBeep("done"); toast(`Opened ${f.h.name} · ${pr.brand && pr.brand !== "Any" ? pr.brand + " " : ""}${pr.model || ""} · ${f.h.lang} ${f.h.dpi} dpi${f.h.modified ? " · saved " + ldDash(f.h.modified) : ""}`);
   } catch (e) { toast(e.message); }
 }
 function ldlPick() { const i = document.createElement("input"); i.type = "file"; i.accept = ".ldl,application/x-labeldesk"; i.onchange = () => { if (i.files[0]) ldlOpen(i.files[0]); }; i.click(); }

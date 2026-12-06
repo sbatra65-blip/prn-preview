@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.35 · **Last updated:** 6 December 2026
+**Guide version:** 1.35.1 · **Last updated:** 6 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -259,7 +259,7 @@ SQL Server, MySQL, PostgreSQL, Oracle, Access, live Tally, Busy, Marg and system
 ### Save
 
 - **Quick:** the design is kept automatically in this browser and appears in **Recent designs**.
-- **Permanent:** **File → Save → Save as .ldl file…** keeps the file on your device. Open it anywhere with **File → Open → LabelDesk file (.ldl)**.
+- **Permanent:** **File → Save → Save as .ldl file…** keeps the file on your device (the suggested name is **Label** and the date, e.g. Label 06-12-2026; change it to something you will recognise). Open it anywhere with **File → Open → LabelDesk file (.ldl)**.
 - **All devices:** **File → Save → Save to cloud** (after sign-in).
 - **For other software:** **File → Save → Download .prn**.
 - **In the Android or iPhone app:** every save opens the share sheet. Pick **Save to Files** (or Drive), WhatsApp, email or **Print**.
@@ -343,6 +343,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.35.1 | 6 Dec 2026 | Guide 9: save names use dates with dashes (Label 06-12-2026) |
 | 1.35 | 6 Dec 2026 | Before you start: ? help on every window; Guide 1: Label setup closes with Done; Guide 9: calibrate and move print are under Printer settings and fine-tuning |
 | 1.34 | 6 Dec 2026 | Guide 6: new Connect menu names; G Google Sheets, H Zoho Sheet, I Airtable, J FileMaker; office databases now K |
 | 1.33 | 6 Dec 2026 | Guide 6A: Apple Numbers files |

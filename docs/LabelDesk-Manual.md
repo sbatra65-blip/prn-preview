@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.35 · **Last updated:** 6 December 2026
+**Manual version:** 1.35.1 · **Last updated:** 6 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -459,6 +459,7 @@ LabelDesk still works with QZ Tray when the Print Agent is not running.
 | **PRN** | File → Save → Download .prn | Permanent | Printer code only, not an editable design |
 | **PNG image** | File → Save → Export colour image | Permanent | Picture of the label |
 
+- A new design is named **Label** and today's date with dashes, e.g. **Label 06-12-2026**; My designs shows when each was saved the same way (06-12-2026 13:20).
 - **.ldl files** are sealed with AES-256 encryption and can be sent by WhatsApp or email.
 - On iPhone, Safari may clear website data after a few weeks unused. Install LabelDesk to the Home Screen, and keep important designs as .ldl or in the cloud.
 
@@ -642,6 +643,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.35.1 | 6 Dec 2026 | Dates shown when saving use dashes: the suggested name (Label 06-12-2026), My designs and the "saved" note when opening a .ldl file |
 | 1.35 | 6 Dec 2026 | Help moved behind a **?** on every window (Mac: bottom-left, opens a panel beside the window; phone: top of the window, opens a half sheet); new **Help** menu with search, guides, manual, shortcuts and what's new; manual and guides online at labeldesk.app/help; windows trimmed to fields and one-line warnings; Print window: buttons along the bottom, **Printer settings and fine-tuning** and **Save as PDF or printer file** folded, full-screen with large buttons on phones; Label setup: **Done**, Colours and GS1 Sunrise folded; data-source guides no longer open by themselves |
 | 1.34 | 6 Dec 2026 | Data → Connect menu redesigned (Apple style: one list in sections — Files, Online sheets, Business apps, ERP and databases); new sources: **Google Sheets** and **Zoho Sheet** (linked, re-read before every print, Get latest rows), **Airtable** and **FileMaker** (Data API); these and Zoho Inventory don't need the ERP add-on |
 | 1.33 | 6 Dec 2026 | Data: Apple Numbers (.numbers) files connect like Excel (Mac, iPhone, iPad) |
