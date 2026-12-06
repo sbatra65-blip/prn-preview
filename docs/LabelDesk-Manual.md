@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.32 · **Last updated:** 5 December 2026
+**Manual version:** 1.33 · **Last updated:** 5 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -247,13 +247,13 @@ The Zebra printer clock knows only YYYY, YY, MMM, MM, DD, HH, hh, mm, ss and A. 
 
 **Data → Connect ▾**
 - **Step-by-step help…**: a guide for every source (Excel or CSV, JSON or XML, Tally, Zoho Inventory, cloud ERPs and web APIs, office databases) with what you need, numbered steps, what to do on the label afterwards, tips, and a button to start. The first time you pick a source, its guide opens first.
-- **CSV / Excel / JSON / XML file…**
+- **CSV / Excel / Numbers / JSON / XML file…**: .csv, .xlsx, .xls, .ods, **.numbers** (Apple Numbers on Mac, iPhone and iPad), .json, .xml. LabelDesk reads the first table on the first sheet. A Numbers file saved as a package (a folder): in Numbers choose File → Advanced → Change File Type → Single File, or File → Export To → Excel.
 - **Business software:** Tally, Zoho Inventory, SAP / Oracle / other ERP…, ODBC / SQL.
 - **Disconnect:** objects keep their field links and show sample values.
 
 After connecting, link an object to a column with **Content comes from → field**.
 
-Connecting to any data is part of **LabelDesk Pro** once licensing is switched on (see [section 20](#labeldesk-pro-licence-users-and-invoices)). The **14-day trial** covers Excel, CSV, JSON and XML files, Tally item master exports and Zoho Inventory. Office databases need paid Pro. Cloud ERP and web API connections (SAP, Oracle, Business Central, Odoo, HubSpot, any web API) need paid Pro plus the **ERP add-on**, one per ERP system, with an optional one-time setup. Designs that already hold data keep it.
+Connecting to any data is part of **LabelDesk Pro** once licensing is switched on (see [section 20](#labeldesk-pro-licence-users-and-invoices)). The **14-day trial** covers Excel, Numbers, CSV, JSON and XML files, Tally item master exports and Zoho Inventory. Office databases need paid Pro. Cloud ERP and web API connections (SAP, Oracle, Business Central, Odoo, HubSpot, any web API) need paid Pro plus the **ERP add-on**, one per ERP system, with an optional one-time setup. Designs that already hold data keep it.
 
 ### Pick records to print
 
@@ -622,6 +622,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.33 | 6 Dec 2026 | Data: Apple Numbers (.numbers) files connect like Excel (Mac, iPhone, iPad) |
 | 1.32 | 5 Dec 2026 | Alignment guides: dragged objects snap into line with other objects (left, centre, right, top, middle, bottom) and with the label's edges and centre, shown by red / blue guide lines; Alt turns it off while dragging |
 | 1.31 | 5 Dec 2026 | Resize from any of the four corners (the opposite corner stays put); phones load the update at once |
 | 1.30 | 5 Dec 2026 | Label-size tag removed from the canvas (size is in File → Label setup); phones and tablets: larger resize handle that no longer opens the long-press menu, and Size − / + in the bar under the label |

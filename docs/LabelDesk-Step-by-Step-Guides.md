@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.32 · **Last updated:** 5 December 2026
+**Guide version:** 1.33 · **Last updated:** 5 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -146,22 +146,22 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 ## Guide 6: Connect your data (one label per record)
 
-**Needs:** LabelDesk Pro. The 14-day trial covers Excel, CSV, JSON/XML, Tally and Zoho Inventory; office databases need paid Pro; cloud ERPs need paid Pro plus the ERP add-on.
+**Needs:** LabelDesk Pro. The 14-day trial covers Excel, Numbers, CSV, JSON/XML, Tally and Zoho Inventory; office databases need paid Pro; cloud ERPs need paid Pro plus the ERP add-on.
 **In the app:** **Data → Connect ▾ → Step-by-step help…** shows these same steps, with a button to start each one.
 
-### A. Excel or CSV file
+### A. Excel, Numbers or CSV file
 1. **Prepare the sheet.** Row 1: column names such as `Product`, `MRP`, `Batch`, `EAN`, `Expiry`. One row per label below. LabelDesk reads the **first sheet**.
 2. **Keep barcode numbers as text:** select the EAN/code column → **Format Cells → Text** before typing or pasting, so leading zeros stay and long numbers don't become 8.9E+12.
 3. **Dates:** keep them as Excel dates, or as text exactly as they should print (e.g. `DEC 2027`).
-4. **Save** the file (.xlsx, .xls, .ods or .csv). From Google Sheets: **File → Download → Microsoft Excel**.
-5. **Data → Connect ▾ → CSV / Excel / JSON / XML file…** and choose it. The Data tab shows how many records and fields came in.
+4. **Save** the file (.xlsx, .xls, .ods, .numbers or .csv). From Google Sheets: **File → Download → Microsoft Excel**. **Apple Numbers:** use the .numbers file as it is (first table on the first sheet); set the EAN column to **Format → Text**. If the file can't be chosen, in Numbers use **File → Advanced → Change File Type → Single File**.
+5. **Data → Connect ▾ → CSV / Excel / Numbers / JSON / XML file…** and choose it. The Data tab shows how many records and fields came in.
 - Not sure how to start? **Download a sample sheet** in the help, change it, and choose it.
 - ₹ or Hindi looks wrong from a CSV: save as **CSV UTF-8**.
 
 ### B. JSON or XML file
 1. Export the list (products, items, assets) from your software as JSON or XML.
 2. JSON: a list `[{…},{…}]` or an object holding one (`{"items": [ … ]}`); nested values become `parent.child` columns. XML: each repeating element becomes a record.
-3. **Data → Connect ▾ → CSV / Excel / JSON / XML file…** and choose it.
+3. **Data → Connect ▾ → CSV / Excel / Numbers / JSON / XML file…** and choose it.
 
 ### C. Tally item master (XML)
 1. **TallyPrime:** **Gateway of Tally → Display More Reports → List of Accounts**.
@@ -321,6 +321,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.33 | 6 Dec 2026 | Guide 6A: Apple Numbers files |
 | 1.32 | 5 Dec 2026 | Guide 1 step 8: alignment guides while dragging |
 | 1.31 | 5 Dec 2026 | Guide 1 step 7: resize from any corner |
 | 1.30 | 5 Dec 2026 | Guide 1 step 7: resize on a phone with the large handle or Size − / + |

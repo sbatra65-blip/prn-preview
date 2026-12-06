@@ -1102,7 +1102,7 @@ dialog input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=
     </div>
     <div class="dz-warn dz-mwarn" id="dzMediaWarn" hidden></div>
     <input type="file" id="dzImgFile" accept="image/*,.bmp,.jpg,.jpeg,.png" hidden>
-    <input type="file" id="dzDbFile" accept=".csv,.txt,.xlsx,.xls,.ods,.json,.xml" hidden>
+    <input type="file" id="dzDbFile" accept=".csv,.txt,.xlsx,.xls,.ods,.numbers,.json,.xml" hidden>
 </div>
   <div class="dz-body">
     <div class="dz-main">
@@ -5252,7 +5252,7 @@ function dzRibbonDef() {
   const curveDD = D_("arcup", "Curve", [M("Straight", () => dzCurveTo(0), isText, () => isText() && !dzCurve(sel()) && !dzOnPath(sel())), M("Arch up", () => dzCurveTo(180), isText, () => isText() && dzCurve(sel()) > 0), M("Arch down", () => dzCurveTo(-180), isText, () => isText() && dzCurve(sel()) < 0), "#Along an outline", ...["circle", "rect", "ellipse", "star", "hexagon", "triangle", "wave"].map(k => M(DZ_PATHS[k] || "Circle", () => dzPathTo(k), isText, () => isText() && sel().path === k))]);
   const showDD = D_("fit", "Show", [M("As designed", view("auto"), null, () => (dz.D.viewMode || "auto") === "auto"), M("Portrait", view("portrait"), null, () => dz.D.viewMode === "portrait"), M("Landscape", view("landscape"), null, () => dz.D.viewMode === "landscape"), "-", M("Grid", () => { $("dzGrid").checked = !$("dzGrid").checked; dzDraw(); }, null, () => $("dzGrid").checked), "#Snap", ...[["0", "No snap"], ["0.5", "0.5 mm"], ["1", "1 mm"]].map(([v, n]) => M(n, () => { $("dzSnap").value = v; }, null, () => $("dzSnap").value === v))]);
   const serial = () => { let it = dz.D.items.find(i => i.id === dz.sel && (i.type === "text" || i.type === "barcode")); if (!it) { dzAdd("text"); it = dz.D.items[dz.D.items.length - 1]; it.text = "SN000001"; } const sl = document.querySelector("#dzSrc"); if (sl) { sl.value = "serial"; sl.dispatchEvent(new Event("change")); } };
-  const connectDD = D_("folder", "Connect", [M("Step-by-step help…", () => dzDataHelp("excel")), "-", M("CSV / Excel / JSON / XML file…", () => dzDataGo("excel", () => $("dzDbFile").click())), M("Business software", [M("Tally", () => dzDataGo("tally", dzTally)), M("Zoho Inventory", () => dzDataGo("zoho", dzZoho)), M("SAP / Oracle / other ERP…", () => dzDataGo("erp", ldConnOpen)), M("ODBC / SQL", () => dzDataHelp("onprem"))]), "-", M("Disconnect", () => dzDbOff(), () => !!(dz.D && dz.D.db))]);
+  const connectDD = D_("folder", "Connect", [M("Step-by-step help…", () => dzDataHelp("excel")), "-", M("CSV / Excel / Numbers / JSON / XML file…", () => dzDataGo("excel", () => $("dzDbFile").click())), M("Business software", [M("Tally", () => dzDataGo("tally", dzTally)), M("Zoho Inventory", () => dzDataGo("zoho", dzZoho)), M("SAP / Oracle / other ERP…", () => dzDataGo("erp", ldConnOpen)), M("ODBC / SQL", () => dzDataHelp("onprem"))]), "-", M("Disconnect", () => dzDbOff(), () => !!(dz.D && dz.D.db))]);
   const filesDD = D_("openf", "Printer files", [M("Open .prn…", () => $("fileIn").click()), M("Paste printer code…", () => { dzShowViewer(); $("pasteBtn").click(); }), M("Picture to PRN…", () => dzPicOpen(true))]);
   const checkDD = D_("check", "Check", [M("LMPC check", () => lmpcCheck(false, $("dzDlg").classList.contains("viewing") ? "viewer" : "design")), M("GS1 Sunrise 2027 check", () => sunCheck()), M("GS1 guide", () => window.open("gs1.html", "_blank"))]);
   const textDD = D_("text", "Text", [M("Text", add("text")), M("Paragraph (wraps in a box)", add("para"))]);
@@ -6837,7 +6837,7 @@ function ldFromXML(text) {
   });
 }
 async function ldReadTable(file) {
-  if (/\.(xlsx|xls|ods)$/i.test(file.name)) {
+  if (/\.(xlsx|xls|ods|numbers)$/i.test(file.name)) {
     if (!window.XLSX) await new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"; s.onload = ok; s.onerror = () => bad(new Error("Could not load the Excel reader")); document.head.append(s); });
     const wb = XLSX.read(await file.arrayBuffer(), { cellDates: true }), ws = wb.Sheets[wb.SheetNames[0]];
     return XLSX.utils.sheet_to_json(ws, { defval: "", raw: false });
@@ -6873,7 +6873,7 @@ function ldVarPanel() {
     <div id="ldVarTyped" class="ld-grid2"${dz.db || !need.fields.some(f => !f.ask) ? " hidden" : ""}>${need.fields.filter(f => !f.ask).map(f => `<label class="ld-f">${ldEsc(f.name)}<input data-fv="${ldEsc(f.name)}" value="${ldEsc(f.sample || "")}"></label>`).join("")}</div>
     ${need.fields.some(f => f.ask) ? `<div class="ld-sec" style="border:1px solid var(--accent-line, #c3dcf9);background:var(--accent-soft, #e8f2fd);border-radius:10px;padding:10px 12px;margin:6px 0"><b style="font-size:14px">Enter for this label</b><div class="ld-grid2" id="ldAskForm" style="margin-top:6px">${need.fields.filter(f => f.ask).map(ldAskInput).join("")}</div></div>` : ""}
     <div class="ld-row" id="ldPickRow" style="margin:6px 0"${dz.db ? "" : " hidden"}><button type="button" class="btn sm soft" id="ldPickGo">Browse and tick records…</button><span class="dz-cap" id="ldPickInfo" style="margin:0"></span></div>
-    <div id="ldVarFile" hidden><input type="file" id="ldVarIn" accept=".csv,.txt,.xlsx,.xls,.ods,.json,.xml"><p class="dz-cap" id="ldVarInfo">Columns are matched to the field names: ${need.fields.map(f => ldEsc(f.name)).join(", ")}. A column named qty or quantity sets copies per row.</p></div>` : ""}
+    <div id="ldVarFile" hidden><input type="file" id="ldVarIn" accept=".csv,.txt,.xlsx,.xls,.ods,.numbers,.json,.xml"><p class="dz-cap" id="ldVarInfo">Columns are matched to the field names: ${need.fields.map(f => ldEsc(f.name)).join(", ")}. A column named qty or quantity sets copies per row.</p></div>` : ""}
     ${need.serial ? ldSerialPanel() : ""}</div>`;
 }
 function ldAskInput(f) {
@@ -7111,7 +7111,7 @@ async function dzDbConnect(file, kind) {
   if (typeof ldPro === "function" && !ldPro("Connecting to data (CSV, Excel, databases)")) return; // every file import comes through here
   try {
     const rows = await ldReadTable(file); if (!rows.length) throw new Error("No records found in " + file.name);
-    dzDbUse(rows, file.name, kind || (/\.(xlsx|xls|ods)$/i.test(file.name) ? "Excel" : /\.json$/i.test(file.name) ? "JSON" : /\.xml$/i.test(file.name) ? (rows[0] && rows[0].unit !== undefined && rows[0].group !== undefined ? "Tally" : "XML") : "CSV"));
+    dzDbUse(rows, file.name, kind || (/\.numbers$/i.test(file.name) ? "Numbers" : /\.(xlsx|xls|ods)$/i.test(file.name) ? "Excel" : /\.json$/i.test(file.name) ? "JSON" : /\.xml$/i.test(file.name) ? (rows[0] && rows[0].unit !== undefined && rows[0].group !== undefined ? "Tally" : "XML") : "CSV"));
   } catch (e) { toast(e.message); }
 }
 function dzDbUse(rows, name, kind) {
@@ -7386,17 +7386,17 @@ const LD_DATA_AFTER = `<details class="ldh-more"><summary>Then, on the label</su
   <li><b>Pick what to print:</b> <b>Data → Records</b>: tick rows, or type <code>1,3,5-9,14-25(3)</code> (3 copies of each in 14–25). Filters and <b>Ask in words</b> help find rows.</li>
   <li><b>Print:</b> <b>Print</b> → <b>Print 1 test label</b> → the full job.</li></ol></details>`;
 const LD_DATA = {
-  excel: { name: "Excel or CSV file", trial: true, icon: "▦",
+  excel: { name: "Excel, Numbers or CSV file", trial: true, icon: "▦",
     intro: "Use a sheet with one row per label: product lists, price lists, asset registers, batch sheets.",
-    need: ["The file as .xlsx, .xls, .ods or .csv", "Column names in the first row"],
+    need: ["The file as .xlsx, .xls, .ods, .numbers (Apple Numbers) or .csv", "Column names in the first row"],
     steps: [
       "<b>Prepare the sheet.</b> Row 1: column names such as <code>Product</code>, <code>MRP</code>, <code>Batch</code>, <code>EAN</code>, <code>Expiry</code>. One row per label below. LabelDesk reads the <b>first sheet</b>, so put the data there.",
       "<b>Keep barcode numbers as text.</b> In Excel select the EAN/code column → <b>Format Cells → Text</b> before typing or pasting, so leading zeros stay and long numbers don't turn into 8.9E+12.",
       "<b>Dates:</b> keep them as Excel dates, or as text exactly as they should print (e.g. <code>DEC 2027</code>).",
-      "<b>Save</b> the file. From Google Sheets: <b>File → Download → Microsoft Excel (.xlsx)</b>.",
-      "In LabelDesk: <b>Data → Connect ▾ → CSV / Excel / JSON / XML file…</b> and choose the file. The Data tab shows the number of records and fields."],
-    tips: ["<b>Weird characters</b> (₹, Hindi) in a CSV: save it as <b>CSV UTF-8</b> in Excel.", "<b>Changed the sheet?</b> Connect the file again: links to columns with the same names keep working.", "<b>Empty columns</b> are skipped; a column with no heading gets a number."],
-    actions: [["file", "Choose Excel or CSV file…", 1], ["sample", "Download a sample sheet"]] },
+      "<b>Save</b> the file. From Google Sheets: <b>File → Download → Microsoft Excel (.xlsx)</b>. <b>Apple Numbers</b> (Mac, iPhone, iPad): choose the .numbers file as it is; LabelDesk reads the first table on the first sheet. In Numbers, make the EAN column <b>Format → Text</b> so leading zeros stay.",
+      "In LabelDesk: <b>Data → Connect ▾ → CSV / Excel / Numbers / JSON / XML file…</b> and choose the file. The Data tab shows the number of records and fields."],
+    tips: ["<b>Weird characters</b> (₹, Hindi) in a CSV: save it as <b>CSV UTF-8</b> in Excel.", "<b>Numbers file can't be chosen</b> (greyed out, or opens as a folder): in Numbers use <b>File → Advanced → Change File Type → Single File</b>, or <b>File → Export To → Excel</b>.", "<b>Changed the sheet?</b> Connect the file again: links to columns with the same names keep working.", "<b>Empty columns</b> are skipped; a column with no heading gets a number."],
+    actions: [["file", "Choose Excel, Numbers or CSV file…", 1], ["sample", "Download a sample sheet"]] },
   json: { name: "JSON or XML file", trial: true, icon: "{ }",
     intro: "For exports from web shops, ERPs and other software that give JSON or XML instead of a sheet.",
     need: ["A .json file with a list of records, or an .xml file with repeating records"],
@@ -7404,7 +7404,7 @@ const LD_DATA = {
       "<b>Export</b> the list from your software as JSON or XML (for example: products, items, assets).",
       "<b>JSON:</b> a list <code>[{…},{…}]</code>, or an object holding one (such as <code>{\"items\": [ … ]}</code>). Nested values come in as <code>parent.child</code> columns.",
       "<b>XML:</b> each repeating element (such as <code>&lt;ITEM&gt;</code>) becomes a record; its child elements and attributes become columns.",
-      "In LabelDesk: <b>Data → Connect ▾ → CSV / Excel / JSON / XML file…</b> and choose the file.",
+      "In LabelDesk: <b>Data → Connect ▾ → CSV / Excel / Numbers / JSON / XML file…</b> and choose the file.",
       "Check the Data tab: if the record count looks wrong, the file probably holds more than one list. Export just the list you need."],
     tips: ["Tally XML is recognised by itself: see <b>Tally</b>."],
     actions: [["file", "Choose JSON or XML file…", 1]] },
@@ -7448,7 +7448,7 @@ const LD_DATA = {
     need: ["Paid LabelDesk Pro", "The LabelDesk agent on one computer in that network (coming); until then, an export"],
     steps: [
       "<b>Today:</b> ask your IT person or ERP partner for a saved query or report of the items, exported as <b>Excel or CSV</b> (many systems can save one every night to a shared folder).",
-      "Connect that file as in <b>Excel or CSV file</b>. Connect it again when the export is refreshed.",
+      "Connect that file as in <b>Excel, Numbers or CSV file</b>. Connect it again when the export is refreshed.",
       "<b>Soon:</b> the LabelDesk agent will read the database inside your network over ODBC and send only the records to the label, so the database is never opened to the internet."],
     tips: ["Tell us which database and version you use (Tools → Talk to us): it decides what the agent supports first."],
     actions: [["file", "Choose an exported file…", 1]] },
