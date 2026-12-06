@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.35.2 · **Last updated:** 6 December 2026
+**Manual version:** 1.35.3 · **Last updated:** 6 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -643,6 +643,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.35.3 | 6 Dec 2026 | Quote requests removed: **Get a printer quote** button in the PRN viewer, "quote" wording in the Talk to us form, and the quote links on the pricing and LabelDesk vs BarTender pages. Talk to us stays for questions |
 | 1.35.2 | 6 Dec 2026 | Moving objects: a tap or click followed quickly by a drag no longer opens the text for editing (and the object now moves); double-click and double-tap to edit work only when the pointer or finger stays still |
 | 1.35.1 | 6 Dec 2026 | Dates shown when saving use dashes: the suggested name (Label 06-12-2026), My designs and the "saved" note when opening a .ldl file |
 | 1.35 | 6 Dec 2026 | Help moved behind a **?** on every window (Mac: bottom-left, opens a panel beside the window; phone: top of the window, opens a half sheet); new **Help** menu with search, guides, manual, shortcuts and what's new; manual and guides online at labeldesk.app/help; windows trimmed to fields and one-line warnings; Print window: buttons along the bottom, **Printer settings and fine-tuning** and **Save as PDF or printer file** folded, full-screen with large buttons on phones; Label setup: **Done**, Colours and GS1 Sunrise folded; data-source guides no longer open by themselves |

@@ -985,7 +985,6 @@ dialog input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=
         <h2>Printer for this label</h2>
         <p class="sg-main" id="sgMain"></p>
         <p class="sg-note" id="sgNote"></p>
-        <button type="button" class="btn dark block" data-lead="printer">Get a printer quote</button>
       </section>
       <section>
         <h2>Export</h2>
@@ -1057,7 +1056,7 @@ dialog input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=
       <label class="field">Company<input id="ldCompany" autocomplete="organization"></label>
       <label class="field">City<input id="ldCity" autocomplete="address-level2"></label>
       <label class="field">I need<select id="ldNeed">
-        <option value="printer">A label printer quote</option>
+        <option value="printer">A label printer</option>
         <option value="migration">To switch from Zebra / Datamax / SATO</option>
         <option value="bartender">BarTender software</option>
         <option value="design">Label design / templates</option>
@@ -1066,7 +1065,7 @@ dialog input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=
         <option value="other">Something else</option></select></label>
       <label class="field wide">Message<textarea id="ldMsg" rows="3" placeholder="Label size, quantity per day, printer you use today…"></textarea></label>
       <label class="hp" aria-hidden="true">Website<input id="ldWeb" tabindex="-1" autocomplete="off"></label>
-      <p class="fine wide">We use these details only to reply to you. The label you are viewing (language, size, dpi) is sent with the enquiry so we can quote the right printer.</p>
+      <p class="fine wide">We use these details only to reply to you. The label you are viewing (language, size, dpi) is sent with the enquiry so we can suggest the right printer.</p>
       <p class="lead-err wide" id="leadErr" role="alert"></p>
     </div>
     <div class="dlg-foot"><button type="button" class="btn" id="leadSkip" hidden>Skip, just download</button><button type="submit" class="btn primary" id="leadSend">Send enquiry</button></div>
@@ -3154,9 +3153,9 @@ $("fmtBtn").onclick = () => { const lang = detect($("prn").value); if (lang === 
 const API_BASE = P2L_API.replace(/\/api\/pic2label$/, "");
 const NEED_TEXT = {
   talk: ["Talk to Infinite Solutions", "Printers, BarTender, label design and LMPC help. We reply within one working day.", "printer"],
-  printer: ["Get a printer quote", "Tell us where to send the quote. We will suggest the right TSC, Honeywell or Printronix model for this label.", "printer"],
+  printer: ["Ask about a printer", "We will suggest the right TSC, Honeywell or Printronix model for this label.", "printer"],
   lmpc: ["Get an expert LMPC review", "Our team checks the label against the Legal Metrology rules and sends a corrected design.", "lmpc"],
-  migrate: ["Switch printers without redoing labels", "We will quote a replacement printer that runs your existing label files.", "migration"],
+  migrate: ["Switch printers without redoing labels", "We will suggest a printer that runs your existing label files.", "migration"],
   download: ["Before you download", "Leave your number or email for printer offers and label tips, or skip.", "printer"],
 };
 function suggestPrinter() {
@@ -3169,7 +3168,7 @@ function suggestPrinter() {
   else if (dpi >= 300) main = "TSC TE344 or TX310 (300 dpi desktop); TSC MH341 for high volume";
   else main = "TSC TE244 or TX210 (203 dpi desktop); TSC MH241 or Printronix T6000 for high volume";
   if (["ZPL", "EPL2", "DPL"].includes(lang)) note = `This is a ${lang} file. TSC printers run ${lang} emulation, so it prints without redesigning.`;
-  else if (["SBPL", "FP", "PGL"].includes(lang)) note = `Moving off ${lang === "FP" ? "Fingerprint" : lang}? Send us the file and we will quote a printer that runs it.`;
+  else if (["SBPL", "FP", "PGL"].includes(lang)) note = `Moving off ${lang === "FP" ? "Fingerprint" : lang}? TSC printers can run most of these files; ask us which model.`;
   else if (wmm) note = `Label about ${Math.round(wmm)} mm wide at ${dpi} dpi.`;
   $("sgMain").textContent = main; $("sgNote").textContent = note;
   state.suggestion = main;
