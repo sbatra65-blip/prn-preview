@@ -63,7 +63,7 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
    - **Open a PRN file**: preview any printer file.
    - **Paste printer code**: paste TSPL, ZPL, EPL or other code.
    - **Turn a picture into PRN**: a logo becomes printer graphics, a label photo becomes editable code.
-   - **Start from the library**: ready-made LMPC, GS1, courier, address, pharma, jewellery, asset and bin labels. Among them: **Address label (100 × 50)** (to, PIN in large type, phone, from) and **Jewellery tag with tail (100 × 16)**: a 50 mm body in two halves (item code, barcode and HUID | weights, purity, price) and a 50 mm tail left blank; the fold line between the halves is a **Don't print** guide.
+   - **Start from the library**: ready-made LMPC, GS1, courier, address, pharma, jewellery, asset and bin labels. Among them: **Address label (100 × 50)** (to, PIN in large type, phone, from) and **Jewellery tag with tail (100 × 16)**, shaped like a bat: a 50 × 16 mm body in two halves (item code, barcode and HUID | weights, purity, price) and a narrow 50 mm tail (shown 5 mm high) left blank; the fold line between the halves and the tag outline are **Don't print** guides (move the tail lines to match your roll).
    - **Recent designs**: the last 5 designs worked on in this browser.
 3. To use it like an app, install it:
    - **iPhone/iPad:** Safari → Share → **Add to Home Screen**.
@@ -644,7 +644,7 @@ More help: the **?** in each window and the **Help** menu.
 
 | Version | Date | Changes |
 |---|---|---|
-| 1.36 | 6 Dec 2026 | Library: new **Address label (100 × 50)** and **Jewellery tag with tail (100 × 16)** with a body in two halves split by a not-printed fold line; not-printed guides in library templates stay on screen, come into the designer as Don't print objects and are never sent to the printer |
+| 1.36 | 6 Dec 2026 | Library: new **Address label (100 × 50)** and bat-shaped **Jewellery tag with tail (100 × 16)** with a body in two halves split by a not-printed fold line and a not-printed outline of the narrow tail; not-printed guides in library templates stay on screen, come into the designer as Don't print objects and are never sent to the printer |
 | 1.35.6 | 6 Dec 2026 | Help **?** moved to the top-right corner on every screen (after the company and light / dark buttons), so it no longer overlaps the company code on phones. Account deletion: File → Delete my account… opens the delete form when signed in; deletion also removes your email from invites, licence codes and logs of companies that stay, and your contact messages; offers to clear the device afterwards; requests from the website are processed with one button on the enquiries page |
 | 1.35.5 | 6 Dec 2026 | All contact requests removed: **Talk to us** (Tools and Help menus, phone help sheet), **Get an expert review** (LMPC check) and the contact form that appeared before the first download in the PRN viewer; website pages no longer point to Talk to us |
 | 1.35.4 | 6 Dec 2026 | **Talk to Infinite Solutions** buttons removed from the top of the PRN viewer and the designer; **Talk to us** stays in the Tools and Help menus |
