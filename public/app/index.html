@@ -339,6 +339,7 @@ dialog.dz { width: 100vw; height: 100vh; height: 100dvh; max-width: 100vw; max-h
 .dz-o canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 .dz-o .h { position: absolute; right: -5px; bottom: -5px; width: 9px; height: 9px; background: var(--accent); border: 1.5px solid #fff; border-radius: 0; cursor: nwse-resize; display: none; }
 .dz-o.sel .h { display: block; }
+#ldGsMsg:empty { display: none; }
 .dz-guide { position: absolute; z-index: 30; pointer-events: none; background: #ff2d55; }
 .dz-guide.x { width: 2px; margin-left: -1px; } .dz-guide.y { height: 2px; margin-top: -1px; }
 .dz-guide.lab { background: #0a84ff; }
@@ -5162,6 +5163,7 @@ function dzMenuClose() { for (const d of document.querySelectorAll(".dz-drop")) 
    Items: "-" separator · "#Heading" · [label, run, key, enabled, checked] · [label, [sub items]] for a sub-menu ▸.
    Long menus fold their "#Heading" sections into sub-menus automatically, so no menu runs down the screen. */
 function ldGroupify(items, max = 10) {
+  if (items[0] === "!flat") return items.slice(1); // menus that keep their section headings in one list
   const real = items.filter(m => Array.isArray(m)).length; if (real <= max || !items.some(m => typeof m === "string" && m[0] === "#")) return items;
   const out = []; let i = 0;
   while (i < items.length) {
@@ -5252,7 +5254,13 @@ function dzRibbonDef() {
   const curveDD = D_("arcup", "Curve", [M("Straight", () => dzCurveTo(0), isText, () => isText() && !dzCurve(sel()) && !dzOnPath(sel())), M("Arch up", () => dzCurveTo(180), isText, () => isText() && dzCurve(sel()) > 0), M("Arch down", () => dzCurveTo(-180), isText, () => isText() && dzCurve(sel()) < 0), "#Along an outline", ...["circle", "rect", "ellipse", "star", "hexagon", "triangle", "wave"].map(k => M(DZ_PATHS[k] || "Circle", () => dzPathTo(k), isText, () => isText() && sel().path === k))]);
   const showDD = D_("fit", "Show", [M("As designed", view("auto"), null, () => (dz.D.viewMode || "auto") === "auto"), M("Portrait", view("portrait"), null, () => dz.D.viewMode === "portrait"), M("Landscape", view("landscape"), null, () => dz.D.viewMode === "landscape"), "-", M("Grid", () => { $("dzGrid").checked = !$("dzGrid").checked; dzDraw(); }, null, () => $("dzGrid").checked), "#Snap", ...[["0", "No snap"], ["0.5", "0.5 mm"], ["1", "1 mm"]].map(([v, n]) => M(n, () => { $("dzSnap").value = v; }, null, () => $("dzSnap").value === v))]);
   const serial = () => { let it = dz.D.items.find(i => i.id === dz.sel && (i.type === "text" || i.type === "barcode")); if (!it) { dzAdd("text"); it = dz.D.items[dz.D.items.length - 1]; it.text = "SN000001"; } const sl = document.querySelector("#dzSrc"); if (sl) { sl.value = "serial"; sl.dispatchEvent(new Event("change")); } };
-  const connectDD = D_("folder", "Connect", [M("Step-by-step help…", () => dzDataHelp("excel")), "-", M("CSV / Excel / Numbers / JSON / XML file…", () => dzDataGo("excel", () => $("dzDbFile").click())), M("Business software", [M("Tally", () => dzDataGo("tally", dzTally)), M("Zoho Inventory", () => dzDataGo("zoho", dzZoho)), M("SAP / Oracle / other ERP…", () => dzDataGo("erp", ldConnOpen)), M("ODBC / SQL", () => dzDataHelp("onprem"))]), "-", M("Disconnect", () => dzDbOff(), () => !!(dz.D && dz.D.db))]);
+  // Apple HIG menus: short labels, grouped under section headings, an ellipsis where a window asks for more, one level only
+  const connectDD = D_("folder", "Connect", ["!flat", "#Files", M("Excel, Numbers or CSV file…", () => dzDataGo("excel", () => $("dzDbFile").click())), M("JSON or XML file…", () => dzDataGo("excel", () => $("dzDbFile").click())),
+    "#Online sheets", M("Google Sheets…", () => dzDataGo("gsheet", dzGSheet)), M("Zoho Sheet…", () => dzDataGo("zsheet", dzZSheet)),
+    "#Business apps", M("Airtable…", () => dzDataGo("airtable", () => dzConnKind("airtable"))), M("FileMaker…", () => dzDataGo("filemaker", () => dzConnKind("filemaker"))), M("Zoho Inventory…", () => dzDataGo("zoho", dzZoho)), M("Tally export…", () => dzDataGo("tally", dzTally)),
+    "#ERP and databases", M("SAP, Oracle or other ERP…", () => dzDataGo("erp", ldConnOpen)), M("Office database (SQL, ODBC)…", () => dzDataHelp("onprem")),
+    "-", M("Saved connections…", () => ldConnOpen()), M("How to connect…", () => dzDataHelp("excel")),
+    "-", M("Disconnect", () => dzDbOff(), () => !!(dz.D && dz.D.db))]);
   const filesDD = D_("openf", "Printer files", [M("Open .prn…", () => $("fileIn").click()), M("Paste printer code…", () => { dzShowViewer(); $("pasteBtn").click(); }), M("Picture to PRN…", () => dzPicOpen(true))]);
   const checkDD = D_("check", "Check", [M("LMPC check", () => lmpcCheck(false, $("dzDlg").classList.contains("viewing") ? "viewer" : "design")), M("GS1 Sunrise 2027 check", () => sunCheck()), M("GS1 guide", () => window.open("gs1.html", "_blank"))]);
   const textDD = D_("text", "Text", [M("Text", add("text")), M("Paragraph (wraps in a box)", add("para"))]);
@@ -5263,7 +5271,7 @@ function dzRibbonDef() {
   // every command has one home: Home = edit and format, Insert = new objects, the rest as named
   return {
     Home: [["", [B("text", "Text", () => dzAdd("text"), null, null, "Insert a text"), { symsel: true }, B("image", "Image", () => $("dzImgFile").click(), null, null, "Insert an image (BMP, JPG, PNG)"),
-        Object.assign({}, connectDD, { ic: "db", label: "Database", title: "Connect a database: CSV, Excel, JSON, XML, Tally, Zoho, ERP, ODBC" })]],
+        Object.assign({}, connectDD, { ic: "db", label: "Database", title: "Connect data: files, Google Sheets, Zoho Sheet, Airtable, FileMaker, Zoho Inventory, Tally, ERPs" })]],
       ["", [B("printer", "Print", () => ldPrintOpen(), null, null, "Print label (Ctrl+P)")]],
       ["", [editDD, B("undo", "Undo", () => dzUndo(-1), null, null, "Undo (Ctrl+Z)"), B("redo", "Redo", () => dzUndo(1), null, null, "Redo (Ctrl+Y)")]],
       ["", [{ font: true }, { size: true }, boldB, italB, curveDD]],
@@ -6372,6 +6380,8 @@ function ldGuessPrinter(name) {
 async function ldPrintOpen() {
   const dlg = document.getElementById("ldPrint"), body = document.getElementById("ldPrintBody"), D = dz.D, p = dzPrinter();
   if (!dlg.open) dlg.showModal();
+  if (D.db && D.db.link && LD_LINKS[D.db.linkKind] && navigator.onLine !== false) { body.innerHTML = `<p class="dz-empty">Getting the latest rows from ${LD_LINKS[D.db.linkKind].name}…</p>`;
+    try { await dzLinkLoad(D.db.linkKind, D.db.link, { quiet: true, name: D.db.name }); } catch (e) { toast(LD_LINKS[D.db.linkKind].name + ": " + e.message + " Printing from the rows read last."); } }
   body.innerHTML = '<p class="dz-empty">Looking for the LabelDesk Print Agent on this computer…</p>';
   try { await ldQzConnect(); LDQ.printers = await qz.printers.find(); LDQ.details = {}; try { for (const d of await qz.printers.details()) LDQ.details[d.name] = d; } catch (e) {} }
   catch (e) { LDQ.printers = []; LDQ.err = e && e.message || ""; }
@@ -6836,9 +6846,10 @@ function ldFromXML(text) {
     return Object.fromEntries(Object.entries(rec).map(([k, v]) => [short[k.split(".").pop()] === 1 ? k.split(".").pop() : k, v]));
   });
 }
+async function ldXlsxLib() { if (!window.XLSX) await new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"; s.onload = ok; s.onerror = () => bad(new Error("Could not load the Excel reader")); document.head.append(s); }); }
 async function ldReadTable(file) {
   if (/\.(xlsx|xls|ods|numbers)$/i.test(file.name)) {
-    if (!window.XLSX) await new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"; s.onload = ok; s.onerror = () => bad(new Error("Could not load the Excel reader")); document.head.append(s); });
+    await ldXlsxLib();
     const wb = XLSX.read(await file.arrayBuffer(), { cellDates: true }), ws = wb.Sheets[wb.SheetNames[0]];
     return XLSX.utils.sheet_to_json(ws, { defval: "", raw: false });
   }
@@ -7114,14 +7125,17 @@ async function dzDbConnect(file, kind) {
     dzDbUse(rows, file.name, kind || (/\.numbers$/i.test(file.name) ? "Numbers" : /\.(xlsx|xls|ods)$/i.test(file.name) ? "Excel" : /\.json$/i.test(file.name) ? "JSON" : /\.xml$/i.test(file.name) ? (rows[0] && rows[0].unit !== undefined && rows[0].group !== undefined ? "Tally" : "XML") : "CSV"));
   } catch (e) { toast(e.message); }
 }
-function dzDbUse(rows, name, kind) {
+function dzDbUse(rows, name, kind, opt) {
+  opt = opt || {};
   if (typeof ldPro === "function" && !ldPro("Connecting to data (CSV, Excel, databases)")) return false; // and every ERP / API load
   {
     const columns = [...new Set(rows.slice(0, 200).flatMap(r => Object.keys(r)))].filter(Boolean);
-    dz.db = { name, columns, rows }; dz.recIdx = 0;
-    dz.D.db = { kind, name, columns, count: rows.length, at: new Date().toISOString().slice(0, 10) };
+    const keepIdx = opt.quiet ? dz.recIdx || 0 : 0;
+    dz.db = { name, columns, rows }; dz.recIdx = keepIdx;
+    dz.D.db = Object.assign({ kind, name, columns, count: rows.length, at: new Date().toISOString().slice(0, 10) }, opt.extra || {});
     const f = dzFields(); for (const c of columns) if (!f.some(x => x.name === c)) f.push({ name: c, sample: "" });
     try { const js = JSON.stringify(dz.db); if (js.length < 3e6) localStorage.setItem("ld-db-rows", js); else localStorage.removeItem("ld-db-rows"); } catch (e) {}
+    if (opt.quiet) { dzDbShow(keepIdx); return true; }
     dzDbShow(0); dzSave(); dzRibbonShow("Data"); dzProps();
     toast(`${rows.length} records, ${columns.length} fields from ${name}`); ldBeep("done");
   }
@@ -7296,10 +7310,11 @@ function dzDbRibbon(row) {
   const db = dz.D && dz.D.db, w = document.createElement("div"); w.style.cssText = "display:flex;flex-direction:column;gap:4px;align-self:center;min-width:230px;font-size:12px";
   if (!db) { w.innerHTML = `<span style="color:var(--muted)">No database</span>`; w.style.minWidth = "0"; row.append(w); return; }
   const live = !!dz.db, n = live ? dz.db.rows.length : db.count;
-  w.innerHTML = `<b style="font-size:13px">${ldEsc(db.kind)}: ${ldEsc(db.name)}</b><span style="color:var(--muted)">${n} records · ${db.columns.length} fields${live ? "" : " · reopen the file to browse records"}</span>
+  w.innerHTML = `<b style="font-size:13px">${ldEsc(db.kind)}: ${ldEsc(db.name)}</b><span style="color:var(--muted)">${n} records · ${db.columns.length} fields${db.link ? ` · <a href="#" data-gs="1">Get latest rows</a>` : live ? "" : " · reopen the file to browse records"}</span>
     ${live ? `<div style="display:flex;gap:4px;align-items:center"><button type="button" class="btn sm" data-rec="-1" aria-label="Previous record">◀</button>Record <input id="dzRecNo" type="number" min="1" max="${n}" value="${dz.recIdx + 1}" style="width:64px;padding:3px 6px;border:1px solid var(--line);border-radius:6px"> of ${n}<button type="button" class="btn sm" data-rec="1" aria-label="Next record">▶</button></div>` : ""}`;
   row.append(w);
   for (const b of w.querySelectorAll("[data-rec]")) b.onclick = () => dzDbShow(dz.recIdx + +b.dataset.rec);
+  const gs = w.querySelector("[data-gs]"); if (gs) gs.onclick = e => { e.preventDefault(); dzLinkLoad(db.linkKind, db.link, { name: db.name }).catch(err => toast(err.message)); };
   const r = w.querySelector("#dzRecNo"); if (r) r.onchange = () => dzDbShow(+r.value - 1);
 }
 function dzDbFields(row) {
@@ -7334,6 +7349,10 @@ const LD_CONN_FORMS = {
     f: [["url", "Odoo address", "https://yourcompany.odoo.com"], ["db", "Database name"], ["user", "Login (email)"], ["key", "API key", "", "password"]] },
   hubspot: { name: "HubSpot (form submissions or contacts)", note: "In HubSpot: Settings → Integrations → Private Apps → Create, give it the scopes <b>forms</b> (for form submissions) and <b>crm.objects.contacts.read</b> (for contacts), and copy its access token. The form ID is in the form's address in HubSpot; leave it empty and Test lists your forms with their IDs.",
     f: [["mode", "Read", "form", "select:form=Form submissions,contacts=Contacts (CRM)"], ["form", "Form ID (for form submissions)", "e.g. 48429ea5-4a51-4b00-b2e3-ee44091245d2"], ["token", "Private app access token", "", "password"], ["props", "Contact properties (for contacts)", "firstname,lastname,company,address,city,state,zip,country,phone"]] },
+  airtable: { name: "Airtable", note: "In Airtable: <b>Builder hub → Personal access tokens → Create token</b> with the scope <b>data.records:read</b> and access to this base, and copy the token. Paste the table's address from the browser (it holds the base, table and view) or type the base ID (app…) and the table name.",
+    f: [["base", "Table address or base ID", "https://airtable.com/app…/tbl…/viw…"], ["table", "Table name (if not in the address)", "Products"], ["view", "View (optional)", "Grid view"], ["token", "Personal access token", "", "password"]] },
+  filemaker: { name: "FileMaker (Data API)", note: "Needs FileMaker Server reachable on the internet over https, with the <b>Data API</b> switched on in Admin Console and an account whose privilege set has <b>Access via FileMaker Data API (fmrest)</b>. FileMaker Pro on one Mac, or FileMaker Cloud, can't be read this way yet: export the layout as Excel or CSV instead.",
+    f: [["host", "Server address", "https://fms.yourcompany.com"], ["db", "Database (file) name", "Products"], ["layout", "Layout", "Labels"], ["user", "Account"], ["pass", "Password", "", "password"]] },
   generic: { name: "Any web API (REST / OData / JSON)", note: "Any https address that returns JSON with a list of records: Oracle NetSuite RESTlets, Epicor, Infor, IFS, Acumatica, Shopify, WooCommerce, your own system. Next-page links (OData nextLink, __next, next) are followed.",
     f: [["url", "Address (returns JSON)", "https://api.example.com/v1/items"], ["auth", "Sign-in", "none", "select:none=None,basic=User and password (Basic),bearer=Bearer token,header=API key in a header"], ["user", "User"], ["pass", "Password", "", "password"], ["token", "Bearer token", "", "password"], ["header", "Header name", "x-api-key"], ["value", "Header value", "", "password"], ["path", "Records are at (optional)", "data.items"]] },
 };
@@ -7345,13 +7364,14 @@ async function ldConnOpen() {
   let L; try { L = await ldApi("/api/connect/list"); } catch (e) { body.innerHTML = `<p class="dz-warn">${ldEsc(e.message)}</p>`; return; }
   body.innerHTML = `
     ${L.connections.length ? `<h3 style="margin-top:0">Saved connections</h3><table class="ld-tbl"><thead><tr><th>Name</th><th>System</th><th>Updated</th><th></th></tr></thead><tbody>${L.connections.map(c => `<tr><td><b>${ldEsc(c.name)}</b></td><td>${ldEsc(c.kindName)}</td><td>${ldEsc((c.updated || "").slice(0, 16))}</td><td style="white-space:nowrap"><button type="button" class="btn sm primary" data-load="${c.id}">Load items</button>${L.manage && c.kind !== "zoho" ? ` <button type="button" class="btn sm" data-edit="${c.id}">Edit</button>` : ""}${L.manage ? ` <button type="button" class="btn sm" data-del="${c.id}">Delete</button>` : ""}</td></tr>`).join("")}</tbody></table>` : ""}
-    <p class="dz-cap" style="margin:0 0 6px"><button type="button" class="ld-link" id="ldConnHelp">Step-by-step help for Zoho, ERPs and web APIs</button></p>
+    <p class="dz-cap" style="margin:0 0 6px"><button type="button" class="ld-link" id="ldConnHelp">Step-by-step help</button></p>
     <h3>${L.connections.length ? "Add another connection" : "Add a connection"}</h3>
     ${L.manage ? `<label class="ld-f">System<select id="ldConnKind">
-      <optgroup label="Cloud ERP, CRM and apps">${Object.entries(LD_CONN_FORMS).filter(([k]) => k !== "generic").map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("")}<option value="zoho">Zoho Inventory</option></optgroup>
+      <optgroup label="Business apps"><option value="airtable">Airtable</option><option value="filemaker">FileMaker</option><option value="zoho">Zoho Inventory</option></optgroup>
+      <optgroup label="Cloud ERP and CRM">${Object.entries(LD_CONN_FORMS).filter(([k]) => !["generic", "airtable", "filemaker"].includes(k)).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("")}</optgroup>
       <optgroup label="Others"><option value="generic">${LD_CONN_FORMS.generic.name}</option><option value="onprem">On-premise: SAP ECC, Oracle EBS, JD Edwards, Tally, Busy, Marg, SQL / ODBC…</option></optgroup></select></label>
     <div id="ldConnForm"></div>` : '<p class="dz-cap">Only an owner or admin can add connections.</p>'}`;
-  if ($("ldConnHelp")) $("ldConnHelp").onclick = () => { dlg.close(); dzDataHelp(($("ldConnKind") && $("ldConnKind").value === "zoho") ? "zoho" : "erp"); };
+  if ($("ldConnHelp")) $("ldConnHelp").onclick = () => { dlg.close(); const v = $("ldConnKind") && $("ldConnKind").value; dzDataHelp(["zoho", "airtable", "filemaker"].includes(v) ? v : "erp"); };
   for (const b of body.querySelectorAll("[data-load]")) b.onclick = async () => { b.disabled = true; b.textContent = "Loading…";
     try { const j = await ldApi("/api/connect/fetch", { id: b.dataset.load }); if (!j.rows.length) throw new Error("No items came back"); dzDbUse(j.rows, j.name, j.kind); dlg.close(); } catch (e) { toast(e.message); b.disabled = false; b.textContent = "Load items"; } };
   for (const b of body.querySelectorAll("[data-del]")) b.onclick = async () => { if (!await ldConfirm({ title: "Delete this connection?", body: "Its saved password is removed. This cannot be undone.", verb: "Delete connection", danger: 1 })) return; try { await ldApi("/api/connect/delete", { id: b.dataset.del }); ldConnOpen(); } catch (e) { toast(e.message); } };
@@ -7360,7 +7380,7 @@ async function ldConnOpen() {
     const kind = $("ldConnKind").value, box = $("ldConnForm");
     if (kind === "zoho") { box.innerHTML = L.zoho ? `<p class="dz-cap">You sign in to Zoho and allow LabelDesk to <b>read items</b>. Nothing in Zoho is changed.</p><div class="ld-row"><label class="ld-f" style="margin:0">Zoho data centre<select id="ldZdc"><option value="in" selected>India (zoho.in)</option><option value="com">US (zoho.com)</option><option value="eu">Europe (zoho.eu)</option><option value="com.au">Australia</option><option value="jp">Japan</option><option value="ca">Canada</option><option value="sa">Saudi Arabia</option></select></label><button type="button" class="btn primary" id="ldZgo" style="align-self:end">Connect Zoho Inventory</button></div>` : `<p class="dz-warn">Zoho is not set up on this server yet: the owner needs to register LabelDesk in the Zoho API console and add ZOHO_CLIENT_ID and ZOHO_CLIENT_SECRET. Meanwhile, export Items from Zoho Inventory (Items → ⋯ → Export) and use Connect file.</p>`;
       if ($("ldZgo")) $("ldZgo").onclick = () => { location.href = "/api/zoho/connect?dc=" + encodeURIComponent($("ldZdc").value); }; return; }
-    if (kind !== "zoho" && typeof LDL !== "undefined" && LDL.on && LDL.lic && LDL.lic.plan && !(LDL.lic.plan.erp > 0)) { const tr = LDL.lic.plan.status === "trial", buy = LDL.lic.manage && !ldStoreAppNo();
+    if (!["zoho", "airtable", "filemaker"].includes(kind) && typeof LDL !== "undefined" && LDL.on && LDL.lic && LDL.lic.plan && !(LDL.lic.plan.erp > 0)) { const tr = LDL.lic.plan.status === "trial", buy = LDL.lic.manage && !ldStoreAppNo();
       box.innerHTML = `<p class="dz-warn">${tr ? "SAP, Oracle and other ERP connections need paid LabelDesk Pro with the ERP add-on. Your trial covers Excel, CSV, JSON/XML, Tally and Zoho Inventory." : `SAP, Oracle and other ERP connections need the <b>ERP add-on</b>${buy ? `: ${ldInr(LDL.lic.erp_price)} + GST per ERP system per year, renewed with Pro. Setup by Infinite Solutions is ${ldInr(LDL.lic.setup_price)} + GST once.` : ". Ask your company owner to add it."}`}</p>${buy ? `<button type="button" class="btn primary" id="ldConnBuy">${tr ? "Buy Pro" : "Add the ERP add-on"}</button>` : ""}`;
       if ($("ldConnBuy")) $("ldConnBuy").onclick = () => { dlg.close(); ldAccount(tr ? "buy" : "erp"); }; return; }
     if (kind === "onprem") { box.innerHTML = `<p>Systems inside your office network (SAP ECC / S/4HANA on-premise, SAP Business One on-premise, Oracle E-Business Suite, JD Edwards, live TallyPrime, Busy, Marg, Microsoft SQL Server, MySQL, PostgreSQL, Oracle Database, Access and any ODBC source) connect through the <b>LabelDesk agent</b>: a small program for Windows or Mac on one computer in that network. It reads the item master locally and prints, so the database is never opened to the internet.</p><p class="dz-cap">Until the agent is available: export the items as CSV, Excel, XML or JSON (most ERPs can do this on a schedule) and use Connect file. Field links made now keep working with the live connection later.</p>`; return; }
@@ -7394,7 +7414,7 @@ const LD_DATA = {
       "<b>Keep barcode numbers as text.</b> In Excel select the EAN/code column → <b>Format Cells → Text</b> before typing or pasting, so leading zeros stay and long numbers don't turn into 8.9E+12.",
       "<b>Dates:</b> keep them as Excel dates, or as text exactly as they should print (e.g. <code>DEC 2027</code>).",
       "<b>Save</b> the file. From Google Sheets: <b>File → Download → Microsoft Excel (.xlsx)</b>. <b>Apple Numbers</b> (Mac, iPhone, iPad): choose the .numbers file as it is; LabelDesk reads the first table on the first sheet. In Numbers, make the EAN column <b>Format → Text</b> so leading zeros stay.",
-      "In LabelDesk: <b>Data → Connect ▾ → CSV / Excel / Numbers / JSON / XML file…</b> and choose the file. The Data tab shows the number of records and fields."],
+      "In LabelDesk: <b>Data → Connect ▾ → Excel, Numbers or CSV file…</b> and choose the file. The Data tab shows the number of records and fields."],
     tips: ["<b>Weird characters</b> (₹, Hindi) in a CSV: save it as <b>CSV UTF-8</b> in Excel.", "<b>Numbers file can't be chosen</b> (greyed out, or opens as a folder): in Numbers use <b>File → Advanced → Change File Type → Single File</b>, or <b>File → Export To → Excel</b>.", "<b>Changed the sheet?</b> Connect the file again: links to columns with the same names keep working.", "<b>Empty columns</b> are skipped; a column with no heading gets a number."],
     actions: [["file", "Choose Excel, Numbers or CSV file…", 1], ["sample", "Download a sample sheet"]] },
   json: { name: "JSON or XML file", trial: true, icon: "{ }",
@@ -7404,7 +7424,7 @@ const LD_DATA = {
       "<b>Export</b> the list from your software as JSON or XML (for example: products, items, assets).",
       "<b>JSON:</b> a list <code>[{…},{…}]</code>, or an object holding one (such as <code>{\"items\": [ … ]}</code>). Nested values come in as <code>parent.child</code> columns.",
       "<b>XML:</b> each repeating element (such as <code>&lt;ITEM&gt;</code>) becomes a record; its child elements and attributes become columns.",
-      "In LabelDesk: <b>Data → Connect ▾ → CSV / Excel / Numbers / JSON / XML file…</b> and choose the file.",
+      "In LabelDesk: <b>Data → Connect ▾ → JSON or XML file…</b> and choose the file.",
       "Check the Data tab: if the record count looks wrong, the file probably holds more than one list. Export just the list you need."],
     tips: ["Tally XML is recognised by itself: see <b>Tally</b>."],
     actions: [["file", "Choose JSON or XML file…", 1]] },
@@ -7416,15 +7436,59 @@ const LD_DATA = {
       "Change the list to <b>Stock Items</b> (press <b>Ctrl+H</b>, <i>Change View</i>, and choose Stock Items).",
       "Press <b>Alt+E</b> (Export) → <b>Current</b>. Set <b>File Format</b> to <b>XML (Data Interchange)</b> (or <b>Excel</b>), note the folder, and press <b>Export</b>.",
       "<b>Tally.ERP 9:</b> <b>Display → List of Accounts</b>, show Stock Items, then <b>Alt+E</b> with format <b>XML (Data Interchange)</b>.",
-      "In LabelDesk: <b>Data → Connect ▾ → Business software → Tally → Choose Tally export…</b> and pick the file. Columns such as <code>name</code>, <code>group</code>, <code>unit</code>, <code>hsn</code>, <code>gst</code>, <code>mrp</code> appear.",
+      "In LabelDesk: <b>Data → Connect ▾ → Tally export…</b> → <b>Choose Tally export…</b> and pick the file. Columns such as <code>name</code>, <code>group</code>, <code>unit</code>, <code>hsn</code>, <code>gst</code>, <code>mrp</code> appear.",
       "<b>New items or new MRP in Tally?</b> Export again and connect the new file; field links keep working."],
     tips: ["<b>MRP missing?</b> MRP comes through only if it is set on the stock item in Tally (Stock Item → MRP details).", "<b>Many companies in Tally?</b> Export from the company whose items you want.", "Live Tally (no export) will come with the LabelDesk agent: see <b>Office databases</b>."],
     actions: [["tally", "Choose Tally export…", 1]] },
+  gsheet: { name: "Google Sheets", trial: true, icon: "G",
+    intro: "Use a Google Sheet as the label's records. LabelDesk keeps the link and reads the latest rows each time you print, so changes in the sheet reach the labels without downloading anything. Works on Mac, Windows, iPhone and Android.",
+    need: ["A Google Sheet with column names in the first row", "The sheet shared as <b>Anyone with the link → Viewer</b> (or published to the web)", "Signed in to LabelDesk"],
+    steps: [
+      "<b>Prepare the sheet.</b> Row 1: column names such as <code>Product</code>, <code>MRP</code>, <code>Batch</code>, <code>EAN</code>. One row per label below. Put the label data on its own tab if the file has others.",
+      "<b>Keep barcode numbers as text:</b> select the EAN column → <b>Format → Number → Plain text</b>, so leading zeros stay.",
+      "<b>Share it:</b> <b>Share</b> → <b>General access</b> → <b>Anyone with the link</b> → <b>Viewer</b> → <b>Copy link</b>. (Or <b>File → Share → Publish to web</b>, choose the tab and <b>CSV</b>, and copy that link.)",
+      "Open the tab you want, then copy the address from the browser: the <code>#gid=…</code> at its end tells LabelDesk which tab to read. Without it LabelDesk reads the first tab.",
+      "In LabelDesk: <b>Data → Connect ▾ → Google Sheets…</b>, paste the link, press <b>Connect</b>.",
+      "Before each print LabelDesk reads the sheet again. To refresh while designing: <b>Data</b> tab → <b>Get latest rows</b>."],
+    tips: ["<b>Who can see it:</b> anyone with the link can view the sheet. Keep prices or data you don't want shared in a separate file, and share only the label tab's file.", "<b>Hindi and ₹</b> come through as typed.", "<b>Changed column names?</b> Re-link the label objects to the new names.", "<b>No internet at print time?</b> LabelDesk prints from the rows it read last."],
+    actions: [["gsheet", "Connect a Google Sheet…", 1]] },
+  zsheet: { name: "Zoho Sheet", trial: true, icon: "Z",
+    intro: "Use a Zoho Sheet as the label's records. LabelDesk keeps the published link and reads the latest rows each time you print.",
+    need: ["A Zoho Sheet with column names in the first row", "The sheet (or the label tab) published with <b>Allow download</b>", "Signed in to LabelDesk"],
+    steps: [
+      "<b>Prepare the sheet.</b> Row 1: column names such as <code>Product</code>, <code>MRP</code>, <code>Batch</code>, <code>EAN</code>. One row per label below.",
+      "<b>Keep barcode numbers as text:</b> format the EAN column as <b>Text</b>, so leading zeros stay.",
+      "<b>Publish it:</b> <b>Share → Publish</b> → choose the workbook or the label sheet → turn on <b>Allow download</b> → format <b>CSV</b> (or Excel) → copy the <b>downloadable link</b>.",
+      "In LabelDesk: <b>Data → Connect ▾ → Zoho Sheet…</b>, paste the link, press <b>Connect</b>.",
+      "Before each print LabelDesk reads the sheet again. To refresh while designing: <b>Data</b> tab → <b>Get latest rows</b>."],
+    tips: ["<b>Who can see it:</b> anyone with the published link can download the sheet. Publish only the label tab, and keep other data in another file.", "<b>The editing link</b> (…/sheet/open/…) doesn't work: use the downloadable link from Publish.", "<b>Stop sharing:</b> in Zoho Sheet, Share → Publish → Stop publishing."],
+    actions: [["zsheet", "Connect a Zoho Sheet…", 1]] },
+  airtable: { name: "Airtable", trial: true, icon: "A",
+    intro: "Read the records of an Airtable table (or one of its views) as the label's records. LabelDesk only reads.",
+    need: ["An Airtable personal access token with <b>data.records:read</b> for the base", "The LabelDesk company's owner or admin to add it (once); then everyone in the company can load it"],
+    steps: [
+      "In Airtable open <b>Builder hub → Personal access tokens → Create token</b>. Add the scope <b>data.records:read</b>, add the base under <b>Access</b>, and copy the token.",
+      "Open the table (and the view you want, e.g. one filtered to the items to label) and copy the address from the browser.",
+      "In LabelDesk: <b>Data → Connect ▾ → Airtable…</b>. Paste the address and the token → <b>Test and save</b>.",
+      "Press <b>Load</b> to bring the records in. Press it again before printing when the table changes."],
+    tips: ["<b>Attachments and linked records</b> come in as text (file names, names).", "<b>Barcodes:</b> keep the EAN field a single-line text field, so leading zeros stay.", "To stop: delete the connection in LabelDesk and the token in Airtable."],
+    actions: [["airtable", "Connect Airtable…", 1]] },
+  filemaker: { name: "FileMaker", trial: true, icon: "F",
+    intro: "Read the records of a FileMaker layout through the FileMaker Data API (FileMaker Server).",
+    need: ["FileMaker Server reachable on the internet over https, with the Data API switched on", "A FileMaker account whose privilege set has <b>fmrest</b> (Access via FileMaker Data API)", "The LabelDesk company's owner or admin to add it (once)"],
+    steps: [
+      "In FileMaker Server Admin Console: <b>Connectors → FileMaker Data API → On</b>.",
+      "In the file: <b>File → Manage → Security</b> → give the account's privilege set the extended privilege <b>fmrest</b>.",
+      "Make a layout with just the label fields (e.g. <code>Labels</code>); LabelDesk reads every field on it.",
+      "In LabelDesk: <b>Data → Connect ▾ → FileMaker…</b>. Enter the server address, file name, layout, account and password → <b>Test and save</b>.",
+      "Press <b>Load</b> to bring the records in."],
+    tips: ["<b>FileMaker Pro on a Mac</b> (not a server) or <b>FileMaker Cloud</b>: export the layout with <b>File → Export Records → Excel or CSV</b>, then use <b>Excel, Numbers or CSV file…</b>.", "<b>Up to 20,000 records</b> are read per load."],
+    actions: [["filemaker", "Connect FileMaker…", 1]] },
   zoho: { name: "Zoho Inventory", trial: true, icon: "Z",
     intro: "Read your Zoho Inventory items straight from Zoho: name, SKU, UPC/EAN, price, unit, HSN and more. LabelDesk only reads; nothing in Zoho changes.",
     need: ["A Zoho Inventory account that can see the items", "The LabelDesk company's owner or admin to connect it (once); then everyone in the company can load items"],
     steps: [
-      "<b>Data → Connect ▾ → Business software → Zoho Inventory</b>.",
+      "<b>Data → Connect ▾ → Zoho Inventory…</b>.",
       "Choose your <b>Zoho data centre</b>: <b>India (zoho.in)</b> for most Indian accounts (it's the address you sign in at).",
       "Press <b>Connect Zoho</b>. Zoho's page opens: sign in and press <b>Accept</b>. LabelDesk asks only to <b>read items and settings</b>.",
       "You come back to LabelDesk and the connection is saved for your company, its password sealed.",
@@ -7435,7 +7499,7 @@ const LD_DATA = {
     intro: "SAP S/4HANA Cloud, SAP Business One (Service Layer), Oracle Fusion, Microsoft Dynamics 365 Business Central, Odoo, HubSpot, or any web API that returns JSON.",
     need: ["Paid LabelDesk Pro with the ERP add-on (one per ERP system); Infinite Solutions can do the setup for you as a one-time service", "API details from your ERP administrator or partner (address, user or key)", "The LabelDesk company's owner or admin to set it up"],
     steps: [
-      "<b>Data → Connect ▾ → Business software → SAP / Oracle / other ERP…</b>",
+      "<b>Data → Connect ▾ → SAP, Oracle or other ERP…</b>",
       "Under <b>Add a connection</b>, pick your <b>System</b>. The note under it says what your ERP administrator must set up (for SAP S/4HANA: a Communication Arrangement SAP_COM_0009; for Odoo: an API key; for Business Central: an Entra app).",
       "Fill in the address and sign-in details they give you, and a name for the connection.",
       "Press <b>Test and save</b>. LabelDesk fetches the items once and shows the first few: check the columns.",
@@ -7481,6 +7545,9 @@ function dzDataHelp(key) {
     if (a === "file") { if (ldPro("Connecting to data (CSV, Excel, databases)")) $("dzDbFile").click(); }
     else if (a === "tally") dzTallyPick();
     else if (a === "zoho") dzZoho();
+    else if (a === "gsheet") dzGSheet();
+    else if (a === "zsheet") dzZSheet();
+    else if (a === "airtable" || a === "filemaker") dzConnKind(a);
     else if (a === "erp") ldConnOpen();
   });
   if (!d.open) d.showModal();
@@ -7493,6 +7560,48 @@ function dzDataSample() { // a small sheet to start from (EAN kept as text)
 // First time a source is chosen, show its steps; afterwards go straight in (help stays in the menu).
 function dzDataGo(key, go) { if (!ldPro("Connecting to data (CSV, Excel, databases)", { paid: !LD_DATA[key].trial })) return; if (!store.get("ld-dh-seen:" + key)) return dzDataHelp(key); go(); }
 function dzTallyPick() { if (!ldPro("Connecting to data (CSV, Excel, databases)")) return; const i = document.createElement("input"); i.type = "file"; i.accept = ".xml,.xlsx,.xls,.csv"; i.onchange = () => { if (i.files[0]) dzDbConnect(i.files[0], "Tally"); }; i.click(); }
+/* Linked online sheets (Google Sheets, Zoho Sheet): the link is kept with the design; rows come through the
+   LabelDesk server and are read again before each print. */
+const LD_LINKS = {
+  gsheet: { name: "Google Sheets", api: "/api/connect/gsheet", ph: "https://docs.google.com/spreadsheets/d/…",
+    how: "In Google Sheets press <b>Share → Anyone with the link → Viewer → Copy link</b>, then paste it here. Open the right tab first to read that tab." },
+  zsheet: { name: "Zoho Sheet", api: "/api/connect/zsheet", ph: "https://sheet.zoho.in/…",
+    how: "In Zoho Sheet choose <b>Share → Publish</b> (the workbook or the label tab), turn on <b>Allow download</b> with format <b>CSV</b>, and copy the <b>downloadable link</b>." } };
+async function dzLinkLoad(kind, url, opt) {
+  opt = opt || {}; const L = LD_LINKS[kind];
+  const j = await ldApi(L.api, { url });
+  let rows;
+  if (j.b64) { await ldXlsxLib(); const bin = atob(j.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const wb = XLSX.read(u8, { cellDates: true }); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "", raw: false }); }
+  else rows = ldParseCSV(j.csv || "");
+  if (!rows.length) throw new Error("The sheet has no rows under the column names in row 1.");
+  return dzDbUse(rows, opt.name || L.name, L.name, { quiet: !!opt.quiet, extra: { link: url, linkKind: kind } });
+}
+function dzLinkSheet(kind) {
+  if (typeof ldPro === "function" && !ldPro("Connecting to data (CSV, Excel, databases)")) return;
+  const L = LD_LINKS[kind];
+  let d = document.getElementById("ldGs");
+  if (!d) { d = document.createElement("dialog"); d.id = "ldGs"; d.className = "ld-cf"; d.setAttribute("aria-labelledby", "ldGsH"); document.body.appendChild(d); }
+  const cur = dz.D.db && dz.D.db.linkKind === kind ? dz.D.db : null;
+  d.innerHTML = `<form method="dialog" class="dz-f" style="display:block"><h2 id="ldGsH">Connect ${L.name}</h2>
+    <p>${L.how}</p>
+    <label class="full" style="display:block;margin:12px 0 0">Sheet link<input id="ldGsUrl" type="url" inputmode="url" placeholder="${L.ph}" value="${cur ? ldEsc(cur.link) : ""}" required></label>
+    <label class="full" style="display:block;margin:12px 0 0">Name in LabelDesk<input id="ldGsName" placeholder="e.g. Rice price list" value="${cur ? ldEsc(cur.name) : ""}"></label>
+    <p class="dz-cap" id="ldGsMsg" role="status" style="min-height:0"></p>
+    <div class="ld-cf-row" style="margin-top:18px"><button type="button" class="btn" id="ldGsNo">Cancel</button><button type="submit" class="btn primary" id="ldGsGo">Connect</button></div></form>`;
+  const f = d.querySelector("form"), msg = d.querySelector("#ldGsMsg");
+  d.querySelector("#ldGsNo").onclick = () => d.close();
+  f.onsubmit = async e => {
+    e.preventDefault(); const url = d.querySelector("#ldGsUrl").value.trim(); if (!url) return;
+    const go = d.querySelector("#ldGsGo"); go.disabled = true; msg.textContent = "Reading the sheet…";
+    try { if (await dzLinkLoad(kind, url, { name: d.querySelector("#ldGsName").value.trim() || L.name }) !== false) d.close(); }
+    catch (err) { msg.textContent = err.signin ? "Sign in to LabelDesk first (top right), then connect the sheet." : err.message; }
+    go.disabled = false;
+  };
+  d.showModal(); setTimeout(() => d.querySelector("#ldGsUrl").focus(), 30);
+}
+const dzGSheet = () => dzLinkSheet("gsheet"), dzZSheet = () => dzLinkSheet("zsheet");
+function dzConnKind(kind) { ldConnOpen().then(() => { const k = $("ldConnKind"); if (k) { k.value = kind; k.dispatchEvent(new Event("change")); } }); }
 function dzZoho() { ldConnOpen().then(() => { const k = $("ldConnKind"); if (k) { k.value = "zoho"; k.dispatchEvent(new Event("change")); } }); }
 // Back from Zoho's sign-in page
 (function () { const z = new URLSearchParams(location.search).get("zoho"); if (!z) return; history.replaceState(null, "", location.pathname);

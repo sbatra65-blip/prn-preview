@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.33 · **Last updated:** 6 December 2026
+**Guide version:** 1.34 · **Last updated:** 6 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -146,33 +146,33 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 ## Guide 6: Connect your data (one label per record)
 
-**Needs:** LabelDesk Pro. The 14-day trial covers Excel, Numbers, CSV, JSON/XML, Tally and Zoho Inventory; office databases need paid Pro; cloud ERPs need paid Pro plus the ERP add-on.
-**In the app:** **Data → Connect ▾ → Step-by-step help…** shows these same steps, with a button to start each one.
+**Needs:** LabelDesk Pro. The 14-day trial covers files (Excel, Numbers, CSV, JSON/XML), Google Sheets, Zoho Sheet, Airtable, FileMaker, Tally and Zoho Inventory; office databases need paid Pro; cloud ERPs need paid Pro plus the ERP add-on.
+**In the app:** **Data → Connect ▾ → How to connect…** shows these same steps, with a button to start each one. The Connect menu is one list in sections: **Files**, **Online sheets**, **Business apps**, **ERP and databases**.
 
 ### A. Excel, Numbers or CSV file
 1. **Prepare the sheet.** Row 1: column names such as `Product`, `MRP`, `Batch`, `EAN`, `Expiry`. One row per label below. LabelDesk reads the **first sheet**.
 2. **Keep barcode numbers as text:** select the EAN/code column → **Format Cells → Text** before typing or pasting, so leading zeros stay and long numbers don't become 8.9E+12.
 3. **Dates:** keep them as Excel dates, or as text exactly as they should print (e.g. `DEC 2027`).
 4. **Save** the file (.xlsx, .xls, .ods, .numbers or .csv). From Google Sheets: **File → Download → Microsoft Excel**. **Apple Numbers:** use the .numbers file as it is (first table on the first sheet); set the EAN column to **Format → Text**. If the file can't be chosen, in Numbers use **File → Advanced → Change File Type → Single File**.
-5. **Data → Connect ▾ → CSV / Excel / Numbers / JSON / XML file…** and choose it. The Data tab shows how many records and fields came in.
+5. **Data → Connect ▾ → Excel, Numbers or CSV file…** and choose it. The Data tab shows how many records and fields came in.
 - Not sure how to start? **Download a sample sheet** in the help, change it, and choose it.
 - ₹ or Hindi looks wrong from a CSV: save as **CSV UTF-8**.
 
 ### B. JSON or XML file
 1. Export the list (products, items, assets) from your software as JSON or XML.
 2. JSON: a list `[{…},{…}]` or an object holding one (`{"items": [ … ]}`); nested values become `parent.child` columns. XML: each repeating element becomes a record.
-3. **Data → Connect ▾ → CSV / Excel / Numbers / JSON / XML file…** and choose it.
+3. **Data → Connect ▾ → JSON or XML file…** and choose it.
 
 ### C. Tally item master (XML)
 1. **TallyPrime:** **Gateway of Tally → Display More Reports → List of Accounts**.
 2. Press **Ctrl+H** (Change View) → **Stock Items**.
 3. Press **Alt+E** (Export) → **Current**. Set **File Format** to **XML (Data Interchange)** (or **Excel**), note the folder, press **Export**.
 4. **Tally.ERP 9:** **Display → List of Accounts**, show Stock Items, **Alt+E** with format **XML (Data Interchange)**.
-5. In LabelDesk: **Data → Connect ▾ → Business software → Tally → Choose Tally export…** and pick the file. Columns such as `name`, `group`, `unit`, `hsn`, `gst`, `mrp` appear.
+5. In LabelDesk: **Data → Connect ▾ → Tally export…** → **Choose Tally export…** and pick the file. Columns such as `name`, `group`, `unit`, `hsn`, `gst`, `mrp` appear.
 - MRP comes through only when it is set on the stock item in Tally. New items or prices: export again and connect the new file.
 
 ### D. Zoho Inventory
-1. **Data → Connect ▾ → Business software → Zoho Inventory** (company owner or admin, once).
+1. **Data → Connect ▾ → Zoho Inventory…** (company owner or admin, once).
 2. Choose the **Zoho data centre**: **India (zoho.in)** for most Indian accounts.
 3. **Connect Zoho** → sign in to Zoho → **Accept**. LabelDesk only reads items and settings.
 4. Back in LabelDesk the connection is saved for the company. Anyone presses **Load items** to get the current list.
@@ -180,12 +180,33 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 ### E. Cloud ERP and web APIs (paid Pro + ERP add-on)
 SAP S/4HANA Cloud, SAP Business One (Service Layer), Oracle Fusion, Dynamics 365 Business Central, Odoo, HubSpot, or any https API that returns JSON. Needs the **ERP add-on** (one per ERP system, see Guide 11); Infinite Solutions can set it up for you.
-1. **Data → Connect ▾ → Business software → SAP / Oracle / other ERP…**
+1. **Data → Connect ▾ → SAP, Oracle or other ERP…**
 2. Pick the **System**; the note under it says what your ERP administrator must set up.
 3. Enter the address and sign-in details, and a name → **Test and save**. Check the first few items shown.
 4. From then on anyone presses **Load items**. Passwords and keys are sealed and never shown again.
 
-### F. Office databases (paid Pro)
+### G. Google Sheets (linked: always the latest rows)
+1. Row 1: column names; one row per label. Format the EAN column as **Format → Number → Plain text**.
+2. **Share → General access → Anyone with the link → Viewer → Copy link.** To read a particular tab, open that tab and copy the address from the browser (it ends in `#gid=…`).
+3. **Data → Connect ▾ → Google Sheets…**, paste the link, give it a name, **Connect** (signed in).
+4. LabelDesk reads the sheet again each time you open **Print**. While designing: **Data** tab → **Get latest rows**.
+
+### H. Zoho Sheet (linked)
+1. Row 1: column names; EAN column as Text.
+2. **Share → Publish** → the workbook or the label sheet → turn on **Allow download**, format **CSV** → copy the **downloadable link** (not the editing link).
+3. **Data → Connect ▾ → Zoho Sheet…**, paste it, **Connect**. It refreshes before each print like Google Sheets.
+
+### I. Airtable
+1. Airtable: **Builder hub → Personal access tokens → Create token**, scope **data.records:read**, add the base, copy the token.
+2. Open the table (and view) and copy its address.
+3. **Data → Connect ▾ → Airtable…** (owner or admin): paste the address and the token → **Test and save**. Anyone then presses **Load**.
+
+### J. FileMaker
+1. FileMaker Server Admin Console: **Connectors → FileMaker Data API → On**. In the file, give the account's privilege set **fmrest**. Make a layout with the label fields.
+2. **Data → Connect ▾ → FileMaker…** (owner or admin): server address, file name, layout, account, password → **Test and save**. Anyone then presses **Load**.
+- FileMaker Pro on one Mac, or FileMaker Cloud: **File → Export Records** as Excel or CSV and use **A**.
+
+### K. Office databases (paid Pro)
 SQL Server, MySQL, PostgreSQL, Oracle, Access, live Tally, Busy, Marg and systems inside your office network: for now, have them export the items as Excel or CSV (many can do it nightly) and use **A**. The LabelDesk agent will read them directly later.
 
 ### Then, on the label (all sources)
@@ -321,6 +342,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.34 | 6 Dec 2026 | Guide 6: new Connect menu names; G Google Sheets, H Zoho Sheet, I Airtable, J FileMaker; office databases now K |
 | 1.33 | 6 Dec 2026 | Guide 6A: Apple Numbers files |
 | 1.32 | 5 Dec 2026 | Guide 1 step 8: alignment guides while dragging |
 | 1.31 | 5 Dec 2026 | Guide 1 step 7: resize from any corner |

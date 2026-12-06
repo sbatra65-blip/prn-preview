@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.33 · **Last updated:** 6 December 2026
+**Manual version:** 1.34 · **Last updated:** 6 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -47,7 +47,7 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
 - Print to thermal label printers in their own language (TSPL, ZPL, EPL2, DPL, SBPL, Fingerprint, CPCL), or as an image or PDF to any printer.
 - Open, preview and edit existing PRN printer files.
 - Turn a photo of a label into an editable design or into PRN code with AI.
-- Fill labels from Excel, CSV, JSON, XML, Tally, Zoho, SAP and other ERPs, and pick which records to print.
+- Fill labels from Excel, Numbers, CSV, JSON, XML, Google Sheets, Zoho Sheet, Airtable, FileMaker, Tally, Zoho, SAP and other ERPs, and pick which records to print.
 - Print wristbands, LMPC, GS1, courier, pharma, jewellery, asset and bin labels.
 
 ---
@@ -102,9 +102,9 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
 | Tab | Buttons |
 |---|---|
 | **File** (menu) | New design · New wristband ▸ · Label setup… · Open ▸ (Recent, My designs, .ldl file, paste code) · Save ▸ (cloud, .ldl, .prn, PNG) · Print label… · Print more ▸ · Settings ▸ · LabelDesk home page · Download the apps · Privacy policy |
-| **Edit** (opens first) | Quick insert: **Text** · **Barcodes ▾** · **Image** · **Database ▾** (CSV/Excel/JSON/XML, business software, records) · **Print** · Clipboard ▾ (paste, copy, duplicate, delete) · Undo · Redo · Font · Size (pt) · Bold · Italic · Curve ▾ · Don't print · Align ▾ · Order ▾ · Rotate ▾ |
+| **Edit** (opens first) | Quick insert: **Text** · **Barcodes ▾** · **Image** · **Database ▾** (same as Data → Connect) · **Print** · Clipboard ▾ (paste, copy, duplicate, delete) · Undo · Redo · Font · Size (pt) · Bold · Italic · Curve ▾ · Don't print · Align ▾ · Order ▾ · Rotate ▾ |
 | **Insert** | Text ▾ · Date & time ▾ · Barcodes ▾ · Image · Line or box ▾ · Shapes ▾ · Picture ▾ (Picture to label, Picture to PRN) · Background |
-| **Data** | Connect ▾ (CSV/Excel/JSON/XML, Tally, Zoho Inventory, SAP/Oracle/ERP, ODBC/SQL) · data source info · Records · fields · Serial number |
+| **Data** | Connect ▾ (files, Google Sheets, Zoho Sheet, Airtable, FileMaker, Zoho Inventory, Tally, ERPs, office databases) · data source info · Records · fields · Serial number |
 | **View** | Show ▾ (As designed, Portrait, Landscape, Grid) · Zoom ▾ (in, out, fit, actual size, calibrate) |
 | **Tools** | Designer · Preview · Printer files ▾ · Templates · Check ▾ (LMPC check, GS1 guide) · Talk to us |
 
@@ -246,14 +246,19 @@ The Zebra printer clock knows only YYYY, YY, MMM, MM, DD, HH, hh, mm, ss and A. 
 ### Connect
 
 **Data → Connect ▾**
-- **Step-by-step help…**: a guide for every source (Excel or CSV, JSON or XML, Tally, Zoho Inventory, cloud ERPs and web APIs, office databases) with what you need, numbered steps, what to do on the label afterwards, tips, and a button to start. The first time you pick a source, its guide opens first.
-- **CSV / Excel / Numbers / JSON / XML file…**: .csv, .xlsx, .xls, .ods, **.numbers** (Apple Numbers on Mac, iPhone and iPad), .json, .xml. LabelDesk reads the first table on the first sheet. A Numbers file saved as a package (a folder): in Numbers choose File → Advanced → Change File Type → Single File, or File → Export To → Excel.
-- **Business software:** Tally, Zoho Inventory, SAP / Oracle / other ERP…, ODBC / SQL.
-- **Disconnect:** objects keep their field links and show sample values.
+The menu lists every source in one place, in sections:
+
+| Section | Items | Notes |
+|---|---|---|
+| **Files** | **Excel, Numbers or CSV file…** · **JSON or XML file…** | .xlsx, .xls, .ods, **.numbers** (Apple Numbers on Mac, iPhone, iPad), .csv, .json, .xml. LabelDesk reads the first table on the first sheet. A Numbers file saved as a package (a folder): in Numbers choose File → Advanced → Change File Type → Single File |
+| **Online sheets** | **Google Sheets…** · **Zoho Sheet…** | Paste the sheet's link. LabelDesk keeps the link with the design and reads the latest rows **before every print**; **Get latest rows** on the Data tab refreshes while designing. Google: share as *Anyone with the link → Viewer*. Zoho Sheet: *Share → Publish* with *Allow download* (CSV) and paste the downloadable link. Needs sign-in. Without internet at print time, the rows read last are used |
+| **Business apps** | **Airtable…** · **FileMaker…** · **Zoho Inventory…** · **Tally export…** | Airtable: a personal access token with data.records:read and the table's address. FileMaker: FileMaker Server on the internet with the Data API on, a file, a layout and an account with the fmrest privilege (FileMaker Pro on one Mac or FileMaker Cloud: export as Excel or CSV). Saved once per company by the owner or admin, passwords sealed; anyone presses **Load** |
+| **ERP and databases** | **SAP, Oracle or other ERP…** · **Office database (SQL, ODBC)…** | ERP and web API connections need the ERP add-on; office databases: see the help |
+| | **Saved connections…** · **How to connect…** · **Disconnect** | How to connect opens step-by-step help for every source; the first time you pick a source its guide opens first. Disconnect: objects keep their field links and show sample values |
 
 After connecting, link an object to a column with **Content comes from → field**.
 
-Connecting to any data is part of **LabelDesk Pro** once licensing is switched on (see [section 20](#labeldesk-pro-licence-users-and-invoices)). The **14-day trial** covers Excel, Numbers, CSV, JSON and XML files, Tally item master exports and Zoho Inventory. Office databases need paid Pro. Cloud ERP and web API connections (SAP, Oracle, Business Central, Odoo, HubSpot, any web API) need paid Pro plus the **ERP add-on**, one per ERP system, with an optional one-time setup. Designs that already hold data keep it.
+Connecting to any data is part of **LabelDesk Pro** once licensing is switched on (see [section 20](#labeldesk-pro-licence-users-and-invoices)). The **14-day trial** covers files (Excel, Numbers, CSV, JSON, XML), Google Sheets, Zoho Sheet, Airtable, FileMaker, Tally exports and Zoho Inventory; none of these need the ERP add-on. Office databases need paid Pro. Cloud ERP and web API connections (SAP, Oracle, Business Central, Odoo, HubSpot, any web API) need paid Pro plus the **ERP add-on**, one per ERP system, with an optional one-time setup. Designs that already hold data keep it.
 
 ### Pick records to print
 
@@ -529,7 +534,7 @@ Switched on once the administrator turns on licensing. Prices: https://labeldesk
 | Price | ₹0 | ₹6,999 + GST per user per year |
 | Designer, barcodes, PRN files, printing (Print Agent, QZ Tray, PDF, Wi-Fi) | ✓ | ✓ |
 | Calibrate label sensor | ✓ | ✓ |
-| Connecting to data: CSV, Excel, JSON, XML files, Tally, Zoho (also in the trial) | | ✓ |
+| Connecting to data: files (Excel, Numbers, CSV, JSON, XML), Google Sheets, Zoho Sheet, Airtable, FileMaker, Tally, Zoho Inventory (also in the trial) | | ✓ |
 | SAP, Oracle, Business Central, Odoo, HubSpot, web APIs | | ERP add-on: ₹49,999 + GST per ERP system per year, plus one-time setup ₹25,000 + GST per system |
 | GS1 Sunrise 2D codes and check | | ✓ |
 | Wristbands | | ✓ |
@@ -592,6 +597,9 @@ A Pro feature on Free shows what it needs; the owner or admin can buy from there
 | "… has used all … user places" when joining | All seats are taken: the owner adds users (**Add users…**) or removes someone |
 | Signed out on another device | A user can be signed in on 3 devices; the 4th sign-in signs out the oldest |
 | Paid but Pro did not change | Wait a minute and reopen the Account window: the payment is confirmed by Razorpay's message. If it still shows the old plan, contact us with the Razorpay payment ID |
+| "Google did not share this sheet" | In Google Sheets: Share → General access → Anyone with the link → Viewer |
+| Zoho Sheet: "This link opens the sheet's web page" | Use the **downloadable link** from Share → Publish with Allow download turned on |
+| FileMaker refused the account | Give the account's privilege set the extended privilege **fmrest**, and switch on the Data API in Admin Console |
 | Object off the label | The properties panel warns "off the label"; drag it back or reduce the size |
 
 Help: **Tools → Talk to us**.
@@ -622,6 +630,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.34 | 6 Dec 2026 | Data → Connect menu redesigned (Apple style: one list in sections — Files, Online sheets, Business apps, ERP and databases); new sources: **Google Sheets** and **Zoho Sheet** (linked, re-read before every print, Get latest rows), **Airtable** and **FileMaker** (Data API); these and Zoho Inventory don't need the ERP add-on |
 | 1.33 | 6 Dec 2026 | Data: Apple Numbers (.numbers) files connect like Excel (Mac, iPhone, iPad) |
 | 1.32 | 5 Dec 2026 | Alignment guides: dragged objects snap into line with other objects (left, centre, right, top, middle, bottom) and with the label's edges and centre, shown by red / blue guide lines; Alt turns it off while dragging |
 | 1.31 | 5 Dec 2026 | Resize from any of the four corners (the opposite corner stays put); phones load the update at once |

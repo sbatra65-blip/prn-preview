@@ -248,7 +248,7 @@ export async function billing(request, env, url) {
     return J({ on: on(env), company: { id: co.id, code: co.code, name: co.name, gstin: co.gstin || "", state: co.state || (co.gstin ? co.gstin.slice(0, 2) : ""), address: co.address || "" },
       role: me.role, manage, plan: pl, used: members, credit: co.credit || 0, price: PRICE_PAISE, gst: GST_RATE, payments_on: rzpOn(env),
       can: { buy: !(paidPro && (pl.status === "active" || pl.status === "grace")), seats: paidPro && pl.status === "active", erp: paidPro && pl.status === "active", setup: paidPro && (pl.status === "active" || pl.status === "grace"), renew: paidPro && (pl.status === "grace" || (pl.status === "active" && pl.days_left <= 60)) },
-      erp_price: ERP_PAISE, setup_price: SETUP_PAISE, erp_used: (await env.LEADS.prepare("SELECT COUNT(*) AS n FROM integrations WHERE company_id = ?1 AND kind != 'zoho'").bind(cid).first().catch(() => ({ n: 0 }))).n,
+      erp_price: ERP_PAISE, setup_price: SETUP_PAISE, erp_used: (await env.LEADS.prepare("SELECT COUNT(*) AS n FROM integrations WHERE company_id = ?1 AND kind NOT IN ('zoho', 'airtable', 'filemaker')").bind(cid).first().catch(() => ({ n: 0 }))).n,
       pass: pass && pass.pass, pub: pass && pass.pub, checked: new Date().toISOString() });
   }
   if (!manage) return J({ error: "Only the company owner or an admin can buy or see invoices." }, 403);

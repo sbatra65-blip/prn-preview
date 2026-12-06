@@ -49,6 +49,39 @@ async function getJSON(url, headers = {}, opts = {}) {
 const basic = (u, p) => "Basic " + btoa(unescape(encodeURIComponent(`${u}:${p}`)));
 const nextOf = (j, base) => { const n = j["@odata.nextLink"] || j["odata.nextLink"] || (j.d && j.d.__next) || j.next || j.nextLink || (Array.isArray(j.links) && (j.links.find(l => l.rel === "next") || {}).href); return n ? new URL(n, base).toString() : null; };
 
+/* ---------- Google Sheets (link-shared or published) ---------- */
+async function gsheetCSV(link) {
+  let u; try { u = new URL(link.trim()); } catch (e) { throw new Error("Paste the sheet's link from Google Sheets (Share → Copy link)."); }
+  if (u.hostname !== "docs.google.com" || !u.pathname.startsWith("/spreadsheets/")) throw new Error("That is not a Google Sheets link. It should start with https://docs.google.com/spreadsheets/");
+  const gid = (u.hash.match(/gid=(\d+)/) || u.search.match(/gid=(\d+)/) || [])[1];
+  const pub = u.pathname.match(/^\/spreadsheets\/d\/e\/([\w-]+)/), doc = u.pathname.match(/^\/spreadsheets\/d\/([\w-]{20,})/);
+  const src = pub ? `https://docs.google.com/spreadsheets/d/e/${pub[1]}/pub?output=csv${gid ? "&gid=" + gid : ""}`
+    : doc ? `https://docs.google.com/spreadsheets/d/${doc[1]}/export?format=csv${gid ? "&gid=" + gid : ""}` : null;
+  if (!src) throw new Error("Could not find the sheet in that link. Copy it again with Share → Copy link.");
+  const r = await fetch(src, { redirect: "follow", headers: { accept: "text/csv,*/*" } });
+  const type = r.headers.get("content-type") || "";
+  if (r.status === 401 || r.status === 403 || /text\/html/.test(type)) throw new Error("Google did not share this sheet with LabelDesk. In Google Sheets press Share → General access → Anyone with the link → Viewer, then try again.");
+  if (r.status === 404) throw new Error("Google says this sheet doesn't exist. Check the link.");
+  if (!r.ok) throw new Error(`Google Sheets answered ${r.status}. Try again in a minute.`);
+  const csv = await r.text(); if (csv.length > 8e6) throw new Error("The sheet is too large (over 8 MB). Keep the label data on its own tab.");
+  return { csv, id: (pub || doc)[1], gid: gid || "0" };
+}
+
+async function zsheetData(link) {
+  let u; try { u = new URL(link.trim()); } catch (e) { throw new Error("Paste the download link from Zoho Sheet (Share → Publish → Allow download → copy the downloadable link)."); }
+  if (u.protocol !== "https:" || !/^sheet\.zoho(public)?\.[a-z.]{2,8}$/.test(u.hostname)) throw new Error("That is not a Zoho Sheet link. It should start with https://sheet.zoho.");
+  if (/\/sheet\/open\//.test(u.pathname)) throw new Error("This is the editing link. In Zoho Sheet use Share → Publish, turn on Allow download (CSV), and copy the downloadable link.");
+  const r = await fetch(u.toString(), { redirect: "follow", headers: { accept: "text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,*/*" } });
+  const type = (r.headers.get("content-type") || "").toLowerCase(), disp = r.headers.get("content-disposition") || "";
+  if (!r.ok) throw new Error(r.status === 404 ? "Zoho says this published sheet doesn't exist. Publish it again and copy the new link." : `Zoho Sheet answered ${r.status}. Try again in a minute.`);
+  const buf = await r.arrayBuffer(); if (buf.byteLength > 8e6) throw new Error("The sheet is too large (over 8 MB). Publish only the label range or tab.");
+  const head = new Uint8Array(buf.slice(0, 4)), zip = head[0] === 0x50 && head[1] === 0x4b;
+  if (zip || /spreadsheetml|excel|octet-stream/.test(type) && /\.xlsx?/i.test(disp)) { let bin = ""; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 0x8000) bin += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return { b64: btoa(bin) }; }
+  const text = new TextDecoder().decode(buf);
+  if (/text\/html/.test(type) || /^\s*<(!doctype|html)/i.test(text)) throw new Error("This link opens the sheet's web page, not a download. In Zoho Sheet's Publish settings turn on Allow download, choose CSV, and copy the downloadable link.");
+  return { csv: text };
+}
+
 /* ---------- one fetcher per system ---------- */
 const KINDS = {
   generic: { name: "Web API (REST / OData)", async rows(c) {
@@ -124,7 +157,41 @@ const KINDS = {
       if (!(j.page_context && j.page_context.has_more_page)) break; }
     return out; } },
 };
-const PUBLIC_FIELDS = { generic: ["url", "auth", "user", "header", "path"], sap_s4: ["host", "user", "service", "filter"], sap_b1: ["url", "company", "user", "select", "filter"], oracle_fusion: ["host", "user", "org"], bc: ["tenant", "environment", "company", "client_id"], odoo: ["url", "db", "user"], hubspot: ["mode", "form", "props"], zoho: ["org", "org_name", "api"] };
+/* Airtable and FileMaker: business databases, not ERPs, so they don't use the ERP add-on (like Zoho Inventory). */
+KINDS.airtable = { name: "Airtable", async rows(c) {
+  const ids = `${c.base || ""} ${c.table || ""}`, base = (ids.match(/\bapp[A-Za-z0-9]{14}\b/) || [])[0];
+  if (!base) throw new Error("Base ID not found: paste the base's address from Airtable (it contains app…)");
+  const tbl = (ids.match(/\btbl[A-Za-z0-9]{14}\b/) || [])[0] || String(c.table || "").trim(); if (!tbl) throw new Error("Enter the table name or paste the table's address");
+  if (!c.token) throw new Error("Enter a personal access token");
+  const view = (ids.match(/\bviw[A-Za-z0-9]{14}\b/) || [])[0] || String(c.view || "").trim();
+  const out = []; let offset = "";
+  for (let p = 0; p < MAX_PAGES && out.length < MAX_ROWS; p++) {
+    const q = new URLSearchParams({ pageSize: "100" }); if (view) q.set("view", view); if (offset) q.set("offset", offset);
+    const j = await getJSON(`https://api.airtable.com/v0/${base}/${encodeURIComponent(tbl)}?${q}`, { authorization: "Bearer " + c.token });
+    for (const r of j.records || []) out.push(Object.fromEntries(Object.entries(r.fields || {}).map(([k, v]) => [k, Array.isArray(v) ? v.map(x => x && typeof x === "object" ? x.name || x.filename || x.url || "" : x).join(", ") : v && typeof v === "object" ? v.name || v.label || JSON.stringify(v) : v])));
+    offset = j.offset; if (!offset) break;
+  }
+  return out; } };
+KINDS.filemaker = { name: "FileMaker (Data API)", async rows(c) {
+  const host = safeUrl(/^https?:\/\//i.test(c.host || "") ? c.host : "https://" + (c.host || "")).origin;
+  if (!c.db || !c.layout) throw new Error("Enter the database (file) name and the layout");
+  const base = `${host}/fmi/data/vLatest/databases/${encodeURIComponent(c.db)}`;
+  const s = await getJSON(`${base}/sessions`, { authorization: basic(c.user, c.pass), "content-type": "application/json" }, { method: "POST", body: "{}" }).catch(e => { throw new Error(/401|212/.test(e.message) ? "FileMaker refused the account or password (the account needs the fmrest extended privilege)" : e.message); });
+  const tok = s.response && s.response.token; if (!tok) throw new Error("FileMaker did not return a session");
+  const out = [];
+  try {
+    for (let off = 1, p = 0; p < MAX_PAGES && out.length < MAX_ROWS; p++) {
+      const r = await fetch(`${base}/layouts/${encodeURIComponent(c.layout)}/records?_offset=${off}&_limit=1000`, { headers: { authorization: "Bearer " + tok, accept: "application/json" } });
+      const j = await r.json().catch(() => ({})), code = j.messages && j.messages[0] && j.messages[0].code;
+      if (code === "401") break; // no records
+      if (!r.ok) throw new Error(`FileMaker: ${(j.messages && j.messages[0] && j.messages[0].message) || r.status}${code === "105" ? " (check the layout name)" : ""}`);
+      const data = (j.response && j.response.data) || []; for (const d of data) out.push(d.fieldData || {});
+      if (data.length < 1000) break; off += 1000;
+    }
+  } finally { await fetch(`${base}/sessions/${tok}`, { method: "DELETE" }).catch(() => {}); }
+  return out; } };
+const APP_KINDS = new Set(["zoho", "airtable", "filemaker"]);
+const PUBLIC_FIELDS = { airtable: ["base", "table", "view"], filemaker: ["host", "db", "layout", "user"], generic: ["url", "auth", "user", "header", "path"], sap_s4: ["host", "user", "service", "filter"], sap_b1: ["url", "company", "user", "select", "filter"], oracle_fusion: ["host", "user", "org"], bc: ["tenant", "environment", "company", "client_id"], odoo: ["url", "db", "user"], hubspot: ["mode", "form", "props"], zoho: ["org", "org_name", "api"] };
 
 export async function connectors(request, env, url) {
   const p = url.pathname, m = request.method;
@@ -154,11 +221,20 @@ export async function connectors(request, env, url) {
     return J({ connections: results.map(r => ({ id: r.id, kind: r.kind, kindName: (KINDS[r.kind] || {}).name || r.kind, name: r.name, pub: JSON.parse(r.pub || "{}"), updated: r.updated })), kinds: Object.fromEntries(Object.entries(KINDS).map(([a, b]) => [a, b.name])), zoho: !!env.ZOHO_CLIENT_ID, manage });
   }
   let b = {}; if (m === "POST") { try { b = await request.json(); } catch (e) {} }
+  // Google Sheets: a sheet shared as "Anyone with the link can view" (or published to the web) is read as CSV.
+  // Part of the trial and plain Pro, like Excel files; no ERP add-on.
+  if (p === "/api/connect/gsheet" && m === "POST") {
+    try { const g = await gsheetCSV(String(b.url || "")); return J(g); } catch (e) { return J({ error: e.message }, 400); }
+  }
+  // Zoho Sheet: a sheet published with "Allow download" (CSV or XLSX); the download link is read as it is.
+  if (p === "/api/connect/zsheet" && m === "POST") {
+    try { return J(await zsheetData(String(b.url || ""))); } catch (e) { return J({ error: e.message }, 400); }
+  }
   if (p === "/api/connect/save" && m === "POST") {
     if (!manage) return J({ error: "Only an owner or admin can add connections." }, 403);
     const kind = String(b.kind || ""); if (!KINDS[kind] || kind === "zoho") return J({ error: "Unknown connection type" }, 400);
-    if (trialOnly) return J({ error: TRIAL_MSG, pro: true, erp: true }, 402);
-    if (erpGate && !b.id) { const n = (await env.LEADS.prepare("SELECT COUNT(*) AS n FROM integrations WHERE company_id = ?1 AND kind != 'zoho'").bind(sc.cid).first()).n;
+    if (trialOnly && !APP_KINDS.has(kind)) return J({ error: TRIAL_MSG, pro: true, erp: true }, 402);
+    if (erpGate && !b.id && !APP_KINDS.has(kind)) { const n = (await env.LEADS.prepare("SELECT COUNT(*) AS n FROM integrations WHERE company_id = ?1 AND kind NOT IN ('zoho', 'airtable', 'filemaker')").bind(sc.cid).first()).n;
       if (n >= erpPaid) return J({ error: `Your ERP add-on covers ${erpPaid} ERP system${erpPaid > 1 ? "s" : ""}, already connected. Remove one, or add another ERP system under LabelDesk Pro.`, pro: true, erp: true }, 402); }
     const cfg = Object.fromEntries(Object.entries(b.cfg || {}).map(([a, v]) => [a, String(v ?? "").trim().slice(0, 2000)]));
     let id = /^[A-Za-z0-9]{10}$/.test(b.id || "") ? b.id : null, old = null;
@@ -174,7 +250,7 @@ export async function connectors(request, env, url) {
   if (p === "/api/connect/fetch" && m === "POST") {
     const r = await env.LEADS.prepare("SELECT * FROM integrations WHERE id = ?1 AND company_id = ?2").bind(String(b.id || ""), sc.cid).first();
     if (!r) return J({ error: "Connection not found" }, 404);
-    if (trialOnly && r.kind !== "zoho") return J({ error: TRIAL_MSG, pro: true, erp: true }, 402);
+    if (trialOnly && !APP_KINDS.has(r.kind)) return J({ error: TRIAL_MSG, pro: true, erp: true }, 402);
     let cfg; try { cfg = await open(k, `${sc.cid}|${r.id}`, r); } catch (e) { return J({ error: "This connection's settings could not be opened." }, 409); }
     try { const rows = (await KINDS[r.kind].rows(cfg, env)).slice(0, MAX_ROWS).map(x => flat(x)); return J({ name: r.name, kind: (KINDS[r.kind] || {}).name, rows }); }
     catch (e) { return J({ error: e.message }, 502); }
