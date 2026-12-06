@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.35.3 · **Last updated:** 6 December 2026
+**Guide version:** 1.35.4 · **Last updated:** 6 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -343,6 +343,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.35.4 | 6 Dec 2026 | No step changes; Talk to Infinite Solutions buttons removed (see manual 1.35.4) |
 | 1.35.3 | 6 Dec 2026 | No step changes; quote requests removed (see manual 1.35.3) |
 | 1.35.2 | 6 Dec 2026 | No step changes; dragging an object no longer opens it for editing (see manual 1.35.2) |
 | 1.35.1 | 6 Dec 2026 | Guide 9: save names use dates with dashes (Label 06-12-2026) |
