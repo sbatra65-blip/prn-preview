@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.35.5 · **Last updated:** 6 December 2026
+**Manual version:** 1.35.6 · **Last updated:** 6 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -89,7 +89,7 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
 
 | Area | What it holds |
 |---|---|
-| **Top bar** | Logo, **File** menu, ribbon tabs (Edit, Insert, Data, View, Tools), **Help** menu |
+| **Top bar** | Logo, **File** menu, ribbon tabs (Edit, Insert, Data, View, Tools); at the right your company, light / dark and the round **?** (Help) in the top-right corner |
 | **Ribbon** | Buttons for the chosen tab. Buttons with ▾ open a menu; ▸ in a menu opens a sub-menu |
 | **Describe bar** | Type or speak a label description (English or Hindi), then **Design it**. Tick **change current** to edit the open design instead of starting a new one. On phones it is behind the ✨ button |
 | **View controls** | Show (As designed / Portrait / Landscape), Grid, Snap, Zoom −, Fit, 1:1, + |
@@ -118,7 +118,7 @@ In every window the main button is on the right, with **Cancel** to its left; �
 
 Every window has a round **?** button. On a Mac or PC it sits at the bottom-left of the window, and help opens as a panel beside the window's fields, so nothing is covered; **Hide** or **?** again closes it. On a phone **?** is at the top of the window, left of ✕, and help opens as a half sheet from the bottom; **Done** closes it. Help shows what the window does, the steps, tips, and **Open full guide** (this manual or the step-by-step guides, online at https://labeldesk.app/help/manual.html and https://labeldesk.app/help/guides.html). ⌘? (Ctrl+? on Windows) opens help for the window in front.
 
-The **Help** menu (last in the top bar; on a phone the round **?** beside light / dark) has: **Search help…**, **Help for this screen**, **Step-by-step guides**, **LabelDesk manual**, **How to connect data…**, **Keyboard shortcuts** (Touch gestures on a phone) and **What's new**.
+The **Help** menu (the round **?** in the top-right corner of the top bar, on every screen) has: **Search help…**, **Help for this screen**, **Step-by-step guides**, **LabelDesk manual**, **How to connect data…**, **Keyboard shortcuts** (Touch gestures on a phone) and **What's new**.
 
 Windows show only what you fill in and real warnings, in one line with a button (for example "Print Agent isn't running on this computer · Download · Try again"). Settings you change rarely are folded under a heading with ›: click it to open them. On touch screens (iPad, phones, touch laptops) buttons and fields are at least 44 points tall and text is 16 px, so they are easy to tap and the screen does not zoom when you type.
 
@@ -536,7 +536,8 @@ These are switched on once the administrator has set up the server keys.
 - **Two-step sign-in:** an authenticator app plus one-time backup codes.
 - **Company code:** a company gets a short code. People ask to join with the code; the owner approves them and sets their role (owner, admin, designer, printer).
 - **Shared by a company:** design library, fonts and an AI allowance.
-- **Delete my account:** company menu → **Security → Delete my account**: enter your password (and authenticator code), type DELETE. Your account goes, and any company where you are the only member is deleted with its cloud designs, fonts and connections. Companies others use stay; if you were the only owner, an admin (or the longest-standing member) becomes owner. Without access, request deletion at https://labeldesk.app/delete-account.html. **File → Privacy policy** and **File → Delete my account…** open these pages.
+- **Delete my account:** **File → Delete my account…** (or company menu → **Delete my account**): enter your password (and authenticator code), type DELETE, confirm. Your account and sign-ins go at once, and any company where you are the only member is deleted with its cloud designs, fonts, connections, invites and logs. Companies others use stay; if you were the only owner, an admin (or the longest-standing member) becomes owner, and your name, email and IP are taken off their logs, invites and licence codes. Messages you sent from that email are deleted too; GST invoices stay as the law requires. Afterwards LabelDesk offers to clear the designs kept on that device.
+- **Can't sign in?** Request deletion at https://labeldesk.app/delete-account.html (also **File → Delete my account…** when signed out). The LabelDesk owner confirms by email that the request came from that address, then presses **Delete this account…** on the enquiries page; the same deletion runs. **File → Privacy policy** opens the privacy policy.
 
 ### LabelDesk Pro: licence, users and invoices
 
@@ -643,6 +644,7 @@ More help: the **?** in each window and the **Help** menu.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.35.6 | 6 Dec 2026 | Help **?** moved to the top-right corner on every screen (after the company and light / dark buttons), so it no longer overlaps the company code on phones. Account deletion: File → Delete my account… opens the delete form when signed in; deletion also removes your email from invites, licence codes and logs of companies that stay, and your contact messages; offers to clear the device afterwards; requests from the website are processed with one button on the enquiries page |
 | 1.35.5 | 6 Dec 2026 | All contact requests removed: **Talk to us** (Tools and Help menus, phone help sheet), **Get an expert review** (LMPC check) and the contact form that appeared before the first download in the PRN viewer; website pages no longer point to Talk to us |
 | 1.35.4 | 6 Dec 2026 | **Talk to Infinite Solutions** buttons removed from the top of the PRN viewer and the designer; **Talk to us** stays in the Tools and Help menus |
 | 1.35.3 | 6 Dec 2026 | Quote requests removed: **Get a printer quote** button in the PRN viewer, "quote" wording in the Talk to us form, and the quote links on the pricing and LabelDesk vs BarTender pages. Talk to us stays for questions |

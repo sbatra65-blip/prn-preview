@@ -18,7 +18,7 @@ blockquote{margin:0;padding:8px 14px;border-radius:8px;background:var(--fill,#e8
 <p><strong>Product:</strong> LabelDesk, the online label designer and PRN previewer
 <strong>Website:</strong> https://labeldesk.app
 <strong>Made by:</strong> Infinite Solutions, New Delhi
-<strong>Manual version:</strong> 1.35.5 · <strong>Last updated:</strong> 6 December 2026</p>
+<strong>Manual version:</strong> 1.35.6 · <strong>Last updated:</strong> 6 December 2026</p>
 <blockquote>
 <p>How to keep this manual current: add a line to the <strong>Change log</strong> at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).</p>
 </blockquote>
@@ -127,7 +127,7 @@ blockquote{margin:0;padding:8px 14px;border-radius:8px;background:var(--fill,#e8
 <tbody>
 <tr>
 <td><strong>Top bar</strong></td>
-<td>Logo, <strong>File</strong> menu, ribbon tabs (Edit, Insert, Data, View, Tools), <strong>Help</strong> menu</td>
+<td>Logo, <strong>File</strong> menu, ribbon tabs (Edit, Insert, Data, View, Tools); at the right your company, light / dark and the round <strong>?</strong> (Help) in the top-right corner</td>
 </tr>
 <tr>
 <td><strong>Ribbon</strong></td>
@@ -195,7 +195,7 @@ blockquote{margin:0;padding:8px 14px;border-radius:8px;background:var(--fill,#e8
 <p>In every window the main button is on the right, with <strong>Cancel</strong> to its left; ✕ at the top right closes the window.</p>
 <h3 id="help">Help</h3>
 <p>Every window has a round <strong>?</strong> button. On a Mac or PC it sits at the bottom-left of the window, and help opens as a panel beside the window's fields, so nothing is covered; <strong>Hide</strong> or <strong>?</strong> again closes it. On a phone <strong>?</strong> is at the top of the window, left of ✕, and help opens as a half sheet from the bottom; <strong>Done</strong> closes it. Help shows what the window does, the steps, tips, and <strong>Open full guide</strong> (this manual or the step-by-step guides, online at https://labeldesk.app/help/manual.html and https://labeldesk.app/help/guides.html). ⌘? (Ctrl+? on Windows) opens help for the window in front.</p>
-<p>The <strong>Help</strong> menu (last in the top bar; on a phone the round <strong>?</strong> beside light / dark) has: <strong>Search help…</strong>, <strong>Help for this screen</strong>, <strong>Step-by-step guides</strong>, <strong>LabelDesk manual</strong>, <strong>How to connect data…</strong>, <strong>Keyboard shortcuts</strong> (Touch gestures on a phone) and <strong>What's new</strong>.</p>
+<p>The <strong>Help</strong> menu (the round <strong>?</strong> in the top-right corner of the top bar, on every screen) has: <strong>Search help…</strong>, <strong>Help for this screen</strong>, <strong>Step-by-step guides</strong>, <strong>LabelDesk manual</strong>, <strong>How to connect data…</strong>, <strong>Keyboard shortcuts</strong> (Touch gestures on a phone) and <strong>What's new</strong>.</p>
 <p>Windows show only what you fill in and real warnings, in one line with a button (for example "Print Agent isn't running on this computer · Download · Try again"). Settings you change rarely are folded under a heading with ›: click it to open them. On touch screens (iPad, phones, touch laptops) buttons and fields are at least 44 points tall and text is 16 px, so they are easy to tap and the screen does not zoom when you type.</p>
 <p><strong>Light or dark:</strong> the moon / sun button at the top right switches the designer between light and dark mode, and LabelDesk remembers the choice on this device. <strong>File → Settings → Appearance</strong> also offers <strong>Automatic (match this device)</strong>, which follows the phone or computer setting. The label itself always stays white, because it shows the paper. The website pages have the same button and share the choice.</p>
 <p>Hover over a button to see its name and shortcut. With the keyboard, Tab to a button to see the same tip. Tips don't pop up on their own when a window opens, and phones and tablets don't show them.</p>
@@ -939,7 +939,8 @@ The menu lists every source in one place, in sections:</p>
 <li><strong>Two-step sign-in:</strong> an authenticator app plus one-time backup codes.</li>
 <li><strong>Company code:</strong> a company gets a short code. People ask to join with the code; the owner approves them and sets their role (owner, admin, designer, printer).</li>
 <li><strong>Shared by a company:</strong> design library, fonts and an AI allowance.</li>
-<li><strong>Delete my account:</strong> company menu → <strong>Security → Delete my account</strong>: enter your password (and authenticator code), type DELETE. Your account goes, and any company where you are the only member is deleted with its cloud designs, fonts and connections. Companies others use stay; if you were the only owner, an admin (or the longest-standing member) becomes owner. Without access, request deletion at https://labeldesk.app/delete-account.html. <strong>File → Privacy policy</strong> and <strong>File → Delete my account…</strong> open these pages.</li>
+<li><strong>Delete my account:</strong> <strong>File → Delete my account…</strong> (or company menu → <strong>Delete my account</strong>): enter your password (and authenticator code), type DELETE, confirm. Your account and sign-ins go at once, and any company where you are the only member is deleted with its cloud designs, fonts, connections, invites and logs. Companies others use stay; if you were the only owner, an admin (or the longest-standing member) becomes owner, and your name, email and IP are taken off their logs, invites and licence codes. Messages you sent from that email are deleted too; GST invoices stay as the law requires. Afterwards LabelDesk offers to clear the designs kept on that device.</li>
+<li><strong>Can't sign in?</strong> Request deletion at https://labeldesk.app/delete-account.html (also <strong>File → Delete my account…</strong> when signed out). The LabelDesk owner confirms by email that the request came from that address, then presses <strong>Delete this account…</strong> on the enquiries page; the same deletion runs. <strong>File → Privacy policy</strong> opens the privacy policy.</li>
 </ul>
 <h3 id="labeldesk-pro-licence-users-and-invoices">LabelDesk Pro: licence, users and invoices</h3>
 <p>Switched on once the administrator turns on licensing. Prices: https://labeldesk.app/pricing.</p>
@@ -1225,6 +1226,11 @@ The menu lists every source in one place, in sections:</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>1.35.6</td>
+<td>6 Dec 2026</td>
+<td>Help <strong>?</strong> moved to the top-right corner on every screen (after the company and light / dark buttons), so it no longer overlaps the company code on phones. Account deletion: File → Delete my account… opens the delete form when signed in; deletion also removes your email from invites, licence codes and logs of companies that stay, and your contact messages; offers to clear the device afterwards; requests from the website are processed with one button on the enquiries page</td>
+</tr>
 <tr>
 <td>1.35.5</td>
 <td>6 Dec 2026</td>

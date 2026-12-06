@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.35.5 · **Last updated:** 6 December 2026
+**Guide version:** 1.35.6 · **Last updated:** 6 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -34,7 +34,7 @@ See also: **LabelDesk-Manual.md** for every feature in detail.
 4. Button colours mean the same thing everywhere: **blue** is the main next step, **grey** is another choice, **light blue** is a suggested extra, **red** deletes something.
 5. **Light or dark:** tap the moon / sun button at the top right to switch. For "follow my device", choose **File → Settings → Appearance → Automatic**.
 6. **On a phone:** buttons such as **Insert → Text** are reached by tapping the tab (**Insert**) to open its tools, then the tile (**Text**). The panel closes by itself.
-7. **Stuck?** Press **?** in any window (bottom-left on a computer, top on a phone) for that window's steps, or use the **Help** menu.
+7. **Stuck?** Press **?** in any window (bottom-left on a computer, top on a phone) for that window's steps, or the round **?** in the top-right corner for the Help menu.
 
 ---
 
@@ -343,6 +343,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.35.6 | 6 Dec 2026 | Before you start: the Help menu is the round ? in the top-right corner |
 | 1.35.5 | 6 Dec 2026 | No step changes; Talk to us and Get an expert review removed (see manual 1.35.5) |
 | 1.35.4 | 6 Dec 2026 | No step changes; Talk to Infinite Solutions buttons removed (see manual 1.35.4) |
 | 1.35.3 | 6 Dec 2026 | No step changes; quote requests removed (see manual 1.35.3) |

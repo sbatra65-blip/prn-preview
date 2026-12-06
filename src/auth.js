@@ -191,6 +191,51 @@ const licNorm = k => String(k || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 export const isAdmin = (req, env) => { const k = req.headers.get("x-admin-key") || ""; return !!env.ADMIN_KEY && k.length >= 12 && same(k, env.ADMIN_KEY); };
 
 /* ---------- the API ---------- */
+/* Delete an account and everything that belongs only to it. Used by "Delete my account" (signed in) and by the
+   owner's admin tool for requests sent from /delete-account.html. One D1 batch, so it all goes or nothing does.
+   - Companies where the person is the only member go, with designs, fonts, connections, invites, usage and logs.
+   - Companies others use stay; if they were its only owner, the longest-standing admin (else member) becomes owner.
+   - Their name, email and id are taken off what stays: logs, invites, licence codes, company records.
+   - Contact-form messages from their email go; a deletion request is kept, marked "deleted", as proof it was done.
+   - Paid invoices stay (GST law: 8 years), with the person's id removed. */
+export async function deleteUser(env, u) {
+  const db = env.LEADS, email = String(u.email || "").toLowerCase();
+  const { results: mine } = await db.prepare("SELECT company_id, role FROM members WHERE user_id = ?1").bind(u.id).all();
+  const st = [], gone = [], kept = [];
+  for (const r of mine || []) {
+    const cid = r.company_id, others = (await db.prepare("SELECT user_id, role FROM members WHERE company_id = ?1 AND user_id != ?2 ORDER BY created").bind(cid, u.id).all()).results || [];
+    if (!others.length) {
+      gone.push(cid);
+      for (const q of ["DELETE FROM designs WHERE owner = ?1", "DELETE FROM fonts WHERE owner = ?1"]) st.push(db.prepare(q).bind("co:" + cid));
+      for (const q of ["DELETE FROM integrations WHERE company_id = ?1", "DELETE FROM invites WHERE company_id = ?1", "DELETE FROM ai_usage WHERE company_id = ?1",
+        "DELETE FROM audit WHERE company_id = ?1", "DELETE FROM sessions WHERE company_id = ?1", "DELETE FROM members WHERE company_id = ?1", "DELETE FROM companies WHERE id = ?1"])
+        st.push(db.prepare(q).bind(cid));
+    } else {
+      kept.push(cid);
+      if (r.role === "owner" && !others.some(o => o.role === "owner")) {
+        const heir = others.find(o => o.role === "admin") || others[0];
+        st.push(db.prepare("UPDATE members SET role = 'owner' WHERE company_id = ?1 AND user_id = ?2").bind(cid, heir.user_id));
+        st.push(db.prepare("INSERT INTO audit (company_id, user_id, action, detail) VALUES (?1, NULL, 'owner changed', 'previous owner deleted their account')").bind(cid));
+      }
+    }
+  }
+  st.push(
+    db.prepare("DELETE FROM members WHERE user_id = ?1").bind(u.id),
+    db.prepare("DELETE FROM sessions WHERE user_id = ?1").bind(u.id),
+    db.prepare("UPDATE audit SET user_id = NULL, ip = NULL WHERE user_id = ?1").bind(u.id),
+    db.prepare("UPDATE invites SET created_by = NULL WHERE created_by = ?1").bind(u.id),
+    db.prepare("DELETE FROM invites WHERE lower(email) = ?1").bind(email),
+    db.prepare("UPDATE companies SET created_by = NULL WHERE created_by = ?1").bind(u.id),
+    db.prepare("UPDATE licences SET redeemed_by = NULL WHERE redeemed_by = ?1").bind(u.id),
+    db.prepare("DELETE FROM leads WHERE lower(email) = ?1 AND COALESCE(source, '') != 'delete-account'").bind(email),
+    db.prepare("UPDATE leads SET status = 'deleted' WHERE lower(email) = ?1 AND source = 'delete-account'").bind(email),
+    db.prepare("DELETE FROM users WHERE id = ?1").bind(u.id));
+  await db.batch(st);
+  // Invoices (billing migration 0006) may not exist yet; they stay for the tax records, without the person's id.
+  try { await db.prepare("UPDATE payments SET user_id = NULL WHERE user_id = ?1").bind(u.id).run(); } catch (e) {}
+  return { companiesDeleted: gone.length, companiesKept: kept.length };
+}
+
 export async function accounts(request, env, url) {
   if (!env.LEADS) return J({ error: "Accounts are not set up (database missing)." }, 503);
   const p = url.pathname, m = request.method;
@@ -208,6 +253,20 @@ export async function accounts(request, env, url) {
         (SELECT u.email FROM members m JOIN users u ON u.id = m.user_id WHERE m.company_id = c.id AND m.role = 'owner' LIMIT 1) AS owner_email
         FROM companies c ORDER BY c.created DESC LIMIT 1000`).all();
       return J({ companies: results.map(c => Object.assign(c, { effective: planOf(c) })) });
+    }
+    // Process a deletion request sent from /delete-account.html (after confirming it came from that email address).
+    if (p === "/api/admin/delete-user" && m === "POST") {
+      if (String(b.confirm || "").trim().toUpperCase() !== "DELETE") return J({ error: "Type DELETE to confirm." }, 400);
+      const email = String(b.email || "").trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return J({ error: "Enter the account's email address." }, 400);
+      const u = await env.LEADS.prepare("SELECT * FROM users WHERE lower(email) = ?1").bind(email).first();
+      if (!u) {
+        await env.LEADS.batch([env.LEADS.prepare("DELETE FROM leads WHERE lower(email) = ?1 AND COALESCE(source, '') != 'delete-account'").bind(email),
+          env.LEADS.prepare("UPDATE leads SET status = 'deleted' WHERE lower(email) = ?1 AND source = 'delete-account'").bind(email)]);
+        return J({ ok: true, account: false, message: "No account uses this email. Any messages from it were deleted." });
+      }
+      const r = await deleteUser(env, u);
+      return J(Object.assign({ ok: true, account: true }, r));
     }
     if (p === "/api/admin/company" && m === "POST") {
       const c = await env.LEADS.prepare("SELECT id FROM companies WHERE id = ?1 OR code = ?2").bind(String(b.id || ""), cleanCode(b.code)).first();
@@ -390,25 +449,8 @@ export async function accounts(request, env, url) {
     if (!same(await pwHash(String(b.password || ""), b64d(u.salt)), u.pw)) { await fail(env, u); return J({ error: "Your password is wrong." }, 401); }
     if (u.totp_on && u.totp) { const st = await totpStep(await openSecret(key, u.id, u.totp), String(b.code || "").replace(/\D/g, ""), u.last_step); if (!st) { await fail(env, u); return J({ error: "That authenticator code did not match." }, 401); } }
     if (String(b.confirm || "").trim().toUpperCase() !== "DELETE") return J({ error: "Type DELETE to confirm." }, 400);
-    const { results: mine } = await env.LEADS.prepare("SELECT company_id, role FROM members WHERE user_id = ?1").bind(u.id).all();
-    const st = [], gone = [];
-    for (const r of mine || []) {
-      const cid = r.company_id, others = (await env.LEADS.prepare("SELECT user_id, role FROM members WHERE company_id = ?1 AND user_id != ?2 ORDER BY created").bind(cid, u.id).all()).results || [];
-      if (!others.length) {
-        gone.push(cid);
-        for (const q of ["DELETE FROM designs WHERE owner = ?1", "DELETE FROM fonts WHERE owner = ?1"]) st.push(env.LEADS.prepare(q).bind("co:" + cid));
-        for (const q of ["DELETE FROM integrations WHERE company_id = ?1", "DELETE FROM invites WHERE company_id = ?1", "DELETE FROM ai_usage WHERE company_id = ?1", "DELETE FROM audit WHERE company_id = ?1", "DELETE FROM members WHERE company_id = ?1", "DELETE FROM companies WHERE id = ?1"])
-          st.push(env.LEADS.prepare(q).bind(cid));
-      } else if (r.role === "owner" && !others.some(o => o.role === "owner")) {
-        const heir = others.find(o => o.role === "admin") || others[0];
-        st.push(env.LEADS.prepare("UPDATE members SET role = 'owner' WHERE company_id = ?1 AND user_id = ?2").bind(cid, heir.user_id));
-        st.push(env.LEADS.prepare("INSERT INTO audit (company_id, user_id, action, detail) VALUES (?1, NULL, 'owner changed', 'previous owner deleted their account')").bind(cid));
-      }
-    }
-    st.push(env.LEADS.prepare("DELETE FROM members WHERE user_id = ?1").bind(u.id), env.LEADS.prepare("DELETE FROM sessions WHERE user_id = ?1").bind(u.id),
-      env.LEADS.prepare("UPDATE audit SET user_id = NULL WHERE user_id = ?1").bind(u.id), env.LEADS.prepare("DELETE FROM users WHERE id = ?1").bind(u.id));
-    await env.LEADS.batch(st);
-    return J({ ok: true, companiesDeleted: gone.length }, 200, clearCookie());
+    const r = await deleteUser(env, u);
+    return J({ ok: true, companiesDeleted: r.companiesDeleted }, 200, clearCookie());
   }
   if (p === "/api/auth/backup" && m === "POST") {
     const u = await env.LEADS.prepare("SELECT * FROM users WHERE id = ?1").bind(s.user_id).first();

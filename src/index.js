@@ -167,7 +167,7 @@ async function listLeads(request, env) {
   const url = new URL(request.url);
   if (request.method === "POST") { // update status
     const b = await request.json().catch(() => ({}));
-    if (!["new", "contacted", "quoted", "won", "lost"].includes(b.status)) return json({ error: "Bad status" }, 400);
+    if (!["new", "contacted", "quoted", "won", "lost", "deleted"].includes(b.status)) return json({ error: "Bad status" }, 400);
     await env.LEADS.prepare("UPDATE leads SET status = ?1 WHERE id = ?2").bind(b.status, +b.id || 0).run();
     return json({ ok: true });
   }

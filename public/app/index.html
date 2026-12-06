@@ -727,15 +727,20 @@ details.ld-more[open] > summary { margin-bottom: 8px; }
 .ld-banner b { flex: 1 1 200px; }
 .ld-foot { border-top: 1px solid var(--line); padding: 12px 20px; margin: 0; align-items: center; background: var(--surface); flex: none; }
 #ldPrint > .ld-acct, #ldPrint > .ld-hmain > .ld-acct { flex: 1 1 auto; min-height: 0; overflow: auto; }
-.rhelp .q { display: none; }
-.dz-ribbon .rt .rhelpw { order: 0; }
+/* Help: a round ? in the top-right corner on every screen, after the account and light / dark buttons */
+.dz-ribbon .rt .rhelpw { order: 99; align-self: center; margin-left: 4px; }
+.dz-ribbon .rt .rhelp { width: 36px; height: 36px; min-width: 0 !important; padding: 0 !important; border: 0; border-radius: 8px; background: none; display: grid; place-items: center; }
+.dz-ribbon .rt .rhelp:hover { background: var(--hover); }
+.dz-ribbon .rt .rhelp::after { content: none !important; }
+.dz-ribbon .rt .rhelp .t { display: none; }
+.dz-ribbon .rt .rhelp .q { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--fill); color: var(--accent); font: 600 15px var(--font); }
+.dz-ribbon .rt .rhelp[aria-expanded="true"] .q { background: var(--accent); color: #fff; }
+@media (pointer: coarse) { .dz-ribbon .rt .rhelp { width: 44px; height: 44px; } .dz-ribbon .rt .rhelp .q { width: 28px; height: 28px; font-size: 16px; } }
 @media (max-width: 760px) {
-  .dz-ribbon .rt .rbrand { grid-column: 1 / 4 !important; }
-  .dz-ribbon .rt > .rhelpw { grid-row: 1 !important; grid-column: 4; justify-self: end; }
-  .dz-ribbon .rt .rhelp { width: 44px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
-  .dz-ribbon .rt .rhelp .t { display: none; }
-  .dz-ribbon .rt .rhelp .q { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--fill); color: var(--accent); font: 600 16px var(--font); }
-  .dz-ribbon .rt .rhelp[aria-expanded="true"] .q { background: var(--accent); color: #fff; }
+  .dz-ribbon .rt .rbrand { grid-column: 1 / 3 !important; }
+  .dz-ribbon .rt .ldchip { grid-column: 3 / 5 !important; }
+  .dz-ribbon .rt > .ldtheme { grid-column: 5 !important; }
+  .dz-ribbon .rt > .rhelpw { grid-row: 1 !important; grid-column: 6; justify-self: end; margin: 0; }
   #ldPrint { width: 100vw !important; max-width: 100vw; height: 100dvh; max-height: 100dvh !important; margin: 0; border-radius: 0; border: 0; }
   #ldPrint { display: flex !important; flex-direction: column; }
   #ldPrint .ld-foot { flex-direction: column-reverse; align-items: stretch; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
@@ -5245,7 +5250,7 @@ function dzMenus() {
       ["Print more", [["Preview as printed", click("dzToViewer")], ["Phone print screen", () => qpOpen()], ["Print station (receive from phones)…", () => lsOpen()]]],
       "-",
       ["Settings", [["Appearance", [["Automatic (match this device)", () => ldTheme.set("auto"), null, null, () => ldTheme.get() === "auto"], ["Light", () => ldTheme.set("light"), null, null, () => ldTheme.get() === "light"], ["Dark", () => ldTheme.set("dark"), null, null, () => ldTheme.get() === "dark"]]], ["Privacy and PIN…", () => lvSettings()], ["My fonts…", () => ldFontsManage()], ["Calibrate screen…", () => dzCalibrate()], ["Touch gestures…", () => dzGestureHelp()], ["Completion sounds", () => { const off = !store.get("ld-beep-off"); store.set("ld-beep-off", off ? "1" : ""); toast(off ? "Sounds off" : "Sounds on"); if (!off) ldBeep("done"); }, null, null, () => !store.get("ld-beep-off")]]],
-      ...(APP ? [] : [["Close designer", click("dzClose")]]), ["LabelDesk home page", () => { location.href = "/?home=1"; }], ["Download the apps", () => window.open("/download/", "_blank", "noopener")], ["Privacy policy", () => window.open("/privacy.html", "_blank", "noopener")], ["Delete my account…", () => window.open("/delete-account.html", "_blank", "noopener")]],
+      ...(APP ? [] : [["Close designer", click("dzClose")]]), ["LabelDesk home page", () => { location.href = "/?home=1"; }], ["Download the apps", () => window.open("/download/", "_blank", "noopener")], ["Privacy policy", () => window.open("/privacy.html", "_blank", "noopener")], ["Delete my account…", () => (LD.me && LD.me.signedIn && LD.company ? ldAccount("delete") : window.open("/delete-account.html", "_blank", "noopener"))]],
     Edit: [["Undo", () => dzUndo(-1), "Ctrl+Z"], ["Redo", () => dzUndo(1), "Ctrl+Y"], "-", ["Copy", dzCopy, "Ctrl+C", has], ["Paste", dzPaste, "Ctrl+V", () => !!dz.clip], ["Duplicate", dzDuplicate, "Ctrl+D", has], ["Delete", dzDelete, "Del", has], "-", ["Select next object", () => dzSelNext(), "Tab"], ["Select previous object", () => dzSelNext(true), "Shift+Tab"], ["Select all", () => dzSelectMany(dz.D.items.map(i => i.id)), "Ctrl+A"], ["Select none", () => dzSelect(null), "Esc"]],
     Insert: [["Text", () => dzAdd("text")], ["Paragraph", () => dzAdd("para")], ["Barcode", () => dzAdd("barcode")], ["GS1-128 barcode", () => dzAdd("gs1")], ["QR code", () => dzAdd("qrcode")], ["Contact QR (vCard)", () => dzAdd("vcard")], ["DataMatrix", () => dzAdd("datamatrix")], ["Line", () => dzAdd("line")], ["Box", () => dzAdd("box")], ["Image (BMP, JPG, PNG)…", () => $("dzImgFile").click()], "#Shapes (text fits inside)", ...Object.entries(DZ_SHAPES).map(([k, n]) => [n, () => dzAdd("shape:" + k)]), "#Text shaped like (no outline)", ...Object.entries(DZ_SHAPES).map(([k, n]) => [n, () => dzAdd("tshape:" + k)])],
     Arrange: ["#Align on the label", ["Left", () => dzAlign("left"), "", has], ["Centre across", () => dzAlign("center"), "", has], ["Right", () => dzAlign("right"), "", has], ["Top", () => dzAlign("top"), "", has], ["Middle", () => dzAlign("middle"), "", has], ["Bottom", () => dzAlign("bottom"), "", has], "#Order", ["Bring to front", () => dzOrder("front"), "", has], ["Bring forward", () => dzOrder(1), "", has], ["Send backward", () => dzOrder(-1), "", has], ["Send to back", () => dzOrder("back"), "", has], "#Turn", ["Turn 90° right", turn(90), "R", turnable], ["Turn 90° left", turn(-90), "Shift+R", turnable], ["Straighten (0°)", () => { const it = sel(); if (it) turn(-dzRot(it))(); }, "", turnable]],
@@ -6139,6 +6144,7 @@ async function ldAccount(open) {
     <button class="btn danger" type="submit" style="grid-column:1/-1">Delete my account</button></form></details>`;
   const $$ = id => document.getElementById(id);
   if (L && !L.offline) ldLicWire(body, L, open === "buy" ? "buy" : open === "erp" ? "erp" : "");
+  if (open === "delete" && $$("ldDelSec")) { $$("ldDelSec").open = true; $$("ldDelSec").scrollIntoView({ block: "center" }); const i = $$("ldDelSec").querySelector("input"); if (i) i.focus(); }
   if (open === "redeem" && $$("ldCodeSec")) { $$("ldCodeSec").open = true; $$("ldCodeSec").scrollIntoView({ block: "center" }); const i = $$("ldCodeSec").querySelector("input"); if (i) i.focus(); }
   if ((open === "buy" || open === "erp") && $$("ldBuy")) $$("ldBuy").scrollIntoView({ block: "center" });
   $$("ldSwitch").onclick = () => { dlg.close(); LD.me = null; ldCompanies(); };
@@ -6151,7 +6157,8 @@ async function ldAccount(open) {
     $$("ldInvOut").innerHTML = `<div class="ld-secret" style="text-align:left;margin-top:10px">${ldEsc(r.link)}</div><div class="ld-row"><button type="button" class="btn sm" id="ldInvCopy">Copy link</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Share on WhatsApp</a><a class="btn sm" href="mailto:${encodeURIComponent(v.email || "")}?subject=${encodeURIComponent("LabelDesk invite: " + co.name)}&body=${encodeURIComponent(msg)}">Email</a></div><p class="dz-cap">Works once, for 7 days. The person signs up (or signs in), then joins ${ldEsc(co.code)}.</p>`;
     $$("ldInvCopy").onclick = () => navigator.clipboard.writeText(r.link).then(() => toast("Invite link copied")); });
   on("ldDel", async v => { if (!await ldConfirm({ title: "Delete your LabelDesk account?", body: "Your account and any company only you use are deleted now. This cannot be undone.", verb: "Delete my account", danger: 1 })) return;
-    const r = await ldApi("/api/auth/delete", v); dlg.close(); LD.me = null; LD.company = null; ldChip(); toast(`Your account was deleted${r.companiesDeleted ? ` with ${r.companiesDeleted} company${r.companiesDeleted > 1 ? "ies" : ""} only you used` : ""}.`, 5000); });
+    const r = await ldApi("/api/auth/delete", v); dlg.close(); LD.me = null; LD.company = null; ldChip(); toast(`Your account was deleted${r.companiesDeleted ? ` with ${r.companiesDeleted} ${r.companiesDeleted > 1 ? "companies" : "company"} only you used` : ""}.`, 5000);
+    if (typeof lvWipe === "function" && await ldConfirm({ title: "Also clear this device?", body: "Your account is deleted. Designs kept in this browser (draft and recent designs) are still here. Clear them too?", verb: "Clear this device", danger: 1 })) await lvWipe(); });
   on("ldPw", async (v, f) => { await ldApi("/api/auth/password", v); f.reset(); toast("Password changed. Other devices are signed out."); });
   on("ldBk", async v => { const r = await ldApi("/api/auth/backup", v); dlg.close(); ldBackup(r.backup, () => { document.getElementById("ldAuth").hidden = true; }); });
   body.querySelectorAll("[data-role]").forEach(s => s.onchange = async () => { try { await ldApi("/api/company/member", { user: s.dataset.role, role: s.value }); toast("Role changed"); } catch (e) { toast(e.message); ldAccount(); } });
