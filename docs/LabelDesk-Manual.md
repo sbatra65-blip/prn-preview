@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.35.1 · **Last updated:** 6 December 2026
+**Manual version:** 1.35.2 · **Last updated:** 6 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -184,7 +184,7 @@ Tip: when a PRN file or picture is brought in, "MRP: 120.00" is split into two o
 - **Move:** drag, or use arrow keys (Shift+arrow for bigger steps). **Snap** in View controls step size.
 - **Alignment guides:** while you drag, an object that lines up with another object (left, centre or right edge; top, middle or bottom) is pulled into line and a **red** guide line shows; a **blue** line means it lines up with the label's edge or centre. Phones give a small vibration where supported. Hold **Alt** while dragging to place freely.
 - **Resize:** drag any of the four round corner handles; the opposite corner stays where it is (lines have one handle, at the end). On phones and tablets the handles are large, and the bar under the label has **Size − / +** (10% a tap); pinching on the selected object also resizes it.
-- **Edit text:** double-click (double-tap on phones).
+- **Edit text:** double-click (double-tap on phones): two quick clicks or taps without moving. Dragging an object, even straight after selecting it, only moves it and never opens the text for editing.
 - **Font and size:** Edit tab → Font and pt box, or right-click → Font.
 - **Bold, Italic:** work with screen fonts. Printer fonts use their own weight.
 - **Curve:** Straight, Arch up, Arch down.
@@ -643,6 +643,7 @@ Help: **Tools → Talk to us**.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.35.2 | 6 Dec 2026 | Moving objects: a tap or click followed quickly by a drag no longer opens the text for editing (and the object now moves); double-click and double-tap to edit work only when the pointer or finger stays still |
 | 1.35.1 | 6 Dec 2026 | Dates shown when saving use dashes: the suggested name (Label 06-12-2026), My designs and the "saved" note when opening a .ldl file |
 | 1.35 | 6 Dec 2026 | Help moved behind a **?** on every window (Mac: bottom-left, opens a panel beside the window; phone: top of the window, opens a half sheet); new **Help** menu with search, guides, manual, shortcuts and what's new; manual and guides online at labeldesk.app/help; windows trimmed to fields and one-line warnings; Print window: buttons along the bottom, **Printer settings and fine-tuning** and **Save as PDF or printer file** folded, full-screen with large buttons on phones; Label setup: **Done**, Colours and GS1 Sunrise folded; data-source guides no longer open by themselves |
 | 1.34 | 6 Dec 2026 | Data → Connect menu redesigned (Apple style: one list in sections — Files, Online sheets, Business apps, ERP and databases); new sources: **Google Sheets** and **Zoho Sheet** (linked, re-read before every print, Get latest rows), **Airtable** and **FileMaker** (Data API); these and Zoho Inventory don't need the ERP add-on |

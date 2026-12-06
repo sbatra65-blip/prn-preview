@@ -3639,7 +3639,7 @@ addEventListener("keydown", e => { // Del / Backspace deletes the selection even
 });
 (function dzGestures() {
   const st = $("dzStage"); if (!st) return;
-  let G = null, raf = 0, lastTap = { t: 0, id: null }, lp = 0;
+  let G = null, raf = 0, lastTap = { t: 0, id: null }, lp = 0, T1 = null;
   const pts = t => [...t].map(x => [x.clientX, x.clientY]), dist = p => Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), ang = p => Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]) * 180 / Math.PI;
   const mid = p => [p.reduce((a, q) => a + q[0], 0) / p.length, p.reduce((a, q) => a + q[1], 0) / p.length];
   const objAt = (x, y) => { const el = document.elementFromPoint(x, y); const o = el && el.closest && el.closest("#dzPaperEl .dz-o"); return o ? dz.D.items.find(i => i.id === +o.dataset.id) : null; };
@@ -3652,12 +3652,13 @@ addEventListener("keydown", e => { // Del / Backspace deletes the selection even
       const onH = e.target.closest && e.target.closest(".h, .rh");
       if (it && !onH) lp = setTimeout(() => { lp = 0; if (dz.grabUndo) dz.grabUndo(); dzSelect(it.id); buzz(20); dzObjMenu(it, p[0][0], p[0][1]); }, 550);
       else if (!it) lp = setTimeout(() => { lp = 0; buzz(20); dzInsertMenu(p[0][0], p[0][1]); }, 600);
-      if (now - lastTap.t < 320 && Math.hypot(p[0][0] - lastTap.x, p[0][1] - lastTap.y) < 30) { // double-tap
-        e.preventDefault(); cancelLP(); lastTap.t = 0;
-        if (it) { if (dz.grabUndo) dz.grabUndo(); dzSelect(it.id); dzEditObj(it); } else dz.zoom > 1.05 ? dzFit() : dzZoomAt(2, p[0][0], p[0][1]);
-        return;
+      T1 = { t: now, x: p[0][0], y: p[0][1], moved: false, dbl: null };
+      if (now - lastTap.t < 320 && Math.hypot(p[0][0] - lastTap.x, p[0][1] - lastTap.y) < 30) { // second tap of a double-tap
+        cancelLP(); lastTap.t = 0;
+        if (it) T1.dbl = it; // opens editing only if this finger lifts without dragging (see touchend)
+        else { e.preventDefault(); dz.zoom > 1.05 ? dzFit() : dzZoomAt(2, p[0][0], p[0][1]); T1 = null; return; }
       }
-      lastTap = { t: now, x: p[0][0], y: p[0][1] }; G = null; return;
+      G = null; return;
     }
     e.preventDefault(); if (dz.grabUndo) dz.grabUndo(); dz.pinch = true;
     if (G && G.n >= n) return; // a third finger joining: keep the gesture
@@ -3667,7 +3668,7 @@ addEventListener("keydown", e => { // Del / Backspace deletes the selection even
     if (G.obj) dzHist();
   }, { capture: true, passive: false });
   st.addEventListener("touchmove", e => {
-    const p = pts(e.touches); if (lp && p.length === 1 && lastTap.t && Math.hypot(p[0][0] - lastTap.x, p[0][1] - lastTap.y) > 10) cancelLP();
+    const p = pts(e.touches);
     if (!G || p.length < 2) return; e.preventDefault();
     const m = mid(p), dm = [m[0] - G.m0[0], m[1] - G.m0[1]], k = p.length >= 2 && G.d0 ? dist(p.slice(0, 2)) / G.d0 : 1, da = p.length >= 2 ? ang(p.slice(0, 2)) - G.a0 : 0;
     if (Math.abs(k - 1) > .06 || Math.abs(da) > 6 || Math.hypot(dm[0], dm[1]) > 14) G.moved = true;
@@ -3684,8 +3685,23 @@ addEventListener("keydown", e => { // Del / Backspace deletes the selection even
       } else { dzZoomAt(G.z0 * k, m[0], m[1]); st.scrollLeft -= (m[0] - (G.pm ? G.pm[0] : G.m0[0])); st.scrollTop -= (m[1] - (G.pm ? G.pm[1] : G.m0[1])); G.pm = m; }
     });
   }, { capture: true, passive: false });
+  const tapEnd = e => {
+    if (T1 && !e.touches.length) { // one finger lifted: a tap only if it did not move and was short
+      const t = T1; T1 = null;
+      if (!t.moved && Date.now() - t.t < 300 && e.type === "touchend") {
+        if (t.dbl) { if (dz.grabUndo) dz.grabUndo(); dzSelect(t.dbl.id); dzEditObj(t.dbl); lastTap.t = 0; }
+        else lastTap = { t: Date.now(), x: t.x, y: t.y };
+      } else lastTap.t = 0;
+    }
+  };
+  // touch events stop reaching the page when the touched element is redrawn, pointer events still do
+  window.addEventListener("pointerup", e => { if (e.pointerType === "touch" && e.isPrimary) tapEnd({ type: "touchend", touches: [] }); }, true);
+  window.addEventListener("pointercancel", e => { if (e.pointerType === "touch" && T1) T1.moved = true; }, true);
+  window.addEventListener("pointermove", e => { if (e.pointerType === "touch" && T1 && Math.hypot(e.clientX - T1.x, e.clientY - T1.y) > 8) { T1.moved = true; cancelLP(); } }, true);
+  window.addEventListener("pointerdown", e => { if (e.pointerType === "touch" && !e.isPrimary && T1) T1.moved = true; }, true);
   const end = e => {
-    cancelLP(); if (!G || e.touches.length) return;
+    cancelLP();
+    if (!G || e.touches.length) return;
     const g = G, quick = Date.now() - g.t0 < 350, L = g.last || { dm: [0, 0] }; G = null; setTimeout(() => { dz.pinch = false; }, 60);
     if (g.obj && (g.moved || !quick)) { dzProps(); dzSave(); return; }
     if (!g.moved && quick && g.n === 2) { if (dzSave.t) { clearTimeout(dzSave.t); dzHist(); } dzUndo(-1); toast("Undo"); buzz(); return; }
@@ -3710,7 +3726,20 @@ addEventListener("keydown", e => { // Del / Backspace deletes the selection even
   st.parentElement.style.position = st.parentElement.style.position || "relative"; st.parentElement.append(f);
   if (matchMedia("(pointer: coarse)").matches && !store.get("ld-gest-seen")) setTimeout(function tip() { const su = document.getElementById("dzSetupDlg"); if (su && su.open) return setTimeout(tip, 3000); if ($("dzDlg").open && $("dzWelcome").hidden !== false) { store.set("ld-gest-seen", "1"); toast("Tip: pinch to zoom, double-tap to edit, long-press for the menu. Tap ? for all gestures.", 6000); } }, 4000);
 })();
-$("dzStage").addEventListener("dblclick", e => { if (matchMedia("(pointer: coarse)").matches) return; const o = e.target.closest("#dzPaperEl .dz-o"); if (o) { const it = dz.D.items.find(i => i.id === +o.dataset.id); if (it) { dzSelect(it.id); dzEditObj(it); } return; } dzInsertMenu(e.clientX, e.clientY); });
+/* Mouse / trackpad double-click to edit. Done with pointer events because selecting redraws the object, and the
+   browser then sends no click or dblclick. A press that moves the object (a drag) never counts as a click. */
+(() => { const st = $("dzStage"); let d = null, last = null;
+  const objAt = (x, y) => { const el = document.elementFromPoint(x, y), o = el && el.closest && el.closest("#dzPaperEl .dz-o"); return o ? dz.D.items.find(i => i.id === +o.dataset.id) : null; };
+  st.addEventListener("pointerdown", e => { if (e.pointerType === "touch" || e.button !== 0 || e.target.closest(".h, .rh")) { d = null; return; } const it = objAt(e.clientX, e.clientY); d = { x: e.clientX, y: e.clientY, t: Date.now(), id: it ? it.id : null, moved: false }; }, true);
+  window.addEventListener("pointermove", e => { if (d && e.pointerType !== "touch" && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4) d.moved = true; }, true);
+  window.addEventListener("pointerup", e => {
+    if (!d || e.pointerType === "touch") return; const c = d; d = null;
+    if (c.moved || Date.now() - c.t > 400 || c.id == null) { last = null; return; }
+    if (last && last.id === c.id && c.t - last.t < 450 && Math.hypot(c.x - last.x, c.y - last.y) < 6) {
+      last = null; const it = dz.D.items.find(i => i.id === c.id); if (it) { dzSelect(it.id); dzEditObj(it); } return; }
+    last = c;
+  }, true); })();
+$("dzStage").addEventListener("dblclick", e => { if (matchMedia("(pointer: coarse)").matches) return; if (e.target.closest("#dzPaperEl .dz-o")) return; dzInsertMenu(e.clientX, e.clientY); });
 // Insert menu at a point on the canvas: the new object lands where you clicked
 function dzInsertMenu(x, y) {
   const lab = $("dzLab"), r = lab && lab.getBoundingClientRect(), s = dz.s || 1, v = typeof dzView === "function" ? dzView() : 0;

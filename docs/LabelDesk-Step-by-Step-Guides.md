@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.35.1 · **Last updated:** 6 December 2026
+**Guide version:** 1.35.2 · **Last updated:** 6 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -343,6 +343,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.35.2 | 6 Dec 2026 | No step changes; dragging an object no longer opens it for editing (see manual 1.35.2) |
 | 1.35.1 | 6 Dec 2026 | Guide 9: save names use dates with dashes (Label 06-12-2026) |
 | 1.35 | 6 Dec 2026 | Before you start: ? help on every window; Guide 1: Label setup closes with Done; Guide 9: calibrate and move print are under Printer settings and fine-tuning |
 | 1.34 | 6 Dec 2026 | Guide 6: new Connect menu names; G Google Sheets, H Zoho Sheet, I Airtable, J FileMaker; office databases now K |
