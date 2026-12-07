@@ -682,14 +682,5 @@ More help: the **?** in each window and the **Help** menu.
 | 1.11 | 5 Dec 2026 | Printing: barcode digits and text print at the designed size (digits no longer use the printer's big built-in font; text no longer 20% larger or squeezed); print window gets Move print right/down per printer and Calibrate label sensor; TSC TTP-244 Plus/Pro, TE200, TTP-247, TTP-345 added; sizes slightly wider than the print head stay listed with a note |
 | 1.10 | 5 Dec 2026 | Label setup: label width can be typed; labels across, gap and edge keep the label width and work out the liner (fixes squeezed multi-up labels such as 25 × 15 mm, 4 across); new stock size 25 × 15 mm, 4 across |
 | 1.9 | 5 Dec 2026 | PRN import: BarTender/Seagull XPML files no longer come in empty; resolution guessed from label size; rotated text, boxes, circles (^GC/^GE) and printer-stored logo placeholders come into the designer; printer bitmap fonts (.FNT) and named TSPL TrueType fonts keep normal width |
-| 1.8.1 | 1 Dec 2026 | Print window subtitle now names the LabelDesk Print Agent (QZ Tray as alternative) |
-| 1.8 | 26 Nov 2026 | Windows app rebuilt in Go (Wails): 12 MB instead of 150 MB, Print Agent built in, download from labeldesk.app/download/LabelDesk.exe |
-| 1.7 | 26 Nov 2026 | LabelDesk Print Agent (section 13): direct printing without QZ Tray, network printers by IP, phone printing with the browser closed (section 14), troubleshooting rows |
-| 1.6 | 26 Nov 2026 | Android, iPhone and Windows apps (section 2): share-sheet saving on phones, Save-as dialogs and own window on Windows, offline page |
-| 1.5 | 26 Nov 2026 | Edit tab ribbon starts with quick-insert buttons: Text, Barcodes ▾, Image, Database ▾ (same as the Insert tab), placed before Print |
-| 1.4 | 26 Nov 2026 | Button tips: shown on hover or keyboard Tab only, not when the designer opens or on touch screens (fixes "About LabelDesk" showing on the iPhone) |
-| 1.3 | 26 Nov 2026 | Print button moved to the start of the Edit tab ribbon (default tab); Don't print has its own crossed-out printer icon |
-| 1.2 | 26 Nov 2026 | Orange Print button replaced by a printer icon next to the tabs and File → Print label… (with icon); phone print screen is in File → Print more |
-| 1.1 | 26 Nov 2026 | Print window: After printing — tear off, peel off, cut every label, every N labels, or once per job (TSPL, ZPL) |
-| 1.0 | 26 Nov 2026 | First manual: designer, Label setup in File, ribbon tabs (Edit, Insert, Data, View, Tools), date and time objects with custom formats, wristbands, recent designs, encrypted browser storage with PIN, dark-mode fix, describe bar behind ✨ on phones |
+| 1.0–1.8.1 | 26 Nov – 1 Dec 2026 | First manual (designer, Label setup, ribbon tabs, dates, wristbands, encrypted storage with PIN); After printing (tear, peel, cut); Print on the Edit tab; button tips on hover only; quick-insert buttons; Android, iPhone and Windows apps; LabelDesk Print Agent; Windows app rebuilt in Go (12 MB, agent built in) |
 | | | *Add new rows above this line* |
