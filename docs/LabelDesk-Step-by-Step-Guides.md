@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.36 · **Last updated:** 6 December 2026
+**Guide version:** 1.37 · **Last updated:** 7 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -260,6 +260,7 @@ SQL Server, MySQL, PostgreSQL, Oracle, Access, live Tally, Busy, Marg and system
 
 - **Quick:** the design is kept automatically in this browser and appears in **Recent designs**.
 - **Permanent:** **File → Save → Save as .ldl file…** keeps the file on your device (the suggested name is **Label** and the date, e.g. Label 06-12-2026; change it to something you will recognise). Open it anywhere with **File → Open → LabelDesk file (.ldl)**.
+- **Send to someone:** **File → Save → Share…** (or **Share…** in the .ldl window). Pick AirDrop, Mail, Messages, Bluetooth, Quick Share, Gmail, Google Drive or WhatsApp. If your browser can't share files, the file is saved and LabelDesk shows where to share it from (Finder, File Explorer, the Files app), with links to Gmail and Google Drive.
 - **All devices:** **File → Save → Save to cloud** (after sign-in).
 - **For other software:** **File → Save → Download .prn**.
 - **In the Android or iPhone app:** every save opens the share sheet. Pick **Save to Files** (or Drive), WhatsApp, email or **Print**.
@@ -343,6 +344,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.37 | 7 Dec 2026 | Guide 9: new **Send to someone** step (Share… by AirDrop, Mail, Bluetooth, Quick Share, Gmail, Google Drive, WhatsApp) |
 | 1.36 | 6 Dec 2026 | No step changes; new Address label, Medicine label 4 across and Jewellery tag with tail templates in the library (see manual 1.36) |
 | 1.35.6 | 6 Dec 2026 | Before you start: the Help menu is the round ? in the top-right corner |
 | 1.35.5 | 6 Dec 2026 | No step changes; Talk to us and Get an expert review removed (see manual 1.35.5) |

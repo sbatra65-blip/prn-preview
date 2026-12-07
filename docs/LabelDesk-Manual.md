@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.36 · **Last updated:** 6 December 2026
+**Manual version:** 1.37 · **Last updated:** 7 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -101,7 +101,7 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
 
 | Tab | Buttons |
 |---|---|
-| **File** (menu) | New design · New wristband ▸ · Label setup… · Open ▸ (Recent, My designs, .ldl file, paste code) · Save ▸ (cloud, .ldl, .prn, PNG) · Print label… · Print more ▸ · Settings ▸ · LabelDesk home page · Download the apps · Privacy policy |
+| **File** (menu) | New design · New wristband ▸ · Label setup… · Open ▸ (Recent, My designs, .ldl file, paste code) · Save ▸ (cloud, .ldl, Share…, .prn, PNG) · Print label… · Print more ▸ · Settings ▸ · LabelDesk home page · Download the apps · Privacy policy |
 | **Edit** (opens first) | Quick insert: **Text** · **Barcodes ▾** · **Image** · **Database ▾** (same as Data → Connect) · **Print** · Clipboard ▾ (paste, copy, duplicate, delete) · Undo · Redo · Font · Size (pt) · Bold · Italic · Curve ▾ · Don't print · Align ▾ · Order ▾ · Rotate ▾ |
 | **Insert** | Text ▾ · Date & time ▾ · Barcodes ▾ · Image · Line or box ▾ · Shapes ▾ · Picture ▾ (Picture to label, Picture to PRN) · Background |
 | **Data** | Connect ▾ (files, Google Sheets, Zoho Sheet, Airtable, FileMaker, Zoho Inventory, Tally, ERPs, office databases) · data source info · Records · fields · Serial number |
@@ -461,6 +461,7 @@ LabelDesk still works with QZ Tray when the Print Agent is not running.
 
 - A new design is named **Label** and today's date with dashes, e.g. **Label 06-12-2026**; My designs shows when each was saved the same way (06-12-2026 13:20).
 - **.ldl files** are sealed with AES-256 encryption and can be sent by WhatsApp or email.
+- **Share a saved label:** File → Save → **Share…** (or **Share…** in the .ldl window) seals the .ldl file and opens the share menu: AirDrop, Mail, Messages, Bluetooth, Quick Share (Nearby Share), Gmail, Google Drive, WhatsApp and the rest. It works in the Android and iPhone apps and in Safari on Mac and iPhone. Where the browser can't share files (Chrome and Edge on Windows and Android), LabelDesk saves the file and shows how to send it: Share in Finder, File Explorer (Nearby sharing) or the Files app, or attach it in Gmail or upload it to Google Drive.
 - On iPhone, Safari may clear website data after a few weeks unused. Install LabelDesk to the Home Screen, and keep important designs as .ldl or in the cloud.
 
 ---
@@ -644,6 +645,7 @@ More help: the **?** in each window and the **Help** menu.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.37 | 7 Dec 2026 | **Share…** for saved labels (File → Save and the .ldl window): AirDrop, Mail, Bluetooth, Quick Share, Gmail, Google Drive, WhatsApp; save-and-steps where the browser can't share files. Text boxes and lists keep their Apple heights (36 in windows, 30 in toolbars, 44 on touch screens) with the text centred, so letters are no longer cut off |
 | 1.36 | 6 Dec 2026 | Library: new **Address label (100 × 50)**, **Medicine label, 4 across (25 × 15)** (opens in the designer with 4 labels across) and bat-shaped **Jewellery tag with tail (100 × 16)** with a body in two halves split by a not-printed fold line and a not-printed outline of the narrow tail; not-printed guides in library templates stay on screen, come into the designer as Don't print objects and are never sent to the printer |
 | 1.35.6 | 6 Dec 2026 | Help **?** moved to the top-right corner on every screen (after the company and light / dark buttons), so it no longer overlaps the company code on phones. Account deletion: File → Delete my account… opens the delete form when signed in; deletion also removes your email from invites, licence codes and logs of companies that stay, and your contact messages; offers to clear the device afterwards; requests from the website are processed with one button on the enquiries page |
 | 1.35.5 | 6 Dec 2026 | All contact requests removed: **Talk to us** (Tools and Help menus, phone help sheet), **Get an expert review** (LMPC check) and the contact form that appeared before the first download in the PRN viewer; website pages no longer point to Talk to us |
