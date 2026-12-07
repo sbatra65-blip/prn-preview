@@ -5949,9 +5949,9 @@ if (!APP && new URLSearchParams(location.search).has("design")) setTimeout(dzOpe
       <div class="ld-allow">
         <b>What a new account gets</b>
         <table>
-          <tr><td>14-day Pro trial</td><td>5 users · unlimited designs · Excel, Tally, Zoho</td></tr>
+          <tr><td>14-day Pro trial</td><td>5 users · unlimited designs · Zoho, Airtable, FileMaker</td></tr>
           <tr><td>AI labels in the trial</td><td>50</td></tr>
-          <tr><td>After the trial (Free)</td><td>3 cloud designs · 10 AI labels / month</td></tr>
+          <tr><td>Always free</td><td>Excel, CSV, Google Sheets, Tally exports · 3 cloud designs · 10 AI labels / month</td></tr>
           <tr><td>Pro</td><td>₹6,999 + GST per user per year · 200 AI labels / user / month</td></tr>
         </table>
       </div>
@@ -6226,7 +6226,7 @@ function ldPro(what, opt = {}) { // true if the feature may be used now; otherwi
   const d = document.createElement("dialog"); d.className = "ld-confirm"; d.setAttribute("aria-labelledby", "ldUpH");
   const ended = L && L.plan && L.plan.status === "expired";
   d.innerHTML = `<h2 id="ldUpH">${ldEsc(what)} ${what.endsWith("s") ? "are" : "is"} part of LabelDesk Pro</h2>
-    <p>${opt.paid && trialNow ? "Your 14-day trial covers Excel, CSV, JSON/XML files, Tally and Zoho Inventory. This one needs paid LabelDesk Pro. " : ""}${ended ? "Your company's LabelDesk Pro has ended. " : ""}${store_ ? (LD.company ? "Your company owner can add LabelDesk Pro for your company. Once they have, sign in again here." : "Sign in with a company that has LabelDesk Pro.")
+    <p>${opt.paid && trialNow ? "Excel, CSV, Google Sheets and Tally exports are free, and the 14-day trial adds Zoho Inventory, Airtable and FileMaker. This one needs paid LabelDesk Pro. " : ""}${ended ? "Your company's LabelDesk Pro has ended. " : ""}${store_ ? (LD.company ? "Your company owner can add LabelDesk Pro for your company. Once they have, sign in again here." : "Sign in with a company that has LabelDesk Pro.")
       : !LD.company ? `Create a free account: new companies get a 14-day Pro trial. Pro is ${ldInr(price)} + GST per user per year.`
       : manage ? `Pro is ${ldInr(price)} + GST per user per year, with a GST invoice for your company.` : "Ask your company owner or admin to buy or renew Pro."}</p>
     <div class="ld-row" style="justify-content:flex-end;margin-top:14px">${!store_ ? '<a class="btn" href="/pricing" target="_blank" rel="noopener">See what Pro includes</a>' : ""}
@@ -7253,11 +7253,12 @@ function ldVarPRN(labels, lang, dpi) {
 <script>
 /* ---------- design database ---------- */
 dz.db = null; dz.recIdx = 0;
+/* Free plan: files (Excel, Numbers, CSV, JSON, XML, Tally exports) and linked Google Sheets / Zoho Sheet. Pro: business apps and ERPs. */
+const LD_FREE_KINDS = new Set(["Excel", "Numbers", "CSV", "JSON", "XML", "Tally", "Google Sheets", "Zoho Sheet"]), LD_FREE_DATA = new Set(["excel", "json", "tally", "gsheet", "zsheet"]);
 function dzDbRestore() { // rows stay in this browser; the design keeps the file name and columns
   try { const j = JSON.parse(localStorage.getItem("ld-db-rows") || "null"); if (j && dz.D && dz.D.db && j.name === dz.D.db.name) dz.db = j; } catch (e) {}
 }
-async function dzDbConnect(file, kind) {
-  if (typeof ldPro === "function" && !ldPro("Connecting to data (CSV, Excel, databases)")) return; // every file import comes through here
+async function dzDbConnect(file, kind) { // files are free (Excel, Numbers, CSV, JSON, XML, Tally exports)
   try {
     const rows = await ldReadTable(file); if (!rows.length) throw new Error("No records found in " + file.name);
     dzDbUse(rows, file.name, kind || (/\.numbers$/i.test(file.name) ? "Numbers" : /\.(xlsx|xls|ods)$/i.test(file.name) ? "Excel" : /\.json$/i.test(file.name) ? "JSON" : /\.xml$/i.test(file.name) ? (rows[0] && rows[0].unit !== undefined && rows[0].group !== undefined ? "Tally" : "XML") : "CSV"));
@@ -7265,7 +7266,7 @@ async function dzDbConnect(file, kind) {
 }
 function dzDbUse(rows, name, kind, opt) {
   opt = opt || {};
-  if (typeof ldPro === "function" && !ldPro("Connecting to data (CSV, Excel, databases)")) return false; // and every ERP / API load
+  if (!LD_FREE_KINDS.has(kind) && typeof ldPro === "function" && !ldPro("Business apps and ERP connections")) return false; // Zoho, Airtable, FileMaker, ERP / API loads
   {
     const columns = [...new Set(rows.slice(0, 200).flatMap(r => Object.keys(r)))].filter(Boolean);
     const keepIdx = opt.quiet ? dz.recIdx || 0 : 0;
@@ -7495,7 +7496,7 @@ const LD_CONN_FORMS = {
     f: [["url", "Address (returns JSON)", "https://api.example.com/v1/items"], ["auth", "Sign-in", "none", "select:none=None,basic=User and password (Basic),bearer=Bearer token,header=API key in a header"], ["user", "User"], ["pass", "Password", "", "password"], ["token", "Bearer token", "", "password"], ["header", "Header name", "x-api-key"], ["value", "Header value", "", "password"], ["path", "Records are at (optional)", "data.items"]] },
 };
 async function ldConnOpen() {
-  if (typeof ldPro === "function" && !ldPro("Connecting to data (CSV, Excel, databases)")) return;
+  if (typeof ldPro === "function" && !ldPro("Business apps and ERP connections")) return;
   const dlg = $("ldConn"), body = $("ldConnBody"); if (!dlg.open) dlg.showModal();
   if (typeof LD === "undefined" || !LD.company) { body.innerHTML = `<p><b>Sign in and open a company first.</b> Connections are kept per company, encrypted, so everyone in the company can load the item master without knowing the ERP password.</p>${LD && LD.off ? '<p class="dz-cap">Sign-in is not switched on yet on this server (DESIGN_KEY secret). Until then, export the item master from your ERP as CSV, Excel, JSON or XML and use Connect file.</p>' : ""}`; return; }
   body.innerHTML = '<p class="dz-empty">Loading…</p>';
@@ -7518,7 +7519,7 @@ async function ldConnOpen() {
     if (kind === "zoho") { box.innerHTML = L.zoho ? `<p class="dz-cap">You sign in to Zoho and allow LabelDesk to <b>read items</b>. Nothing in Zoho is changed.</p><div class="ld-row"><label class="ld-f" style="margin:0">Zoho data centre<select id="ldZdc"><option value="in" selected>India (zoho.in)</option><option value="com">US (zoho.com)</option><option value="eu">Europe (zoho.eu)</option><option value="com.au">Australia</option><option value="jp">Japan</option><option value="ca">Canada</option><option value="sa">Saudi Arabia</option></select></label><button type="button" class="btn primary" id="ldZgo" style="align-self:end">Connect Zoho Inventory</button></div>` : `<p class="dz-warn">Zoho is not set up on this server yet: the owner needs to register LabelDesk in the Zoho API console and add ZOHO_CLIENT_ID and ZOHO_CLIENT_SECRET. Meanwhile, export Items from Zoho Inventory (Items → ⋯ → Export) and use Connect file.</p>`;
       if ($("ldZgo")) $("ldZgo").onclick = () => { location.href = "/api/zoho/connect?dc=" + encodeURIComponent($("ldZdc").value); }; return; }
     if (!["zoho", "airtable", "filemaker"].includes(kind) && typeof LDL !== "undefined" && LDL.on && LDL.lic && LDL.lic.plan && !(LDL.lic.plan.erp > 0)) { const tr = LDL.lic.plan.status === "trial", buy = LDL.lic.manage && !ldStoreAppNo();
-      box.innerHTML = `<p class="dz-warn">${tr ? "SAP, Oracle and other ERP connections need paid LabelDesk Pro with the ERP add-on. Your trial covers Excel, CSV, JSON/XML, Tally and Zoho Inventory." : `SAP, Oracle and other ERP connections need the <b>ERP add-on</b>${buy ? `: ${ldInr(LDL.lic.erp_price)} + GST per ERP system per year, renewed with Pro. Setup by Infinite Solutions is ${ldInr(LDL.lic.setup_price)} + GST once.` : ". Ask your company owner to add it."}`}</p>${buy ? `<button type="button" class="btn primary" id="ldConnBuy">${tr ? "Buy Pro" : "Add the ERP add-on"}</button>` : ""}`;
+      box.innerHTML = `<p class="dz-warn">${tr ? "SAP, Oracle and other ERP connections need paid LabelDesk Pro with the ERP add-on. Excel, CSV, JSON/XML, Google Sheets and Tally exports are free; your trial adds Zoho Inventory." : `SAP, Oracle and other ERP connections need the <b>ERP add-on</b>${buy ? `: ${ldInr(LDL.lic.erp_price)} + GST per ERP system per year, renewed with Pro. Setup by Infinite Solutions is ${ldInr(LDL.lic.setup_price)} + GST once.` : ". Ask your company owner to add it."}`}</p>${buy ? `<button type="button" class="btn primary" id="ldConnBuy">${tr ? "Buy Pro" : "Add the ERP add-on"}</button>` : ""}`;
       if ($("ldConnBuy")) $("ldConnBuy").onclick = () => { dlg.close(); ldAccount(tr ? "buy" : "erp"); }; return; }
     if (kind === "onprem") { box.innerHTML = `<p>Systems inside your office network (SAP ECC / S/4HANA on-premise, SAP Business One on-premise, Oracle E-Business Suite, JD Edwards, live TallyPrime, Busy, Marg, Microsoft SQL Server, MySQL, PostgreSQL, Oracle Database, Access and any ODBC source) connect through the <b>LabelDesk agent</b>: a small program for Windows or Mac on one computer in that network. It reads the item master locally and prints, so the database is never opened to the internet.</p><p class="dz-cap">Until the agent is available: export the items as CSV, Excel, XML or JSON (most ERPs can do this on a schedule) and use Connect file. Field links made now keep working with the live connection later.</p>`; return; }
     const F = LD_CONN_FORMS[kind], v = (edit && edit.pub) || {};
@@ -7664,7 +7665,7 @@ function dzDataHelp(key) {
   d.innerHTML = `<div class="dlg-head"><div><h2 id="ldhH">Connect your data: step by step</h2><div class="sub">Print one label per record from a sheet, Tally, Zoho or your ERP.</div></div><button type="button" class="x" aria-label="Close">×</button></div>
     <div class="ldh-body"><nav class="ldh-nav" aria-label="Data sources">${Object.entries(LD_DATA).map(([k, v]) => `<button type="button" data-k="${k}" aria-current="${k === key}"><i aria-hidden="true">${v.icon}</i><span><b>${v.name}</b>${tag(k)}</span></button>`).join("")}</nav>
     <article class="ldh-main"><h3>${it.name} ${tag(key)}</h3><p>${it.intro}</p>
-      ${!it.trial && trial ? `<p class="dz-warn" style="margin:0 0 10px">Your trial covers Excel, CSV, JSON/XML, Tally and Zoho. This one needs paid LabelDesk Pro${key === "erp" ? " with the ERP add-on" : ""}.</p>` : ""}
+      ${!it.trial && trial ? `<p class="dz-warn" style="margin:0 0 10px">Excel, CSV, Google Sheets and Tally exports are free; your trial adds Zoho, Airtable and FileMaker. This one needs paid LabelDesk Pro${key === "erp" ? " with the ERP add-on" : ""}.</p>` : ""}
       <h4>You need</h4><ul>${it.need.map(x => `<li>${x}</li>`).join("")}</ul>
       <h4>Steps</h4><ol class="ld-steps ldh-steps">${it.steps.map(x => `<li>${x}</li>`).join("")}</ol>
       ${LD_DATA_AFTER}
@@ -7678,7 +7679,7 @@ function dzDataHelp(key) {
     const a = b.dataset.a; store.set("ld-dh-seen:" + key, "1");
     if (a === "sample") return dzDataSample();
     d.close();
-    if (a === "file") { if (ldPro("Connecting to data (CSV, Excel, databases)")) $("dzDbFile").click(); }
+    if (a === "file") $("dzDbFile").click();
     else if (a === "tally") dzTallyPick();
     else if (a === "zoho") dzZoho();
     else if (a === "gsheet") dzGSheet();
@@ -7694,8 +7695,8 @@ function dzDataSample() { // a small sheet to start from (EAN kept as text)
   toast("Sample saved: open it in Excel, change it, then choose it here");
 }
 // First time a source is chosen, show its steps; afterwards go straight in (help stays in the menu).
-function dzDataGo(key, go) { if (!ldPro("Connecting to data (CSV, Excel, databases)", { paid: !LD_DATA[key].trial })) return; go(); }
-function dzTallyPick() { if (!ldPro("Connecting to data (CSV, Excel, databases)")) return; const i = document.createElement("input"); i.type = "file"; i.accept = ".xml,.xlsx,.xls,.csv"; i.onchange = () => { if (i.files[0]) dzDbConnect(i.files[0], "Tally"); }; i.click(); }
+function dzDataGo(key, go) { if (!LD_FREE_DATA.has(key) && !ldPro("Business apps and ERP connections", { paid: !LD_DATA[key].trial })) return; go(); }
+function dzTallyPick() { const i = document.createElement("input"); i.type = "file"; i.accept = ".xml,.xlsx,.xls,.csv"; i.onchange = () => { if (i.files[0]) dzDbConnect(i.files[0], "Tally"); }; i.click(); }
 /* ---------- Help: a ? on every window (Apple HIG). Mac: round ? at the bottom-left of the window, help opens as a
    pane beside the window's fields. iPhone: ? at the right of the sheet's top bar, help opens as a half sheet.
    Windows keep only labels, values and real warnings; explanations live here. ---------- */
@@ -7848,7 +7849,6 @@ async function dzLinkLoad(kind, url, opt) {
   return dzDbUse(rows, opt.name || L.name, L.name, { quiet: !!opt.quiet, extra: { link: url, linkKind: kind } });
 }
 function dzLinkSheet(kind) {
-  if (typeof ldPro === "function" && !ldPro("Connecting to data (CSV, Excel, databases)")) return;
   const L = LD_LINKS[kind]; dz.ldGsKind = kind;
   let d = document.getElementById("ldGs");
   if (!d) { d = document.createElement("dialog"); d.id = "ldGs"; d.className = "ld-cf"; d.setAttribute("aria-labelledby", "ldGsH"); document.body.appendChild(d); }
@@ -7877,7 +7877,6 @@ function dzZoho() { ldConnOpen().then(() => { const k = $("ldConnKind"); if (k) 
   setTimeout(() => { toast(z === "connected" ? "Zoho Inventory connected: open Data → Zoho Inventory → Load items" : z); if (z === "connected") { const w = () => (typeof LD !== "undefined" && LD.company) ? ldConnOpen() : setTimeout(w, 500); w(); } }, 800); })();
 // Tally: export now, live through the agent later
 function dzTally() {
-  if (typeof ldPro === "function" && !ldPro("Connecting to data (CSV, Excel, databases)")) return;
   let d = $("dzTallyDlg");
   if (!d) { d = document.createElement("dialog"); d.id = "dzTallyDlg"; d.style.cssText = "width:min(640px,96vw);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)"; document.body.append(d); }
   d.innerHTML = `<div class="dlg-head"><div><h2>TallyPrime stock items</h2><div class="sub">Item name, group, unit, HSN, GST rate, MRP and price from your Tally company.</div></div><button type="button" class="x" aria-label="Close">×</button></div>

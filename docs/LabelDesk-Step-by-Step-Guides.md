@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.37 · **Last updated:** 7 December 2026
+**Guide version:** 1.38 · **Last updated:** 7 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -147,7 +147,7 @@ Tip: very small text or a crumpled label reads less well. Take the photo again c
 
 ## Guide 6: Connect your data (one label per record)
 
-**Needs:** LabelDesk Pro. The 14-day trial covers files (Excel, Numbers, CSV, JSON/XML), Google Sheets, Zoho Sheet, Airtable, FileMaker, Tally and Zoho Inventory; office databases need paid Pro; cloud ERPs need paid Pro plus the ERP add-on.
+**Free:** files (Excel, Numbers, CSV, JSON/XML), Tally exports, Google Sheets and Zoho Sheet (A, B, C, G, H). **Pro (and the 14-day trial):** Zoho Inventory, Airtable, FileMaker. Office databases need paid Pro; cloud ERPs need paid Pro plus the ERP add-on.
 **In the app:** **Data → Connect ▾ → How to connect…** shows these same steps, with a button to start each one; **?** in each Connect window shows that source's steps. The Connect menu is one list in sections: **Files**, **Online sheets**, **Business apps**, **ERP and databases**.
 
 ### A. Excel, Numbers or CSV file
@@ -344,6 +344,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.38 | 7 Dec 2026 | Guide 6: Excel, CSV, JSON/XML, Tally, Google Sheets and Zoho Sheet are free; business apps need Pro or the trial |
 | 1.37 | 7 Dec 2026 | Guide 9: new **Send to someone** step (Share… by AirDrop, Mail, Bluetooth, Quick Share, Gmail, Google Drive, WhatsApp) |
 | 1.36 | 6 Dec 2026 | No step changes; new Address label, Medicine label 4 across and Jewellery tag with tail templates in the library (see manual 1.36) |
 | 1.35.6 | 6 Dec 2026 | Before you start: the Help menu is the round ? in the top-right corner |

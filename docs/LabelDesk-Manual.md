@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.37 · **Last updated:** 7 December 2026
+**Manual version:** 1.38 · **Last updated:** 7 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -266,7 +266,7 @@ The menu lists every source in one place, in sections:
 
 After connecting, link an object to a column with **Content comes from → field**.
 
-Connecting to any data is part of **LabelDesk Pro** once licensing is switched on (see [section 20](#labeldesk-pro-licence-users-and-invoices)). The **14-day trial** covers files (Excel, Numbers, CSV, JSON, XML), Google Sheets, Zoho Sheet, Airtable, FileMaker, Tally exports and Zoho Inventory; none of these need the ERP add-on. Office databases need paid Pro. Cloud ERP and web API connections (SAP, Oracle, Business Central, Odoo, HubSpot, any web API) need paid Pro plus the **ERP add-on**, one per ERP system, with an optional one-time setup. Designs that already hold data keep it.
+**Free for everyone:** files (Excel, Numbers, CSV, JSON, XML), Tally exports, Google Sheets and Zoho Sheet. Business apps (Zoho Inventory, Airtable, FileMaker) are part of **LabelDesk Pro** once licensing is switched on (see [section 20](#labeldesk-pro-licence-users-and-invoices)) and are in the **14-day trial**; none of these need the ERP add-on. Office databases need paid Pro. Cloud ERP and web API connections (SAP, Oracle, Business Central, Odoo, HubSpot, any web API) need paid Pro plus the **ERP add-on**, one per ERP system, with an optional one-time setup. Designs that already hold data keep it.
 
 ### Pick records to print
 
@@ -549,7 +549,8 @@ Switched on once the administrator turns on licensing. Prices: https://labeldesk
 | Price | ₹0 | ₹6,999 + GST per user per year |
 | Designer, barcodes, PRN files, printing (Print Agent, QZ Tray, PDF, Wi-Fi) | ✓ | ✓ |
 | Calibrate label sensor | ✓ | ✓ |
-| Connecting to data: files (Excel, Numbers, CSV, JSON, XML), Google Sheets, Zoho Sheet, Airtable, FileMaker, Tally, Zoho Inventory (also in the trial) | | ✓ |
+| Data from files (Excel, Numbers, CSV, JSON, XML), Tally exports, Google Sheets, Zoho Sheet | ✓ | ✓ |
+| Business apps: Zoho Inventory, Airtable, FileMaker (also in the trial) | | ✓ |
 | SAP, Oracle, Business Central, Odoo, HubSpot, web APIs | | ERP add-on: ₹49,999 + GST per ERP system per year, plus one-time setup ₹25,000 + GST per system |
 | GS1 Sunrise 2D codes and check | | ✓ |
 | Wristbands | | ✓ |
@@ -645,6 +646,7 @@ More help: the **?** in each window and the **Help** menu.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.38 | 7 Dec 2026 | **Free plan connects to data:** Excel, Numbers, CSV, JSON, XML, Tally exports, Google Sheets and Zoho Sheet need no Pro. Zoho Inventory, Airtable and FileMaker stay in Pro and the trial; ERPs need the ERP add-on. Pricing and home pages updated |
 | 1.37 | 7 Dec 2026 | **Share…** for saved labels (File → Save and the .ldl window): AirDrop, Mail, Bluetooth, Quick Share, Gmail, Google Drive, WhatsApp; save-and-steps where the browser can't share files. Text boxes and lists keep their Apple heights (36 in windows, 30 in toolbars, 44 on touch screens) with the text centred, so letters are no longer cut off |
 | 1.36 | 6 Dec 2026 | Library: new **Address label (100 × 50)**, **Medicine label, 4 across (25 × 15)** (opens in the designer with 4 labels across) and bat-shaped **Jewellery tag with tail (100 × 16)** with a body in two halves split by a not-printed fold line and a not-printed outline of the narrow tail; not-printed guides in library templates stay on screen, come into the designer as Don't print objects and are never sent to the printer |
 | 1.35.6 | 6 Dec 2026 | Help **?** moved to the top-right corner on every screen (after the company and light / dark buttons), so it no longer overlaps the company code on phones. Account deletion: File → Delete my account… opens the delete form when signed in; deletion also removes your email from invites, licence codes and logs of companies that stay, and your contact messages; offers to clear the device afterwards; requests from the website are processed with one button on the enquiries page |

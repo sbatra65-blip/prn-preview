@@ -200,6 +200,12 @@ export async function connectors(request, env, url) {
   // Zoho OAuth return trip lands here as a normal page load (no x-ld header)
   if (p === "/api/zoho/callback") return zohoCallback(request, env, url, k);
   const sc = await scope(env, request); if (!sc) return J({ error: "Sign in and open a company to use connections.", signin: true }, 401);
+  if (m !== "GET" && p !== "/api/zoho/connect" && request.headers.get("x-ld") !== "1") return J({ error: "Bad request" }, 400);
+  // Free plan too: Google Sheets and Zoho Sheet links (like Excel and CSV files, which never reach the server)
+  if ((p === "/api/connect/gsheet" || p === "/api/connect/zsheet") && m === "POST") {
+    let lb = {}; try { lb = await request.json(); } catch (e) {}
+    try { return J(p === "/api/connect/gsheet" ? await gsheetCSV(String(lb.url || "")) : await zsheetData(String(lb.url || ""))); } catch (e) { return J({ error: e.message }, 400); }
+  }
   if (needsPro(env, sc)) return J({ error: "ERP and API connections are part of LabelDesk Pro. Ask your company owner to buy or renew it.", pro: true }, 402);
   // The 14-day trial covers files, Tally and Zoho Inventory; other ERP and API connections need paid Pro.
   // SAP, Oracle and other ERP / API connections need the ERP add-on (one per ERP system). The trial and plain Pro cover files, Tally and Zoho.
@@ -221,15 +227,6 @@ export async function connectors(request, env, url) {
     return J({ connections: results.map(r => ({ id: r.id, kind: r.kind, kindName: (KINDS[r.kind] || {}).name || r.kind, name: r.name, pub: JSON.parse(r.pub || "{}"), updated: r.updated })), kinds: Object.fromEntries(Object.entries(KINDS).map(([a, b]) => [a, b.name])), zoho: !!env.ZOHO_CLIENT_ID, manage });
   }
   let b = {}; if (m === "POST") { try { b = await request.json(); } catch (e) {} }
-  // Google Sheets: a sheet shared as "Anyone with the link can view" (or published to the web) is read as CSV.
-  // Part of the trial and plain Pro, like Excel files; no ERP add-on.
-  if (p === "/api/connect/gsheet" && m === "POST") {
-    try { const g = await gsheetCSV(String(b.url || "")); return J(g); } catch (e) { return J({ error: e.message }, 400); }
-  }
-  // Zoho Sheet: a sheet published with "Allow download" (CSV or XLSX); the download link is read as it is.
-  if (p === "/api/connect/zsheet" && m === "POST") {
-    try { return J(await zsheetData(String(b.url || ""))); } catch (e) { return J({ error: e.message }, 400); }
-  }
   if (p === "/api/connect/save" && m === "POST") {
     if (!manage) return J({ error: "Only an owner or admin can add connections." }, 403);
     const kind = String(b.kind || ""); if (!KINDS[kind] || kind === "zoho") return J({ error: "Unknown connection type" }, 400);
