@@ -12,8 +12,8 @@
   - Screens keep only labels, values and real warnings (one line with an action button). Rarely used settings fold under `details.ld-more`.
 - Menus: short labels, section headings, an ellipsis when a window asks for more, one level of sub-menu at most.
 
-## Docs (standing rule)
-- On any design change or update, update both `docs/LabelDesk-Manual.md` and `docs/LabelDesk-Step-by-Step-Guides.md`: the section, the version and a change-log row. Then sync both to the claude.ai Project docs.
+## Docs
+- Don't update `docs/LabelDesk-Manual.md` or `docs/LabelDesk-Step-by-Step-Guides.md` with each change. The owner says when to update them (section, version, change-log row, then sync both to the claude.ai Project docs).
 
 ## Security
 - Secrets are Cloudflare secrets set by the owner; never in code, chat or files. Never change DESIGN_KEY once set.

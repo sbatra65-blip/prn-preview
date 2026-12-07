@@ -7260,7 +7260,7 @@ function dzDbRestore() { // rows stay in this browser; the design keeps the file
 }
 async function dzDbConnect(file, kind) { // files are free (Excel, Numbers, CSV, JSON, XML, Tally exports)
   try {
-    const rows = await ldReadTable(file); if (!rows.length) throw new Error("No records found in " + file.name);
+    const rows = ldHeaderless(await ldReadTable(file)); if (!rows.length) throw new Error("No records found in " + file.name);
     dzDbUse(rows, file.name, kind || (/\.numbers$/i.test(file.name) ? "Numbers" : /\.(xlsx|xls|ods)$/i.test(file.name) ? "Excel" : /\.json$/i.test(file.name) ? "JSON" : /\.xml$/i.test(file.name) ? (rows[0] && rows[0].unit !== undefined && rows[0].group !== undefined ? "Tally" : "XML") : "CSV"));
   } catch (e) { toast(e.message); }
 }
@@ -7837,7 +7837,20 @@ const LD_LINKS = {
   gsheet: { name: "Google Sheets", api: "/api/connect/gsheet", ph: "https://docs.google.com/spreadsheets/d/…",
     how: "In Google Sheets press <b>Share → Anyone with the link → Viewer → Copy link</b>, then paste it here. Open the right tab first to read that tab." },
   zsheet: { name: "Zoho Sheet", api: "/api/connect/zsheet", ph: "https://sheet.zoho.in/…",
-    how: "In Zoho Sheet choose <b>Share → Publish</b> (the workbook or the label tab), turn on <b>Allow download</b> with format <b>CSV</b>, and copy the <b>downloadable link</b>." } };
+    how: "In Zoho Sheet choose <b>Share → Publish</b> (the workbook or the label tab), turn on <b>Allow download</b>, and paste the published link here (the page link or the downloadable link). No column names in row 1? The columns are called Column A, Column B…" } };
+/* A sheet with no column names in row 1 (e.g. a list of serial numbers): when row 1 looks like the data under it,
+   keep it as a record and name the columns Column A, Column B… */
+function ldHeaderless(rows) {
+  if (!rows.length) return rows;
+  const keys = Object.keys(rows[0]); if (!keys.length) return rows;
+  const shape = v => String(v == null ? "" : v).trim().replace(/[0-9]/g, "9").replace(/[A-Za-z]/g, "A");
+  const sample = rows.slice(0, 5);
+  const looksData = keys.every(k => { const t = shape(k); return k.trim().length >= 3 && /9/.test(t) && sample.every(r => shape(r[k]) === t || r[k] === "" || r[k] == null); });
+  if (!looksData) return rows;
+  const col = i => "Column " + (i < 26 ? String.fromCharCode(65 + i) : String.fromCharCode(64 + Math.floor(i / 26)) + String.fromCharCode(65 + i % 26));
+  const first = Object.fromEntries(keys.map((k, i) => [col(i), k.replace(/_\d+$/, "")]));
+  return [first, ...rows.map(r => Object.fromEntries(keys.map((k, i) => [col(i), r[k]])))];
+}
 async function dzLinkLoad(kind, url, opt) {
   opt = opt || {}; const L = LD_LINKS[kind];
   const j = await ldApi(L.api, { url });
@@ -7845,6 +7858,7 @@ async function dzLinkLoad(kind, url, opt) {
   if (j.b64) { await ldXlsxLib(); const bin = atob(j.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
     const wb = XLSX.read(u8, { cellDates: true }); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "", raw: false }); }
   else rows = ldParseCSV(j.csv || "");
+  rows = ldHeaderless(rows);
   if (!rows.length) throw new Error("The sheet has no rows under the column names in row 1.");
   return dzDbUse(rows, opt.name || L.name, L.name, { quiet: !!opt.quiet, extra: { link: url, linkKind: kind } });
 }

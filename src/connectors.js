@@ -71,7 +71,21 @@ async function zsheetData(link) {
   let u; try { u = new URL(link.trim()); } catch (e) { throw new Error("Paste the download link from Zoho Sheet (Share → Publish → Allow download → copy the downloadable link)."); }
   if (u.protocol !== "https:" || !/^sheet\.zoho(public)?\.[a-z.]{2,8}$/.test(u.hostname)) throw new Error("That is not a Zoho Sheet link. It should start with https://sheet.zoho.");
   if (/\/sheet\/open\//.test(u.pathname)) throw new Error("This is the editing link. In Zoho Sheet use Share → Publish, turn on Allow download (CSV), and copy the downloadable link.");
-  const r = await fetch(u.toString(), { redirect: "follow", headers: { accept: "text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,*/*" } });
+  // A published sheet's web-page link (…/publishedsheet/<id>?type=grid) becomes its CSV download (…?download=csv)
+  if (/\/sheet\/publishedsheet\//.test(u.pathname) && !/^(csv|xlsx|xls|ods|tsv)$/i.test(u.searchParams.get("download") || "")) { u.search = ""; u.searchParams.set("download", "csv"); }
+  // Zoho answers the first request with a 307 to the same address plus session cookies, so follow redirects by hand with the cookies
+  let r, cookie = "", next = u.toString();
+  for (let hop = 0; hop < 6; hop++) {
+    r = await fetch(next, { redirect: "manual", headers: { accept: "text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,*/*", ...(cookie ? { cookie } : {}) } });
+    const sc = typeof r.headers.getSetCookie === "function" ? r.headers.getSetCookie() : (r.headers.get("set-cookie") || "").split(/,(?=\s*[A-Za-z0-9_]+=)/);
+    const jar = new Map(cookie ? cookie.split("; ").map(c => [c.split("=")[0], c]) : []);
+    for (const c of sc) { const kv = c.split(";")[0].trim(); if (kv.includes("=")) jar.set(kv.split("=")[0], kv); }
+    cookie = [...jar.values()].join("; ");
+    if (r.status < 300 || r.status > 399 || !r.headers.get("location")) break;
+    const to = new URL(r.headers.get("location"), next); if (to.protocol !== "https:" || !/(^|\.)zoho(public)?\.[a-z.]{2,8}$/.test(to.hostname)) throw new Error("Zoho sent the download somewhere unexpected. Copy the downloadable link again.");
+    next = to.toString();
+  }
+  if (r.status >= 300 && r.status <= 399) throw new Error("Zoho Sheet kept redirecting. Check that Allow download is on in the Publish settings.");
   const type = (r.headers.get("content-type") || "").toLowerCase(), disp = r.headers.get("content-disposition") || "";
   if (!r.ok) throw new Error(r.status === 404 ? "Zoho says this published sheet doesn't exist. Publish it again and copy the new link." : `Zoho Sheet answered ${r.status}. Try again in a minute.`);
   const buf = await r.arrayBuffer(); if (buf.byteLength > 8e6) throw new Error("The sheet is too large (over 8 MB). Publish only the label range or tab.");
