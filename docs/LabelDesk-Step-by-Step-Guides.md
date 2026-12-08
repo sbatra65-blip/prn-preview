@@ -1,7 +1,7 @@
 # LabelDesk Step-by-Step Guides
 
 **Website:** https://labeldesk.app
-**Guide version:** 1.38 · **Last updated:** 7 December 2026
+**Guide version:** 1.39 · **Last updated:** 8 December 2026
 See also: **LabelDesk-Manual.md** for every feature in detail.
 
 > To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.
@@ -22,6 +22,7 @@ See also: **LabelDesk-Manual.md** for every feature in detail.
 - [Guide 9: Print and save](#guide-9-print-and-save)
 - [Guide 10: Install the app (Android, iPhone, Windows)](#guide-10-install-the-app-android-iphone-windows)
 - [Guide 11: Buy LabelDesk Pro, add users, renew, redeem a code](#guide-11-buy-labeldesk-pro-add-users-renew-redeem-a-code)
+- [Guide 12: Print Flipkart shipping labels](#guide-12-print-flipkart-shipping-labels)
 - [Change log](#change-log)
 
 ---
@@ -82,7 +83,7 @@ See also: **LabelDesk-Manual.md** for every feature in detail.
 **Use it when:** you have an existing printed label and want an editable copy.
 
 1. **Take a good photo.** Straight on, flat, in good light, with the whole label in the frame and no glare on barcodes.
-2. **Open the picture tool.** **Insert → Picture ▾ → Picture to label (AI)…** (or the welcome card **Turn a picture into PRN**).
+2. **Open the picture tool.** **File → New from picture (AI)…** (or the welcome card **Turn a picture into PRN**).
 3. **Add the photo.** Upload it, or take it with the phone camera.
 4. **Let AI read it.** LabelDesk reads the text, finds barcodes and QR codes, and reads their data from the picture.
 5. **Check the result.** The design opens as normal objects (text, barcodes, lines). Compare it with the photo:
@@ -338,12 +339,29 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 2. In **Redeem a licence code**, type the code `LD-XXXXX-…` → **Redeem**.
 3. The company gets one more Pro user for a year. On a company that already has Pro, any part of the year after your renewal date becomes credit on the next payment.
 
+## Guide 12: Print Flipkart shipping labels
+
+**Use it when:** you sell on Flipkart and want the shipping labels on a thermal printer. Free, no limit, no sign-in.
+
+1. **Get the PDF.** In **Flipkart Seller Hub**, download the labels PDF for your orders (label above a dotted line, invoice below).
+2. **Open the tool.** Go to **https://labeldesk.app/flipkart-label-printer** and drop the PDF there, or in LabelDesk open **File → Print more → Flipkart shipping labels…** and press **Choose PDF…**. The window shows how many labels it found and label 1.
+3. **Choose the settings.**
+   1. **Printer:** your label printer (Windows: start the LabelDesk Print Agent first, Guide 10).
+   2. **Label size:** **3 × 5 in (75 × 125 mm)** for the standard Flipkart label, or **4 × 6 in (100 × 150 mm)**.
+   3. **Resolution:** 203 or 300 dpi, as on the printer's sticker.
+   4. **Labels:** empty for all, or e.g. `1-20, 35`.
+   5. Optional, under **Printer language, gap and order**: TSPL (TSC) or ZPL (Zebra, Honeywell), the gap (usually 3 mm), and **Print order: Grouped by courier, prepaid before COD**.
+4. **Check.** **Preview…** shows every label. **Download PDF** saves the labels; **Invoices PDF (A4)** saves the invoices for your office printer.
+5. **Test.** **Print 1 test label** and scan the AWB barcode.
+6. **Print.** Press **Print**. **Stop** pauses; if the printer runs out of labels, load a roll and press **Continue**: it carries on from the next label.
+
 ---
 
 ## Change log
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.39 | 8 Dec 2026 | New Guide 12: Flipkart shipping labels; Guide 2: picture tool is File → New from picture (AI)… |
 | 1.38 | 7 Dec 2026 | Guide 6: Excel, CSV, JSON/XML, Tally, Google Sheets and Zoho Sheet are free; business apps need Pro or the trial |
 | 1.37 | 7 Dec 2026 | Guide 9: new **Send to someone** step (Share… by AirDrop, Mail, Bluetooth, Quick Share, Gmail, Google Drive, WhatsApp) |
 | 1.36 | 6 Dec 2026 | No step changes; new Address label, Medicine label 4 across and Jewellery tag with tail templates in the library (see manual 1.36) |

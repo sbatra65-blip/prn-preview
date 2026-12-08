@@ -18,7 +18,7 @@ blockquote{margin:0;padding:8px 14px;border-radius:8px;background:var(--fill,#e8
 <p><strong>Product:</strong> LabelDesk, the online label designer and PRN previewer
 <strong>Website:</strong> https://labeldesk.app
 <strong>Made by:</strong> Infinite Solutions, New Delhi
-<strong>Manual version:</strong> 1.38 · <strong>Last updated:</strong> 7 December 2026</p>
+<strong>Manual version:</strong> 1.39 · <strong>Last updated:</strong> 8 December 2026</p>
 <blockquote>
 <p>How to keep this manual current: add a line to the <strong>Change log</strong> at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).</p>
 </blockquote>
@@ -166,7 +166,7 @@ blockquote{margin:0;padding:8px 14px;border-radius:8px;background:var(--fill,#e8
 <tbody>
 <tr>
 <td><strong>File</strong> (menu)</td>
-<td>New design · New wristband ▸ · Label setup… · Open ▸ (Recent, My designs, .ldl file, paste code) · Save ▸ (cloud, .ldl, Share…, .prn, PNG) · Print label… · Print more ▸ · Settings ▸ · LabelDesk home page · Download the apps · Privacy policy</td>
+<td>New design · New from picture (AI)… · New wristband ▸ · Label setup… · Open ▸ (Recent, My designs, .ldl file, paste code) · Save ▸ (cloud, .ldl, Share…, .prn, PNG) · Print label… · Print more ▸ · Settings ▸ · LabelDesk home page · Download the apps · Privacy policy</td>
 </tr>
 <tr>
 <td><strong>Edit</strong> (opens first)</td>
@@ -174,7 +174,7 @@ blockquote{margin:0;padding:8px 14px;border-radius:8px;background:var(--fill,#e8
 </tr>
 <tr>
 <td><strong>Insert</strong></td>
-<td>Text ▾ · Date &amp; time ▾ · Barcodes ▾ · Image · Line or box ▾ · Shapes ▾ · Picture ▾ (Picture to label, Picture to PRN) · Background</td>
+<td>Text ▾ · Date &amp; time ▾ · Barcodes ▾ · Image · Line or box ▾ · Shapes ▾ · Picture ▾ (Picture to PRN) · Background</td>
 </tr>
 <tr>
 <td><strong>Data</strong></td>
@@ -262,7 +262,7 @@ blockquote{margin:0;padding:8px 14px;border-radius:8px;background:var(--fill,#e8
 </tr>
 <tr>
 <td><strong>Picture</strong></td>
-<td>Picture to label (AI) or Picture to PRN, see <a href="#10-pictures-and-ai">section 10</a></td>
+<td>Picture to PRN (Picture to label is File → New from picture), see <a href="#10-pictures-and-ai">section 10</a></td>
 </tr>
 <tr>
 <td><strong>Background</strong></td>
@@ -466,7 +466,7 @@ The menu lists every source in one place, in sections:</p>
 <h2 id="10-pictures-and-ai">10. Pictures and AI</h2>
 <ul>
 <li><strong>Describe it, get a design:</strong> type or speak, for example "100×50 mm rice bag label with MRP, batch and EAN-13". Tick <strong>change current</strong> to adjust the open design, for example "make the MRP bigger".</li>
-<li><strong>Picture to label (AI):</strong> photograph an existing label. AI rebuilds it as editable objects, with barcodes and QR data read from the picture.</li>
+<li><strong>Picture to label (AI)</strong> (<strong>File → New from picture (AI)…</strong>): photograph an existing label. AI rebuilds it as editable objects, with barcodes and QR data read from the picture.</li>
 <li><strong>Picture to PRN:</strong> choose language and dpi. A logo becomes a printer graphic; a label photo becomes printer code.</li>
 </ul>
 <p>AI uses a monthly allowance per account or company. The picture is used only to build the design.</p>
@@ -712,6 +712,18 @@ The menu lists every source in one place, in sections:</p>
 <li>LabelDesk lists the printers installed on that computer.</li>
 </ol>
 <p><strong>Office, laser and inkjet printers:</strong> use Image or PDF mode. Turn on a label outline to see the cut lines.</p>
+<h3 id="flipkart-shipping-labels">Flipkart shipping labels</h3>
+<p>Prints only the shipping label (the part above the dotted line) of each page of the Flipkart Seller Hub labels PDF, on a thermal label printer. Free, with no limit on labels or days, and no sign-in. The PDF is read in the browser and never uploaded.</p>
+<ul>
+<li><strong>Open it:</strong> <strong>File → Print more → Flipkart shipping labels…</strong>, <strong>Tools → Printer files ▾</strong>, or the page <strong>https://labeldesk.app/flipkart-label-printer</strong> (drop the PDF there; it opens in LabelDesk with no sign-in). <strong>https://labeldesk.app/app/?flipkart</strong> opens the window directly.</li>
+<li><strong>Choose PDF…</strong> reads every page, finds the dotted cut line and shows label 1. The file line shows the number of labels and the couriers (e.g. E-Kart Logistics 100).</li>
+<li><strong>Label size:</strong> <strong>3 × 5 in (75 × 125 mm)</strong>, the standard Flipkart label, or <strong>4 × 6 in (100 × 150 mm)</strong>. <strong>Resolution:</strong> 203 or 300 dpi. <strong>Labels:</strong> empty for all, or e.g. <code>1-20, 35</code>.</li>
+<li><strong>Printer language, gap and order</strong> (folded): TSPL, ZPL, EPL2 or CPCL; gap (3 mm by default); <strong>Print order</strong>: as in the PDF, grouped by courier, or grouped by courier with prepaid before COD. Remembered for each printer.</li>
+<li>Each label is drawn at the printer's resolution, fitted to the label with 1.5 mm edges, turned into sharp black and white and sent as a graphic, so any printer in those languages prints it the same.</li>
+<li><strong>Print 1 test label</strong>, then <strong>Print</strong>. A bar shows progress; <strong>Stop</strong> pauses after the current batch. <strong>Continue</strong> carries on from the next label after a stop or a printer error, even after the window was closed (nothing prints twice).</li>
+<li><strong>Preview…</strong> shows every chosen label as it prints. There, <strong>Download PDF</strong> saves the labels (one per page at the label size, 300 dpi) and <strong>Invoices PDF (A4)</strong> saves the invoice part of each page for an office printer.</li>
+<li>No printer found: start the Print Agent (link in the window). On a Mac, use Download PDF and print through the printer's driver.</li>
+</ul>
 <hr />
 <h2 id="14-printing-from-a-phone">14. Printing from a phone</h2>
 <ul>
@@ -1233,6 +1245,11 @@ The menu lists every source in one place, in sections:</p>
 </thead>
 <tbody>
 <tr>
+<td>1.39</td>
+<td>8 Dec 2026</td>
+<td><strong>Flipkart shipping labels</strong> (section 13): page labeldesk.app/flipkart-label-printer with no sign-in; 3 × 5 in standard size first; progress with Stop and Continue; courier counts and print order by courier, prepaid before COD; Invoices PDF (A4); no limit. <strong>File → New from picture (AI)…</strong> replaces Insert → Picture → Picture to label</td>
+</tr>
+<tr>
 <td>1.38</td>
 <td>7 Dec 2026</td>
 <td><strong>Free plan connects to data:</strong> Excel, Numbers, CSV, JSON, XML, Tally exports, Google Sheets and Zoho Sheet need no Pro. Zoho Inventory, Airtable and FileMaker stay in Pro and the trial; ERPs need the ERP add-on. Pricing and home pages updated</td>
@@ -1378,49 +1395,9 @@ The menu lists every source in one place, in sections:</p>
 <td>LabelDesk Pro licensing: Free and Pro, ₹6,999 + GST per user per year; buy, add users (charged for the days left), renew, Razorpay payment, GST invoices, bank transfers, licence codes with credit, 7-day grace, renewal reminders, 3 devices per user, offline pass; pricing and redeem pages. All switched on with licensing</td>
 </tr>
 <tr>
-<td>1.16</td>
+<td>1.9–1.16</td>
 <td>5 Dec 2026</td>
-<td>Properties panel: object drop-down in the header to switch the object being edited (also with nothing or several selected); Alt+↓ / Alt+↑ steps through objects; GS1 Sunrise codes named as such in lists</td>
-</tr>
-<tr>
-<td>1.15</td>
-<td>5 Dec 2026</td>
-<td>Properties panel: Properties / Objects tabs, header with Duplicate and Delete, folding sections; floating bar on the selected object; 44-point touch controls and 16 px text on touch screens; side panel kept on tablets. Phone apps: print straight to Wi-Fi printers, Work offline copy. Accounts: Delete my account in the app and on the web; privacy policy page</td>
-</tr>
-<tr>
-<td>1.14</td>
-<td>5 Dec 2026</td>
-<td>GS1 Sunrise 2027: generated designs with an EAN/UPC get a QR Code with GS1 Digital Link or a GS1 DataMatrix whose GTIN, batch and date follow the label (also from Excel); Label setup switch and Digital Link domain; Insert → GS1 Sunrise 2D code; Sunrise check</td>
-</tr>
-<tr>
-<td>1.13.1</td>
-<td>5 Dec 2026</td>
-<td>Windows: LabelDesk.exe and the Print Agent show the LabelDesk logo (file, taskbar, Start menu, window, tray) and their name and version in Properties</td>
-</tr>
-<tr>
-<td>1.13</td>
-<td>5 Dec 2026</td>
-<td>Printer tools: calibrate (gap, black mark), print printer settings and factory reset for every printer language that has a command, with on-printer steps for the rest; same tools and Reset the Print Agent on the agent's page (Print Agent and LabelDesk.exe 1.2.0)</td>
-</tr>
-<tr>
-<td>1.12</td>
-<td>5 Dec 2026</td>
-<td>Printing: text prints at the designer size and height (was slightly smaller and lower); print window warns about objects within 1 mm of the top or bottom edge; troubleshooting row for trimmed text</td>
-</tr>
-<tr>
-<td>1.11</td>
-<td>5 Dec 2026</td>
-<td>Printing: barcode digits and text print at the designed size (digits no longer use the printer's big built-in font; text no longer 20% larger or squeezed); print window gets Move print right/down per printer and Calibrate label sensor; TSC TTP-244 Plus/Pro, TE200, TTP-247, TTP-345 added; sizes slightly wider than the print head stay listed with a note</td>
-</tr>
-<tr>
-<td>1.10</td>
-<td>5 Dec 2026</td>
-<td>Label setup: label width can be typed; labels across, gap and edge keep the label width and work out the liner (fixes squeezed multi-up labels such as 25 × 15 mm, 4 across); new stock size 25 × 15 mm, 4 across</td>
-</tr>
-<tr>
-<td>1.9</td>
-<td>5 Dec 2026</td>
-<td>PRN import: BarTender/Seagull XPML files no longer come in empty; resolution guessed from label size; rotated text, boxes, circles (^GC/^GE) and printer-stored logo placeholders come into the designer; printer bitmap fonts (.FNT) and named TSPL TrueType fonts keep normal width</td>
+<td>PRN import fixes (BarTender XPML, resolution guess, rotated text, shapes, stored logos); label width and labels across; printing at the designed size, Move print and Calibrate; printer tools for every language; Windows logos; GS1 Sunrise 2027 2D codes and check; properties panel tabs, floating bar and touch sizes; phone Wi-Fi printing and Work offline; Delete my account</td>
 </tr>
 <tr>
 <td>1.0–1.8.1</td>

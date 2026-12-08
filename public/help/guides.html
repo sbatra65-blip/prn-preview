@@ -16,7 +16,7 @@ blockquote{margin:0;padding:8px 14px;border-radius:8px;background:var(--fill,#e8
 <nav><a href="/help/manual.html">Manual</a><a href="/app/">Open LabelDesk</a></nav></header>
 <main><h1 id="labeldesk-step-by-step-guides">LabelDesk Step-by-Step Guides</h1>
 <p><strong>Website:</strong> https://labeldesk.app
-<strong>Guide version:</strong> 1.38 · <strong>Last updated:</strong> 7 December 2026
+<strong>Guide version:</strong> 1.39 · <strong>Last updated:</strong> 8 December 2026
 See also: <strong>LabelDesk-Manual.md</strong> for every feature in detail.</p>
 <blockquote>
 <p>To keep these guides current: when a screen or button changes, update the step that mentions it and add a line to the change log at the end.</p>
@@ -36,6 +36,7 @@ See also: <strong>LabelDesk-Manual.md</strong> for every feature in detail.</p>
 <li><a href="#guide-9-print-and-save">Guide 9: Print and save</a></li>
 <li><a href="#guide-10-install-the-app-android-iphone-windows">Guide 10: Install the app (Android, iPhone, Windows)</a></li>
 <li><a href="#guide-11-buy-labeldesk-pro-add-users-renew-redeem-a-code">Guide 11: Buy LabelDesk Pro, add users, renew, redeem a code</a></li>
+<li><a href="#guide-12-print-flipkart-shipping-labels">Guide 12: Print Flipkart shipping labels</a></li>
 <li><a href="#change-log">Change log</a></li>
 </ul>
 <hr />
@@ -91,7 +92,7 @@ See also: <strong>LabelDesk-Manual.md</strong> for every feature in detail.</p>
 <p><strong>Use it when:</strong> you have an existing printed label and want an editable copy.</p>
 <ol>
 <li><strong>Take a good photo.</strong> Straight on, flat, in good light, with the whole label in the frame and no glare on barcodes.</li>
-<li><strong>Open the picture tool.</strong> <strong>Insert → Picture ▾ → Picture to label (AI)…</strong> (or the welcome card <strong>Turn a picture into PRN</strong>).</li>
+<li><strong>Open the picture tool.</strong> <strong>File → New from picture (AI)…</strong> (or the welcome card <strong>Turn a picture into PRN</strong>).</li>
 <li><strong>Add the photo.</strong> Upload it, or take it with the phone camera.</li>
 <li><strong>Let AI read it.</strong> LabelDesk reads the text, finds barcodes and QR codes, and reads their data from the picture.</li>
 <li><strong>Check the result.</strong> The design opens as normal objects (text, barcodes, lines). Compare it with the photo:
@@ -344,6 +345,21 @@ See also: <strong>LabelDesk-Manual.md</strong> for every feature in detail.</p>
 <li>In <strong>Redeem a licence code</strong>, type the code <code>LD-XXXXX-…</code> → <strong>Redeem</strong>.</li>
 <li>The company gets one more Pro user for a year. On a company that already has Pro, any part of the year after your renewal date becomes credit on the next payment.</li>
 </ol>
+<h2 id="guide-12-print-flipkart-shipping-labels">Guide 12: Print Flipkart shipping labels</h2>
+<p><strong>Use it when:</strong> you sell on Flipkart and want the shipping labels on a thermal printer. Free, no limit, no sign-in.</p>
+<ol>
+<li><strong>Get the PDF.</strong> In <strong>Flipkart Seller Hub</strong>, download the labels PDF for your orders (label above a dotted line, invoice below).</li>
+<li><strong>Open the tool.</strong> Go to <strong>https://labeldesk.app/flipkart-label-printer</strong> and drop the PDF there, or in LabelDesk open <strong>File → Print more → Flipkart shipping labels…</strong> and press <strong>Choose PDF…</strong>. The window shows how many labels it found and label 1.</li>
+<li><strong>Choose the settings.</strong></li>
+<li><strong>Printer:</strong> your label printer (Windows: start the LabelDesk Print Agent first, Guide 10).</li>
+<li><strong>Label size:</strong> <strong>3 × 5 in (75 × 125 mm)</strong> for the standard Flipkart label, or <strong>4 × 6 in (100 × 150 mm)</strong>.</li>
+<li><strong>Resolution:</strong> 203 or 300 dpi, as on the printer's sticker.</li>
+<li><strong>Labels:</strong> empty for all, or e.g. <code>1-20, 35</code>.</li>
+<li>Optional, under <strong>Printer language, gap and order</strong>: TSPL (TSC) or ZPL (Zebra, Honeywell), the gap (usually 3 mm), and <strong>Print order: Grouped by courier, prepaid before COD</strong>.</li>
+<li><strong>Check.</strong> <strong>Preview…</strong> shows every label. <strong>Download PDF</strong> saves the labels; <strong>Invoices PDF (A4)</strong> saves the invoices for your office printer.</li>
+<li><strong>Test.</strong> <strong>Print 1 test label</strong> and scan the AWB barcode.</li>
+<li><strong>Print.</strong> Press <strong>Print</strong>. <strong>Stop</strong> pauses; if the printer runs out of labels, load a roll and press <strong>Continue</strong>: it carries on from the next label.</li>
+</ol>
 <hr />
 <h2 id="change-log">Change log</h2>
 <table>
@@ -355,6 +371,11 @@ See also: <strong>LabelDesk-Manual.md</strong> for every feature in detail.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>1.39</td>
+<td>8 Dec 2026</td>
+<td>New Guide 12: Flipkart shipping labels; Guide 2: picture tool is File → New from picture (AI)…</td>
+</tr>
 <tr>
 <td>1.38</td>
 <td>7 Dec 2026</td>

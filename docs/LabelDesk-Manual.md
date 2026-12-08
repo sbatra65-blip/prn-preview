@@ -3,7 +3,7 @@
 **Product:** LabelDesk, the online label designer and PRN previewer
 **Website:** https://labeldesk.app
 **Made by:** Infinite Solutions, New Delhi
-**Manual version:** 1.38 · **Last updated:** 7 December 2026
+**Manual version:** 1.39 · **Last updated:** 8 December 2026
 
 > How to keep this manual current: add a line to the **Change log** at the end whenever a feature is added or changed, update the section it affects, and raise the version number (1.0 → 1.1 for additions, 2.0 for big changes).
 
@@ -101,9 +101,9 @@ LabelDesk designs and prints barcode labels from any web browser on Windows, Mac
 
 | Tab | Buttons |
 |---|---|
-| **File** (menu) | New design · New wristband ▸ · Label setup… · Open ▸ (Recent, My designs, .ldl file, paste code) · Save ▸ (cloud, .ldl, Share…, .prn, PNG) · Print label… · Print more ▸ · Settings ▸ · LabelDesk home page · Download the apps · Privacy policy |
+| **File** (menu) | New design · New from picture (AI)… · New wristband ▸ · Label setup… · Open ▸ (Recent, My designs, .ldl file, paste code) · Save ▸ (cloud, .ldl, Share…, .prn, PNG) · Print label… · Print more ▸ · Settings ▸ · LabelDesk home page · Download the apps · Privacy policy |
 | **Edit** (opens first) | Quick insert: **Text** · **Barcodes ▾** · **Image** · **Database ▾** (same as Data → Connect) · **Print** · Clipboard ▾ (paste, copy, duplicate, delete) · Undo · Redo · Font · Size (pt) · Bold · Italic · Curve ▾ · Don't print · Align ▾ · Order ▾ · Rotate ▾ |
-| **Insert** | Text ▾ · Date & time ▾ · Barcodes ▾ · Image · Line or box ▾ · Shapes ▾ · Picture ▾ (Picture to label, Picture to PRN) · Background |
+| **Insert** | Text ▾ · Date & time ▾ · Barcodes ▾ · Image · Line or box ▾ · Shapes ▾ · Picture ▾ (Picture to PRN) · Background |
 | **Data** | Connect ▾ (files, Google Sheets, Zoho Sheet, Airtable, FileMaker, Zoho Inventory, Tally, ERPs, office databases) · data source info · Records · fields · Serial number |
 | **View** | Show ▾ (As designed, Portrait, Landscape, Grid) · Zoom ▾ (in, out, fit, actual size, calibrate) |
 | **Tools** | Designer · Preview · Printer files ▾ · Templates · Check ▾ (LMPC check, GS1 guide) |
@@ -171,7 +171,7 @@ Use **Insert** on the ribbon, the right-click Insert menu, or double-click empty
 | **Image** | BMP, JPG or PNG; logos print as printer graphics |
 | **Line or box** | Lines, boxes, and guide lines that are not printed. A box can be **filled** (Colour section → Fill: Colour or Gradient, with From / To colours and an angle; Outline on or off). Thermal printers print a dark fill solid in the print colour and leave a light fill out; PDF and colour printers show it as set |
 | **Shapes** | Rounded box, oval, star, hexagon and more; text can sit inside a shape or follow its outline |
-| **Picture** | Picture to label (AI) or Picture to PRN, see [section 10](#10-pictures-and-ai) |
+| **Picture** | Picture to PRN (Picture to label is File → New from picture), see [section 10](#10-pictures-and-ai) |
 | **Background** | Colour, gradient or picture behind the label |
 
 Tip: when a PRN file or picture is brought in, "MRP: 120.00" is split into two objects (label and value) so they line up neatly.
@@ -306,7 +306,7 @@ Retail tills are moving to 2D barcodes by the end of 2027. Until most tills read
 ## 10. Pictures and AI
 
 - **Describe it, get a design:** type or speak, for example "100×50 mm rice bag label with MRP, batch and EAN-13". Tick **change current** to adjust the open design, for example "make the MRP bigger".
-- **Picture to label (AI):** photograph an existing label. AI rebuilds it as editable objects, with barcodes and QR data read from the picture.
+- **Picture to label (AI)** (**File → New from picture (AI)…**): photograph an existing label. AI rebuilds it as editable objects, with barcodes and QR data read from the picture.
 - **Picture to PRN:** choose language and dpi. A logo becomes a printer graphic; a label photo becomes printer code.
 
 AI uses a monthly allowance per account or company. The picture is used only to build the design.
@@ -435,6 +435,19 @@ LabelDesk still works with QZ Tray when the Print Agent is not running.
 3. LabelDesk lists the printers installed on that computer.
 
 **Office, laser and inkjet printers:** use Image or PDF mode. Turn on a label outline to see the cut lines.
+
+### Flipkart shipping labels
+
+Prints only the shipping label (the part above the dotted line) of each page of the Flipkart Seller Hub labels PDF, on a thermal label printer. Free, with no limit on labels or days, and no sign-in. The PDF is read in the browser and never uploaded.
+
+- **Open it:** **File → Print more → Flipkart shipping labels…**, **Tools → Printer files ▾**, or the page **https://labeldesk.app/flipkart-label-printer** (drop the PDF there; it opens in LabelDesk with no sign-in). **https://labeldesk.app/app/?flipkart** opens the window directly.
+- **Choose PDF…** reads every page, finds the dotted cut line and shows label 1. The file line shows the number of labels and the couriers (e.g. E-Kart Logistics 100).
+- **Label size:** **3 × 5 in (75 × 125 mm)**, the standard Flipkart label, or **4 × 6 in (100 × 150 mm)**. **Resolution:** 203 or 300 dpi. **Labels:** empty for all, or e.g. `1-20, 35`.
+- **Printer language, gap and order** (folded): TSPL, ZPL, EPL2 or CPCL; gap (3 mm by default); **Print order**: as in the PDF, grouped by courier, or grouped by courier with prepaid before COD. Remembered for each printer.
+- Each label is drawn at the printer's resolution, fitted to the label with 1.5 mm edges, turned into sharp black and white and sent as a graphic, so any printer in those languages prints it the same.
+- **Print 1 test label**, then **Print**. A bar shows progress; **Stop** pauses after the current batch. **Continue** carries on from the next label after a stop or a printer error, even after the window was closed (nothing prints twice).
+- **Preview…** shows every chosen label as it prints. There, **Download PDF** saves the labels (one per page at the label size, 300 dpi) and **Invoices PDF (A4)** saves the invoice part of each page for an office printer.
+- No printer found: start the Print Agent (link in the window). On a Mac, use Download PDF and print through the printer's driver.
 
 ---
 
@@ -646,6 +659,7 @@ More help: the **?** in each window and the **Help** menu.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.39 | 8 Dec 2026 | **Flipkart shipping labels** (section 13): page labeldesk.app/flipkart-label-printer with no sign-in; 3 × 5 in standard size first; progress with Stop and Continue; courier counts and print order by courier, prepaid before COD; Invoices PDF (A4); no limit. **File → New from picture (AI)…** replaces Insert → Picture → Picture to label |
 | 1.38 | 7 Dec 2026 | **Free plan connects to data:** Excel, Numbers, CSV, JSON, XML, Tally exports, Google Sheets and Zoho Sheet need no Pro. Zoho Inventory, Airtable and FileMaker stay in Pro and the trial; ERPs need the ERP add-on. Pricing and home pages updated |
 | 1.37 | 7 Dec 2026 | **Share…** for saved labels (File → Save and the .ldl window): AirDrop, Mail, Bluetooth, Quick Share, Gmail, Google Drive, WhatsApp; save-and-steps where the browser can't share files. Text boxes and lists keep their Apple heights (36 in windows, 30 in toolbars, 44 on touch screens) with the text centred, so letters are no longer cut off |
 | 1.36 | 6 Dec 2026 | Library: new **Address label (100 × 50)**, **Medicine label, 4 across (25 × 15)** (opens in the designer with 4 labels across) and bat-shaped **Jewellery tag with tail (100 × 16)** with a body in two halves split by a not-printed fold line and a not-printed outline of the narrow tail; not-printed guides in library templates stay on screen, come into the designer as Don't print objects and are never sent to the printer |
@@ -675,14 +689,6 @@ More help: the **?** in each window and the **Help** menu.
 | 1.18 | 5 Dec 2026 | Data → Connect → Step-by-step help: a guide for each data source, shown the first time a source is picked; Tally steps updated for TallyPrime (Ctrl+H Change View); sample sheet download. Trial: Excel, CSV, JSON/XML, Tally and Zoho; cloud ERPs and databases need paid Pro |
 | 1.17.1 | 5 Dec 2026 | Every data connection is Pro: CSV, Excel, JSON and XML files as well as Tally, Zoho, ERPs and ODBC/SQL |
 | 1.17 | 5 Dec 2026 | LabelDesk Pro licensing: Free and Pro, ₹6,999 + GST per user per year; buy, add users (charged for the days left), renew, Razorpay payment, GST invoices, bank transfers, licence codes with credit, 7-day grace, renewal reminders, 3 devices per user, offline pass; pricing and redeem pages. All switched on with licensing |
-| 1.16 | 5 Dec 2026 | Properties panel: object drop-down in the header to switch the object being edited (also with nothing or several selected); Alt+↓ / Alt+↑ steps through objects; GS1 Sunrise codes named as such in lists |
-| 1.15 | 5 Dec 2026 | Properties panel: Properties / Objects tabs, header with Duplicate and Delete, folding sections; floating bar on the selected object; 44-point touch controls and 16 px text on touch screens; side panel kept on tablets. Phone apps: print straight to Wi-Fi printers, Work offline copy. Accounts: Delete my account in the app and on the web; privacy policy page |
-| 1.14 | 5 Dec 2026 | GS1 Sunrise 2027: generated designs with an EAN/UPC get a QR Code with GS1 Digital Link or a GS1 DataMatrix whose GTIN, batch and date follow the label (also from Excel); Label setup switch and Digital Link domain; Insert → GS1 Sunrise 2D code; Sunrise check |
-| 1.13.1 | 5 Dec 2026 | Windows: LabelDesk.exe and the Print Agent show the LabelDesk logo (file, taskbar, Start menu, window, tray) and their name and version in Properties |
-| 1.13 | 5 Dec 2026 | Printer tools: calibrate (gap, black mark), print printer settings and factory reset for every printer language that has a command, with on-printer steps for the rest; same tools and Reset the Print Agent on the agent's page (Print Agent and LabelDesk.exe 1.2.0) |
-| 1.12 | 5 Dec 2026 | Printing: text prints at the designer size and height (was slightly smaller and lower); print window warns about objects within 1 mm of the top or bottom edge; troubleshooting row for trimmed text |
-| 1.11 | 5 Dec 2026 | Printing: barcode digits and text print at the designed size (digits no longer use the printer's big built-in font; text no longer 20% larger or squeezed); print window gets Move print right/down per printer and Calibrate label sensor; TSC TTP-244 Plus/Pro, TE200, TTP-247, TTP-345 added; sizes slightly wider than the print head stay listed with a note |
-| 1.10 | 5 Dec 2026 | Label setup: label width can be typed; labels across, gap and edge keep the label width and work out the liner (fixes squeezed multi-up labels such as 25 × 15 mm, 4 across); new stock size 25 × 15 mm, 4 across |
-| 1.9 | 5 Dec 2026 | PRN import: BarTender/Seagull XPML files no longer come in empty; resolution guessed from label size; rotated text, boxes, circles (^GC/^GE) and printer-stored logo placeholders come into the designer; printer bitmap fonts (.FNT) and named TSPL TrueType fonts keep normal width |
+| 1.9–1.16 | 5 Dec 2026 | PRN import fixes (BarTender XPML, resolution guess, rotated text, shapes, stored logos); label width and labels across; printing at the designed size, Move print and Calibrate; printer tools for every language; Windows logos; GS1 Sunrise 2027 2D codes and check; properties panel tabs, floating bar and touch sizes; phone Wi-Fi printing and Work offline; Delete my account |
 | 1.0–1.8.1 | 26 Nov – 1 Dec 2026 | First manual (designer, Label setup, ribbon tabs, dates, wristbands, encrypted storage with PIN); After printing (tear, peel, cut); Print on the Edit tab; button tips on hover only; quick-insert buttons; Android, iPhone and Windows apps; LabelDesk Print Agent; Windows app rebuilt in Go (12 MB, agent built in) |
 | | | *Add new rows above this line* |
