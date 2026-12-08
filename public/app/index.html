@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>if (/^\/app/.test(location.pathname) && new URLSearchParams(location.search).has("flipkart")) document.documentElement.classList.add("ld-fk");</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LabelDesk: cloud label designer, PRN viewer and printer file converter</title>
@@ -82,6 +83,9 @@ html[data-theme="dark"] {
 }
 * { box-sizing: border-box; }
 html, body { max-width: 100%; overflow-x: hidden; }
+/* Flipkart label printer: only its own windows, nothing of the designer */
+html.ld-fk body > :not(dialog):not(#toast):not(script) { display: none !important; }
+html.ld-fk #dzDlg, html.ld-fk dialog:not([open]), html.ld-fk #ldPrint:not([open]) { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
 a { color: var(--accent); } a:hover { color: var(--accent-ink); }
 h1, h2, h3 { margin: 0; }
@@ -5565,7 +5569,7 @@ if (APP) {
   document.body.classList.add("appmode"); $("bmGo").textContent = "Make design"; $("picTitle").textContent = "Picture to design";
   const sub = document.querySelector("#picDlg .dlg-head .sub"); if (sub) sub.textContent = "Turns a label photo into a design you can edit, or places a logo on a new label."; document.title = "LabelDesk · cloud label designer";
   const qs = new URLSearchParams(location.search), shared = location.hash.startsWith("#prn=") || qs.has("lib");
-  setTimeout(() => { dzOpen(); if (shared) dzShowViewer(); else if (!store.get("p2l-welcomed")) $("dzWelcome").hidden = false; }, 200);
+  setTimeout(() => { if (document.documentElement.classList.contains("ld-fk")) return; dzOpen(); if (shared) dzShowViewer(); else if (!store.get("p2l-welcomed")) $("dzWelcome").hidden = false; }, 200);
 }
 $("dzGrid").addEventListener("change", dzDraw);
 $("dzViewSel").addEventListener("change", () => { dz.D.viewMode = $("dzViewSel").value; dzDraw(); dzSave(); });
@@ -6333,7 +6337,7 @@ const LD_FK = typeof APP !== "undefined" && APP && new URLSearchParams(location.
 function ldFkHandoff() { return new Promise(ok => { try { const rq = indexedDB.open("ld-handoff", 1); rq.onupgradeneeded = () => rq.result.createObjectStore("f");
   rq.onsuccess = () => { const db = rq.result, tx = db.transaction("f", "readwrite"), st = tx.objectStore("f"), g = st.get("flipkart"); g.onsuccess = () => { st.delete("flipkart"); ok(g.result && Date.now() - g.result.t < 600000 ? g.result : null); }; g.onerror = () => ok(null); };
   rq.onerror = () => ok(null); } catch (e) { ok(null); } }); }
-if (LD_FK) setTimeout(async () => { try { dzOpen(); document.querySelectorAll(".dz-welcome").forEach(e => e.hidden = true); } catch (e) {}
+if (LD_FK) setTimeout(async () => {
   const h = await ldFkHandoff();
   if (h) try { const lib = await ldPdfLib(); LDS.pdf = await lib.getDocument({ data: new Uint8Array(h.buf) }).promise; LDS.name = h.name; LDS.crops = []; LDS.info = []; LDS.pages = LDS.pdf.numPages; } catch (e) { toast("Could not read that PDF: " + (e.message || e)); }
   ldShipOpen(); }, 700);
@@ -8063,7 +8067,7 @@ async function ldsInvoicePdf(list, btn) {
 }
 const LDS_KEY = () => (LDS.name || "") + "|" + LDS.pages;
 async function ldShipOpen() {
-  let d = $("ldShipDlg"); if (!d) { d = document.createElement("dialog"); d.id = "ldShipDlg"; d.setAttribute("aria-labelledby", "ldShipH"); d.style.cssText = "width:min(560px,96vw);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)"; document.body.append(d); }
+  let d = $("ldShipDlg"); if (!d) { d = document.createElement("dialog"); d.id = "ldShipDlg"; d.setAttribute("aria-labelledby", "ldShipH"); if (LD_FK) d.addEventListener("close", () => { location.href = "/?home=1"; }); /* closing the Flipkart printer goes back to the website */ d.style.cssText = "width:min(560px,96vw);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)"; document.body.append(d); }
   const last = (() => { try { return JSON.parse(store.get("ld-ship") || "{}"); } catch (_) { return {}; } })();
   d.innerHTML = `<div class="dlg-head"><div><h2 id="ldShipH">Print Flipkart shipping labels</h2><div class="sub">Free, with no limit. Prints only the shipping label of each page.</div></div><button type="button" class="x" aria-label="Close">✕</button></div>
     <div class="ld-acct">
@@ -8135,7 +8139,7 @@ async function ldShipOpen() {
       if (test) toast(`Test label sent to ${name}`);
       else if (done < list.length) { rt.textContent = `Stopped: ${done} of ${list.length} sent. Continue any time.`; resumeLine(); }
       else { store.set("ld-ship-run", null); rt.textContent = `Done: ${done} shipping label${done > 1 ? "s" : ""} sent to ${name}.`; resumeLine();
-        if (!(LD && LD.company)) { const n = g("ldShipNote"); n.hidden = false; n.innerHTML = 'Printing stays free with no limit. <button type="button" class="ld-link" id="ldShipJoin">Create a free account</button> to keep your printer settings on every device.'; n.querySelector("#ldShipJoin").onclick = () => { d.close(); ldSignup(); }; } }
+        if (!(LD && LD.company)) { const n = g("ldShipNote"); n.hidden = false; n.innerHTML = 'Printing stays free with no limit. <button type="button" class="ld-link" id="ldShipJoin">Create a free account</button> to keep your printer settings on every device.'; n.querySelector("#ldShipJoin").onclick = () => { if (LD_FK) { location.href = "/app/"; return; } d.close(); ldSignup(); }; } }
     } catch (e) { err.textContent = `Could not print${done ? ` after ${done} labels` : ""}: ` + (e.message || e) + (done && !test ? ". Press Continue when the printer is ready." : ""); resumeLine(); }
     finally { btns.forEach(b => b.disabled = false); }
   };
