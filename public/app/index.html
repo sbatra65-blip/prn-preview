@@ -3778,7 +3778,7 @@ function dzInsertMenu(x, y) {
     ["Barcode", [...barcodes, "-", ["Contact QR (vCard)", put("vcard")], ["GS1-128 with AI builder", put("gs1")], ["GS1 Sunrise 2D code (follows the EAN / UPC)", () => sunAddClick()]]],
     ["Line or box", [["Line", put("line")], ["Box", put("box")], "-", ["Guide line (not printed)", put("guide")], ["Vertical guide (not printed)", put("vguide")]]],
     ["Shape", [...Object.keys(DZ_SHAPES).map(k => [DZ_SHAPES[k], put("shape:" + k)]), "-", ["Text in a shape", ["rect", "ellipse", "star", "hexagon"].map(k => [DZ_SHAPES[k], put("tshape:" + k)])]]],
-    ["Picture", [["Image…", () => { dz.imgAt = at; $("dzImgFile").click(); }], ["Picture to label (AI)…", () => dzPicOpen()], ["Picture to PRN…", () => dzPicOpen(true)]]],
+    ["Picture", [["Image…", () => { dz.imgAt = at; $("dzImgFile").click(); }], ["Picture to PRN…", () => dzPicOpen(true)]]],
     ...(dz.clip ? ["-", ["Paste", dzPaste, "Ctrl+V"]] : []),
     "-",
     ["View", [["Fit", dzFit, "Ctrl+0"], ["Actual size", dzActual, "Ctrl+1"], ["Zoom in", () => dzZoomAt(dz.zoom * 1.25, x, y)], ["Zoom out", () => dzZoomAt(dz.zoom / 1.25, x, y)], "-", ["Grid", () => { $("dzGrid").checked = !$("dzGrid").checked; dzDraw(); }, "", null, () => $("dzGrid").checked]]]
@@ -5264,7 +5264,7 @@ function dzMenus() {
   const isText = () => !!sel() && sel().type === "text", turnable = () => !!sel() && sel().type !== "line" && sel().type !== "box";
   const turn = by => () => { const it = sel(); if (it && turnable()) { dzTurn(it, by); dzRefresh(it); dzProps(); dzSave(); } };
   return {
-    File: [["New design", click("dzNew")], ["New wristband", [["Hospital: adult (30 × 279 mm)", () => dzWristband("adult")], ["Hospital: child (25 × 178 mm)", () => dzWristband("child")], ["Hospital: infant (25 × 152 mm)", () => dzWristband("infant")], "-", ["Event or entry pass (25 × 254 mm)", () => dzWristband("event")], ["Blank wristband (25 × 254 mm)", () => dzWristband("blank")]]], ["Label setup…", () => dzSetupOpen()],
+    File: [["New design", click("dzNew")], ["New from picture (AI)…", () => dzPicOpen()], ["New wristband", [["Hospital: adult (30 × 279 mm)", () => dzWristband("adult")], ["Hospital: child (25 × 178 mm)", () => dzWristband("child")], ["Hospital: infant (25 × 152 mm)", () => dzWristband("infant")], "-", ["Event or entry pass (25 × 254 mm)", () => dzWristband("event")], ["Blank wristband (25 × 254 mm)", () => dzWristband("blank")]]], ["Label setup…", () => dzSetupOpen()],
       ["Open", [...ldRecentMenu(), ["My designs…", click("dzOpenBtn")], ["LabelDesk file (.ldl)…", () => ldlPick(), "Ctrl+O"], ["Printer code (paste)…", click("dzPasteBtn")]]],
       ["Save", [["Save to cloud", click("dzSave"), "Ctrl+S"], ["Save as .ldl file…", () => ldlSaveDialog(), "Ctrl+Shift+S"], ["Share…", () => ldlSaveDialog("share")], "-", ["Download .prn", click("dzPrn")], ["Export colour image (PNG)", dzColourPNG]]],
       "-",
@@ -5366,7 +5366,7 @@ function dzRibbonDef() {
   const isNoPrint = () => { const ids = dzSelIds(); return ids.length > 0 && ids.every(id => (dz.D.items.find(i => i.id === id) || {}).noprint); };
   const insertDD = D_("text", "Add", [M("Text", add("text")), M("Paragraph", add("para")), "-", M("Contact QR (vCard)", add("vcard")), M("GS1-128 with AI builder", add("gs1")), "-", M("Line or box", [M("Line", add("line")), M("Box", add("box")), "-", M("Guide line (not printed)", add("guide")), M("Vertical guide (not printed)", add("vguide"))]), M("Image…", () => $("dzImgFile").click())]);
   const shapesDD = D_("ellipse", "Shapes", [...Object.keys(DZ_SHAPES).map(k => M(DZ_SHAPES[k], add("shape:" + k))), "-", M("Text in a shape", ["rect", "ellipse", "star", "hexagon"].map(k => M(DZ_SHAPES[k], add("tshape:" + k))))]);
-  const pictureDD = D_("photo", "Picture", [M("Picture to label (AI)…", () => dzPicOpen()), M("Picture to PRN…", () => dzPicOpen(true))]);
+  const pictureDD = D_("photo", "Picture", [M("Picture to PRN…", () => dzPicOpen(true))]);
   const editDD = D_("paste", "Clipboard", [M("Paste", dzPaste, () => !!dz.clip, null, "Ctrl+V"), M("Copy", dzCopy, has, null, "Ctrl+C"), M("Duplicate", dzDuplicate, has, null, "Ctrl+D"), M("Delete", dzDelete, has, null, "Del")]);
   const alignDD = D_("ac", "Align", [M("Left", () => dzAlign("left"), has), M("Centre", () => dzAlign("center"), has), M("Right", () => dzAlign("right"), has), "-", M("Top", () => dzAlign("top"), has), M("Middle", () => dzAlign("middle"), has), M("Bottom", () => dzAlign("bottom"), has), "-", M("Space evenly across", () => dzDistribute("x"), () => dzSelIds().length > 2), M("Space evenly down", () => dzDistribute("y"), () => dzSelIds().length > 2)]);
   const orderDD = D_("front", "Order", [M("Bring to front", () => dzOrder("front"), has), M("Forward", () => dzOrder(1), has), M("Backward", () => dzOrder(-1), has), M("Send to back", () => dzOrder("back"), has)]);
@@ -6328,11 +6328,20 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 setInterval(() => { if (LD.company && document.visibilityState === "visible") ldLicLoad(); }, 15 * 60000);
 ldLicConfig();
 
+const LD_FK = typeof APP !== "undefined" && APP && new URLSearchParams(location.search).has("flipkart");
+// Flipkart label printer: /app/?flipkart opens the tool; a PDF dropped on /flipkart-label-printer arrives through IndexedDB
+function ldFkHandoff() { return new Promise(ok => { try { const rq = indexedDB.open("ld-handoff", 1); rq.onupgradeneeded = () => rq.result.createObjectStore("f");
+  rq.onsuccess = () => { const db = rq.result, tx = db.transaction("f", "readwrite"), st = tx.objectStore("f"), g = st.get("flipkart"); g.onsuccess = () => { st.delete("flipkart"); ok(g.result && Date.now() - g.result.t < 600000 ? g.result : null); }; g.onerror = () => ok(null); };
+  rq.onerror = () => ok(null); } catch (e) { ok(null); } }); }
+if (LD_FK) setTimeout(async () => { try { dzOpen(); document.querySelectorAll(".dz-welcome").forEach(e => e.hidden = true); } catch (e) {}
+  const h = await ldFkHandoff();
+  if (h) try { const lib = await ldPdfLib(); LDS.pdf = await lib.getDocument({ data: new Uint8Array(h.buf) }).promise; LDS.name = h.name; LDS.crops = []; LDS.info = []; LDS.pages = LDS.pdf.numPages; } catch (e) { toast("Could not read that PDF: " + (e.message || e)); }
+  ldShipOpen(); }, 700);
 async function ldBoot() {
   ldChip();
   let me; try { me = await ldApi("/api/auth/me"); } catch (e) { LD.off = true; ldChip(); return; } // server without sign-in yet: keep working as before
   LD.me = me;
-  if (!me.signedIn) return LD.pendingJoin ? ldSignup() : ldSignin();
+  if (!me.signedIn) return LD_FK ? undefined : LD.pendingJoin ? ldSignup() : ldSignin(); // Flipkart labels need no sign-in
   if (me.stage === "2fa") return ld2fa();
   if (me.stage === "setup") return ldSetup();
   await ldAfterSignin();
@@ -7727,7 +7736,7 @@ const LD_HELP = {
   pick: { t: "Pick records", i: "Choose which rows of your data to print.", s: ["Tick rows, or type <code>1,3,5-9,14-25(3)</code> (<code>(3)</code> = 3 copies each).", "Add filters, or ask in words, e.g. \"MRP above 500\".", "Preview, then print."], g: "manual#pick-records-to-print" },
   preview: { t: "Preview labels", i: "The selected labels page by page, as they will print.", s: ["Page through the labels.", "Close to go back to Print."], g: "manual#13-printing" },
   cloud: { t: "My designs", i: "Designs saved to the cloud, on any device after sign-in.", s: ["Open one, or search by name.", "Save with <b>File → Save → Save to cloud</b> (⌘S)."], g: "manual#15-saving-and-opening-designs" },
-  ship: { t: "Flipkart shipping labels", i: "Prints only the shipping label (above the dotted line) of each page of the Flipkart labels-and-invoices PDF, on your label printer. The PDF stays on this device.", s: ["In Flipkart Seller Hub download the labels PDF for your orders.", "Press <b>Choose PDF…</b> and pick it. The first label shows as a preview.", "Pick the printer, <b>Label size</b> (100 × 150 mm or 75 × 125 mm) and <b>Resolution</b> (203 or 300 dpi).", "Press <b>Print 1 test label</b> and scan its barcodes, then <b>Print</b>. To print some labels only, type them in <b>Labels</b>, e.g. 1-20, 35.", "<b>Preview…</b> shows every label as it prints; there <b>Download PDF</b> saves them as a PDF, one label per page at the label size."], g: "manual#13-printing" },
+  ship: { t: "Flipkart shipping labels", i: "Prints only the shipping label (above the dotted line) of each page of the Flipkart labels-and-invoices PDF, on your label printer. The PDF stays on this device.", s: ["In Flipkart Seller Hub download the labels PDF for your orders.", "Press <b>Choose PDF…</b> and pick it. The first label shows as a preview.", "Pick the printer, <b>Label size</b> (100 × 150 mm or 75 × 125 mm) and <b>Resolution</b> (203 or 300 dpi).", "Press <b>Print 1 test label</b> and scan its barcodes, then <b>Print</b>. To print some labels only, type them in <b>Labels</b>, e.g. 1-20, 35.", "<b>Preview…</b> shows every label as it prints; there <b>Download PDF</b> saves the labels (one per page at the label size) and <b>Invoices PDF (A4)</b> saves the invoices.", "Under <b>Printer language, gap and order</b> you can group labels by courier, prepaid before COD.", "<b>Stop</b> pauses a long print; <b>Continue</b> carries on from the next label, even after closing the window."], g: "manual#13-printing" },
   ldl: { t: "LabelDesk file (.ldl)", i: "An encrypted design file you keep, send by WhatsApp or email, and open on any device.", s: ["Save with <b>File → Save → Save as .ldl</b>.", "Open with <b>File → Open → LabelDesk file</b>.", "Send it with <b>Share…</b>: AirDrop, Mail, Messages, Bluetooth, Quick Share, Gmail, Google Drive or WhatsApp. Where the browser can't share files, LabelDesk saves it and shows how to send it."], g: "manual#15-saving-and-opening-designs" },
   contact: { t: "Contact QR (vCard)", i: "A QR code that adds a contact when scanned.", s: ["Fill in the name, phone and email.", "Press <b>Use</b>."], g: "manual#5-adding-objects" },
   connlist: { t: "Saved connections", i: "Data connections saved for the company: Airtable, FileMaker, Zoho Inventory, ERPs and web APIs.", s: ["Pick one and press <b>Load</b>.", "Owners and admins add new ones: choose the system, fill in its details, <b>Test and save</b>."], x: ["Passwords and keys are sealed and never shown again."], g: "guides#guide-6-connect-your-data-one-label-per-record" }
@@ -7961,7 +7970,7 @@ async function ldsFindLabel(page) {
   for (let y = 0; y < yEnd; y++) for (let x = 0; x < W; x++) if (dark(x, y)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   if (x1 < 0) return null;
   const pad = 2; // points
-  return { x: x0 / s - pad, y: y0 / s - pad, w: (x1 - x0) / s + 2 * pad, h: (y1 - y0) / s + 2 * pad, cut: !!cut };
+  return { x: x0 / s - pad, y: y0 / s - pad, w: (x1 - x0) / s + 2 * pad, h: (y1 - y0) / s + 2 * pad, cut: !!cut, cutY: (cut || H / 2) / s };
 }
 function ldsPages(spec, n) { // "1-20,35" -> [0..19, 34]
   const t = String(spec || "").trim(); if (!t || /^all$/i.test(t)) return [...Array(n).keys()];
@@ -8009,77 +8018,137 @@ function ldsPreview(list, size, onPrint) {
   const [lw, lh] = LDS_SIZES[size];
   d.innerHTML = `<div class="dlg-head"><div><h2 id="ldShipPvH">Preview: ${list.length} shipping label${list.length > 1 ? "s" : ""}</h2><div class="sub">${lw} × ${lh} mm, as they print</div></div><button type="button" class="x" aria-label="Close">✕</button></div>
     <div id="ldShipGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:16px 20px;overflow:auto;max-height:calc(92vh - 170px);background:var(--bg)"></div>
-    <div class="ld-row ld-actions" style="padding:12px 20px"><span style="flex:1"></span><button type="button" class="btn" id="ldShipPdf">Download PDF</button><button type="button" class="btn primary" id="ldShipPvGo">Print ${list.length} label${list.length > 1 ? "s" : ""}</button></div>`;
+    <div class="ld-row ld-actions" style="padding:12px 20px"><button type="button" class="btn" id="ldShipInv">Invoices PDF (A4)</button><span style="flex:1"></span><button type="button" class="btn" id="ldShipPdf">Download PDF</button><button type="button" class="btn primary" id="ldShipPvGo">Print ${list.length} label${list.length > 1 ? "s" : ""}</button></div>`;
   let stop = false; const close = () => { stop = true; d.close(); };
   d.querySelector(".x").onclick = close; d.onclose = () => { stop = true; };
   d.querySelector("#ldShipPdf").onclick = async e => { const b = e.currentTarget; b.disabled = true; try { await ldsPdf(list, size, b); } catch (er) { toast(er.message || "Could not make the PDF"); } finally { b.disabled = false; } };
   d.querySelector("#ldShipPvGo").onclick = () => { close(); onPrint(); };
+  d.querySelector("#ldShipInv").onclick = async e => { const b = e.currentTarget; b.disabled = true; try { await ldsInvoicePdf(list, b); } catch (er) { toast(er.message || "Could not make the PDF"); } finally { b.disabled = false; } };
   d.showModal();
   const grid = d.querySelector("#ldShipGrid");
   grid.innerHTML = list.map(i => `<figure style="margin:0;display:grid;gap:6px;justify-items:center"><div data-i="${i}" style="width:100%;aspect-ratio:${lw}/${lh};background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.06)"></div><figcaption class="dz-cap" style="margin:0;background:none;padding:0">Label ${i + 1}</figcaption></figure>`).join("");
   (async () => { for (const i of list) { if (stop) return; const slot = grid.querySelector(`[data-i="${i}"]`); try { const c = await ldsLabelCanvas(i, size, 96, false); if (c && !stop) { c.style.cssText = "width:100%;height:100%;display:block;border-radius:6px"; slot.append(c); } } catch (e) { slot.textContent = "Could not draw"; } } })();
 }
+// Courier and payment of a page, read from its text (Flipkart: "STD E-Kart Logistics … PREPAID / COD")
+async function ldsInfo(i) {
+  LDS.info = LDS.info || [];
+  if (LDS.info[i]) return LDS.info[i];
+  let txt = ""; try { const tc = await (await LDS.pdf.getPage(i + 1)).getTextContent(); txt = tc.items.map(t => t.str).join(" "); } catch (e) {}
+  const c = (txt.match(/E-?Kart Logistics|Ekart|Delhivery|Xpress ?bees|Shadowfax|Ecom Express|Blue ?Dart|DTDC|Gati|Valmo|India Post|Amazon Shipping/i) || ["Other"])[0].replace(/^ekart$/i, "E-Kart Logistics");
+  const pay = /\bCOD\b/.test(txt) ? "COD" : /\bPREPAID\b/i.test(txt) ? "Prepaid" : "";
+  return (LDS.info[i] = { courier: c, pay });
+}
+async function ldsSort(list, how) {
+  if (!how || how === "pdf") return list;
+  const info = []; for (const i of list) info.push([i, await ldsInfo(i)]);
+  const key = ([, f]) => how === "courier-pay" ? f.courier + "\u0001" + (f.pay === "COD" ? "1" : "0") : f.courier;
+  return info.map((x, n) => [x, n]).sort((a, b) => key(a[0]).localeCompare(key(b[0])) || a[1] - b[1]).map(([[i]]) => i);
+}
+// Invoices: the part of each page under the cut line, one A4 page each, 200 dpi black and white
+async function ldsInvoicePdf(list, btn) {
+  const jsPDF = await loadJsPDF(), doc = new jsPDF({ unit: "mm", format: "a4", compress: true }), t = btn && btn.textContent;
+  try {
+    for (let n = 0; n < list.length; n++) {
+      if (btn) btn.textContent = `Invoices ${n + 1} of ${list.length}…`;
+      const page = await LDS.pdf.getPage(list[n] + 1), box = LDS.crops[list[n]] || (LDS.crops[list[n]] = await ldsFindLabel(page)); if (!box) continue;
+      const vp = page.getViewport({ scale: 1 }), top = box.cutY + 2, inv = { x: 0, y: top, w: vp.width, h: vp.height - top };
+      const c = await ldsDraw(page, 200 / 72, inv), x = c.getContext("2d"), im = x.getImageData(0, 0, c.width, c.height), p = im.data;
+      for (let j = 0; j < p.length; j += 4) { const v = 0.299 * p[j] + 0.587 * p[j + 1] + 0.114 * p[j + 2] < 160 ? 0 : 255; p[j] = p[j + 1] = p[j + 2] = v; } x.putImageData(im, 0, 0);
+      const wmm = 210 - 20, hmm = Math.min(277, wmm * inv.h / inv.w);
+      if (n) doc.addPage("a4"); doc.addImage(c.toDataURL("image/png"), "PNG", 10, 10, wmm, hmm, undefined, "FAST");
+    }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(doc.output("blob")); a.download = (LDS.name || "flipkart").replace(/\.pdf$/i, "") + "_invoices_A4.pdf";
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); toast(`PDF with ${list.length} invoice${list.length > 1 ? "s" : ""} saved`);
+  } finally { if (btn) btn.textContent = t; }
+}
+const LDS_KEY = () => (LDS.name || "") + "|" + LDS.pages;
 async function ldShipOpen() {
   let d = $("ldShipDlg"); if (!d) { d = document.createElement("dialog"); d.id = "ldShipDlg"; d.setAttribute("aria-labelledby", "ldShipH"); d.style.cssText = "width:min(560px,96vw);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)"; document.body.append(d); }
   const last = (() => { try { return JSON.parse(store.get("ld-ship") || "{}"); } catch (_) { return {}; } })();
-  d.innerHTML = `<div class="dlg-head"><div><h2 id="ldShipH">Print Flipkart shipping labels</h2><div class="sub">Prints only the shipping label of each page, on your label printer.</div></div><button type="button" class="x" aria-label="Close">✕</button></div>
+  d.innerHTML = `<div class="dlg-head"><div><h2 id="ldShipH">Print Flipkart shipping labels</h2><div class="sub">Free, with no limit. Prints only the shipping label of each page.</div></div><button type="button" class="x" aria-label="Close">✕</button></div>
     <div class="ld-acct">
-      <div class="ld-row" style="align-items:center;gap:10px;margin-bottom:12px"><button type="button" class="btn" id="ldShipPick">Choose PDF…</button><span id="ldShipFile" class="dz-cap" style="margin:0;background:none;padding:0">${LDS.pdf ? ldEsc(LDS.name) + " · " + LDS.pages + " labels" : "The labels and invoices PDF from Flipkart Seller Hub"}</span></div>
-      <div id="ldShipPrev" style="display:${LDS.pdf ? "flex" : "none"};justify-content:center;background:var(--bg);border-radius:8px;padding:10px;margin-bottom:12px;min-height:120px"></div>
+      <div class="ld-row" style="align-items:center;gap:10px;margin-bottom:12px"><button type="button" class="btn" id="ldShipPick">Choose PDF…</button><span id="ldShipFile" class="dz-cap" style="margin:0;background:none;padding:0"></span></div>
+      <div id="ldShipPrev" style="display:none;justify-content:center;background:var(--bg);border-radius:8px;padding:10px;margin-bottom:12px;min-height:120px"></div>
+      <p id="ldShipResume" hidden style="display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--bg);border-radius:8px;padding:8px 8px 8px 12px;margin:0 0 12px;font-size:13px"></p>
       <label class="ld-f">Printer<select id="ldShipPr"><option value="">Looking for printers…</option></select></label>
-      <div class="ld-grid2"><label class="ld-f">Label size<select id="ldShipSize"><option value="100x150">100 × 150 mm (4 × 6 in)</option><option value="75x125">75 × 125 mm</option></select></label>
+      <div class="ld-grid2"><label class="ld-f">Label size<select id="ldShipSize"><option value="75x125">3 × 5 in (75 × 125 mm)</option><option value="100x150">4 × 6 in (100 × 150 mm)</option></select></label>
       <label class="ld-f">Resolution<select id="ldShipDpi"><option value="203">203 dpi</option><option value="300">300 dpi</option></select></label></div>
       <label class="ld-f">Labels<input id="ldShipPages" placeholder="All (or 1-20, 35)" value=""></label>
-      <details class="ld-more"><summary>Printer language and gap</summary><div class="ld-grid2" style="margin-top:8px">
+      <details class="ld-more"><summary>Printer language, gap and order</summary><div class="ld-grid2" style="margin-top:8px">
         <label class="ld-f">Printer language<select id="ldShipLang"><option value="TSPL">TSPL · TSC</option><option value="ZPL">ZPL · Zebra, Honeywell</option><option value="EPL2">EPL2</option><option value="CPCL">CPCL · mobile</option></select></label>
-        <label class="ld-f">Gap between labels, mm<input id="ldShipGap" type="number" min="0" max="10" step="0.5" value="${last.gap ?? 3}"></label></div></details>
+        <label class="ld-f">Gap between labels, mm<input id="ldShipGap" type="number" min="0" max="10" step="0.5" value="${last.gap ?? 3}"></label></div>
+        <label class="ld-f">Print order<select id="ldShipOrder"><option value="pdf">As in the PDF</option><option value="courier">Grouped by courier</option><option value="courier-pay">Grouped by courier, prepaid before COD</option></select></label></details>
+      <div id="ldShipRun" hidden style="margin:10px 0"><div style="display:flex;align-items:center;gap:10px"><progress id="ldShipBar" max="1" value="0" style="flex:1;height:8px"></progress><button type="button" class="btn" id="ldShipStop">Stop</button></div><p class="dz-cap" id="ldShipRunT" style="margin:6px 0 0;background:none;padding:0"></p></div>
       <p class="ld-err" id="ldShipErr"></p>
+      <p class="dz-cap" id="ldShipNote" hidden style="margin:0 0 8px;background:none;padding:0"></p>
       <div class="ld-row ld-actions"><span style="flex:1"></span><button type="button" class="btn" id="ldShipPv">Preview…</button><button type="button" class="btn" id="ldShipTest">Print 1 test label</button><button type="button" class="btn primary" id="ldShipGo">Print</button></div></div>`;
   const g = id => d.querySelector("#" + id), err = g("ldShipErr");
-  g("ldShipSize").value = last.size || "100x150";
+  g("ldShipSize").value = last.size || "75x125"; g("ldShipOrder").value = last.order || "pdf";
   d.querySelector(".x").onclick = () => d.close();
+  const fileLine = async () => {
+    if (!LDS.pdf) { g("ldShipFile").textContent = "The labels PDF from Flipkart Seller Hub"; return; }
+    g("ldShipFile").textContent = `${LDS.name} · ${LDS.pages} label${LDS.pages > 1 ? "s" : ""}`;
+    const counts = {}; for (let i = 0; i < LDS.pages; i++) { const f = await ldsInfo(i); counts[f.courier] = (counts[f.courier] || 0) + 1; }
+    const parts = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`); if (parts.length) g("ldShipFile").textContent += " · " + parts.join(", ");
+    resumeLine();
+  };
+  const resumeLine = () => { const r = (() => { try { return JSON.parse(store.get("ld-ship-run") || "null"); } catch (_) { return null; } })(), el = g("ldShipResume");
+    if (!r || !LDS.pdf || r.key !== LDS_KEY() || !r.rest || !r.rest.length) { el.hidden = true; el.style.display = "none"; return; }
+    el.hidden = false; el.style.display = "flex"; el.innerHTML = `<span>The last print stopped with ${r.rest.length} of ${r.total} labels left.</span><button type="button" class="btn" id="ldShipCont">Continue</button>`;
+    el.querySelector("#ldShipCont").onclick = () => run(false, r.rest); };
   const prefs = () => { const name = g("ldShipPr").value; let p = {}; try { p = JSON.parse(store.get("ld-pr:" + name) || "{}"); } catch (_) {}
     if (p.lang && g("ldShipLang").querySelector(`option[value="${p.lang}"]`)) g("ldShipLang").value = p.lang; if (p.dpi) g("ldShipDpi").value = p.dpi >= 300 ? "300" : "203"; };
-  g("ldShipPr").onchange = prefs;
   const preview = async () => { const box = g("ldShipPrev"); if (!LDS.pdf) return; box.style.display = "flex"; box.innerHTML = '<span class="dz-cap" style="background:none">Finding the label…</span>';
     try { const page = await LDS.pdf.getPage(1), b = LDS.crops[0] || (LDS.crops[0] = await ldsFindLabel(page)); if (!b) throw new Error("No label found on page 1");
       const c = await ldsDraw(page, 200 / b.h, b); c.style.cssText = "height:200px;width:auto;border:1px solid var(--line);background:#fff;border-radius:4px"; box.innerHTML = ""; box.append(c);
       if (!b.cut) err.textContent = "No dotted cut line found: the top half of each page is printed. Check the test label."; } catch (e) { box.innerHTML = ""; err.textContent = e.message; } };
   g("ldShipPick").onclick = () => { const i = document.createElement("input"); i.type = "file"; i.accept = "application/pdf,.pdf";
     i.onchange = async () => { const f = i.files[0]; if (!f) return; err.textContent = ""; g("ldShipFile").textContent = "Reading " + f.name + "…";
-      try { const lib = await ldPdfLib(); LDS.pdf = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise; LDS.name = f.name; LDS.crops = []; LDS.pages = LDS.pdf.numPages;
-        g("ldShipFile").textContent = `${f.name} · ${LDS.pages} label${LDS.pages > 1 ? "s" : ""}`; preview(); }
+      try { const lib = await ldPdfLib(); LDS.pdf = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise; LDS.name = f.name; LDS.crops = []; LDS.info = []; LDS.pages = LDS.pdf.numPages;
+        preview(); fileLine(); }
       catch (e) { LDS.pdf = null; g("ldShipFile").textContent = "Choose the PDF again"; err.textContent = /password/i.test(e.message) ? "This PDF has a password. Download it again from Flipkart Seller Hub." : e.message || "Could not read this PDF"; } };
     i.click(); };
-  const run = async test => {
-    err.textContent = ""; const name = g("ldShipPr").value, lang = g("ldShipLang").value, dpi = lang === "EPL2" ? 203 : +g("ldShipDpi").value, size = g("ldShipSize").value, gap = Math.max(0, Math.min(10, +g("ldShipGap").value || 0));
+  const save = () => store.set("ld-ship", JSON.stringify({ size: g("ldShipSize").value, gap: Math.max(0, Math.min(10, +g("ldShipGap").value || 0)), order: g("ldShipOrder").value }));
+  const chosen = async () => ldsSort(ldsPages(g("ldShipPages").value, LDS.pages), g("ldShipOrder").value);
+  let stop = false; g("ldShipStop").onclick = () => { stop = true; g("ldShipStop").disabled = true; g("ldShipRunT").textContent = "Stopping after this batch…"; };
+  const run = async (test, resumeList) => {
+    err.textContent = ""; g("ldShipNote").hidden = true;
+    const name = g("ldShipPr").value, lang = g("ldShipLang").value, dpi = lang === "EPL2" ? 203 : +g("ldShipDpi").value, size = g("ldShipSize").value, gap = Math.max(0, Math.min(10, +g("ldShipGap").value || 0));
     if (!LDS.pdf) { err.textContent = "Choose the Flipkart PDF first."; return; }
     if (!name) { err.textContent = "No label printer found. Start the LabelDesk Print Agent (or add a Wi-Fi printer in the phone app), then open this window again."; return; }
-    let list; try { list = test ? [ldsPages(g("ldShipPages").value, LDS.pages)[0]] : ldsPages(g("ldShipPages").value, LDS.pages); } catch (e) { err.textContent = e.message; return; }
-    if (!test && list.length > 50 && !await ldConfirm({ title: `Print ${list.length} shipping labels on ${name}?`, verb: "Print labels" })) return;
-    store.set("ld-ship", JSON.stringify({ size, gap })); store.set("ld-pr:" + name, JSON.stringify(Object.assign((() => { try { return JSON.parse(store.get("ld-pr:" + name) || "{}"); } catch (_) { return {}; } })(), { lang, dpi })));
-    const btns = d.querySelectorAll(".ld-actions button"); btns.forEach(b => b.disabled = true);
+    let list; try { list = resumeList || (await chosen()); if (test) list = [list[0]]; } catch (e) { err.textContent = e.message; return; }
+    save(); store.set("ld-ship-pr", name); store.set("ld-pr:" + name, JSON.stringify(Object.assign((() => { try { return JSON.parse(store.get("ld-pr:" + name) || "{}"); } catch (_) { return {}; } })(), { lang, dpi })));
+    const btns = d.querySelectorAll(".ld-actions button, #ldShipResume button"); btns.forEach(b => b.disabled = true);
+    stop = false; const bar = g("ldShipBar"), rt = g("ldShipRunT"); g("ldShipStop").disabled = false;
+    if (!test) { g("ldShipRun").hidden = false; bar.max = list.length; bar.value = 0; rt.textContent = `Preparing ${list.length} labels…`; }
+    let done = 0;
     try {
-      await ldQzConnect(); const per = lang === "ZPL" || lang === "CPCL" ? 4 : 10; let done = 0;
+      await ldQzConnect(); const per = lang === "ZPL" || lang === "CPCL" ? 4 : 10;
       for (let a = 0; a < list.length; a += per) {
-        g("ldShipGo").textContent = `Printing ${Math.min(a + per, list.length)} of ${list.length}…`;
+        if (stop) break;
         let prn = ""; for (const i of list.slice(a, a + per)) prn += await ldsLabelPRN(i, lang, dpi, size, gap);
         const ids = prn.match(/@bmp\d+/g) || [], blob = prnBytes(prn); ids.forEach(k => delete BIN[k]);
-        await qz.print(qz.configs.create(name, { copies: 1 }), [{ type: "raw", format: "command", flavor: "base64", data: await ldB64(blob) }]); done += Math.min(per, list.length - a);
+        await qz.print(qz.configs.create(name, { copies: 1 }), [{ type: "raw", format: "command", flavor: "base64", data: await ldB64(blob) }]);
+        done = Math.min(a + per, list.length);
+        if (!test) { bar.value = done; rt.textContent = `${done} of ${list.length} sent to ${name}`; store.set("ld-ship-run", JSON.stringify({ key: LDS_KEY(), total: list.length, rest: list.slice(done) })); }
       }
-      toast(test ? `Test label sent to ${name}` : `${done} shipping label${done > 1 ? "s" : ""} sent to ${name}`); if (!test) d.close();
-    } catch (e) { err.textContent = "Could not print: " + (e.message || e); }
-    finally { btns.forEach(b => b.disabled = false); g("ldShipGo").textContent = "Print"; }
+      if (test) toast(`Test label sent to ${name}`);
+      else if (done < list.length) { rt.textContent = `Stopped: ${done} of ${list.length} sent. Continue any time.`; resumeLine(); }
+      else { store.set("ld-ship-run", null); rt.textContent = `Done: ${done} shipping label${done > 1 ? "s" : ""} sent to ${name}.`; resumeLine();
+        if (!(LD && LD.company)) { const n = g("ldShipNote"); n.hidden = false; n.innerHTML = 'Printing stays free with no limit. <button type="button" class="ld-link" id="ldShipJoin">Create a free account</button> to keep your printer settings on every device.'; n.querySelector("#ldShipJoin").onclick = () => { d.close(); ldSignup(); }; } }
+    } catch (e) { err.textContent = `Could not print${done ? ` after ${done} labels` : ""}: ` + (e.message || e) + (done && !test ? ". Press Continue when the printer is ready." : ""); resumeLine(); }
+    finally { btns.forEach(b => b.disabled = false); }
   };
   g("ldShipTest").onclick = () => run(true); g("ldShipGo").onclick = () => run(false);
-  g("ldShipPv").onclick = () => { err.textContent = ""; if (!LDS.pdf) { err.textContent = "Choose the Flipkart PDF first."; return; }
-    let list; try { list = ldsPages(g("ldShipPages").value, LDS.pages); } catch (e) { err.textContent = e.message; return; }
-    store.set("ld-ship", JSON.stringify({ size: g("ldShipSize").value, gap: +g("ldShipGap").value || 0 })); ldsPreview(list, g("ldShipSize").value, () => { d.showModal && !d.open && d.showModal(); run(false); }); };
-  d.showModal(); if (LDS.pdf) preview();
+  g("ldShipPv").onclick = async () => { err.textContent = ""; if (!LDS.pdf) { err.textContent = "Choose the Flipkart PDF first."; return; }
+    let list; try { list = await chosen(); } catch (e) { err.textContent = e.message; return; }
+    save(); ldsPreview(list, g("ldShipSize").value, () => run(false, list)); };
+  d.showModal(); fileLine(); if (LDS.pdf) preview();
   try { await ldQzConnect(); const list = await qz.printers.find(), sel = g("ldShipPr"), keep = store.get("ld-ship-pr");
     sel.innerHTML = list.length ? list.map(n => `<option>${ldEsc(n)}</option>`).join("") : '<option value="">No printer found</option>';
     if (keep && list.includes(keep)) sel.value = keep; sel.onchange = () => { store.set("ld-ship-pr", sel.value); prefs(); }; prefs();
-  } catch (e) { g("ldShipPr").innerHTML = '<option value="">No printer found</option>'; err.textContent = "Start the LabelDesk Print Agent on this computer to print straight to the label printer."; }
+  } catch (e) { g("ldShipPr").innerHTML = '<option value="">No printer found</option>';
+    err.innerHTML = 'Start the LabelDesk Print Agent to print straight to the label printer. <a href="/download/LabelDesk-Print-Agent.exe" download>Download it for Windows</a>. No label printer yet? <a href="https://buytscprinters.com" target="_blank" rel="noopener">4-inch TSC printers from Infinite Solutions</a>.'; }
 }
 async function ldlSaveDialog(share) { if (!await ldlReady()) return; ldlSaveDialog2(share); }
 /* Sharing a .ldl file: the system share sheet (AirDrop, Mail, Messages, Bluetooth, Quick Share / Nearby Share,
@@ -8486,7 +8555,7 @@ if (store.get("ld-station-on") && store.get("ld-station-printer") && !qpPhone())
 /* phones: a button in the designer's ribbon goes back to the print screen */
 
 /* start in print mode on phones (the designer stays one tap away), or when the link says ?print */
-if (APP) setTimeout(() => { if (new URLSearchParams(location.search).has("print") || (qpPhone() && store.get("ld-qp-mode") !== "design")) qpOpen(); }, 600);
+if (APP) setTimeout(() => { if (LD_FK) return; if (new URLSearchParams(location.search).has("print") || (qpPhone() && store.get("ld-qp-mode") !== "design")) qpOpen(); }, 600);
 /* service worker: lets phones install the app and open it without a connection */
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
 </script>
