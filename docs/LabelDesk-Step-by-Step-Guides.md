@@ -339,6 +339,8 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 2. In **Redeem a licence code**, type the code `LD-XXXXX-…` → **Redeem**.
 3. The company gets one more Pro user for a year. On a company that already has Pro, any part of the year after your renewal date becomes credit on the next payment.
 
+---
+
 ## Guide 12: Print Flipkart shipping labels
 
 **Use it when:** you sell on Flipkart and want the shipping labels on a thermal printer. Free, no limit, no sign-in.
