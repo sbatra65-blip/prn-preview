@@ -14,6 +14,9 @@
 {"@type":"Question","name":"Which label sizes work?","acceptedAnswer":{"@type":"Answer","text":"75 × 125 mm (3 × 5 in, the standard Flipkart label) and 100 × 150 mm (4 × 6 in), on 203 or 300 dpi printers."}},
 {"@type":"Question","name":"Is my PDF uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The PDF is read and cropped in your browser. Customer names and addresses never leave your computer."}},
 {"@type":"Question","name":"Which printers work?","acceptedAnswer":{"@type":"Answer","text":"Thermal label printers that take TSPL (TSC), ZPL (Zebra, Honeywell), EPL2 or CPCL. On Windows, run the free LabelDesk Print Agent; phones print to Wi-Fi printers from the LabelDesk app."}}]}</script>
+<style>.share{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:18px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
+.share .share-b{display:flex;gap:8px}.share .btn{min-width:0;min-height:36px;padding:6px 14px;font-size:15px}#smsg{flex-basis:100%;margin:0}#smsg:empty{display:none}
+@media(max-width:600px){.share .share-b{width:100%}.share .share-b .btn{flex:1;min-height:44px}}</style>
 </head>
 <body>
 <header class="site"><div class="wrap"><a class="brand" href="/?home=1"><img src="/icons/icon.svg" alt="" width="32" height="32"><b>Label<span>Desk</span></b></a>
@@ -30,6 +33,11 @@
     <p class="crumbs" id="dmsg" role="status" style="margin:12px 0 0"></p>
   </div>
   <p class="crumbs">Prefer to start empty? <a href="/app/?flipkart">Open the Flipkart label printer</a>.</p>
+  <div class="share" aria-label="Share this page">
+    <span>Share with other sellers: <b>labeldesk.app/flipkart</b></span>
+    <span class="share-b"><button type="button" class="btn" id="sbtn">Share…</button><a class="btn" href="https://wa.me/?text=Print%20Flipkart%20shipping%20labels%20free%20on%20your%20label%20printer%3A%20https%3A%2F%2Flabeldesk.app%2Fflipkart" target="_blank" rel="noopener">WhatsApp</a></span>
+    <span class="crumbs" id="smsg" role="status"></span>
+  </div>
 </div></section>
 <article><div class="wrap narrow">
 <h2>How it works</h2>
@@ -94,6 +102,12 @@
   ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
   ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
   drop.addEventListener("drop", function (e) { open(e.dataTransfer.files[0]); });
+  var url = "https://labeldesk.app/flipkart", sm = document.getElementById("smsg");
+  document.getElementById("sbtn").onclick = function () {
+    var d = { title: "Flipkart label printer", text: "Print Flipkart shipping labels free on your label printer", url: url };
+    if (navigator.share) { navigator.share(d).catch(function () {}); return; }
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { sm.textContent = "Link copied. Paste it in any chat or email."; }, function () { sm.textContent = "Copy this link: " + url; });
+  };
 })();
 </script>
 </body>

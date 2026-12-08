@@ -449,6 +449,8 @@ export default {
       return Response.redirect(`https://${APP_HOST}${url.pathname}${url.search}`, 301);
     // The old address keeps opening the designer itself, so it can carry the browser's workspace key across.
     if (url.hostname === OLD_HOST && (url.pathname === "/" || url.pathname === "/index.html")) return env.ASSETS.fetch(new Request(new URL("/app/" + url.search, url), request));
+    // Short, shareable address for the Flipkart label printer: the page itself answers, so the short link stays in the address bar
+    if (["/flipkart", "/flipkart/", "/fk"].includes(url.pathname.toLowerCase())) return withAnalytics(await env.ASSETS.fetch(new Request(new URL("/flipkart-label-printer" + url.search, url), request)), env);
     if (url.pathname === "/api/pic2label") return pic2label(request, env);
     if (url.pathname === "/api/lead") return saveLead(request, env);
     if (url.pathname === "/api/leads") return listLeads(request, env);
