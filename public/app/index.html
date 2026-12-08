@@ -6333,7 +6333,7 @@ setInterval(() => { if (LD.company && document.visibilityState === "visible") ld
 ldLicConfig();
 
 const LD_FK = typeof APP !== "undefined" && APP && new URLSearchParams(location.search).has("flipkart");
-// Flipkart label printer: /app/?flipkart opens the tool; a PDF dropped on /flipkart-label-printer arrives through IndexedDB
+// Flipkart label printer: /app/?flipkart opens the tool; a PDF dropped on /flipkart arrives through IndexedDB
 function ldFkHandoff() { return new Promise(ok => { try { const rq = indexedDB.open("ld-handoff", 1); rq.onupgradeneeded = () => rq.result.createObjectStore("f");
   rq.onsuccess = () => { const db = rq.result, tx = db.transaction("f", "readwrite"), st = tx.objectStore("f"), g = st.get("flipkart"); g.onsuccess = () => { st.delete("flipkart"); ok(g.result && Date.now() - g.result.t < 600000 ? g.result : null); }; g.onerror = () => ok(null); };
   rq.onerror = () => ok(null); } catch (e) { ok(null); } }); }

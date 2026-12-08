@@ -440,7 +440,7 @@ LabelDesk still works with QZ Tray when the Print Agent is not running.
 
 Prints only the shipping label (the part above the dotted line) of each page of the Flipkart Seller Hub labels PDF, on a thermal label printer. Free, with no limit on labels or days, and no sign-in. The PDF is read in the browser and never uploaded.
 
-- **Open it:** **File → Print more → Flipkart shipping labels…**, **Tools → Printer files ▾**, or the page **https://labeldesk.app/flipkart-label-printer** (drop the PDF there; it opens in LabelDesk with no sign-in). **https://labeldesk.app/app/?flipkart** opens the window directly.
+- **Open it:** **File → Print more → Flipkart shipping labels…**, **Tools → Printer files ▾**, or the page **https://labeldesk.app/flipkart** (drop the PDF there; it opens in LabelDesk with no sign-in). **https://labeldesk.app/app/?flipkart** opens the window directly.
 - **Choose PDF…** reads every page, finds the dotted cut line and shows label 1. The file line shows the number of labels and the couriers (e.g. E-Kart Logistics 100).
 - **Label size:** **3 × 5 in (75 × 125 mm)**, the standard Flipkart label, or **4 × 6 in (100 × 150 mm)**. **Resolution:** 203 or 300 dpi. **Labels:** empty for all, or e.g. `1-20, 35`.
 - **Printer language, gap and order** (folded): TSPL, ZPL, EPL2 or CPCL; gap (3 mm by default); **Print order**: as in the PDF, grouped by courier, or grouped by courier with prepaid before COD. Remembered for each printer.
@@ -659,7 +659,7 @@ More help: the **?** in each window and the **Help** menu.
 
 | Version | Date | Changes |
 |---|---|---|
-| 1.39 | 8 Dec 2026 | **Flipkart shipping labels** (section 13): page labeldesk.app/flipkart-label-printer with no sign-in; 3 × 5 in standard size first; progress with Stop and Continue; courier counts and print order by courier, prepaid before COD; Invoices PDF (A4); no limit. **File → New from picture (AI)…** replaces Insert → Picture → Picture to label |
+| 1.39 | 8 Dec 2026 | **Flipkart shipping labels** (section 13): page labeldesk.app/flipkart with no sign-in; 3 × 5 in standard size first; progress with Stop and Continue; courier counts and print order by courier, prepaid before COD; Invoices PDF (A4); no limit. **File → New from picture (AI)…** replaces Insert → Picture → Picture to label |
 | 1.38 | 7 Dec 2026 | **Free plan connects to data:** Excel, Numbers, CSV, JSON, XML, Tally exports, Google Sheets and Zoho Sheet need no Pro. Zoho Inventory, Airtable and FileMaker stay in Pro and the trial; ERPs need the ERP add-on. Pricing and home pages updated |
 | 1.37 | 7 Dec 2026 | **Share…** for saved labels (File → Save and the .ldl window): AirDrop, Mail, Bluetooth, Quick Share, Gmail, Google Drive, WhatsApp; save-and-steps where the browser can't share files. Text boxes and lists keep their Apple heights (36 in windows, 30 in toolbars, 44 on touch screens) with the text centred, so letters are no longer cut off |
 | 1.36 | 6 Dec 2026 | Library: new **Address label (100 × 50)**, **Medicine label, 4 across (25 × 15)** (opens in the designer with 4 labels across) and bat-shaped **Jewellery tag with tail (100 × 16)** with a body in two halves split by a not-printed fold line and a not-printed outline of the narrow tail; not-printed guides in library templates stay on screen, come into the designer as Don't print objects and are never sent to the printer |

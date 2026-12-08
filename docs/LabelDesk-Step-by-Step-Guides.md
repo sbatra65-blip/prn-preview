@@ -346,7 +346,7 @@ All options are on **https://labeldesk.app/download**, with the one for your dev
 **Use it when:** you sell on Flipkart and want the shipping labels on a thermal printer. Free, no limit, no sign-in.
 
 1. **Get the PDF.** In **Flipkart Seller Hub**, download the labels PDF for your orders (label above a dotted line, invoice below).
-2. **Open the tool.** Go to **https://labeldesk.app/flipkart-label-printer** and drop the PDF there, or in LabelDesk open **File → Print more → Flipkart shipping labels…** and press **Choose PDF…**. The window shows how many labels it found and label 1.
+2. **Open the tool.** Go to **https://labeldesk.app/flipkart** and drop the PDF there, or in LabelDesk open **File → Print more → Flipkart shipping labels…** and press **Choose PDF…**. The window shows how many labels it found and label 1.
 3. **Choose the settings.**
    1. **Printer:** your label printer (Windows: start the LabelDesk Print Agent first, Guide 10).
    2. **Label size:** **3 × 5 in (75 × 125 mm)** for the standard Flipkart label, or **4 × 6 in (100 × 150 mm)**.
