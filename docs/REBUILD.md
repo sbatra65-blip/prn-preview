@@ -140,7 +140,8 @@ Rules for every change are in `CLAUDE.md` (Apple design guidelines, help behind 
 
 ## 7. Backups
 
-- **Code:** GitHub holds every version. On every update, `.github/workflows/offsite-backup.yml` also copies it to a second site: GitLab (full copy with history) and / or Google Drive (dated zip with this guide and `REBUILD-PROMPT.md`), whichever has its secrets set; see the top of that file. The laptop backup (`scripts/backup/`) keeps a dated zip on your laptop each time you sign in.
+- **Code:** GitHub holds every version. On every update, `.github/workflows/offsite-backup.yml` also saves an **incremental** backup to Google Drive (folder `LabelDesk-Backup`) when the `RCLONE_CONFIG` secret is set: a small change set per update (`changes/`: the changed files, `DELETED.txt`, `COMMITS.txt` and `changes.patch`) and a full copy once a week (`full/`), with this guide and `REBUILD-PROMPT.md` refreshed each time; kept 90 days. GitLab can hold a second full copy with history (see the top of that file). The laptop backup (`scripts/backup/`) keeps a dated zip on your laptop each time you sign in.
+- **Restoring from Drive:** unzip the newest `full/` zip; then, oldest first, copy the `files/` folder of each later `changes/` zip over it and delete the files listed in its `DELETED.txt`. The result is the code as of the last update. Then follow section 4.
 - **Rebuilding with an AI assistant:** `docs/REBUILD-PROMPT.md` is a ready prompt to paste into Claude with the backup.
 - **Database** (users, companies, designs): `npx wrangler d1 export pic2label-leads --remote --output LabelDesk-database-YYYY-MM-DD.sql`. The laptop backup does this too when `wrangler` is signed in. Cloudflare also keeps 30 days of database history (Time Travel): `npx wrangler d1 time-travel restore pic2label-leads --timestamp=...`.
 - **Secrets:** only in Cloudflare and your password manager. Keep `DESIGN_KEY` safe above all.

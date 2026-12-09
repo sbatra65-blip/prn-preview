@@ -1,20 +1,28 @@
-# Off-site backup on every update: each push to main copies the code to a second site.
-# Turn on either or both by adding repository secrets (GitHub → Settings → Secrets and variables → Actions).
-# Without them the job only keeps the zip as a run artifact for 90 days.
+# Off-site backup on every update, incremental.
+# Each push to main saves only what changed (the changed files, a list of deleted files, a patch and the
+# commit notes) and refreshes REBUILD.md and REBUILD-PROMPT.md. A full copy is saved once a week,
+# so a restore needs the newest full copy plus the change sets after it (see docs/REBUILD.md §7).
 #
-#   GitLab (full copy with history, every branch and tag):
-#     BACKUP_GIT_URL    e.g. https://gitlab.com/your-name/labeldesk-backup.git  (an empty private project)
-#     BACKUP_GIT_TOKEN  a GitLab project access token with the write_repository scope
+# Where it goes (repository secrets, GitHub → Settings → Secrets and variables → Actions):
+#   Google Drive:  RCLONE_CONFIG     the text of `rclone config show gdrive` (remote named gdrive, type drive, scope drive.file)
+#                  BACKUP_DRIVE_DIR  optional folder name in Drive; default LabelDesk-Backup
+#   GitLab:        BACKUP_GIT_URL + BACKUP_GIT_TOKEN  (optional second copy with full history)
+# Every run also keeps its files as a run artifact for 90 days.
 #
-#   Google Drive (a dated zip of the code + REBUILD.md + REBUILD-PROMPT.md per update; zips older than 60 days are removed):
-#     RCLONE_CONFIG     the text of rclone.conf after `rclone config` made a remote named  gdrive  (type drive)
-#     BACKUP_DRIVE_DIR  optional folder name in Drive; default LabelDesk-Backup
+# Drive layout:   LabelDesk-Backup/REBUILD.md, REBUILD-PROMPT.md
+#                 LabelDesk-Backup/full/LabelDesk-full-<date>-<commit>.zip               (weekly; kept 90 days)
+#                 LabelDesk-Backup/changes/LabelDesk-changes-<date_time>-<commit>.zip    (every update; kept 90 days)
 name: Off-site backup
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      full:
+        description: "Also save a full copy now"
+        type: boolean
+        default: false
 
 concurrency: { group: offsite-backup, cancel-in-progress: false }
 
@@ -22,28 +30,66 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      RCLONE_CONFIG_TEXT: ${{ secrets.RCLONE_CONFIG }}
+      DRIVE_DIR: ${{ secrets.BACKUP_DRIVE_DIR }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
 
-      - name: Make the zip
-        id: zip
+      - name: Connect Google Drive
+        if: env.RCLONE_CONFIG_TEXT != ''
         run: |
-          STAMP=$(date -u +%Y-%m-%d_%H%M)
-          NAME="LabelDesk-source-${STAMP}-$(git rev-parse --short HEAD)"
-          git archive --format=zip -o "$NAME.zip" HEAD
-          cp docs/REBUILD.md docs/REBUILD-PROMPT.md .
-          echo "name=$NAME" >> "$GITHUB_OUTPUT"
-          ls -lh "$NAME.zip"
+          curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+          mkdir -p ~/.config/rclone && printf '%s\n' "$RCLONE_CONFIG_TEXT" > ~/.config/rclone/rclone.conf
+          echo "D=gdrive:${DRIVE_DIR:-LabelDesk-Backup}" >> "$GITHUB_ENV"
+
+      - name: Make the change set (and a full copy when due)
+        id: make
+        env:
+          BEFORE: ${{ github.event.before }}
+          WANT_FULL: ${{ inputs.full }}
+        run: |
+          set -e
+          SHA=$(git rev-parse --short HEAD); STAMP=$(date -u +%Y-%m-%d_%H%M); DAY=$(date -u +%Y-%m-%d)
+          mkdir -p out
+          # what changed since the previous push; first run or unknown: the last commit
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then BEFORE=$(git rev-parse HEAD~1); fi
+          FROM=$(git rev-parse --short "$BEFORE")
+          CH="LabelDesk-changes-${STAMP}-${SHA}"; mkdir -p "$CH/files"
+          git diff --name-only --diff-filter=ACMRT "$BEFORE" HEAD > "$CH/CHANGED.txt"
+          git diff --name-only --diff-filter=D "$BEFORE" HEAD > "$CH/DELETED.txt"
+          git log --format='%h %ad %s' --date=format:'%Y-%m-%d %H:%M' "$BEFORE..HEAD" > "$CH/COMMITS.txt"
+          git diff --binary "$BEFORE" HEAD > "$CH/changes.patch"
+          while IFS= read -r f; do if [ -f "$f" ]; then mkdir -p "$CH/files/$(dirname "$f")"; cp "$f" "$CH/files/$f"; fi; done < "$CH/CHANGED.txt"
+          printf 'LabelDesk change set, from commit %s to %s\n\nRestore: unzip the newest full copy, then copy the files/ folder of each later change set over it, oldest first, and delete the files listed in DELETED.txt.\nOr, in a Git copy at commit %s:  git apply --binary changes.patch\nComplete method: REBUILD.md\n' "$FROM" "$SHA" "$FROM" > "$CH/README.txt"
+          (cd "$CH" && zip -qr -9 "../out/$CH.zip" .)
+          echo "Change set: $(wc -l < "$CH/CHANGED.txt") changed, $(wc -l < "$CH/DELETED.txt") deleted, $(du -h "out/$CH.zip" | cut -f1)"
+          # full copy: when asked, when Drive has none from the last 7 days, or on Mondays without Drive
+          FULL=no
+          if [ "$WANT_FULL" = "true" ]; then FULL=yes
+          elif [ -n "$D" ]; then [ -z "$(rclone lsf "$D/full/" --max-age 7d --include 'LabelDesk-full-*.zip' 2>/dev/null)" ] && FULL=yes || true
+          elif [ "$(date -u +%u)" = "1" ]; then FULL=yes; fi
+          if [ "$FULL" = yes ]; then git archive --format=zip -9 -o "out/LabelDesk-full-${DAY}-${SHA}.zip" HEAD; echo "Full copy: $(du -h out/LabelDesk-full-*.zip | cut -f1)"; fi
+          cp docs/REBUILD.md docs/REBUILD-PROMPT.md out/
+          echo "name=LabelDesk-backup-${STAMP}-${SHA}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.zip.outputs.name }}
-          path: |
-            ${{ steps.zip.outputs.name }}.zip
-            REBUILD.md
-            REBUILD-PROMPT.md
+          name: ${{ steps.make.outputs.name }}
+          path: out/*
           retention-days: 90
+
+      - name: Save to Google Drive
+        if: env.RCLONE_CONFIG_TEXT != ''
+        run: |
+          rclone copy out/ "$D/changes/" --include 'LabelDesk-changes-*.zip'
+          rclone copy out/ "$D/full/" --include 'LabelDesk-full-*.zip'
+          rclone copy out/REBUILD.md "$D/" && rclone copy out/REBUILD-PROMPT.md "$D/"
+          rclone delete "$D/changes/" --min-age 90d --include 'LabelDesk-changes-*.zip'
+          rclone delete "$D/full/" --min-age 90d --include 'LabelDesk-full-*.zip'
+          echo "Saved to Google Drive: $D"
+          rm -f ~/.config/rclone/rclone.conf
 
       - name: Copy to GitLab
         env:
@@ -56,20 +102,3 @@ jobs:
             git push --force "$REMOTE" "refs/remotes/origin/$B:refs/heads/$B" 2>&1 | sed "s#${TOKEN}#***#g"
           done
           git push --force --tags "$REMOTE" 2>&1 | sed "s#${TOKEN}#***#g"
-          echo "Copied to $URL"
-
-      - name: Copy to Google Drive
-        env:
-          RCLONE_CONFIG_TEXT: ${{ secrets.RCLONE_CONFIG }}
-          DIR: ${{ secrets.BACKUP_DRIVE_DIR }}
-        if: env.RCLONE_CONFIG_TEXT != ''
-        run: |
-          curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
-          mkdir -p ~/.config/rclone && printf '%s\n' "$RCLONE_CONFIG_TEXT" > ~/.config/rclone/rclone.conf
-          D="gdrive:${DIR:-LabelDesk-Backup}"
-          rclone copy "${{ steps.zip.outputs.name }}.zip" "$D/code/"
-          rclone copy REBUILD.md "$D/"
-          rclone copy REBUILD-PROMPT.md "$D/"
-          rclone delete "$D/code/" --min-age 60d --include "LabelDesk-source-*.zip"
-          echo "Copied to Google Drive: $D"
-          rm -f ~/.config/rclone/rclone.conf
