@@ -7,7 +7,7 @@
 
 REPO="https://github.com/sbatra65-blip/prn-preview.git"
 DEST="$HOME/LabelDesk-Backup"; CODE="$DEST/repo"; ZIPS="$DEST/code"; DB="$DEST/database"; LOG="$DEST/backup-log.txt"
-DAY=$(date +%Y-%m-%d); KEEP=14
+DAY=$(date +%Y-%m-%d); STAMP=$(date +%Y-%m-%d_%H-%M); KEEP=14
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 mkdir -p "$ZIPS" "$DB"
 say() { echo "$(date '+%Y-%m-%d %H:%M')  $1" | tee -a "$LOG"; }
@@ -29,25 +29,23 @@ fi
 COMMIT=$(git -C "$CODE" log -1 --format="%h %cd %s" --date=short)
 say "Code is up to date: $COMMIT"
 
-# 2. dated zip of the code, once a day (without Git history and installed packages)
-ZIP="$ZIPS/LabelDesk-source-$DAY.zip"
-if [ ! -f "$ZIP" ]; then
-  (cd "$CODE" && zip -qr -9 "$ZIP" . -x ".git/*" "*/node_modules/*" ".wrangler/*")
-  say "Saved $ZIP ($(du -h "$ZIP" | cut -f1))"
-  trim "$ZIPS" "LabelDesk-source-*.zip"
-fi
+# 2. zip of the code with date and time in the name (without Git history and installed packages)
+ZIP="$ZIPS/LabelDesk-source_${STAMP}.zip"
+(cd "$CODE" && zip -qr -9 "$ZIP" . -x ".git/*" "*/node_modules/*" ".wrangler/*")
+say "Saved $ZIP ($(du -h "$ZIP" | cut -f1))"
+trim "$ZIPS" "LabelDesk-source_*.zip"
 cp "$CODE/docs/REBUILD.md" "$DEST/REBUILD.md"
 cp "$CODE/docs/REBUILD-PROMPT.md" "$DEST/REBUILD-PROMPT.md" 2>/dev/null
-command -v python3 >/dev/null && python3 "$CODE/scripts/backup/make_onefile.py" "$DEST/LabelDesk-complete.txt" >/dev/null 2>&1
-printf "Last backup: %s\nCode: %s\nRebuild guide: REBUILD.md\nCode zips: code/\nDatabase copies: database/\n" "$(date '+%Y-%m-%d %H:%M')" "$COMMIT" > "$DEST/LAST-BACKUP.txt"
+if command -v python3 >/dev/null; then mkdir -p "$DEST/complete"; python3 "$CODE/scripts/backup/make_onefile.py" "$DEST/complete/LabelDesk-complete_${STAMP}.txt" >/dev/null 2>&1 && say "Saved complete/LabelDesk-complete_${STAMP}.txt"; trim "$DEST/complete" "LabelDesk-complete_*.txt"; fi
+printf "Last backup: %s\nCode: %s\nRebuild guide: REBUILD.md\nCode zips: code/\nComplete text files: complete/\nDatabase copies: database/\n" "$(date '+%Y-%m-%d %H:%M')" "$COMMIT" > "$DEST/LAST-BACKUP.txt"
 
 # 3. database copy, once a day, only if wrangler is signed in here (npx wrangler login)
-DBF="$DB/LabelDesk-database-$DAY.sql"
-if command -v npx >/dev/null && [ ! -f "$DBF" ]; then
+DBF="$DB/LabelDesk-database_${STAMP}.sql"
+if command -v npx >/dev/null; then
   cd "$CODE"
   if npx --yes wrangler whoami 2>&1 | grep -q "You are logged in"; then
     npx --yes wrangler d1 export pic2label-leads --remote --output "$DBF" >/dev/null 2>&1
-    if [ -f "$DBF" ]; then say "Saved database copy $DBF"; trim "$DB" "LabelDesk-database-*.sql"; else say "Database copy failed: run this script by hand to see wrangler's message."; fi
+    if [ -f "$DBF" ]; then say "Saved database copy $DBF"; trim "$DB" "LabelDesk-database_*.sql"; else say "Database copy failed: run this script by hand to see wrangler's message."; fi
   else say "Database copy skipped: run 'npx wrangler login' once on this Mac to include it."; fi
 fi
 say "Backup finished."; note "Code and rebuild guide saved in LabelDesk-Backup"
