@@ -26,6 +26,9 @@ on:
 
 concurrency: { group: offsite-backup, cancel-in-progress: false }
 
+permissions:
+  contents: write   # to refresh the "Latest backup" release
+
 jobs:
   backup:
     runs-on: ubuntu-latest
@@ -80,6 +83,26 @@ jobs:
           name: ${{ steps.make.outputs.name }}
           path: out/*
           retention-days: 90
+
+      - name: Refresh the "Latest backup" release on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHA=$(git rev-parse --short HEAD); WHEN=$(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M IST')
+          git archive --format=zip -9 -o LabelDesk-full-latest.zip HEAD
+          cp out/LabelDesk-complete.txt out/REBUILD.md out/REBUILD-PROMPT.md .
+          git tag -f backup-latest HEAD && git push -f origin refs/tags/backup-latest >/dev/null 2>&1
+          NOTES="Latest backup, refreshed on every update. Last: $WHEN, commit $SHA ($(git log -1 --format=%s)).
+
+          - **LabelDesk-complete.txt**: rebuild prompt, rebuild guide and every source file in one text file
+          - **LabelDesk-full-latest.zip**: the whole repository as it is now, pictures and downloads included
+          - **REBUILD.md**, **REBUILD-PROMPT.md**: the rebuild method and the prompt for an AI assistant
+
+          Older versions: every update's change set is under Actions › Off-site backup (90 days), and in Google Drive when connected."
+          if gh release view backup-latest >/dev/null 2>&1; then gh release edit backup-latest --title "Latest backup ($WHEN)" --notes "$NOTES" --prerelease
+          else gh release create backup-latest --title "Latest backup ($WHEN)" --notes "$NOTES" --prerelease --verify-tag; fi
+          gh release upload backup-latest LabelDesk-complete.txt LabelDesk-full-latest.zip REBUILD.md REBUILD-PROMPT.md --clobber
+          echo "Release refreshed: $(gh release view backup-latest --json url -q .url)"
 
       - name: Save to Google Drive
         if: env.RCLONE_CONFIG_TEXT != ''
