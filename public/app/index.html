@@ -2757,7 +2757,7 @@ function dzPicOpen(prn) {
 // After a picture became a design: also hand over a printer file when asked
 async function dzPicPrn() {
   const o = p2l.thenPrn; p2l.thenPrn = null; if (!o || !dz.D) return;
-  if (dzPrinter().driver) return toast("This colour printer has no printer language: use File → Export colour image.");
+  if (dzPrinter().driver) return toast("This colour printer prints through its Windows or Mac driver: press Print (it sends a colour image), or use the PDF in the print window.");
   try { // pictures must finish loading before they can be turned into printer graphics
     await Promise.all(dz.D.items.filter(i => i.type === "image").map(i => { const im = dzImg(i); return im && !im.complete ? new Promise(ok => { im.onload = im.onerror = ok; setTimeout(ok, 4000); }) : null; }));
     const lang = o.lang, dpi = lang === "EPL2" ? 203 : o.dpi, { prn } = layoutPRN(dzLayoutFor(lang), lang, dpi);
@@ -3324,7 +3324,10 @@ const DZ_PRINTERS = [
   ["Epson", "ColorWorks CW-C6000 (4 inch colour)", [300, 600], ["ZPL"], 108, 112, "Colour"],
   ["Epson", "ColorWorks CW-C6500 (8 inch colour)", [300, 600], ["ZPL"], 212, 216, "Colour"],
   ["Primera", "LX500 (colour)", [300, 600], ["ZPL"], 101.6, 108, "Colour driver"],
-  ["Primera", "LX610 (colour, cutter)", [300, 600], ["ZPL"], 127, 133, "Colour driver"],
+  ["Primera", "LX600 (colour, cutter)", [300, 600], ["ZPL"], 127, 133, "Colour driver"],
+  ["Primera", "LX610 (colour, cuts any shape)", [300, 600], ["ZPL"], 127, 133, "Colour driver"],
+  ["Primera", "LX910 (8 inch colour)", [300, 600], ["ZPL"], 210, 213, "Colour driver"],
+  ["Primera", "LX3000 (8 inch colour)", [300, 600], ["ZPL"], 210, 213, "Colour driver"],
   ["Any", "Custom printer", [203, 300, 600], ["TSPL", "ZPL", "EPL2", "PGL", "DPL", "FP", "SBPL", "CPCL"], 104, 112, "Custom"],
 ].map(([brand, model, dpis, langs, pw, mw, kind]) => ({ id: (brand + "-" + model).replace(/\W+/g, "-").toLowerCase(), brand, model, dpis, langs, pw, mw, kind, colour: kind.startsWith("Colour"), driver: kind === "Colour driver" }));
 // Stock label sizes: [width, height, across, gap between, edge, gap below] in mm. The list shown is
@@ -3609,7 +3612,7 @@ function dzPrinterChanged(keep) {
 }
 function dzCaps() {
   const D = dz.D, p = dzPrinter();
-  $("dzCaps").textContent = p.driver ? `Colour inkjet · prints ${D.pw} mm wide · media up to ${D.mw} mm · no printer language: print File → Export colour image through its driver`
+  $("dzCaps").textContent = p.driver ? `Colour inkjet · prints ${D.pw} mm wide · media up to ${D.mw} mm · prints in colour through its driver: Print sends a colour image (Windows, with the Print Agent) or a PDF (Mac)`
     : p.colour ? `Colour inkjet · prints ${D.pw} mm wide · media up to ${D.mw} mm · ZPL II prints black only; for colour use File → Export colour image with its driver`
     : `${p.kind} · prints ${D.pw} mm wide · media up to ${D.mw} mm · ${p.langs.map(l => DZ_LANG_NAME[l].split(" · ")[0]).join(", ")} · ${p.dpis.join("/")} dpi`;
   dzSizes();
@@ -5221,7 +5224,7 @@ function dzColourPNG(ret, opt) {
   const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = `label-design-colour-${D.across}up.png`; a.click();
 }
 function dzDownload() {
-  if (dzPrinter().driver) { toast("This colour printer has no printer language: use File → Export colour image and print it through its driver."); return; }
+  if (dzPrinter().driver) { toast("This colour printer has no printer language, so there is no .prn: press Print (it sends a colour image through the driver) or save a PDF in the print window."); return; }
   if (!dzCheck()) return;
   const D = dz.D, d = D.lang === "EPL2" ? 203 : D.dpi, { prn } = layoutPRN(dzLayoutFor(D.lang), D.lang, d);
   const a = document.createElement("a"); a.href = URL.createObjectURL(prnBytes(prn)); a.download = `design_${D.across}up_${D.lang}_${d}dpi.prn`; a.click();
@@ -6909,8 +6912,8 @@ async function ldPrintOpen() {
     <div class="ld-grid2">
       <label class="ld-f">Send as<select id="ldPrMode">
         ${colourOnly ? "" : `<option value="raw" selected>Printer commands (sharpest, fastest)</option>`}
-        <option value="image"${colourOnly ? " selected" : ""}>Image via driver${p.colour ? " (colour)" : ""}</option>
-        <option value="pdf">PDF to the printer (printers with PDF printing, Mac drivers)</option></select></label>
+        <option value="image">Image via driver${p.colour ? " (colour)" : ""}</option>
+        <option value="pdf"${colourOnly ? " selected" : ""}>${colourOnly ? "Colour pages through the driver (fields, serials and records work)" : "PDF to the printer (printers with PDF printing, Mac drivers)"}</option></select></label>
       <div class="ld-f">Label<small id="ldPrInfo"></small></div>
     </div>
     <div class="ld-grid2" id="ldAfterRow">
