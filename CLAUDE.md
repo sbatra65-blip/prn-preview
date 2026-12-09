@@ -12,6 +12,10 @@
   - Screens keep only labels, values and real warnings (one line with an action button). Rarely used settings fold under `details.ld-more`.
 - Menus: short labels, section headings, an ellipsis when a window asks for more, one level of sub-menu at most.
 
+## Source and build
+- The designer and viewer source is `source/designer/page.html`. Build with `python3 source/designer/build.py` (writes `public/app/index.html`); commit both.
+- `docs/REBUILD.md` is the complete rebuild method; keep it current when adding a secret, binding, migration or build step. `scripts/backup/` backs the code up to the owner's laptop at sign-in.
+
 ## Docs
 - Don't update `docs/LabelDesk-Manual.md` or `docs/LabelDesk-Step-by-Step-Guides.md` with each change. The owner says when to update them (section, version, change-log row, then sync both to the claude.ai Project docs).
 
