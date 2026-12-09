@@ -2271,6 +2271,7 @@ function draw() {
   const { W, H, VW, VH, bb } = render(model, $("label"), { grid: $("grid").checked, view, ov: state.ov });
   if ($("printLook").checked) printLook(model, view);
   state.lastView = view; state.lastLang = lang;
+  if (!state.source && state.edited && lang !== "UNKNOWN" && $("langSel").value !== lang) { state.lang = lang; $("langSel").value = lang; } // the box shows the file's language; choosing another converts it
   state.lastModel = model; state.lastW = W; state.lastH = H; state.lastBB = bb; state.lastDpi = model.dpi; state.fileSize = [model.w, model.h];
   const mmW = (VW / model.dpi * 25.4).toFixed(1), mmH = (VH / model.dpi * 25.4).toFixed(1);
   const names = { TSPL: "TSPL (TSC)", ZPL: "ZPL (Zebra / Honeywell / Printronix / TSC)", EPL2: "EPL2 (Zebra / Eltron)", PGL: "PGL (Printronix)",
@@ -2301,8 +2302,19 @@ function draw() {
   if (typeof suggestPrinter === "function") suggestPrinter();
 }
 
-function chooseLang(l) { if (state.source) { regenSource(l, state.dpi); syncButtons(); return; } state.lang = l; state.edited = false; syncButtons(); loadFile(); }
-function chooseDpi(d) { if (state.source) { regenSource(state.lang, d); syncButtons(); return; } state.dpi = d; state.edited = false; syncButtons(); loadFile(); }
+function chooseLang(l) { if (state.source) { regenSource(l, state.dpi); syncButtons(); return; }
+  if (state.edited && $("prn").value.trim()) { // your own file: convert it to the chosen printer language
+    const from = detect($("prn").value); if (from === l) return;
+    if (!state.convOrig || $("prn").value !== state.convOut) state.convOrig = $("prn").value; // later conversions start again from the file as opened, so nothing is lost twice
+    try { const r = detect(state.convOrig) === l ? { prn: state.convOrig, warn: [] } : prnConvert(l, state.dpi, state.convOrig); $("prn").value = r.prn; state.convOut = r.prn; state.lang = l; if (l === "EPL2") state.dpi = 203;
+      $("fileName").textContent = ($("fileName").textContent.trim().replace(/(_(TSPL|ZPL|EPL2|DPL|FP|SBPL|CPCL|PGL))?\.\w{2,4}$/i, "") || "label") + "_" + l + ".prn";
+      syncButtons(); draw(); toast(`Converted from ${LANG_SHORT[from] || from} to ${LANG_SHORT[l]}. Download .prn saves it.${r.warn.length ? " " + r.warn.join(" ") : ""}`, 4200); }
+    catch (e) { toast(e.message, 3000); syncButtons(); }
+    return; }
+  state.lang = l; state.edited = false; syncButtons(); loadFile(); }
+function chooseDpi(d) { if (state.source) { regenSource(state.lang, d); syncButtons(); return; }
+  if (state.edited && $("prn").value.trim()) { state.dpi = d; syncButtons(); draw(); return; } // your own file: read it at this resolution
+  state.dpi = d; state.edited = false; syncButtons(); loadFile(); }
 $("langSel").onchange = e => chooseLang(e.target.value);
 $("dpiSel").onchange = e => chooseDpi(+e.target.value);
 $("grid").onchange = draw;
@@ -2318,7 +2330,7 @@ $("fitBtn").onclick = () => {
 };
 $("sizeReset").onclick = () => { state.ov = { w: null, h: null, ox: 0, oy: 0 }; $("ovW").value = ""; $("ovH").value = ""; draw(); };
 $("redrawBtn").onclick = () => { draw(); toast("Label redrawn"); };
-let timer; $("prn").addEventListener("input", () => { state.edited = true; if (state.source) state.source.dirty = true; $("fileName").textContent = "Edited code"; clearTimeout(timer); timer = setTimeout(draw, 180); });
+let timer; $("prn").addEventListener("input", () => { state.edited = true; state.convOrig = null; if (state.source) state.source.dirty = true; $("fileName").textContent = "Edited code"; clearTimeout(timer); timer = setTimeout(draw, 180); });
 $("resetBtn").onclick = () => { state.edited = false; loadFile(); };
 $("copyBtn").onclick = async () => { if (/@bmp\d+/.test($("prn").value)) { toast("This file has binary graphics: use Download .prn"); return; } try { await navigator.clipboard.writeText($("prn").value); toast("Code copied"); } catch (e) { $("prn").select(); toast("Select the code and press Ctrl+C"); } };
 // Files give positions in dots but the label size in mm: pick the resolution at which the content fits on the label
@@ -2336,7 +2348,7 @@ function guessDpi(text) {
 }
 $("fileIn").onchange = async e => { const f = e.target.files[0]; if (!f) return; const buf = await f.arrayBuffer(); let txt;
   try { txt = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (err) { txt = new TextDecoder("latin1").decode(buf); }
-  state.genNotes = []; state.source = null; state.sizeHint = null; $("srcBadge").hidden = true; $("prn").value = showCtl(extractBinaries(txt)); state.edited = true; clearOv(); $("fileName").textContent = f.name;
+  state.genNotes = []; state.source = null; state.sizeHint = null; state.convOrig = null; $("srcBadge").hidden = true; $("prn").value = showCtl(extractBinaries(txt)); state.edited = true; clearOv(); $("fileName").textContent = f.name;
   const d = f.name.match(/(203|300|600)/), g = d ? 0 : guessDpi(txt);
   if (d) { state.dpi = +d[1]; syncButtons(); } else if (g && g !== state.dpi) { state.dpi = g; syncButtons(); setTimeout(() => toast(`Set to ${g} dpi: the file's content fits the label at that resolution`, 3200), 300); }
   draw(); };
@@ -2596,7 +2608,7 @@ function layoutFromAI(ai, wmm, hmm) {
     } else { x = (+e.x || 0) / ux * w; y = (+e.y || 0) / uy * h; ew = (+e.w || 0) / ux * w; eh = (+e.h || 0) / uy * h; }
     if (x > w || y > h || x + ew < 0 || y + eh < 0) continue; // outside the label
     x = clamp(x, w); y = clamp(y, h); ew = clamp(ew, w - x); eh = clamp(eh, h - y);
-    const it = { ...e, type: String(e.type || "").toLowerCase(), x, y, w: ew, h: eh, thickness: +e.thickness_mm || +e.thickness || 0 };
+    const it = { ...e, type: String(e.type || "").toLowerCase(), x, y, w: ew, h: eh, thickness: +e.thickness_mm || +e.thickness || 0, pbox: b };
     if (it.type === "barcode" && /^\s*\(\d{2,4}\)/.test(it.data || "")) it.data = String(it.data).replace(/\s+/g, ""); // GS1 element strings: no spaces
     if (it.type === "barcode" && /qr/i.test(it.symbology || "") && /^\(0[01]\)\d{14}/.test(it.data || "")) it.symbology = "datamatrix";
     if (it.type === "line") { // a model's box around a rule is loose: draw the rule through its middle
@@ -2631,6 +2643,11 @@ function layoutFromAI(ai, wmm, hmm) {
   for (const l of items.filter(i => i.type === "line" && i.w >= i.h)) {
     const mid = l.y + l.h / 2, hit = texts.find(t => mid > t.y && mid < t.y + t.h * 1.2 && t.x < l.x + l.w && l.x < t.x + t.w);
     if (hit) l.y = mid < hit.y + hit.h * 0.6 ? hit.y - l.h - 0.6 : hit.y + hit.h * 1.2 + 0.4;
+  }
+  // a table carries its own cells and lines: drop text, rules and frames the model also listed inside it
+  for (const tb of items.filter(i => i.type === "table" && Array.isArray(i.rows) && i.rows.length)) {
+    const inside = o => { const cx = o.x + o.w / 2, cy = o.y + o.h / 2; return cx > tb.x - 0.5 && cx < tb.x + tb.w + 0.5 && cy > tb.y - 0.5 && cy < tb.y + tb.h + 0.5; };
+    for (let k = items.length - 1; k >= 0; k--) { const o = items[k]; if (o !== tb && ["text", "line", "box"].includes(o.type) && inside(o) && (o.type !== "box" || o.w < tb.w * 1.05)) items.splice(k, 1); }
   }
   return { w: Math.round(w * 10) / 10, h: Math.round(h * 10) / 10, items };
 }
@@ -2827,6 +2844,27 @@ function prnBytes(text) {
   for (const p of parts) chunks.push(BIN[p] || enc.encode(p));
   return new Blob(chunks, { type: "application/octet-stream" });
 }
+/* Convert a printer file to another printer language: every label in the file is read, then written again for the
+   chosen language and resolution. Text, lines, boxes, barcodes, 2D codes and graphics come across. */
+function prnConvert(target, outDpi, from) {
+  const src = from || $("prn").value, lang = detect(src), inDpi = lang === "EPL2" ? 203 : state.dpi, dpi = target === "EPL2" ? 203 : outDpi;
+  if (!src.trim() || lang === "UNKNOWN") throw new Error("Open or paste a printer file first.");
+  const out = [], warn = new Set();
+  for (const chunk of splitLabels(src, lang)) {
+    const model = parseAny(chunk, lang, inDpi), L = modelToLayout(model), k = 25.4 / model.dpi; L.w = Math.round(L.w * 10) / 10; L.h = Math.round(L.h * 10) / 10;
+    for (const b of model.items.filter(i => i.k === "bmp" && !i.deg && i.bits)) { // printer graphics (logos) come across as pictures
+      const wd = b.wb * 8, c = document.createElement("canvas"); c.width = wd; c.height = b.h;
+      const x = c.getContext("2d"), img = x.createImageData(wd, b.h);
+      for (let yy = 0; yy < b.h; yy++) for (let xx = 0; xx < wd; xx++) { let on = !!(b.bits[yy * b.wb + (xx >> 3)] & (0x80 >> (xx & 7))); if (b.zeroBlack) on = !on; const i = (yy * wd + xx) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = on ? 0 : 255; img.data[i + 3] = 255; }
+      x.putImageData(img, 0, 0); c.naturalWidth = wd;
+      L.items.push({ type: "image", x: b.x * k, y: b.y * k, w: wd * (b.mx || 1) * k, h: b.h * (b.my || 1) * k, imgEl: c, method: "threshold", threshold: 128 });
+    }
+    const r = layoutPRN(L, target, dpi); out.push(r.prn); (r.warn || []).forEach(w => warn.add(w));
+    if (model.items.some(i => i.deg && i.k !== "text")) warn.add("Turned graphics or barcodes at odd angles were left out.");
+  }
+  return { prn: out.join("\n"), warn: [...warn], from: lang, dpi };
+}
+const LANG_SHORT = { TSPL: "TSPL", ZPL: "ZPL", EPL2: "EPL2", DPL: "DPL", FP: "Fingerprint", SBPL: "SBPL", CPCL: "CPCL", PGL: "PGL" };
 $("dlBtn").onclick = () => {
   const a = document.createElement("a"); a.href = URL.createObjectURL(prnBytes($("prn").value));
   let n = $("fileName").textContent.trim(); if (!/\.\w{2,4}$/.test(n)) n = (n || "label").replace(/\s+/g, "_") + ".prn";
@@ -3781,6 +3819,9 @@ function dzInsertMenu(x, y) {
     ["Date & time", dzDTMenu(at)],
     ["Barcode", [...barcodes, "-", ["Contact QR (vCard)", put("vcard")], ["GS1-128 with AI builder", put("gs1")], ["GS1 Sunrise 2D code (follows the EAN / UPC)", () => sunAddClick()]]],
     ["Line or box", [["Line", put("line")], ["Box", put("box")], "-", ["Guide line (not printed)", put("guide")], ["Vertical guide (not printed)", put("vguide")]]],
+    ["Table", [["Table", () => { const it = tblNew([["Heading 1", "Heading 2", "Heading 3"], ["", "", ""], ["", "", ""]]); if (at) { it.x = r1(at.x); it.y = r1(at.y); } tblPlace(it); tblEdit(it); }], ["Nutrition information table", () => tblNutrition()], ["Paste a table from Excel", () => tblPasteNew()], ["Import Excel or CSV as a table…", () => tblImportFile()]]],
+    ["Symbols", Object.keys(SYM_SVG).map(k => [SYM_SVG[k].n, () => symAdd(k, at)])],
+    ["Food label fields", foodMenu()],
     ["Shape", [...Object.keys(DZ_SHAPES).map(k => [DZ_SHAPES[k], put("shape:" + k)]), "-", ["Text in a shape", ["rect", "ellipse", "star", "hexagon"].map(k => [DZ_SHAPES[k], put("tshape:" + k)])]]],
     ["Picture", [["Image…", () => { dz.imgAt = at; $("dzImgFile").click(); }], ["Picture to PRN…", () => dzPicOpen(true)]]],
     ...(dz.clip ? ["-", ["Paste", dzPaste, "Ctrl+V"]] : []),
@@ -3901,7 +3942,7 @@ function dzPaint(el, it, s) {
   Object.assign(el.style, { left: it.x * s + "px", top: it.y * s + "px", width: Math.max(1, bx.w * s) + "px", height: Math.max(1, bx.h * s) + "px", border: "", background: "" });
 
   const keep = [...el.querySelectorAll(":scope > .h")], keepR = el.querySelector(".rh");
-  if (it.type === "shape") {
+  if (it.type === "shape" || it.type === "table") {
     dzEnsureFont(it); const pr = Math.min(3, (window.devicePixelRatio || 1) * 1.5), c = dzRenderItem(it, s * pr, "all", true); c.style.cssText = "width:100%;height:100%;image-rendering:auto"; el.replaceChildren(c);
   } else if (it.type === "text" && (dzCurve(it) || dzOnPath(it) || it.font || dzNonLatin(it) || it.para)) {
     dzEnsureFont(it); const pr = Math.min(3, (window.devicePixelRatio || 1) * 1.5), c = dzRenderItem(it, s * pr, "all", true); c.style.cssText = "width:100%;height:100%;image-rendering:auto"; el.replaceChildren(c);
@@ -4001,11 +4042,272 @@ function dzPathAt(g, d) { // point at distance d along the path (wraps when clos
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 }
 function dzDims(it) { // the item's own size in mm, before any rotation
+  if (it.type === "table") { const g = tblGeom(it); it.w = r1(g.W); it.h = Math.max(+it.h || 0, g.H); return { w: g.W, h: g.H }; }
   if (it.type === "text") { it.w = dzTextW(it); if (it.para) return { w: it.w, h: Math.max(1, dzParaLines(it).length) * dzParaPitch(it) }; if (dzOnPath(it)) { const g = dzPathGeom(it); return { w: g.w, h: g.h }; } if (dzCurve(it)) { const a = dzArc(it); return { w: a.w, h: a.h }; } if (it.font || dzNonLatin(it)) return { w: it.w, h: it.h * 1.7 }; return { w: it.w, h: it.h }; }
   return { w: it.w, h: it.h };
 }
 function dzBox(it) { const d = dzDims(it), r = dzRot(it) * Math.PI / 180, c = Math.abs(Math.cos(r)), sn = Math.abs(Math.sin(r)); return { w: d.w * c + d.h * sn, h: d.w * sn + d.h * c }; }
-const dzNative = it => it.type !== "shape" && !(it.type === "barcode" && (!dzSymNative(it.symbology) || it.esc || (!DZ_CLASSIC_SYM.has(it.symbology) && dzSymKind(it) !== "1d" && dzRot(it)))) && dzRot(it) % 90 === 0 && !dzCurve(it) && !dzOnPath(it) && !(it.type === "text" && (it.font || dzNonLatin(it) || it.para)); // printers turn these themselves; others print as a graphic
+const dzNative = it => it.type !== "shape" && it.type !== "table" && !(it.type === "barcode" && (!dzSymNative(it.symbology) || it.esc || (!DZ_CLASSIC_SYM.has(it.symbology) && dzSymKind(it) !== "1d" && dzRot(it)))) && dzRot(it) % 90 === 0 && !dzCurve(it) && !dzOnPath(it) && !(it.type === "text" && (it.font || dzNonLatin(it) || it.para)); // printers turn these themselves; others print as a graphic
+/* ---------- Tables: a grid of cells (nutrition information, specifications, address blocks) ----------
+   A table keeps its column widths in mm, its cells as text, merged cells (spans to the right) and per-cell bold and
+   alignment. Rows grow with their text; long text wraps inside its cell. {Field name} in a cell is filled from the
+   data or the print form, {date:DD/MM/YYYY} or {date+6months:DD/MM/YYYY} with a date. It prints as a graphic. */
+const TBL_FONT = (it, bold, px) => `${bold ? 700 : 400} ${px}px ${it.font ? `"${it.font}", ` : ""}Arial, "Helvetica Neue", Helvetica, sans-serif`;
+function tblCtx() { return tblCtx.c || (tblCtx.c = document.createElement("canvas").getContext("2d")); }
+const tblKey = (r, c) => r + "," + c;
+const tblSt = (it, r, c) => (it.st && it.st[tblKey(r, c)]) || {};
+const tblBold = (it, r, c) => { const s = tblSt(it, r, c); return s.b != null ? !!s.b : !!(it.head && r === 0); };
+const tblAl = (it, r, c) => tblSt(it, r, c).al || (it.colAl && it.colAl[c]) || "left";
+const tblFs = (it, r, c) => +tblSt(it, r, c).fs || +it.fs || 2.2;
+function tblWrap(it, s, wmm, fs, bold) { // lines of a cell's text that fit its width
+  const x = tblCtx(); x.font = TBL_FONT(it, bold, 100); const k = fs * 1.2 / 100, out = [];
+  const fits = t => x.measureText(t).width * k <= wmm + 0.01;
+  for (const para of String(s ?? "").split("\n")) {
+    const words = para.split(/(\s+)/).filter(w => w !== ""); let cur = "";
+    for (const w of words) {
+      const t = cur + w; if (!cur || fits(t.trimEnd())) { cur = t; continue; }
+      out.push(cur.trimEnd()); cur = /^\s+$/.test(w) ? "" : w;
+      while (cur && !fits(cur) && cur.length > 1) { let n = cur.length - 1; while (n > 1 && !fits(cur.slice(0, n))) n--; out.push(cur.slice(0, n)); cur = cur.slice(n); }
+    }
+    out.push(cur.trimEnd());
+  }
+  return out.length ? out : [""];
+}
+function tblNorm(it) { // keep the grid rectangular
+  it.cells = Array.isArray(it.cells) && it.cells.length ? it.cells : [[""]];
+  const nC = Math.max(1, (it.cols || []).length, ...it.cells.map(r => r.length));
+  it.cols = Array.from({ length: nC }, (_, c) => +(it.cols || [])[c] > 0 ? +it.cols[c] : 20);
+  it.cells = it.cells.map(r => Array.from({ length: nC }, (_, c) => r[c] == null ? "" : String(r[c])));
+  return it;
+}
+function tblGeom(it, vals) { // cell boxes in mm; vals = the cells with fields filled in (else it.cells)
+  tblNorm(it); const cells = vals || it.cells, nR = cells.length, nC = it.cols.length, sum = it.cols.reduce((a, b) => a + b, 0) || 1;
+  const f = +it.w > 0 ? it.w / sum : 1, xs = [0]; for (const v of it.cols) xs.push(xs[xs.length - 1] + v * f);
+  const pad = it.pad != null ? +it.pad : 0.7, th = +it.th >= 0 ? +it.th : 0.25, need = Array(nR).fill(0), list = [], cov = new Set();
+  for (let r = 0; r < nR; r++) for (let c = 0; c < nC; c++) {
+    if (cov.has(tblKey(r, c))) continue;
+    const span = Math.max(1, Math.min(nC - c, +((it.sp || {})[tblKey(r, c)]) || 1)); for (let q = 1; q < span; q++) cov.add(tblKey(r, c + q));
+    const fs = tblFs(it, r, c), b = tblBold(it, r, c), w = xs[c + span] - xs[c], lines = tblWrap(it, (cells[r] || [])[c], Math.max(1, w - 2 * pad - th), fs, b);
+    need[r] = Math.max(need[r], lines.length * fs * 1.25 + 2 * pad * 0.75 + th, +it.minRow || 0);
+    list.push({ r, c, span, x: xs[c], w, lines, fs, b, al: tblAl(it, r, c) });
+  }
+  const nat = need.reduce((a, b) => a + b, 0), extra = +it.h > nat + 0.05 ? (it.h - nat) / Math.max(1, nR) : 0, ys = [0];
+  for (const n of need) ys.push(ys[ys.length - 1] + n + extra);
+  for (const L of list) { L.y = ys[L.r]; L.h = ys[L.r + 1] - ys[L.r]; }
+  return { xs, ys, cells: list, W: xs[nC], H: ys[nR], nat };
+}
+function tblDraw(x, it, k, ink, vals) { // draw on a canvas at k px per mm
+  const g = tblGeom(it, vals), th = +it.th >= 0 ? +it.th : 0.25, t = th > 0 ? Math.max(1, Math.round(th * k)) : 0, pad = (it.pad != null ? +it.pad : 0.7) * k;
+  const W = Math.round(g.W * k), H = Math.round(g.H * k), X = v => Math.round(v * k), mode = it.grid || "all";
+  x.fillStyle = ink;
+  if (t) {
+    const hl = (y, x0, x1) => x.fillRect(X(x0), Math.min(H - t, Math.max(0, Math.round(y * k - t / 2))), Math.max(1, X(x1) - X(x0)), t);
+    const vl = (xx, y0, y1) => x.fillRect(Math.min(W - t, Math.max(0, Math.round(xx * k - t / 2))), X(y0), t, Math.max(1, X(y1) - X(y0)));
+    if (mode !== "none") { hl(0, 0, g.W); hl(g.H, 0, g.W); vl(0, 0, g.H); vl(g.W, 0, g.H); }
+    if (mode === "all" || mode === "rows") for (let r = 1; r < g.ys.length - 1; r++) hl(g.ys[r], 0, g.W);
+    if (mode === "all") for (const L of g.cells) if (L.c + L.span < g.xs.length - 1) vl(L.x + L.w, L.y, L.y + L.h);
+  }
+  x.textBaseline = "middle";
+  for (const L of g.cells) {
+    const px = L.fs * 1.2 * k, pitch = L.fs * 1.25 * k, top = L.y * k + (L.h * k - L.lines.length * pitch) / 2;
+    x.font = TBL_FONT(it, L.b, px);
+    L.lines.forEach((s, i) => { const lw = x.measureText(s).width, x0 = L.x * k + pad + t / 2, x1 = (L.x + L.w) * k - pad - t / 2;
+      x.fillText(s, L.al === "center" ? (x0 + x1 - lw) / 2 : L.al === "right" ? x1 - lw : x0, top + pitch * (i + 0.5)); });
+  }
+}
+function tblFill(it, rec, n) { // the cells with {Field} and {date…} filled in
+  const one = (k) => {
+    const m = k.match(/^date\s*(?:([+-]\s*\d+)\s*(days?|months?|years?)?)?\s*(?::(.+))?$/i);
+    if (m) return dzFmtDate({ t: "date", fmt: (m[3] || "DD/MM/YYYY").trim(), off: m[1] ? +m[1].replace(/\s/g, "") : 0, unit: (m[2] || "days").replace(/s?$/, "s").toLowerCase() }, Date.now());
+    return dzCompose({ type: "text", parts: [{ t: "field", name: k.trim() }] }, rec, n);
+  };
+  return it.cells.map(r => r.map(s => String(s).replace(/\{([^{}\n]{1,60})\}/g, (m, k) => { try { const v = one(k); return v == null ? m : String(v); } catch (e) { return m; } })));
+}
+const tblFields = it => { const out = new Set(); for (const r of it.cells || []) for (const s of r) for (const m of String(s).matchAll(/\{([^{}\n]{1,60})\}/g)) if (!/^date\b/i.test(m[1].trim())) out.add(m[1].trim()); return [...out]; };
+function tblNew(cells, o) { // a table item from rows of text
+  const lw = dzLW(), D = dz.D, nC = Math.max(1, ...cells.map(r => r.length)), w = r1(Math.min(Math.max(30, nC * 18), lw - 4));
+  const it = tblNorm(Object.assign({ id: dz.seq++, type: "table", x: 2, y: Math.min(D.h - 8, 3 + (D.items.length % 6) * 4), cells, cols: Array(nC).fill(r1(w / nC)), w, h: 0, fs: 2.2, th: 0.25, grid: "all", head: true }, o || {}));
+  return it;
+}
+function tblPlace(it) { const D = dz.D; D.items.push(it); dz.sel = it.id; dzDims(it); if (it.y + it.h > D.h) it.y = r1(Math.max(0, D.h - it.h)); dzDraw(); dzProps(); dzSave(); }
+const TBL_NUTRI = [["Nutritional information (per 100 g), approx.", "", ""], ["Serving size: {Serving size} g", "", ""], ["", "Per 100 g", "%RDA*"], ["Energy (kcal)", "", ""], ["Protein (g)", "", ""], ["Total carbohydrates (g)", "", ""], ["Total sugars (g)", "", ""], ["Added sugars (g)", "", ""], ["Dietary fibre (g)", "", ""], ["Total fat (g)", "", ""], ["Saturated fat (g)", "", ""], ["Trans fat (g)", "", ""], ["Cholesterol (mg)", "", ""], ["Sodium (mg)", "", ""], ["*Recommended Dietary Allowance calculated on the basis of 2000 kcal energy requirements for an average adult per day", "", ""]];
+function tblNutrition() {
+  const it = tblNew(TBL_NUTRI.map(r => r.slice()), { cols: [26, 13, 11], w: 50, fs: 1.9, head: false, colAl: ["left", "center", "center"] });
+  it.sp = { "0,0": 3, "1,0": 3, "14,0": 3 }; it.st = { "0,0": { b: 1, al: "center" }, "1,0": { al: "center" }, "2,1": { b: 1 }, "2,2": { b: 1 }, "14,0": { fs: 1.6 } };
+  tblPlace(it);
+}
+function tblFromRows(rows, name) { // a 2-D array (Excel, CSV, pasted cells) becomes a table
+  rows = rows.map(r => r.map(v => v == null ? "" : String(v))).filter(r => r.some(v => v.trim()));
+  if (!rows.length) return toast("That has no cells to bring in");
+  if (rows.length > 60 || rows[0].length > 12) { rows = rows.slice(0, 60).map(r => r.slice(0, 12)); toast("Brought in the first 60 rows and 12 columns"); }
+  const it = tblNew(rows); if (name) it.name = name; tblAutoCols(it); tblPlace(it); tblEdit(it);
+}
+function tblAutoCols(it) { // column widths from the text in them, within the table width
+  tblNorm(it); const x = tblCtx(), W = +it.w || 60, fs = +it.fs || 2.2; x.font = TBL_FONT(it, false, 100);
+  const want = it.cols.map((_, c) => Math.min(60, Math.max(6, ...it.cells.map((r, ri) => (+((it.sp || {})[tblKey(ri, c)]) > 1 ? 0 : x.measureText(String(r[c] || "").split("\n")[0]).width * fs * 1.2 / 100 + 2)))));
+  const s = want.reduce((a, b) => a + b, 0); it.cols = want.map(v => r1(v / s * W)); it.h = 0;
+}
+async function tblImportFile(into) { // Excel, Numbers (as CSV), CSV or tab-separated text into a table
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".xlsx,.xls,.ods,.csv,.tsv,.txt";
+  inp.onchange = async () => { const f = inp.files[0]; if (!f) return; let rows;
+    try {
+      if (/\.(xlsx|xls|ods)$/i.test(f.name)) { await ldXlsxLib(); const wb = XLSX.read(await f.arrayBuffer(), { cellDates: true }); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "", raw: false }); }
+      else { const t = await f.text(); rows = tblParseText(t); }
+    } catch (e) { return toast("Could not read that file: " + (e.message || e)); }
+    if (into) into(rows); else tblFromRows(rows, f.name.replace(/\.\w+$/, ""));
+  };
+  inp.click();
+}
+function tblParseText(t) { // tab-separated (copied from Excel) or comma-separated, with "quoted, cells"
+  t = String(t || "").replace(/\r\n?/g, "\n").replace(/\n+$/, ""); const sep = t.includes("\t") ? "\t" : t.includes(";") && !t.includes(",") ? ";" : ",", rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < t.length; i++) { const ch = t[i];
+    if (q) { if (ch === '"' && t[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; continue; }
+    if (ch === '"' && cur === "") q = true; else if (ch === sep) { row.push(cur); cur = ""; } else if (ch === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; } else cur += ch; }
+  row.push(cur); rows.push(row); return rows;
+}
+async function tblPasteNew() { // Insert → Table → Paste from Excel
+  try { const t = await navigator.clipboard.readText(); if (t && /\t|\n/.test(t)) return tblFromRows(tblParseText(t), "Pasted table"); } catch (e) {}
+  toast("Copy cells in Excel or Google Sheets first, then choose this again. Or insert a table and paste into its cells."); }
+
+/* The table window: type in the cells, paste from Excel, merge, bold, align, column widths */
+function tblEdit(it) {
+  if (!it || it.type !== "table") return; tblNorm(it);
+  const W = JSON.parse(JSON.stringify({ cells: it.cells, cols: it.cols, sp: it.sp || {}, st: it.st || {}, colAl: it.colAl || [] }));
+  let d = $("dzTblDlg"); if (!d) { d = document.createElement("dialog"); d.id = "dzTblDlg"; d.dataset.help = "table"; d.setAttribute("aria-labelledby", "dzTblH"); d.className = "tbl-dlg"; document.body.append(d); }
+  let cur = { r: 0, c: 0 };
+  const ico = p => `<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
+  d.innerHTML = `<div class="dlg-head"><div><h2 id="dzTblH">Edit table</h2></div><button type="button" class="x" aria-label="Close">✕</button></div>
+    <div class="tbl-bar" role="toolbar" aria-label="Table tools">
+      <div class="seg"><button type="button" data-t="row+" title="Add a row below the selected cell">${ico("M12 5v14M5 12h14")} Row</button><button type="button" data-t="col+" title="Add a column right of the selected cell">${ico("M12 5v14M5 12h14")} Column</button></div>
+      <div class="seg"><button type="button" data-t="row-" title="Delete the selected row">${ico("M5 12h14")} Row</button><button type="button" data-t="col-" title="Delete the selected column">${ico("M5 12h14")} Column</button></div>
+      <div class="seg"><button type="button" data-t="merge" title="Merge with the cell on the right">Merge →</button><button type="button" data-t="split" title="Split a merged cell">Split</button></div>
+      <div class="seg"><button type="button" data-t="b" title="Bold" aria-label="Bold"><b>B</b></button><button type="button" data-t="left" title="Align left" aria-label="Align left">${ico("M4 6h16M4 12h10M4 18h14")}</button><button type="button" data-t="center" title="Centre" aria-label="Centre">${ico("M4 6h16M7 12h10M5 18h14")}</button><button type="button" data-t="right" title="Align right" aria-label="Align right">${ico("M4 6h16M10 12h10M6 18h14")}</button></div>
+      <button type="button" class="btn sm" data-t="import">Import Excel or CSV…</button>
+    </div>
+    <div class="tbl-wrap"><table class="tbl-grid" id="dzTblGrid"></table></div>
+    <div class="ld-row ld-actions"><span style="flex:1"></span><button type="button" class="btn" data-t="cancel">Cancel</button><button type="button" class="btn primary" data-t="done">Done</button></div>`;
+  const grid = d.querySelector("#dzTblGrid");
+  const nR = () => W.cells.length, nC = () => W.cols.length;
+  const covered = (r, c) => { for (let q = c - 1; q >= 0; q--) { const s = +W.sp[tblKey(r, q)] || 1; if (q + s > c) return true; } return false; };
+  const draw = () => {
+    let h = `<thead><tr><th class="corner" aria-label="Column widths, mm">mm</th>${W.cols.map((v, c) => `<th><input type="number" min="2" step="0.5" value="${r1(v)}" data-w="${c}" aria-label="Column ${c + 1} width, mm"></th>`).join("")}</tr></thead><tbody>`;
+    for (let r = 0; r < nR(); r++) { h += `<tr><th scope="row">${r + 1}</th>`;
+      for (let c = 0; c < nC(); c++) { if (covered(r, c)) continue; const s = +W.sp[tblKey(r, c)] || 1, st = W.st[tblKey(r, c)] || {}, b = st.b != null ? st.b : it.head && r === 0, al = st.al || W.colAl[c] || "left";
+        h += `<td${s > 1 ? ` colspan="${s}"` : ""}><textarea rows="1" data-r="${r}" data-c="${c}" aria-label="Row ${r + 1}, column ${c + 1}" style="font-weight:${b ? 700 : 400};text-align:${al}"${cur.r === r && cur.c === c ? ' class="on"' : ""}>${ldEsc(W.cells[r][c])}</textarea></td>`; }
+      h += "</tr>"; }
+    grid.innerHTML = h + "</tbody>";
+    for (const ta of grid.querySelectorAll("textarea")) { const fit = () => { ta.style.height = "auto"; ta.style.height = Math.min(160, ta.scrollHeight) + "px"; }; fit();
+      ta.oninput = () => { W.cells[+ta.dataset.r][+ta.dataset.c] = ta.value; fit(); };
+      ta.onfocus = () => { cur = { r: +ta.dataset.r, c: +ta.dataset.c }; grid.querySelectorAll("textarea.on").forEach(e => e.classList.remove("on")); ta.classList.add("on"); };
+      ta.onpaste = e => { const t = (e.clipboardData || window.clipboardData).getData("text"); if (!/\t|\n/.test(t)) return; e.preventDefault(); // cells from a spreadsheet fill the grid from here
+        const rows = tblParseText(t), r0 = +ta.dataset.r, c0 = +ta.dataset.c;
+        while (W.cells.length < r0 + rows.length) W.cells.push(Array(nC()).fill(""));
+        const need = c0 + Math.max(...rows.map(x => x.length)); while (W.cols.length < need) { W.cols.push(W.cols[W.cols.length - 1] || 15); W.cells.forEach(x => x.push("")); }
+        rows.forEach((row, i) => row.forEach((v, j) => { W.cells[r0 + i][c0 + j] = v; })); draw(); }; }
+    for (const inp of grid.querySelectorAll("[data-w]")) inp.oninput = () => { const v = +inp.value; if (v > 0) W.cols[+inp.dataset.w] = v; };
+  };
+  const st = () => (W.st[tblKey(cur.r, cur.c)] = W.st[tblKey(cur.r, cur.c)] || {});
+  const act = {
+    "row+": () => { W.cells.splice(cur.r + 1, 0, Array(nC()).fill("")); const sp = {}, s2 = {}; for (const [k, v] of Object.entries(W.sp)) { const [r, c] = k.split(",").map(Number); sp[tblKey(r > cur.r ? r + 1 : r, c)] = v; } for (const [k, v] of Object.entries(W.st)) { const [r, c] = k.split(",").map(Number); s2[tblKey(r > cur.r ? r + 1 : r, c)] = v; } W.sp = sp; W.st = s2; cur.r++; },
+    "col+": () => { W.cols.splice(cur.c + 1, 0, W.cols[cur.c] || 15); W.cells.forEach(r => r.splice(cur.c + 1, 0, "")); W.colAl.splice(cur.c + 1, 0, W.colAl[cur.c]); const sp = {}, s2 = {}; for (const [k, v] of Object.entries(W.sp)) { const [r, c] = k.split(",").map(Number); sp[tblKey(r, c > cur.c ? c + 1 : c)] = c <= cur.c && c + v > cur.c ? v + 1 : v; } for (const [k, v] of Object.entries(W.st)) { const [r, c] = k.split(",").map(Number); s2[tblKey(r, c > cur.c ? c + 1 : c)] = v; } W.sp = sp; W.st = s2; cur.c++; },
+    "row-": () => { if (nR() < 2) return; W.cells.splice(cur.r, 1); const sp = {}, s2 = {}; for (const [k, v] of Object.entries(W.sp)) { const [r, c] = k.split(",").map(Number); if (r !== cur.r) sp[tblKey(r > cur.r ? r - 1 : r, c)] = v; } for (const [k, v] of Object.entries(W.st)) { const [r, c] = k.split(",").map(Number); if (r !== cur.r) s2[tblKey(r > cur.r ? r - 1 : r, c)] = v; } W.sp = sp; W.st = s2; cur.r = Math.min(cur.r, nR() - 1); },
+    "col-": () => { if (nC() < 2) return; W.cols.splice(cur.c, 1); W.cells.forEach(r => r.splice(cur.c, 1)); W.colAl.splice(cur.c, 1); const sp = {}, s2 = {}; for (const [k, v] of Object.entries(W.sp)) { const [r, c] = k.split(",").map(Number); if (c === cur.c) continue; const nv = c < cur.c && c + v > cur.c ? v - 1 : v; if (nv > 1) sp[tblKey(r, c > cur.c ? c - 1 : c)] = nv; } for (const [k, v] of Object.entries(W.st)) { const [r, c] = k.split(",").map(Number); if (c !== cur.c) s2[tblKey(r, c > cur.c ? c - 1 : c)] = v; } W.sp = sp; W.st = s2; cur.c = Math.min(cur.c, nC() - 1); },
+    merge: () => { const k = tblKey(cur.r, cur.c), s = +W.sp[k] || 1; if (cur.c + s >= nC()) return toast("There is no cell to the right to merge with");
+      const nx = cur.c + s, add = +W.sp[tblKey(cur.r, nx)] || 1; const t = W.cells[cur.r][nx]; if (t) W.cells[cur.r][cur.c] = (W.cells[cur.r][cur.c] ? W.cells[cur.r][cur.c] + " " : "") + t; W.cells[cur.r][nx] = ""; delete W.sp[tblKey(cur.r, nx)]; W.sp[k] = s + add; },
+    split: () => { delete W.sp[tblKey(cur.r, cur.c)]; },
+    b: () => { const s = st(), now = s.b != null ? s.b : !!(it.head && cur.r === 0); s.b = now ? 0 : 1; },
+    left: () => { st().al = "left"; }, center: () => { st().al = "center"; }, right: () => { st().al = "right"; },
+    import: () => tblImportFile(rows => { W.cells = rows.map(r => r.map(v => v == null ? "" : String(v))); const n = Math.max(1, ...W.cells.map(r => r.length)); W.cells = W.cells.map(r => Array.from({ length: n }, (_, c) => r[c] || "")); W.cols = Array(n).fill(r1((+it.w || 60) / n)); W.sp = {}; W.st = {}; W.colAl = []; cur = { r: 0, c: 0 }; draw(); }),
+    cancel: () => d.close(),
+    done: () => { dzHist && dzHist(); Object.assign(it, { cells: W.cells, cols: W.cols, sp: W.sp, st: W.st, colAl: W.colAl, h: 0 }); const s = W.cols.reduce((a, b) => a + b, 0); it.w = r1(s); tblNorm(it); dzDims(it); dzRefresh(it); dzDraw(); dzProps(); dzSave(); d.close(); },
+  };
+  d.querySelector(".x").onclick = () => d.close();
+  d.onclick = e => { const b = e.target.closest("[data-t]"); if (!b) return; const f = act[b.dataset.t]; if (!f) return; f(); if (!["cancel", "done", "import"].includes(b.dataset.t)) { draw(); const ta = grid.querySelector(`textarea[data-r="${cur.r}"][data-c="${cur.c}"]`); if (ta) ta.focus(); } };
+  draw(); if (!d.open) d.showModal(); for (const ta of grid.querySelectorAll("textarea")) { ta.style.height = "auto"; ta.style.height = Math.min(160, ta.scrollHeight) + "px"; }
+  const first = grid.querySelector("textarea"); if (first) first.focus();
+}
+
+/* ---------- Symbols: food-pack marks and handling symbols, drawn here (no artwork from anyone else) ---------- */
+const SYM_SVG = {
+  veg: { n: "Vegetarian mark (green)", s: 8, svg: '<rect x="4" y="4" width="92" height="92" fill="#fff" stroke="#0a8a2a" stroke-width="8"/><circle cx="50" cy="50" r="26" fill="#0a8a2a"/>' },
+  nonveg: { n: "Non-vegetarian mark (brown)", s: 8, svg: '<rect x="4" y="4" width="92" height="92" fill="#fff" stroke="#7a3b12" stroke-width="8"/><path d="M50 22 L78 72 H22 Z" fill="#7a3b12"/>' },
+  frozen: { n: "Keep frozen", s: 10, svg: '<g stroke="#000" stroke-width="6" stroke-linecap="round" fill="none"><path d="M50 8v84M14 29l72 42M14 71l72-42"/><path d="M38 14l12 10 12-10M38 86l12-10 12 10M12 44l16-2-6-14M88 56l-16 2 6 14M12 56l16 2-6 14M88 44l-16-2 6-14"/></g>' },
+  fridge: { n: "Keep refrigerated", s: 10, svg: '<g stroke="#000" stroke-width="6" fill="none" stroke-linecap="round"><path d="M42 62V16a8 8 0 0 1 16 0v46"/><circle cx="50" cy="74" r="14"/><path d="M64 24h10M64 36h10M64 48h10"/></g><circle cx="50" cy="74" r="8" fill="#000"/>' },
+  dry: { n: "Keep dry", s: 10, svg: '<g stroke="#000" stroke-width="6" fill="none" stroke-linecap="round"><path d="M10 48a40 30 0 0 1 80 0Z"/><path d="M50 48v32a8 8 0 0 1-16 0"/><path d="M50 18v-8"/></g><g fill="#000"><path d="M20 66l4-8 4 8a4 4 0 0 1-8 0zM72 70l4-8 4 8a4 4 0 0 1-8 0z"/></g>' },
+  up: { n: "This way up", s: 10, svg: '<g fill="#000"><path d="M30 10l18 22H38v40H22V32H12z"/><path d="M70 10l18 22H78v40H62V32H52z"/><rect x="10" y="82" width="80" height="8"/></g>' },
+  fragile: { n: "Fragile", s: 10, svg: '<g stroke="#000" stroke-width="6" fill="none" stroke-linejoin="round"><path d="M28 8h44l-4 30a18 18 0 0 1-36 0z"/><path d="M50 56v28M34 90h32"/><path d="M48 8l-6 14 10 6-8 12" stroke-width="5"/></g>' },
+  recycle: { n: "Recyclable", s: 10, svg: '<g fill="none" stroke="#000" stroke-width="7" stroke-linejoin="round"><path d="M38 20l12-12 12 12-8 14M70 44l16 2-4 16-14 6M24 62l-14-6 4-16 14-8"/><path d="M58 20l20 34M64 78H26M14 54l20-34"/></g>' },
+  noplastic: { n: "Dispose of responsibly (bin)", s: 10, svg: '<g fill="none" stroke="#000" stroke-width="6" stroke-linejoin="round"><path d="M26 30h48l-6 60H32z"/><path d="M20 30h60M40 30v-8h20v8M42 42v38M58 42v38"/></g>' },
+};
+const SYM_CHARS = [["℃ degree Celsius", "℃"], ["° degree", "°"], ["℮ estimated quantity", "℮"], ["₹ rupee", "₹"], ["® registered", "®"], ["™ trade mark", "™"], ["© copyright", "©"], ["± plus or minus", "±"], ["µ micro", "µ"], ["½ half", "½"], ["× times", "×"], ["• bullet", "•"]];
+const symSrc = k => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="400" height="400">${SYM_SVG[k].svg}</svg>`);
+function symAdd(k, at) {
+  const D = dz.D, s = SYM_SVG[k].s, id = dz.seq++;
+  const it = { id, type: "image", x: at ? r1(at.x) : 3, y: at ? r1(at.y) : 3, w: s, h: s, src: symSrc(k), ratio: 1, name: SYM_SVG[k].n, method: "threshold", threshold: 160, invert: false, sym: k };
+  D.items.push(it); dz.sel = id; dzDraw(); dzProps(); dzSave();
+}
+function symChar(ch) { // into the selected text, else a new text object
+  const it = dz.D.items.find(i => i.id === dz.sel);
+  if (it && it.type === "text" && !it.parts) { it.text = (it.text || "") + ch; dzRefresh(it); dzProps(); dzSave(); return; }
+  dzAdd("text"); const t = dz.D.items[dz.D.items.length - 1]; t.text = ch; dzRefresh(t); dzProps(); dzSave();
+}
+function foodField(label, field, o) { // "Net quantity: {asked}" and the like, as a text built from parts
+  o = o || {}; dzAdd("text"); const it = dz.D.items[dz.D.items.length - 1];
+  if (field) { if (!dzFields().some(f => f.name === field)) dzFields().push({ name: field, sample: o.sample || "", ask: { prompt: field, type: o.type || "text", required: !!o.req } });
+    it.parts = [{ t: "text", v: label }, { t: "field", name: field }].concat(o.post ? [{ t: "text", v: o.post }] : []); dzApplySample(it); }
+  else it.text = label;
+  it.name = label.replace(/[:\s]+$/, ""); dzRefresh(it); dzDraw(); dzProps(); dzSave();
+}
+function foodMenu() {
+  return [
+    ["Net quantity (asked when printing)", () => foodField("Net Quantity: ", "Net quantity", { sample: "500 g", req: 1 })],
+    ["Gross weight (asked when printing)", () => foodField("Gross Weight: ", "Gross weight", { sample: "520 g" })],
+    ["Batch No. (asked when printing)", () => foodField("Batch No.: ", "Batch", { sample: "B2612A", req: 1 })],
+    ["Date of manufacture", () => dzAddDT("date", "DD/MM/YYYY", { pre: "Date of Manufacture: " })],
+    ["Date of expiry (today + 6 months)", () => dzAddDT("date", "DD/MM/YYYY", { pre: "Date of Expiry: ", off: 6, unit: "months" })],
+    ["Best before (today + 30 days)", () => dzAddDT("date", "DD/MM/YYYY", { pre: "Best before: ", off: 30, unit: "days" })],
+    ["MRP, incl. of all taxes (asked)", () => foodField("MRP ₹ ", "MRP", { sample: "120.00", type: "number", req: 1, post: " (incl. of all taxes)" })],
+    ["Unit sale price (asked)", () => foodField("Unit Sale Price: ₹ ", "Unit sale price", { sample: "24.00 per 100 g" })],
+    ["FSSAI licence number", () => foodField("Lic. No.: ", "FSSAI licence no.", { sample: "12345678901234" })],
+    "-",
+    ["Nutrition information table", () => tblNutrition()],
+    ["Whole food label (FSSAI style)", () => foodLabel()],
+  ];
+}
+async function foodLabel() { // a complete food pack label like the usual Indian FSSAI layout, every part editable
+  const D = dz.D, lw = dzLW(); if ((lw < 80 || D.h < 80) && !await ldConfirm({ title: "Add the whole food label?", body: `It is laid out for a 100 × 100 mm label; this label is ${r1(lw)} × ${r1(D.h)} mm. Set the size in File → Label setup first, or add it and move things to fit.`, verb: "Add it" })) return;
+  dzHist && dzHist(); const W = Math.min(100, lw - 2), x0 = 1, add = o => { const it = Object.assign({ id: dz.seq++ }, o); D.items.push(it); return it; };
+  add({ type: "box", x: x0, y: 1, w: W, h: Math.min(D.h - 2, 98), thickness: 0.3 });
+  symAdd("veg", { x: x0 + 2, y: 2.5 });
+  add({ type: "text", x: x0 + 14, y: 3, h: 3.6, text: "PRODUCT NAME", name: "Product name" });
+  add({ type: "text", x: x0 + 2, y: 12, h: 2, text: "Ready to cook products [18.2.4]", name: "Food category" });
+  add({ type: "line", x: x0, y: 15.5, w: W, h: 0.3, thickness: 0.3 });
+  add({ type: "text", para: true, x: x0 + 2, y: 16.5, h: 1.7, bw: W - 4, w: W - 4, align: "justify", lg: 1.2, text: "Ingredients: Vegetables (42%) (Potato, Green Peas, Onion), Soaked Chickpeas (42%), Bread Crumbs (Refined Wheat Flour (Maida), Dextrose, Dried Yeast, Iodised Salt), Mixed Spices & Herbs, Edible Vegetable Oil, Sesame Seeds.", name: "Ingredients" });
+  add({ type: "text", x: x0 + 18, y: 26.5, h: 1.8, text: "Allergens: CONTAINS WHEAT, MILK. MAY CONTAIN NUTS", name: "Allergens" });
+  add({ type: "line", x: x0, y: 29.5, w: W, h: 0.3, thickness: 0.3 });
+  add({ type: "text", x: x0 + 12, y: 30.2, h: 1.8, text: "NOT FOR RETAIL SALE. INTENDED FOR INSTITUTIONAL USE ONLY.", name: "Sale note" });
+  add({ type: "line", x: x0, y: 33, w: W, h: 0.3, thickness: 0.3 });
+  const t = tblNew(TBL_NUTRI.map(r => r.slice()), { x: x0 + 1.5, y: 34.5, cols: [24, 12, 10], w: 46, fs: 1.5, pad: 0.3, head: false, colAl: ["left", "center", "center"] });
+  t.sp = { "0,0": 3, "1,0": 3, "14,0": 3 }; t.st = { "0,0": { b: 1, al: "center" }, "1,0": { al: "center" }, "2,1": { b: 1 }, "2,2": { b: 1 }, "14,0": { fs: 1.3 } }; D.items.push(t); dzDims(t);
+  add({ type: "line", x: x0 + 49, y: 33, w: 0.3, h: 48, thickness: 0.3 });
+  add({ type: "text", x: x0 + 51, y: 35, h: 1.9, text: "Manufactured and Marketed By:", name: "Maker heading" });
+  add({ type: "text", para: true, x: x0 + 51, y: 38, h: 1.7, bw: W - 53, w: W - 53, lg: 1.25, text: "Company name, Address line 1,\nAddress line 2, City, State – PIN, India.", name: "Maker address" });
+  add({ type: "box", x: x0 + 52, y: 46, w: 16, h: 8, thickness: 0.2, noprint: true, color: "#0ea5e9", name: "Place your FSSAI logo here (Insert → Image)" });
+  const lic = { x: x0 + 51, y: 56 }; dz.sel = null; foodField("Lic. No.: ", "FSSAI licence no.", { sample: "12345678901234" }); Object.assign(D.items[D.items.length - 1], lic, { h: 2 });
+  add({ type: "line", x: x0 + 49, y: 60, w: W - 49, h: 0.3, thickness: 0.3 });
+  const at = (fn, y) => { fn(); Object.assign(D.items[D.items.length - 1], { x: x0 + 51, y, h: 1.9 }); };
+  at(() => foodField("Batch No.: ", "Batch", { sample: "B2612A", req: 1 }), 62);
+  at(() => dzAddDT("date", "DD/MM/YYYY", { pre: "Date of Manufacture: " }), 65.5);
+  at(() => dzAddDT("date", "DD/MM/YYYY", { pre: "Date of Expiry: ", off: 6, unit: "months" }), 69);
+  at(() => foodField("Net Quantity: ", "Net quantity", { sample: "500 g", req: 1 }), 72.5);
+  add({ type: "line", x: x0, y: 81, w: W, h: 0.3, thickness: 0.3 });
+  add({ type: "text", para: true, x: x0 + 2, y: 82, h: 1.6, bw: W - 4, w: W - 4, lg: 1.2, text: "For feedback or complaints please write to the manufacturer at the address on the pack, call 1800-000-0000 or email care@company.in", name: "Customer care" });
+  add({ type: "line", x: x0, y: 88.5, w: W, h: 0.3, thickness: 0.3 });
+  add({ type: "text", para: true, x: x0 + 2, y: 89.5, h: 1.8, bw: W - 4, w: W - 4, lg: 1.2, text: "STORE AT -18°C OR BELOW. ONCE THAWED, KEEP REFRIGERATED AT 1°C–5°C AND CONSUME WITHIN 5 DAYS.", name: "Storage" });
+  for (const it of D.items) if (it.type === "text") dzDims(it);
+  dz.sel = null; dzDraw(); dzProps(); dzSave();
+  toast("Food label added: change the texts, fill the nutrition table, and put your FSSAI logo in the blue box (Insert → Image)", 5000);
+}
 function dzTurn(it, by) { // turn about the box centre so the item stays where it was
   const b = dzBox(it), cx = it.x + b.w / 2, cy = it.y + b.h / 2;
   it.rot = Math.round((((dzRot(it) + by) % 360) + 360) % 360 * 10) / 10; const n = dzBox(it);
@@ -4111,6 +4413,7 @@ function dzRenderItem(it, k, part, guide) {
     if (part !== "text") { if (it.fill) { x.fillStyle = fillc; dzShapePath(x, it, k); x.fill(); if (th > 0 && live && it.color && it.color !== it.fillColor) { x.strokeStyle = ink; x.lineWidth = Math.max(1, th * k); dzShapePath(x, it, k, th / 2); x.stroke(); } } else if (th > 0) { x.strokeStyle = ink; x.lineWidth = Math.max(1, th * k); dzShapePath(x, it, k, th / 2); x.stroke(); } }
     if (part !== "outline") { x.fillStyle = it.fill ? (live && it.textColor ? it.textColor : "#fff") : (live && it.textColor ? it.textColor : ink); x.textBaseline = "middle"; for (const l of dzFitText(it)) { x.font = dzFontCss(it, l.h * 1.2 * k); x.fillText(l.s, l.x * k, (l.y + l.h / 2) * k); } }
   } else if (it.type === "image") { x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.drawImage(dzImg(it), 0, 0, W, H); }
+  else if (it.type === "table") tblDraw(x, it, k, ink);
   else if (it.type === "barcode") {
     let data = String(it.data || ""); const sym = it.symbology;
     const kind = dzSymKind(it);
@@ -4363,7 +4666,7 @@ function dzProps0() {
   const sec = (k, t) => f.push(`\u0001${k}|${t}`);
   sec("pos", "Position"); num("x", "X, mm", 0.5, -50); num("y", "Y, mm", 0.5, -50);
   f.push(`<label class="full" style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);grid-column:1/-1;background:${it.noprint || dzOutside(it) ? "var(--bg)" : "transparent"};border-radius:8px;padding:${it.noprint || dzOutside(it) ? "6px 8px" : "0"}"><input type="checkbox" id="dzPrintObj" style="width:auto"${it.noprint ? "" : " checked"}> <b>Print this object</b>${it.noprint ? '<small style="font-weight:400;color:var(--muted)">· guide only: shown here, never printed</small>' : dzOutside(it) ? '<small style="font-weight:400;color:var(--muted)">· it is outside the label, so it does not print; drag it back to print it</small>' : ""}</label>`);
-  sec("main", { text: "Text", barcode: dzIs2D(it) ? "2D code" : "Barcode", line: "Line", box: "Box", image: "Picture", shape: "Shape" }[it.type] || "Object");
+  sec("main", { text: "Text", barcode: dzIs2D(it) ? "2D code" : "Barcode", line: "Line", box: "Box", image: "Picture", shape: "Shape", table: "Table" }[it.type] || "Object");
   if (it.type === "text" || it.type === "shape") {
     f.push(`<label class="full">Font / language<select data-k="font">${dzFontOptions(it.font)}</select></label>`);
     if (it.font) f.push(`<label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" data-k="bold" style="width:auto"${it.bold ? " checked" : ""}> <b>Bold</b></label><label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" data-k="italic" style="width:auto"${it.italic ? " checked" : ""}> <i>Italic</i></label>`);
@@ -4420,6 +4723,14 @@ function dzProps0() {
     f.push(`<label>Align<select data-k="align">${["left", "center", "right"].map(a => `<option value="${a}"${(it.align || "center") === a ? " selected" : ""}>${a[0].toUpperCase() + a.slice(1)}</option>`).join("")}</select></label>`);
     f.push(`<label>Max font size, pt<input data-pt="maxH" type="number" min="0" max="400" step="0.5" value="${+it.maxH > 0 ? dzToPt(it.maxH) : 0}" list="dzPtList" title="0 = as big as fits"></label>`);
     const ft = dzFitText(it); f.push(`<p class="dz-cap" style="grid-column:1/-1;margin:0">${String(it.text || "").trim() ? ft.length ? `Text fits at ${dzToPt(ft[0].h)} pt on ${ft.length} line${ft.length > 1 ? "s" : ""}.` : "Text does not fit: make the shape bigger or the text shorter." : "Shape only."}</p>`);
+  } else if (it.type === "table") {
+    f.push(`<button type="button" class="btn primary full" id="tbEdit" style="grid-column:1/-1">Edit cells…</button>`);
+    f.push(`<label>Rows<input data-tb="rows" type="number" min="1" max="60" step="1" value="${it.cells.length}"></label><label>Columns<input data-tb="cols" type="number" min="1" max="12" step="1" value="${it.cols.length}"></label>`);
+    f.push(`<label>Width, mm<input data-tb="w" type="number" min="5" step="0.5" value="${r1(it.w)}"></label><label>Text size, pt<input data-tb="pt" type="number" min="3" max="72" step="0.5" value="${dzToPt(+it.fs || 2.2)}"></label>`);
+    f.push(`<label>Lines<select data-tb="grid">${[["all", "All lines"], ["rows", "Rows only"], ["outer", "Outside only"], ["none", "No lines"]].map(([v, n]) => `<option value="${v}"${(it.grid || "all") === v ? " selected" : ""}>${n}</option>`).join("")}</select></label><label>Line, mm<input data-tb="th" type="number" min="0" step="0.05" value="${+it.th >= 0 ? +it.th : 0.25}"></label>`);
+    f.push(`<label class="full">Font<select data-tb="font">${dzFontOptions(it.font).replace(/>Printer font \(sharpest\)</, ">Arial (standard)<")}</select></label>`);
+    f.push(`<label class="full" style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" data-tb="head" style="width:auto"${it.head ? " checked" : ""}> First row bold</label>`);
+    f.push(`<button type="button" class="btn full" id="tbFit" style="grid-column:1/-1">Fit columns to the text</button>`);
   } else { num("w", "Width, mm", 0.5, 2); num("h", "Height, mm", 0.5, 2); num("thickness", "Line, mm", 0.1, 0.1); }
   if (dzIsBars(it)) { sec("hri", "Digits under the bars");
     f.push(`<label>Human readable<select data-h="hri"><option value="below"${(it.hri || "below") === "below" ? " selected" : ""}>Below the bars</option><option value="above"${it.hri === "above" ? " selected" : ""}>Above the bars</option><option value="none"${it.hri === "none" ? " selected" : ""}>Off</option></select></label>`);
@@ -4456,7 +4767,7 @@ function dzProps0() {
     else f.push(cl("color", it.type === "text" ? "Text colour" : it.type === "barcode" ? "Bar colour" : it.type === "image" ? "Dot colour" : "Colour", dzCol(it)));
     if (it.color || it.fillColor || it.textColor) f.push(`<label style="align-self:end"><button type="button" class="btn sm" id="dzColReset">Use print colour</button></label>`);
   }
-  if (it.type !== "line" && it.type !== "box") { sec("rot", it.type === "text" ? "Rotation and text path" : "Rotation");
+  if (it.type !== "line" && it.type !== "box" && it.type !== "table") { sec("rot", it.type === "text" ? "Rotation and text path" : "Rotation");
     const r = dzRot(it);
     f.push(`<div class="full" style="grid-column:1/-1"><div style="font-size:12px;color:var(--muted);margin-bottom:3px">Rotation</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="seg" id="dzRot" role="group" aria-label="Rotation">${[0, 90, 180, 270].map(d => `<button type="button" data-r="${d}" aria-pressed="${d === r}">${d}°</button>`).join("")}</div><input id="dzAngle" type="number" min="-360" max="360" step="1" value="${r}" style="width:74px;font:14px var(--font);padding:6px 8px;border:1px solid var(--line);border-radius:8px" aria-label="Angle in degrees">°</div><input id="dzAngleR" type="range" min="0" max="359" step="1" value="${Math.round(r)}" style="width:100%;margin-top:6px" aria-label="Angle"></div>`);
   }
@@ -4482,6 +4793,22 @@ function dzProps0() {
   const hints = { contact: "Scanning adds the contact to the phone. TSPL and ZPL carry a full vCard; other printer languages get the one-line MECARD form. Keep the QR at least 20 mm and print a test to check it scans.", ean13: "12 digits; the check digit is added.", upca: "11 digits; the check digit is added.", "gs1-128": "Use (AI) brackets, e.g. (01)08901234567890(10)AB12.", datamatrix: "For GS1 DataMatrix start with (01)…" };
   box.innerHTML = dzPHead(it) + dzSecWrap(f) + `${it.type === "barcode" ? (it.qrKind === "contact" && it.symbology === "qrcode" ? `<p class="dz-cap">${hints.contact}</p>` : hints[it.symbology] ? `<p class="dz-cap">${hints[it.symbology]}</p>` : "") : ""}
     ${gfx}${colNote}${(it.type === "text" || it.type === "shape") && !it.font && dzNonLatin(it) ? '<p class="dz-cap">The printer font cannot print this language, so this text prints as a graphic. Pick the matching language under Font for the best letter shapes.</p>' : (it.type === "text" || it.type === "shape") && it.font && dzRot(it) % 90 === 0 && !dzCurve(it) && !dzOnPath(it) ? '<p class="dz-cap">This font is not in the printer, so this text prints as a graphic. Choose Printer font for the sharpest, smallest output.</p>' : ""}<div class="dz-tools" style="margin-top:14px"><button type="button" class="btn" id="dzCenter">Centre across</button></div>`;
+  if (it.type === "table") {
+    const ed = box.querySelector("#tbEdit"); if (ed) ed.onclick = () => tblEdit(it);
+    const fit = box.querySelector("#tbFit"); if (fit) fit.onclick = () => { tblAutoCols(it); dzDims(it); dzRefresh(it); dzDraw(); dzSave(); };
+    for (const inp of box.querySelectorAll("[data-tb]")) inp.addEventListener(inp.tagName === "SELECT" || inp.type === "checkbox" ? "change" : "input", () => {
+      const k = inp.dataset.tb, v = inp.value; tblNorm(it);
+      if (k === "rows") { const n = Math.max(1, Math.min(60, Math.round(+v) || 1)); while (it.cells.length < n) it.cells.push(Array(it.cols.length).fill("")); it.cells.length = n; }
+      else if (k === "cols") { const n = Math.max(1, Math.min(12, Math.round(+v) || 1)), each = (+it.w || 60) / Math.max(1, it.cols.length); while (it.cols.length < n) { it.cols.push(r1(each)); it.cells.forEach(r => r.push("")); } it.cols.length = n; it.cells.forEach(r => { r.length = n; }); it.w = r1(it.cols.reduce((a, b) => a + b, 0)); }
+      else if (k === "w") { if (+v > 0) it.w = +v; }
+      else if (k === "pt") { if (+v >= 3) it.fs = dzFromPt(+v); }
+      else if (k === "th") it.th = Math.max(0, +v || 0);
+      else if (k === "head") it.head = inp.checked;
+      else if (k === "font") { if (v === "__local") { dzPickLocalFont().then(f => { if (f) { it.font = f; dzEnsureFont(it); dzRefresh(it); dzSave(); } dzProps(); }); return; } it.font = v || undefined; dzEnsureFont(it); }
+      else it[k] = v;
+      it.h = 0; tblNorm(it); dzDims(it); dzRefresh(it); dzSave(); if (inp.tagName === "SELECT" || inp.type === "checkbox" || k === "rows" || k === "cols") dzProps();
+    });
+  }
   for (const inp of box.querySelectorAll("[data-k]")) inp.addEventListener(inp.tagName === "SELECT" || inp.type === "checkbox" ? "change" : "input", () => {
     const k = inp.dataset.k, v = inp.value;
     if (k === "font" && v === "__local") { dzPickLocalFont().then(f => { if (f) { it.font = f; dzRefresh(it); dzSave(); } dzProps(); }); return; }
@@ -4604,7 +4931,7 @@ function dzAdd(kind) {
 }
 function dzDelete() { const D = dz.D, ids = new Set(dzSelIds()); for (const i of D.items) if (ids.has(i.link)) delete i.link; D.items = D.items.filter(i => !ids.has(i.id)); dz.sel = null; dz.multi = new Set(); dzDraw(); dzProps(); dzSave(); }
 function dzDuplicate() {
-  const ids = dzSelIds(); if (ids.length > 1) { const made = []; for (const id of ids) { const it = dz.D.items.find(i => i.id === id); if (!it) continue; const c = Object.assign(JSON.parse(JSON.stringify(it)), { id: dz.seq++, x: r1(it.x + 2), y: r1(it.y + 2) }); dz.D.items.push(c); made.push(c.id); } dzDraw(); dzSelectMany(made); dzSave(); return; } const it = dz.D.items.find(i => i.id === dz.sel); if (!it) return; const c = Object.assign({}, it, { id: dz.seq++, x: it.x + 2, y: it.y + 2 }); dz.D.items.push(c); dz.sel = c.id; dzDraw(); dzProps(); dzSave(); }
+  const ids = dzSelIds(); if (ids.length > 1) { const made = []; for (const id of ids) { const it = dz.D.items.find(i => i.id === id); if (!it) continue; const c = Object.assign(JSON.parse(JSON.stringify(it)), { id: dz.seq++, x: r1(it.x + 2), y: r1(it.y + 2) }); dz.D.items.push(c); made.push(c.id); } dzDraw(); dzSelectMany(made); dzSave(); return; } const it = dz.D.items.find(i => i.id === dz.sel); if (!it) return; const c = Object.assign(JSON.parse(JSON.stringify(it)), { id: dz.seq++, x: it.x + 2, y: it.y + 2 }); dz.D.items.push(c); dz.sel = c.id; dzDraw(); dzProps(); dzSave(); }
 
 /* ---------- GS1 Sunrise 2027: a 2D code beside the retail barcode ----------
    Dual marking: EAN/UPC stays, and a QR Code with GS1 Digital Link or a GS1 DataMatrix carries the same GTIN plus
@@ -4902,9 +5229,10 @@ function dzDownload() {
 }
 
 /* object list */
-const DZ_ICON = { text: "T", barcode: "▥", line: "─", box: "▭", image: "▣", shape: "◇" };
+const DZ_ICON = { text: "T", barcode: "▥", line: "─", box: "▭", image: "▣", shape: "◇", table: "▦" };
 function dzObjName(it) {
   if (it.type === "text") return it.text || "Text";
+  if (it.type === "table") return it.name || "Table: " + (String(((it.cells || [])[0] || []).find(v => String(v).trim()) || "").slice(0, 30) || `${(it.cells || []).length} rows`);
   if (it.type === "barcode" && it.sun) return "GS1 Sunrise: " + (it.sun.kind === "qr" ? "QR Digital Link" : it.sun.kind === "dm" ? "DataMatrix" : "DataMatrix Digital Link");
   if (it.type === "barcode") return (it.qrKind === "contact" ? "Contact QR" : (DZ_SYM[it.symbology] || { name: "Barcode" }).name.split(" (")[0].split(" / ")[0]) + (it.qrKind === "contact" ? (it.contact && it.contact.name ? ": " + it.contact.name : "") : ": " + String(it.data || "").slice(0, 24));
   if (it.type === "shape") return DZ_SHAPES[it.kind] + (it.text ? ": " + it.text.split("\n")[0] : "");
@@ -5354,7 +5682,7 @@ const DZ_IC = { // 24x24 stroke icons, drawn for this app
   rotr: "M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5", rotl: "M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5", straight: "M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4",
   bold: "M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z", italic: "M10 5h8M6 19h8M14 5l-4 14", bigger: "M4 19L9 5l5 14M6 14h6M17 6v6M14 9h6", smaller: "M4 19L9 5l5 14M6 14h6M14 9h6",
   arcup: "M3 17a9 9 0 0 1 18 0", arcdn: "M3 7a9 9 0 0 0 18 0", ring: "M12 4a8 8 0 1 0 .01 0", wave: "M2 12c3-6 5-6 8 0s5 6 8 0 3-3 4-3", flat: "M4 12h16",
-  grid: "M4 4h16v16H4zM4 10h16M4 16h16M10 4v16M16 4v16", zin: "M10 4a6 6 0 1 0 .01 0M15 15l5 5M7 10h6M10 7v6", zout: "M10 4a6 6 0 1 0 .01 0M15 15l5 5M7 10h6", fit: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+  grid: "M4 4h16v16H4zM4 10h16M4 16h16M10 4v16M16 4v16", table: "M3 5h18v14H3zM3 10h18M3 15h18M10 5v14", symbol: "M12 3a9 9 0 1 0 .01 0M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0", zin: "M10 4a6 6 0 1 0 .01 0M15 15l5 5M7 10h6M10 7v6", zout: "M10 4a6 6 0 1 0 .01 0M15 15l5 5M7 10h6", fit: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
   newdoc: "M6 3h9l4 4v14H6zM14 3v5h5M12 11v6M9 14h6", openf: "M3 7h6l2 2h10v10H3zM12 12v5M9.5 14.5L12 12l2.5 2.5", lib: "M4 4h4v16H4zM10 4h4v16h-4zM16 5l4 1-3 14-4-1z",
   check: "M5 12l4 4 10-10M4 4h16v16H4z", gs1: "M4 5h16v14H4zM8 9v6M11 9v6M14 9v6M17 9v6", pic: "M4 6h16v12H4zM7 15l3-3 2 2 3-4 3 5M12 2v3M3 21h18", back: "M10 6l-6 6 6 6M4 12h16", printers: "M7 8V3h10v5M5 8h14v8h-2v4H7v-4H5z", code: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16", printer: "M7 8V3h10v5M5 8h14v8h-2v4H7v-4H5zM9 14h6", noprint: "M7 8V3h10v5M5 8h14v8h-2v4H7v-4H5zM3 3l18 18", db: "M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3zM5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3",
 };
@@ -5387,10 +5715,12 @@ function dzRibbonDef() {
     "#ERP and databases", M("SAP, Oracle or other ERP…", () => dzDataGo("erp", ldConnOpen)), M("Office database (SQL, ODBC)…", () => dzDataHelp("onprem")),
     "-", M("Saved connections…", () => ldConnOpen()), M("How to connect…", () => dzDataHelp("excel")),
     "-", M("Disconnect", () => dzDbOff(), () => !!(dz.D && dz.D.db))]);
-  const filesDD = D_("openf", "Printer files", [M("Open .prn…", () => $("fileIn").click()), M("Paste printer code…", () => { dzShowViewer(); $("pasteBtn").click(); }), M("Picture to PRN…", () => dzPicOpen(true)), M("Flipkart shipping labels…", () => ldShipOpen())]);
+  const filesDD = D_("openf", "Printer files", [M("Open .prn…", () => $("fileIn").click()), M("Paste printer code…", () => { dzShowViewer(); $("pasteBtn").click(); }), M("Convert to another printer language…", () => { dzShowViewer(); setTimeout(() => { if (!$("prn").value.trim()) { toast("Open the .prn file first, then choose the new language under Printer → Language."); $("fileIn").click(); } const o = $("langSel"); o.scrollIntoView({ block: "center" }); o.focus(); }, 300); }), M("Picture to PRN…", () => dzPicOpen(true)), M("Flipkart shipping labels…", () => ldShipOpen())]);
   const checkDD = D_("check", "Check", [M("LMPC check", () => lmpcCheck(false, $("dzDlg").classList.contains("viewing") ? "viewer" : "design")), M("GS1 Sunrise 2027 check", () => sunCheck()), M("GS1 guide", () => window.open("gs1.html", "_blank"))]);
   const textDD = D_("text", "Text", [M("Text", add("text")), M("Paragraph (wraps in a box)", add("para"))]);
   const dtDD = D_("clock", "Date & time", () => dzDTMenu().map(x => x === "-" ? "-" : Array.isArray(x[1]) ? M(x[0], x[1].map(([a, b]) => M(a, b))) : M(x[0], x[1])), "Today's date, time, expiry and best-before dates; printed live or fixed");
+  const tableDD = D_("table", "Table", [M("Table", () => { const it = tblNew([["Heading 1", "Heading 2", "Heading 3"], ["", "", ""], ["", "", ""]]); tblPlace(it); tblEdit(it); }), M("Nutrition information table", () => tblNutrition()), "-", M("Paste a table from Excel", () => tblPasteNew()), M("Import Excel or CSV as a table…", () => tblImportFile())], "Tables: nutrition facts, specifications; type in cells or bring them from Excel");
+  const symDD = D_("symbol", "Symbols", [...["veg", "nonveg"].map(k => M(SYM_SVG[k].n, () => symAdd(k))), "-", ...["frozen", "fridge", "dry", "up", "fragile", "recycle", "noplastic"].map(k => M(SYM_SVG[k].n, () => symAdd(k))), "-", M("Characters", SYM_CHARS.map(([n, c]) => M(n, () => symChar(c)))), M("Food label fields", foodMenu().map(x => x === "-" ? "-" : M(x[0], x[1])))], "Veg and non-veg marks, handling symbols, ℃ ℮ ₹ and food label fields");
   const linesDD = D_("line", "Line or box", [M("Line", add("line")), M("Box", add("box")), "-", M("Guide line (not printed)", add("guide")), M("Vertical guide (not printed)", add("vguide"))]);
   const boldB = B("bold", "Bold", () => dzToggle("bold"), () => dzSelTextAll().some(o => o.font), () => { const l = dzSelTextAll().filter(o => o.font); return !!l.length && l.every(o => o.bold); }, "Bold (Ctrl+B)");
   const italB = B("italic", "Italic", () => dzToggle("italic"), () => dzSelTextAll().some(o => o.font), () => { const l = dzSelTextAll().filter(o => o.font); return !!l.length && l.every(o => o.italic); }, "Italic (Ctrl+I)");
@@ -5402,7 +5732,7 @@ function dzRibbonDef() {
       ["", [editDD, B("undo", "Undo", () => dzUndo(-1), null, null, "Undo (Ctrl+Z)"), B("redo", "Redo", () => dzUndo(1), null, null, "Redo (Ctrl+Y)")]],
       ["", [{ font: true }, { size: true }, boldB, italB, curveDD]],
       ["", [B("noprint", "Don't print", noPrint, has, isNoPrint, "Keep the selected objects on screen but never print them"), alignDD, orderDD, rotateDD]]],
-    Insert: [["", [textDD, dtDD, { symsel: true }, B("image", "Image", () => $("dzImgFile").click()), linesDD, shapesDD, pictureDD, B("grid", "Background", dzBgDialog, null, () => !!(dz.D && dz.D.bg && dz.D.bg.type && dz.D.bg.type !== "none"), "Colour, gradient or picture behind the label")]]],
+    Insert: [["", [textDD, dtDD, { symsel: true }, B("image", "Image", () => $("dzImgFile").click()), tableDD, symDD, linesDD, shapesDD, pictureDD, B("grid", "Background", dzBgDialog, null, () => !!(dz.D && dz.D.bg && dz.D.bg.type && dz.D.bg.type !== "none"), "Colour, gradient or picture behind the label")]]],
     Data: [["", [connectDD, { dbinfo: true }, B("lib", "Records", () => ldPickRecords(), () => !!(dz.db && dz.db.rows && dz.db.rows.length), null, "Browse the records, pick which to print: 1, 3, 5-9, 14-25(3) where (3) = copies of each"), { dbfields: true }, B("dup", "Serial number", serial, null, null, "Make the selected object (or a new text) a serial number")]]],
     View: [["", [showDD, zoomDD]]],
     Tools: [["", [B("back", "Designer", () => dzOpen(), () => $("dzDlg").classList.contains("viewing")), B("preview", "Preview", click("dzToViewer"), null, () => $("dzDlg").classList.contains("viewing")), filesDD, B("lib", "Templates", () => openLibrary()), checkDD]]],
@@ -5794,6 +6124,20 @@ function dzFromModel(model, lang, dpi, Lpre) {
     else if (e.type === "barcode") { const sym = DZ_SYM_IN[e.symbology] || (odd++, "code128"); items.push(Object.assign(b, { type: "barcode", symbology: sym, data: String(e.data || ""), w: r1(e.w), h: r1(sym === "qrcode" || sym === "datamatrix" ? e.w : e.h) })); }
     else if (e.type === "box" && !e.solid) items.push(Object.assign(b, { type: "box", w: r1(e.w), h: r1(e.h), thickness: Math.max(0.1, r1(e.thickness)) }));
     else if (e.type === "box" || e.type === "round" || e.type === "ellipse") items.push(Object.assign(b, { type: "shape", kind: e.type === "box" ? "rect" : e.type, w: r1(e.w), h: r1(e.h), thickness: e.solid ? 0 : Math.max(0.1, r1(e.thickness)), fill: !!e.solid, text: "", align: "center", maxH: 0 }));
+    else if (e.type === "table" && Array.isArray(e.rows) && e.rows.length) { // a ruled grid read from a photo becomes an editable table
+      const rows = e.rows.filter(r => Array.isArray(r)).map(r => r.map(v => v == null ? "" : String(v))), nC = Math.max(1, ...rows.map(r => r.length)), sp = {}, cells = [];
+      rows.forEach((r, ri) => { const out = []; let last = -1; for (let c = 0; c < nC; c++) { const v = r[c] ?? ""; if (v.trim() === "<<" && last >= 0) { sp[ri + "," + last] = (sp[ri + "," + last] || 1) + 1; out.push(""); } else { out.push(v); last = c; } } cells.push(out); });
+      const pct = Array.isArray(e.col_widths_pct) && e.col_widths_pct.length === nC && e.col_widths_pct.every(v => +v > 0) ? e.col_widths_pct.map(Number) : Array(nC).fill(100 / nC), ps = pct.reduce((a, b) => a + b, 0);
+      const rowH = e.h / rows.length, st = {}; for (const ri of Array.isArray(e.bold_rows) ? e.bold_rows : []) for (let c = 0; c < nC; c++) st[ri + "," + c] = { b: 1 };
+      items.push(Object.assign(b, { type: "table", cells, cols: pct.map(v => r1(v / ps * e.w)), w: r1(e.w), h: r1(e.h), sp, st, fs: r1(Math.max(1.2, Math.min(3.5, rowH * 0.48))), pad: 0.4, th: 0.25, grid: "all", head: false, name: "Table" }));
+      { const t = items[items.length - 1], x = tblCtx(), wordsFit = () => { const g = tblGeom(Object.assign({}, t, { h: 0 })); return g.cells.every(L => String(t.cells[L.r][L.c]).split(/\s+/).every(wd => { x.font = TBL_FONT(t, L.b, 100); return x.measureText(wd).width * L.fs * 1.2 / 100 <= L.w - 2 * t.pad - t.th + 0.05; })) && g.nat <= t.h * 1.02; };
+        for (let i = 0; i < 30 && t.fs > 1.1 && !wordsFit(); i++) t.fs = r1(t.fs * 0.92) || 1.1; } // the text size that fits the cells as photographed
+    }
+    else if (e.type === "logo" && e.pbox && typeof p2l !== "undefined" && p2l.img && p2l.img.naturalWidth) { // a logo or mark: cut from the photo itself
+      const im = p2l.img, [y0, x0, y1, x1] = e.pbox, sx = Math.min(x0, x1) / 1000 * im.naturalWidth, sy = Math.min(y0, y1) / 1000 * im.naturalHeight, sw = Math.abs(x1 - x0) / 1000 * im.naturalWidth, sh = Math.abs(y1 - y0) / 1000 * im.naturalHeight;
+      if (sw > 4 && sh > 4) { const sc = Math.min(1, 600 / Math.max(sw, sh)), c = document.createElement("canvas"); c.width = Math.round(sw * sc); c.height = Math.round(sh * sc); const cx = c.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
+        items.push(Object.assign(b, { type: "image", w: r1(e.w), h: r1(e.h), src: c.toDataURL("image/png"), ratio: c.height / c.width, method: "threshold", threshold: 160, invert: false, name: e.name || "Logo from the photo" })); }
+    }
     else if (e.type === "line") {
       const th = Math.min(e.w, e.h);
       if (th > 1.5) items.push(Object.assign(b, { type: "box", w: r1(e.w), h: r1(e.h), thickness: r1(th / 2 + 0.1) })); // a solid block
@@ -5846,6 +6190,24 @@ if (!APP && new URLSearchParams(location.search).has("design")) setTimeout(dzOpe
 </script>
 <!-- LabelDesk accounts: sign-in with two-factor, company picker, account dialog. Only in app mode. -->
 <style>
+/* Table window: the grid of cells */
+dialog.tbl-dlg { width: min(900px, 96vw); max-height: 92vh; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); }
+dialog.tbl-dlg[open] { display: flex; flex-direction: column; }
+.tbl-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 20px; border-bottom: 1px solid var(--line); }
+.tbl-bar .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.tbl-bar .seg button { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 10px; border: 0; border-right: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 13px var(--font, system-ui); cursor: pointer; }
+.tbl-bar .seg button:last-child { border-right: 0; }
+.tbl-bar .seg button:hover { background: var(--bg); }
+.tbl-wrap { overflow: auto; padding: 12px 20px; flex: 1; min-height: 120px; }
+.tbl-grid { border-collapse: collapse; }
+.tbl-grid th { font: 500 11px var(--font, system-ui); color: var(--muted); padding: 2px 4px; text-align: center; }
+.tbl-grid thead input { width: 64px; height: 28px; padding: 0 6px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 12px; background: var(--surface); color: var(--ink); }
+.tbl-grid td { border: 1px solid var(--line); padding: 0; vertical-align: top; min-width: 70px; }
+.tbl-grid textarea { display: block; width: 100%; min-width: 70px; min-height: 30px; box-sizing: border-box; resize: none; border: 0; padding: 6px 8px; font: 13px/1.35 Arial, Helvetica, sans-serif; background: transparent; color: var(--ink); overflow: hidden; }
+.tbl-grid textarea:focus, .tbl-grid textarea.on { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--accent-soft, rgba(0,113,227,.06)); }
+.tbl-tip { margin: 0 20px 4px; }
+dialog.tbl-dlg .ld-actions { padding: 10px 20px 16px; margin: 0; }
+@media (max-width: 760px) { dialog.tbl-dlg { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; } .tbl-bar { padding: 8px 12px; } .tbl-bar .seg button { min-height: 44px; } .tbl-wrap { padding: 8px 12px; } .tbl-grid textarea { font-size: 16px; min-height: 44px; } dialog.tbl-dlg .ld-actions .btn { min-height: 44px; flex: 1; } }
 #ldAuth { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 24px; overflow: auto;
   background: radial-gradient(900px 500px at 15% -10%, var(--accent-soft), transparent 70%), radial-gradient(700px 500px at 110% 110%, var(--accent-soft), transparent 70%), var(--bg); }
 #ldAuth[hidden] { display: none; }
@@ -6886,6 +7248,7 @@ function dzResolveCol(col) {
   const idx = ctx.base + col; if (ctx.labels && idx >= ctx.labels.length) return []; // last row not full: leave the label blank
   const lab = ctx.labels ? ctx.labels[idx] : { rec: ctx.rec, n: idx }; if (lab && lab.blank) return []; // skipped position on a used sheet / row
   const out = items.map(it => {
+    if (it.type === "table") return tblFields(it).length || JSON.stringify(it.cells).includes("{date") ? Object.assign({}, it, { cells: tblFill(it, lab.rec, lab.n) }) : it;
     if (!(it.parts && it.parts.length)) return it;
     if (dzClockOK(it)) { dz.clkNow = true; try { return Object.assign({}, it, { text: dzCompose(it, lab.rec, lab.n), clk: true, mtext: (dz.clkNow = false, dzCompose(it, lab.rec, lab.n)) }); } finally { dz.clkNow = false; } }
     return Object.assign({}, it, { [dzKeyOf(it)]: dzCompose(it, lab.rec, lab.n), esc: it.type === "barcode" && dzHasSpecial(it) });
@@ -6899,6 +7262,8 @@ function dzResolveCol(col) {
 const dzVarItems = () => dz.D.items.filter(it => it.parts && it.parts.length);
 function dzVarNeeds() { const used = new Set(), its = dzVarItems(); let serial = false;
   for (const it of its) for (const p of it.parts) { if (p.t === "field") used.add(p.name); if (p.t === "serial") serial = true; }
+  const tbls = dz.D.items.filter(i => i.type === "table"), tf = new Set(); for (const t of tbls) for (const n of tblFields(t)) { used.add(n); tf.add(n); if (!dzFields().some(f => f.name === n)) dzFields().push({ name: n, sample: "", ask: { prompt: n, type: "text", required: false } }); }
+  if (tf.size) return { fields: dzFields().filter(f => used.has(f.name)), serial, any: true };
   return { fields: dzFields().filter(f => used.has(f.name)), serial, any: its.length > 0 };
 }
 function dzApplySample(it) { it[dzKeyOf(it)] = dzCompose(it, null, 0); it.esc = it.type === "barcode" && dzHasSpecial(it); if (!it.esc) delete it.esc; dzSyncLinks(); dzRefresh(it); }
@@ -7741,6 +8106,7 @@ const LD_HELP = {
   preview: { t: "Preview labels", i: "The selected labels page by page, as they will print.", s: ["Page through the labels.", "Close to go back to Print."], g: "manual#13-printing" },
   cloud: { t: "My designs", i: "Designs saved to the cloud, on any device after sign-in.", s: ["Open one, or search by name.", "Save with <b>File → Save → Save to cloud</b> (⌘S)."], g: "manual#15-saving-and-opening-designs" },
   ship: { t: "Flipkart shipping labels", i: "Prints only the shipping label (above the dotted line) of each page of the Flipkart labels-and-invoices PDF, on your label printer. The PDF stays on this device.", s: ["In Flipkart Seller Hub download the labels PDF for your orders.", "Press <b>Choose PDF…</b> and pick it. The first label shows as a preview.", "Pick the printer, <b>Label size</b> (100 × 150 mm or 75 × 125 mm) and <b>Resolution</b> (203 or 300 dpi).", "Press <b>Print 1 test label</b> and scan its barcodes, then <b>Print</b>. To print some labels only, type them in <b>Labels</b>, e.g. 1-20, 35.", "<b>Preview…</b> shows every label as it prints; there <b>Download PDF</b> saves the labels (one per page at the label size) and <b>Invoices PDF (A4)</b> saves the invoices.", "Under <b>Printer language, gap and order</b> you can group labels by courier, prepaid before COD.", "<b>Stop</b> pauses a long print; <b>Continue</b> carries on from the next label, even after closing the window."], g: "manual#13-printing" },
+  table: { t: "Tables", i: "A grid of cells for nutrition information, specifications or address blocks. Rows grow with their text, and long text wraps inside its cell.", s: ["Add one with <b>Insert → Table</b>: a blank table, the <b>Nutrition information table</b>, or a table from Excel or CSV.", "Type in the cells. To bring cells from Excel or Google Sheets, copy them there and paste into any cell here: they fill the grid from that cell.", "Pick a cell, then <b>Merge →</b> joins it with the cell on its right; <b>Split</b> undoes it. <b>B</b> and the align buttons set that cell.", "Column widths are in mm along the top. <b>Fit columns to the text</b> in the properties panel shares the width by the text in each column.", "<b>{Batch}</b> in a cell is filled from your data or asked in the print form; <b>{date:DD/MM/YYYY}</b> prints today's date and <b>{date+6months:DD/MM/YYYY}</b> a date 6 months on.", "Tables print as a graphic, so any font and size print exactly as shown."], g: "manual#5-adding-objects" },
   ldl: { t: "LabelDesk file (.ldl)", i: "An encrypted design file you keep, send by WhatsApp or email, and open on any device.", s: ["Save with <b>File → Save → Save as .ldl</b>.", "Open with <b>File → Open → LabelDesk file</b>.", "Send it with <b>Share…</b>: AirDrop, Mail, Messages, Bluetooth, Quick Share, Gmail, Google Drive or WhatsApp. Where the browser can't share files, LabelDesk saves it and shows how to send it."], g: "manual#15-saving-and-opening-designs" },
   contact: { t: "Contact QR (vCard)", i: "A QR code that adds a contact when scanned.", s: ["Fill in the name, phone and email.", "Press <b>Use</b>."], g: "manual#5-adding-objects" },
   connlist: { t: "Saved connections", i: "Data connections saved for the company: Airtable, FileMaker, Zoho Inventory, ERPs and web APIs.", s: ["Pick one and press <b>Load</b>.", "Owners and admins add new ones: choose the system, fill in its details, <b>Test and save</b>."], x: ["Passwords and keys are sealed and never shown again."], g: "guides#guide-6-connect-your-data-one-label-per-record" }
@@ -8157,6 +8523,8 @@ async function ldShipOpen() {
 async function ldlSaveDialog(share) { if (!await ldlReady()) return; ldlSaveDialog2(share); }
 /* Sharing a .ldl file: the system share sheet (AirDrop, Mail, Messages, Bluetooth, Quick Share / Nearby Share,
    Gmail, Google Drive, WhatsApp…) in the phone apps and where the browser can share files; otherwise save + steps */
+// A computer (not a phone or tablet): saving to the device is the main action there, sharing the extra one
+const ldlDesk = !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 const ldlCanShare = () => !!(window.ldNative || (navigator.canShare && navigator.canShare({ files: [new File([new Uint8Array(1)], "x.ldl", { type: "application/octet-stream" })] })));
 function ldlSaveDialog2(share) {
   const D = dz.D, p = dzPrinter(), co = typeof LD !== "undefined" && LD.company, rows = dz.db ? dz.db.rows.length : 0;
@@ -8166,15 +8534,20 @@ function ldlSaveDialog2(share) {
     <label class="ld-f">Who can open it<select id="ldlLock"><option value="any">Anyone using LabelDesk</option>${co ? `<option value="company">Only ${ldEsc(co.code)} · ${ldEsc(co.name)} (signed-in members)</option>` : ""}</select></label>
     ${rows ? `<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:10px"><input type="checkbox" id="ldlData"${rows <= 5000 ? " checked" : ""}> Include the ${rows} database records (${ldEsc(dz.D.db.name)})</label>` : ""}
     <p class="dz-cap" style="margin:0 0 10px">Printer: ${ldEsc(p.brand === "Any" ? p.model : p.brand + " " + p.model)} · ${ldEsc(D.lang)} · ${D.dpi} dpi · ${r1(dzLW())} × ${r1(D.h)} mm${D.across > 1 ? `, ${D.across} across` : ""}</p>
-    <p class="ld-err" id="ldlErr"></p><div class="ld-row ld-actions"><span style="flex:1"></span>${ldlCanShare() || share ? `<button type="button" class="btn" id="ldlGo">Save to this device</button><button type="button" class="btn primary" id="ldlShare"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>Share…</button>` : `<button type="button" class="btn primary" id="ldlGo">Save .ldl file</button>`}</div></div>`;
+    <p class="ld-err" id="ldlErr"></p><div class="ld-row ld-actions"><span style="flex:1"></span>${ldlCanShare() || share ? `<button type="button" class="btn${ldlDesk && !share ? " primary" : ""}" id="ldlGo">Save to this device</button><button type="button" class="btn${ldlDesk && !share ? "" : " primary"}" id="ldlShare"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>Share…</button>` : `<button type="button" class="btn primary" id="ldlGo">Save .ldl file</button>`}</div></div>`;
   d.querySelector(".x").onclick = () => d.close();
-  const go = how => async () => { const b = d.querySelector(how === "share" ? "#ldlShare" : "#ldlGo"), t = b.innerHTML; b.disabled = true; b.textContent = "Sealing…";
-    try { await ldlSave($("ldlName").value.trim() || "Label", $("ldlLock").value, !!($("ldlData") && $("ldlData").checked), false, how); d.close(); }
+  const go = how => async () => { const b = d.querySelector(how === "share" ? "#ldlShare" : "#ldlGo"), t = b.innerHTML, nm = $("ldlName").value.trim() || "Label";
+    let fh = null; // Edge, Chrome and other desktop browsers: a Save As window, so you choose the folder (asked first, while the click still counts)
+    if (how === "save" && window.showSaveFilePicker && !window.ldNative) {
+      try { fh = await window.showSaveFilePicker({ suggestedName: nm.replace(/[\\/:*?"<>|]+/g, "_") + ".ldl", types: [{ description: "LabelDesk label", accept: { "application/octet-stream": [".ldl"] } }] }); }
+      catch (e) { if (e.name === "AbortError") return; fh = null; } }
+    b.disabled = true; b.textContent = "Sealing…";
+    try { await ldlSave(nm, $("ldlLock").value, !!($("ldlData") && $("ldlData").checked), false, how, fh); d.close(); }
     catch (e) { $("ldlErr").textContent = e.message; } finally { b.disabled = false; b.innerHTML = t; } };
   d.querySelector("#ldlGo").onclick = go("save"); if (d.querySelector("#ldlShare")) d.querySelector("#ldlShare").onclick = go("share");
   d.showModal();
 }
-async function ldlSave(name, lock, withData, exportOnly, how) {
+async function ldlSave(name, lock, withData, exportOnly, how, fh) {
   const D = dz.D, p = dzPrinter(), co = typeof LD !== "undefined" && LD.company, now = new Date().toISOString();
   const design = JSON.parse(JSON.stringify(D)); delete design.cloud; design.fileName = name;
   const prefs = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^ld-pr:/.test(k)) prefs[k] = localStorage.getItem(k); } } catch (e) {}
@@ -8193,8 +8566,10 @@ async function ldlSave(name, lock, withData, exportOnly, how) {
   const fname = name.replace(/[\\/:*?"<>|]+/g, "_") + ".ldl";
   if (!exportOnly) { D.fileName = name; dzSave(); }
   if (how === "share") return ldlShareFile(blob, fname, name, lock);
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  toast(`Downloaded ${a.download}${lock === "company" ? " (locked to your company)" : ""}`);
+  if (fh) { const w = await fh.createWritable(); await w.write(blob); await w.close(); toast(`Saved ${fh.name}${lock === "company" ? " (locked to your company)" : ""}`); return; }
+  if (window.ldNative) return window.ldNative.save(URL.createObjectURL(blob), fname);
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname; a.rel = "noopener"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  toast(`Downloaded ${a.download} to your Downloads folder${lock === "company" ? " (locked to your company)" : ""}`);
 }
 async function ldlShareFile(blob, fname, name, lock) {
   if (window.ldNative) return window.ldNative.save(URL.createObjectURL(blob), fname); // phone apps: the system share sheet

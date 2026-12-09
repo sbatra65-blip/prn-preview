@@ -30,11 +30,13 @@ function userPrompt(b) {
 {"label":{"width_mm":number,"height_mm":number,"box_2d":[ymin,xmin,ymax,xmax]},"elements":[ ... ]}
 All box_2d values are integers 0-1000, normalized to the WHOLE PHOTO (0,0 = photo top-left, 1000,1000 = photo bottom-right), in the order [ymin, xmin, ymax, xmax].
 label.box_2d is the outline of the label itself inside the photo (use [0,0,1000,1000] if the label fills the photo).
-Each element has "type" ("text", "barcode", "line" or "box") and a tight "box_2d" around what is printed:
+Each element has "type" ("text", "barcode", "line", "box", "table" or "logo") and a tight "box_2d" around what is printed:
 - text: one element per printed line. "text" = the exact characters (keep case, digits and punctuation), "bold": true or false. box_2d covers just that line of text.
 - barcode: "symbology" is one of code128, ean13, upca, code39, gs1-128, qrcode, datamatrix, pdf417. "data" = the encoded value; if you cannot decode it, use the human-readable digits printed under it. box_2d covers the bars only; do not add the printed digits again as a separate text element.
 - line: a printed rule, with "thickness_mm".
 - box: a printed rectangular frame, with "thickness_mm".
+- table: a ruled grid of rows and columns (for example nutrition information). "rows" = array of rows, top to bottom, each an array of the cell texts left to right (an empty cell is ""); a cell that spans several columns is written once and followed by "<<" for each further column it covers. "col_widths_pct" = each column's width in percent of the table width. "bold_rows" = indexes of rows printed in bold. box_2d covers the whole table including its outer lines. Do not list the table's texts, rules or frame again as separate elements.
+- logo: a printed logo, emblem or mark that is not plain text (a brand logo, a certification mark, a veg or non-veg mark, a recycling symbol). "name" = what it is. box_2d covers it tightly. Do not list its letters as text.
 ${size}
 ${hints}
 List every printed line of text, top to bottom. Never invent text that is not printed.
