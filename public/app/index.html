@@ -3840,8 +3840,10 @@ function dzEditObj(it) { // jump to the text / data box of the object, keyboard 
 function dzObjMenu(it, x, y, mouse) {
   const ids = dzSelIds(), many = ids.length > 1, textish = dzSelTextAll().length > 0, turn = by => () => { if (many) return dzTurnGroup(by); dzTurn(it, by); dzRefresh(it); dzProps(); dzSave(); };
   const pickFont = () => { const a = document.createElement("div"); Object.assign(a.style, { position: "fixed", left: x + "px", top: (mouse ? y - 20 : y) + "px", width: "1px", height: "1px" }); document.body.append(a); dzFontPicker(a, it.font || ""); setTimeout(() => a.remove(), 120000); };
+  const conv = dzConvertMenu(it);
   ldMenu([
     ["Edit text / data", () => dzEditObj(it)],
+    ...(conv.length ? [["Convert to", conv]] : []),
     ...(textish ? [["Font", [[`Choose font (${dzFontName(it.font || "")})…`, pickFont], ["Printer font (sharpest)", () => dzSetFont(""), "", null, () => !it.font], "-", ["Bold", () => dzToggle("bold"), "Ctrl+B", () => !!it.font, () => !!it.bold], ["Italic", () => dzToggle("italic"), "Ctrl+I", () => !!it.font, () => !!it.italic], "-", ["Bigger", () => dzSize(0.5), "Ctrl+]"], ["Smaller", () => dzSize(-0.5), "Ctrl+["], "-", ["Upload a font…", () => ldFontUpload(f => dzSetFont(f))]]]] : []),
     ["Clipboard", [["Copy", dzCopy, "Ctrl+C"], ["Duplicate", dzDuplicate, "Ctrl+D"], ["Paste", dzPaste, "Ctrl+V", () => !!dz.clip]]],
     ["Arrange", [["Bring to front", () => dzOrder("front")], ["Forward", () => dzOrder(1)], ["Backward", () => dzOrder(-1)], ["Send to back", () => dzOrder("back")], "-",
@@ -4310,6 +4312,81 @@ async function foodLabel() { // a complete food pack label like the usual Indian
   for (const it of D.items) if (it.type === "text") dzDims(it);
   dz.sel = null; dzDraw(); dzProps(); dzSave();
   toast("Food label added: change the texts, fill the nutrition table, and put your FSSAI logo in the blue box (Insert → Image)", 5000);
+}
+/* ---------- Convert one kind of object into another: text ⇄ paragraph, text ⇄ barcode or QR, box ⇄ shape,
+   table → texts and lines, several texts → one paragraph or a table ---------- */
+function dzConvNew(o) { const it = Object.assign({ id: dz.seq++ }, o); return it; }
+function dzConvSwap(old, made) { // put the new objects where the old one was in the stacking order, select them
+  const D = dz.D, i = D.items.indexOf(old); made = [].concat(made);
+  if (i >= 0) D.items.splice(i, 1, ...made); else D.items.push(...made);
+  for (const o of D.items) if (o.link === old.id) delete o.link;
+  dzDraw(); if (made.length === 1) dzSelect(made[0].id); else dzSelectMany(made.map(m => m.id)); dzProps(); dzSave();
+}
+const dzConvKeep = it => Object.fromEntries(["x", "y", "noprint", "color", "name"].filter(k => it[k] != null).map(k => [k, it[k]]));
+const dzConvText = it => it.type === "barcode" ? String(it.data || "") : String(it.text || "");
+function dzConvertTo(kind, it) {
+  it = it || dz.D.items.find(i => i.id === dz.sel); if (!it) return;
+  const keep = dzConvKeep(it), parts = it.parts && it.parts.length ? JSON.parse(JSON.stringify(it.parts)) : null, txt = dzConvText(it);
+  if (kind === "para" && it.type === "text") { const b = dzBox(it); delete it.path; delete it.pathArc; it.curve = 0; it.para = true; it.bw = r1(Math.max(15, Math.min(dzLW() - it.x - 1, Math.max(30, b.w)))); dzRefresh(it); dzDraw(); dzProps(); dzSave(); return; }
+  if (kind === "line1" && it.type === "text") { delete it.para; delete it.bw; dzRefresh(it); dzDraw(); dzProps(); dzSave(); return; }
+  if (kind === "lines" && it.type === "text") { // a paragraph's lines become separate text objects
+    const ls = it.para ? dzParaLines(it) : String(it.text || "").split("\n"), pitch = it.para ? dzParaPitch(it) : it.h * 1.25;
+    return dzConvSwap(it, ls.filter(l => l.trim()).map((l, i) => dzConvNew(Object.assign({}, keep, { type: "text", h: it.h, text: l, y: r1(it.y + i * pitch) }, it.font ? { font: it.font, bold: it.bold, italic: it.italic } : {}))));
+  }
+  if ((kind === "barcode" || kind === "qrcode" || kind === "datamatrix") && it.type === "text") {
+    const sq = kind !== "barcode", w = sq ? 18 : Math.min(50, dzLW() - it.x - 1), b = dzConvNew(Object.assign({}, keep, { type: "barcode", symbology: kind === "barcode" ? "code128" : kind, data: txt.replace(/\n/g, " ") || "12345678", w, h: sq ? w : 15 }, parts ? { parts } : {}));
+    if (parts) b.data = dzCompose(b, null, 0); return dzConvSwap(it, b);
+  }
+  if (kind === "text" && it.type === "barcode") return dzConvSwap(it, Object.assign(dzConvNew(Object.assign({}, keep, { type: "text", h: 3, text: txt }, parts ? { parts } : {})), parts ? {} : {}));
+  if ((kind === "qrcode" || kind === "datamatrix" || kind === "code128") && it.type === "barcode") { dzSetSym(it, kind); if (kind !== "code128") it.h = it.w = Math.max(10, Math.min(it.w, it.h, 25)); else { it.w = Math.max(30, it.w); it.h = 15; } dzRefresh(it); dzDraw(); dzProps(); dzSave(); return; }
+  if (kind === "shape" && (it.type === "text" || it.type === "box")) { // text in a box, or a box that can hold text
+    const b = it.type === "box" ? { w: it.w, h: it.h } : dzBox(it), pad = it.type === "text" ? 2 : 0;
+    return dzConvSwap(it, dzConvNew(Object.assign({}, keep, { type: "shape", kind: "rect", w: r1(b.w + 2 * pad), h: r1(b.h + 2 * pad), x: r1(Math.max(0, it.x - pad)), y: r1(Math.max(0, it.y - pad)), thickness: it.type === "box" ? +it.thickness || 0.4 : 0.4, fill: false, text: it.type === "text" ? txt : "", align: "center", maxH: it.type === "text" ? it.h : 0 })));
+  }
+  if (kind === "round" && it.type === "box") return dzConvSwap(it, dzConvNew(Object.assign({}, keep, { type: "shape", kind: "round", w: it.w, h: it.h, thickness: +it.thickness || 0.4, fill: false, text: "", align: "center", maxH: 0 })));
+  if (kind === "box" && it.type === "shape") { // the outline becomes a box; any text inside becomes a text object
+    const out = [dzConvNew(Object.assign({}, keep, { type: "box", w: it.w, h: it.h, thickness: +it.thickness || 0.4 }))];
+    for (const l of String(it.text || "").trim() ? dzFitText(it) : []) out.push(dzConvNew({ type: "text", x: r1(it.x + l.x), y: r1(it.y + l.y), h: r1(l.h), text: l.s }));
+    return dzConvSwap(it, out);
+  }
+  if (kind === "table" && it.type === "text") { // each line a row; "Name: value" lines get two columns
+    const ls = (it.para ? String(it.text || "").split("\n") : [String(it.text || "")]).filter(l => l.trim()), two = ls.some(l => /:\s*\S/.test(l));
+    const cells = ls.map(l => { const m = two && l.match(/^([^:]{1,40}):\s*(.*)$/); return two ? (m ? [m[1].trim(), m[2]] : [l, ""]) : [l]; });
+    const t = tblNew(cells, Object.assign({}, keep, { head: false, fs: it.h * 0.8, w: r1(Math.max(30, Math.min(dzLW() - it.x - 1, dzBox(it).w + 6))) })); tblAutoCols(t); return dzConvSwap(it, t);
+  }
+  if (kind === "texts" && it.type === "table") { // cells become text objects and the grid becomes lines: printer fonts, sharpest print
+    const g = tblGeom(it), th = +it.th >= 0 ? +it.th : 0.25, pad = it.pad != null ? +it.pad : 0.7, out = [], X = it.x, Y = it.y, mode = it.grid || "all";
+    for (const L of g.cells) L.lines.forEach((s, i) => { if (!s.trim()) return; const top = L.y + (L.h - L.lines.length * L.fs * 1.25) / 2;
+      out.push(dzConvNew({ type: "text", x: r1(X + L.x + pad), y: r1(Y + top + i * L.fs * 1.25 + L.fs * 0.1), h: r1(L.fs), text: s, font: it.font || "Arial", bold: L.b || undefined })); });
+    if (th > 0 && mode !== "none") { out.push(dzConvNew({ type: "box", x: X, y: Y, w: r1(g.W), h: r1(g.H), thickness: th }));
+      if (mode === "all" || mode === "rows") for (let r = 1; r < g.ys.length - 1; r++) out.push(dzConvNew({ type: "line", x: X, y: r1(Y + g.ys[r] - th / 2), w: r1(g.W), h: th, thickness: th }));
+      if (mode === "all") for (const L of g.cells) if (L.c + L.span < g.xs.length - 1) out.push(dzConvNew({ type: "line", x: r1(X + L.x + L.w - th / 2), y: r1(Y + L.y), w: th, h: r1(L.h), thickness: th })); }
+    return dzConvSwap(it, out);
+  }
+}
+function dzConvertMany(kind) { // several selected texts → one paragraph or one table
+  const D = dz.D, list = dzSelIds().map(id => D.items.find(i => i.id === id)).filter(o => o && o.type === "text" && !o.parts); if (list.length < 2) return toast("Select two or more plain text objects first");
+  const rows = []; for (const t of [...list].sort((a, b) => a.y - b.y || a.x - b.x)) { const r = rows.find(q => Math.abs(q.y - t.y) < Math.max(q.h, t.h) * 0.6); if (r) { r.items.push(t); r.h = Math.max(r.h, t.h); } else rows.push({ y: t.y, h: t.h, items: [t] }); }
+  rows.forEach(r => r.items.sort((a, b) => a.x - b.x));
+  const x0 = Math.min(...list.map(t => t.x)), y0 = Math.min(...list.map(t => t.y)), x1 = Math.max(...list.map(t => t.x + dzBox(t).w)), h = list.reduce((a, t) => a + t.h, 0) / list.length;
+  let made;
+  if (kind === "para") made = dzConvNew({ type: "text", para: true, x: r1(x0), y: r1(y0), h: r1(h), bw: r1(Math.max(15, x1 - x0)), lg: 1.25, align: "left", text: rows.map(r => r.items.map(t => t.text).join(" ")).join("\n") });
+  else { const nC = Math.max(...rows.map(r => r.items.length)); made = tblNew(rows.map(r => Array.from({ length: nC }, (_, c) => r.items[c] ? r.items[c].text : "")), { x: r1(x0), y: r1(y0), head: false, fs: r1(h * 0.85), w: r1(Math.max(30, Math.min(dzLW() - x0 - 1, x1 - x0 + 4))) }); tblAutoCols(made); }
+  const first = D.items.indexOf(list[0]); D.items = D.items.filter(o => !list.includes(o)); D.items.splice(Math.max(0, Math.min(first, D.items.length)), 0, made);
+  dzDraw(); dzSelect(made.id); dzProps(); dzSave();
+}
+function dzConvertMenu(it) { // the Convert to ▸ list for the selection; [] when nothing applies
+  const many = dzSelIds().length > 1, c = k => () => dzConvertTo(k, it);
+  if (many) return [["One paragraph", () => dzConvertMany("para")], ["A table (rows and columns as placed)", () => dzConvertMany("table")]];
+  if (!it) return [];
+  if (it.type === "text" && it.para) return [["Single-line text", c("line1")], ["Separate text lines", c("lines")], ["Table (one row per line)", c("table")], ["Text in a box", c("shape")]];
+  if (it.type === "text") return [["Paragraph (wraps in a box)", c("para")], ["Text in a box", c("shape")], ["Table", c("table")], "-", ["Barcode (Code 128)", c("barcode")], ["QR code", c("qrcode")], ["DataMatrix", c("datamatrix")]];
+  if (it.type === "barcode" && dzIs2D(it)) return [["Text", c("text")], ["Barcode (Code 128)", c("code128")], [it.symbology === "qrcode" ? "DataMatrix" : "QR code", c(it.symbology === "qrcode" ? "datamatrix" : "qrcode")]];
+  if (it.type === "barcode") return [["Text", c("text")], ["QR code", c("qrcode")], ["DataMatrix", c("datamatrix")]];
+  if (it.type === "box") return [["Rounded box", c("round")], ["Box that holds text", c("shape")]];
+  if (it.type === "shape") return [["Box and text objects", c("box")]];
+  if (it.type === "table") return [["Text objects and lines (printer fonts)", c("texts")]];
+  return [];
 }
 function dzTurn(it, by) { // turn about the box centre so the item stays where it was
   const b = dzBox(it), cx = it.x + b.w / 2, cy = it.y + b.h / 2;
@@ -5685,7 +5762,7 @@ const DZ_IC = { // 24x24 stroke icons, drawn for this app
   rotr: "M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5", rotl: "M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5", straight: "M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4",
   bold: "M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z", italic: "M10 5h8M6 19h8M14 5l-4 14", bigger: "M4 19L9 5l5 14M6 14h6M17 6v6M14 9h6", smaller: "M4 19L9 5l5 14M6 14h6M14 9h6",
   arcup: "M3 17a9 9 0 0 1 18 0", arcdn: "M3 7a9 9 0 0 0 18 0", ring: "M12 4a8 8 0 1 0 .01 0", wave: "M2 12c3-6 5-6 8 0s5 6 8 0 3-3 4-3", flat: "M4 12h16",
-  grid: "M4 4h16v16H4zM4 10h16M4 16h16M10 4v16M16 4v16", table: "M3 5h18v14H3zM3 10h18M3 15h18M10 5v14", symbol: "M12 3a9 9 0 1 0 .01 0M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0", zin: "M10 4a6 6 0 1 0 .01 0M15 15l5 5M7 10h6M10 7v6", zout: "M10 4a6 6 0 1 0 .01 0M15 15l5 5M7 10h6", fit: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+  grid: "M4 4h16v16H4zM4 10h16M4 16h16M10 4v16M16 4v16", convert: "M4 7h13l-3-3M20 17H7l3 3", table: "M3 5h18v14H3zM3 10h18M3 15h18M10 5v14", symbol: "M12 3a9 9 0 1 0 .01 0M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0", zin: "M10 4a6 6 0 1 0 .01 0M15 15l5 5M7 10h6M10 7v6", zout: "M10 4a6 6 0 1 0 .01 0M15 15l5 5M7 10h6", fit: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
   newdoc: "M6 3h9l4 4v14H6zM14 3v5h5M12 11v6M9 14h6", openf: "M3 7h6l2 2h10v10H3zM12 12v5M9.5 14.5L12 12l2.5 2.5", lib: "M4 4h4v16H4zM10 4h4v16h-4zM16 5l4 1-3 14-4-1z",
   check: "M5 12l4 4 10-10M4 4h16v16H4z", gs1: "M4 5h16v14H4zM8 9v6M11 9v6M14 9v6M17 9v6", pic: "M4 6h16v12H4zM7 15l3-3 2 2 3-4 3 5M12 2v3M3 21h18", back: "M10 6l-6 6 6 6M4 12h16", printers: "M7 8V3h10v5M5 8h14v8h-2v4H7v-4H5z", code: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16", printer: "M7 8V3h10v5M5 8h14v8h-2v4H7v-4H5zM9 14h6", noprint: "M7 8V3h10v5M5 8h14v8h-2v4H7v-4H5zM3 3l18 18", db: "M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3zM5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3",
 };
@@ -5722,6 +5799,7 @@ function dzRibbonDef() {
   const checkDD = D_("check", "Check", [M("LMPC check", () => lmpcCheck(false, $("dzDlg").classList.contains("viewing") ? "viewer" : "design")), M("GS1 Sunrise 2027 check", () => sunCheck()), M("GS1 guide", () => window.open("gs1.html", "_blank"))]);
   const textDD = D_("text", "Text", [M("Text", add("text")), M("Paragraph (wraps in a box)", add("para"))]);
   const dtDD = D_("clock", "Date & time", () => dzDTMenu().map(x => x === "-" ? "-" : Array.isArray(x[1]) ? M(x[0], x[1].map(([a, b]) => M(a, b))) : M(x[0], x[1])), "Today's date, time, expiry and best-before dates; printed live or fixed");
+  const convDD = D_("convert", "Convert", () => { const l = dzConvertMenu(dz.D && dz.D.items.find(i => i.id === dz.sel)); return l.length ? l.map(x => x === "-" ? "-" : M(x[0], x[1])) : [M("Select an object to convert it", null, () => false)]; }, "Change the selected object into another kind: text ⇄ paragraph, text ⇄ barcode or QR, box ⇄ shape, table → texts");
   const tableDD = D_("table", "Table", [M("Table", () => { const it = tblNew([["Heading 1", "Heading 2", "Heading 3"], ["", "", ""], ["", "", ""]]); tblPlace(it); tblEdit(it); }), M("Nutrition information table", () => tblNutrition()), "-", M("Paste a table from Excel", () => tblPasteNew()), M("Import Excel or CSV as a table…", () => tblImportFile())], "Tables: nutrition facts, specifications; type in cells or bring them from Excel");
   const symDD = D_("symbol", "Symbols", [...["veg", "nonveg"].map(k => M(SYM_SVG[k].n, () => symAdd(k))), "-", ...["frozen", "fridge", "dry", "up", "fragile", "recycle", "noplastic"].map(k => M(SYM_SVG[k].n, () => symAdd(k))), "-", M("Characters", SYM_CHARS.map(([n, c]) => M(n, () => symChar(c)))), M("Food label fields", foodMenu().map(x => x === "-" ? "-" : M(x[0], x[1])))], "Veg and non-veg marks, handling symbols, ℃ ℮ ₹ and food label fields");
   const linesDD = D_("line", "Line or box", [M("Line", add("line")), M("Box", add("box")), "-", M("Guide line (not printed)", add("guide")), M("Vertical guide (not printed)", add("vguide"))]);
@@ -5734,7 +5812,7 @@ function dzRibbonDef() {
       ["", [B("printer", "Print", () => ldPrintOpen(), null, null, "Print label (Ctrl+P)")]],
       ["", [editDD, B("undo", "Undo", () => dzUndo(-1), null, null, "Undo (Ctrl+Z)"), B("redo", "Redo", () => dzUndo(1), null, null, "Redo (Ctrl+Y)")]],
       ["", [{ font: true }, { size: true }, boldB, italB, curveDD]],
-      ["", [B("noprint", "Don't print", noPrint, has, isNoPrint, "Keep the selected objects on screen but never print them"), alignDD, orderDD, rotateDD]]],
+      ["", [convDD, B("noprint", "Don't print", noPrint, has, isNoPrint, "Keep the selected objects on screen but never print them"), alignDD, orderDD, rotateDD]]],
     Insert: [["", [textDD, dtDD, { symsel: true }, B("image", "Image", () => $("dzImgFile").click()), tableDD, symDD, linesDD, shapesDD, pictureDD, B("grid", "Background", dzBgDialog, null, () => !!(dz.D && dz.D.bg && dz.D.bg.type && dz.D.bg.type !== "none"), "Colour, gradient or picture behind the label")]]],
     Data: [["", [connectDD, { dbinfo: true }, B("lib", "Records", () => ldPickRecords(), () => !!(dz.db && dz.db.rows && dz.db.rows.length), null, "Browse the records, pick which to print: 1, 3, 5-9, 14-25(3) where (3) = copies of each"), { dbfields: true }, B("dup", "Serial number", serial, null, null, "Make the selected object (or a new text) a serial number")]]],
     View: [["", [showDD, zoomDD]]],
@@ -5992,8 +6070,13 @@ $("dzOpenBtn").onclick = () => { $("dzCloudDlg").showModal(); dzCloudList(); };
 $("dzCloudClose").onclick = () => $("dzCloudDlg").close();
 $("dzKeyCopy").onclick = () => { navigator.clipboard && navigator.clipboard.writeText(dzOwner()).then(() => toast("Key copied"), () => {}); };
 $("dzKeyUse").onclick = () => { const k = (prompt("Paste the workspace key from your other device") || "").trim(); if (!k) return; if (!/^[A-Za-z0-9_-]{32,128}$/.test(k)) return toast("That is not a workspace key"); store.set("p2l-owner", k); delete dz.D.cloud; dzSave(); dzCloudList(); };
-$("dzDlg").addEventListener("keydown", e => {
-  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+// Keys reach the designer when the focus is in it or nowhere in particular (after clicking an object on the label, the
+// focus is on the page itself, since the designer opens as a window that is not modal in the app)
+document.addEventListener("keydown", e => {
+  const dlg = $("dzDlg"); if (!dlg || !dlg.open || e.defaultPrevented) return;
+  if (e.target !== document.body && e.target !== document.documentElement && !dlg.contains(e.target)) return;
+  if ([...document.querySelectorAll("dialog[open]")].some(d => d !== dlg && !dlg.contains(d))) return; // another window is in front
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable) return;
   const mod = e.ctrlKey || e.metaKey, key = e.key.toLowerCase();
   if (e.key === "Escape" && document.querySelector(".dz-drop")) { e.preventDefault(); return dzMenuClose(); }
   if (mod && key === "z") { e.preventDefault(); return dzUndo(e.shiftKey ? 1 : -1); }
@@ -6009,6 +6092,11 @@ $("dzDlg").addEventListener("keydown", e => {
   if (e.key === "Tab") { e.preventDefault(); return dzSelNext(e.shiftKey); }
   if (mod && key === "a") { e.preventDefault(); return dzSelectMany(dz.D.items.map(i => i.id)); }
   if (e.key === "Escape" && dz.sel != null) { e.preventDefault(); return dzSelect(null); }
+  { const ids = dzSelIds(), st = e.shiftKey ? 5 : 0.5, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
+    if (mv && ids.length && !e.altKey && !mod && !dlg.classList.contains("viewing")) { e.preventDefault(); // nudge the selected objects: 0.5 mm, Shift = 5 mm
+      const [mx, my] = dzMapDelta(mv[0], mv[1]); for (const id of ids) { const o = dz.D.items.find(i => i.id === id); if (!o) continue; o.x = r1(o.x + mx); o.y = r1(o.y + my); dzRefresh(o); }
+      if (typeof dzMarkSel === "function") dzMarkSel(); clearTimeout(dz.nudgeT); dz.nudgeT = setTimeout(() => { dzProps(); dzSave(); }, 250); return; }
+    if ((e.key === "Delete" || e.key === "Backspace") && ids.length > 1) { e.preventDefault(); return dzDelete(); } }
   if (dz.sel == null) return;
   if (mod && key === "c") { e.preventDefault(); return dzCopy(); }
   if (mod && key === "b") { e.preventDefault(); return dzToggle("bold"); }
@@ -6016,9 +6104,7 @@ $("dzDlg").addEventListener("keydown", e => {
   if (mod && e.key === "]") { e.preventDefault(); return dzSize(0.5); }
   if (mod && e.key === "[") { e.preventDefault(); return dzSize(-0.5); }
   const it = dz.D.items.find(i => i.id === dz.sel); if (!it) return;
-  const st = e.shiftKey ? 5 : 0.5, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
-  if (mv) { e.preventDefault(); const [mx, my] = dzMapDelta(mv[0], mv[1]); for (const id of dzSelIds()) { const o = dz.D.items.find(i => i.id === id); if (!o) continue; o.x = r1(o.x + mx); o.y = r1(o.y + my); dzRefresh(o); } dzProps(); dzSave(); }
-  else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); dzDelete(); }
+  if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); dzDelete(); }
   else if (e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey && dzSelIds().length > 1) { e.preventDefault(); dzTurnGroup(e.shiftKey ? -90 : 90); }
   else if (e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey && it.type !== "line" && it.type !== "box") { e.preventDefault(); dzTurn(it, e.shiftKey ? -90 : 90); dzRefresh(it); dzProps(); dzSave(); }
   else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "d") { e.preventDefault(); dzDuplicate(); }
@@ -6743,7 +6829,8 @@ function ldQzLoad() {
 }
 /* LabelDesk Print Agent: our own helper on http://127.0.0.1:41951. When it runs, it stands in for QZ Tray
    behind the same small "qz" interface, so every print path below works with either. */
-const LDA = { url: "http://127.0.0.1:41951", up: null, t: 0, info: null, dl: "https://labeldesk.app/download/LabelDesk-Print-Agent.exe" };
+const LDA_MAC = /Macintosh/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1); // a Mac computer (not an iPad)
+const LDA = { url: "http://127.0.0.1:41951", up: null, t: 0, info: null, dl: LDA_MAC ? "https://labeldesk.app/download/LabelDesk-Print-Agent-Mac.zip" : "https://labeldesk.app/download/LabelDesk-Print-Agent.exe", dlLabel: LDA_MAC ? "Download it for Mac" : "Download it for Windows" };
 async function ldAgentUp(force) {
   if (!force && LDA.up !== null && Date.now() - LDA.t < 15000) return LDA.up;
   const c = new AbortController(), to = setTimeout(() => c.abort(), 1500);
@@ -8521,7 +8608,7 @@ async function ldShipOpen() {
     sel.innerHTML = list.length ? list.map(n => `<option>${ldEsc(n)}</option>`).join("") : '<option value="">No printer found</option>';
     if (keep && list.includes(keep)) sel.value = keep; sel.onchange = () => { store.set("ld-ship-pr", sel.value); prefs(); }; prefs();
   } catch (e) { g("ldShipPr").innerHTML = '<option value="">No printer found</option>';
-    err.innerHTML = 'Start the LabelDesk Print Agent to print straight to the label printer. <a href="/download/LabelDesk-Print-Agent.exe" download>Download it for Windows</a>. No label printer yet? <a href="https://buytscprinters.com" target="_blank" rel="noopener">4-inch TSC printers from Infinite Solutions</a>.'; }
+    err.innerHTML = 'Start the LabelDesk Print Agent to print straight to the label printer. <a href="' + LDA.dl + '" download>' + LDA.dlLabel + '</a>. No label printer yet? <a href="https://buytscprinters.com" target="_blank" rel="noopener">4-inch TSC printers from Infinite Solutions</a>.'; }
 }
 async function ldlSaveDialog(share) { if (!await ldlReady()) return; ldlSaveDialog2(share); }
 /* Sharing a .ldl file: the system share sheet (AirDrop, Mail, Messages, Bluetooth, Quick Share / Nearby Share,
@@ -8885,7 +8972,7 @@ async function lsOpen() {
   let printers = []; try { await ldQzConnect(); printers = await qz.printers.find(); } catch (e) {}
   const ast = LDQ.agent && LDA.info && LDA.info.station || null, mine = ast && ast.id && ast.id === await ldStationId(), agentOn = !!(ast && ast.on && mine);
   const saved = store.get("ld-station-printer"), qr = bwipCanvas({ bcid: "qrcode", text: lsLink(), scale: 5, eclevel: "M" });
-  body.innerHTML = `${printers.length ? "" : `<div class="dz-warn" style="padding:10px 12px;border-radius:10px;margin-bottom:12px"><b>${LDQ.agent ? "The Print Agent found no printers." : "The LabelDesk Print Agent is needed on this computer."}</b> ${LDQ.agent ? `Install the printer driver or <a href="${LDA.url}/" target="_blank" rel="noopener">add a network printer</a>, then reopen this window.` : `<a href="${LDA.dl}" rel="noopener">Download it for Windows</a>, run it, then reopen this window. QZ Tray also works.`}</div>`}
+  body.innerHTML = `${printers.length ? "" : `<div class="dz-warn" style="padding:10px 12px;border-radius:10px;margin-bottom:12px"><b>${LDQ.agent ? "The Print Agent found no printers." : "The LabelDesk Print Agent is needed on this computer."}</b> ${LDQ.agent ? `Install the printer driver or <a href="${LDA.url}/" target="_blank" rel="noopener">add a network printer</a>, then reopen this window.` : `<a href="${LDA.dl}" rel="noopener">${LDA.dlLabel}</a>, run it, then reopen this window. QZ Tray also works.`}</div>`}
     ${LDQ.agent ? `<div class="dz-cap" style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--line,#e5e7eb);border-radius:10px"><b>Print Agent: ${agentOn ? `receiving phone jobs on ${ldEsc(ast.printer || "—")}` : ast && ast.on ? "receiving for a different pairing code" : "not receiving phone jobs"}.</b> ${agentOn ? "Phones print here even when this browser is closed." : "Let the agent receive and phones print here even when this browser is closed."} <button type="button" class="ld-link" id="lsAgent">${agentOn ? "Stop agent receiving" : "Let the Print Agent receive"}</button></div>` : ""}
     <div style="display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start">
       <div class="ls-qr" id="lsQr"></div>

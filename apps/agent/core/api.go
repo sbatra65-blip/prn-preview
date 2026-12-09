@@ -12,6 +12,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
 	"regexp"
 	"runtime"
 	"strconv"
@@ -335,6 +336,15 @@ func routes() http.Handler {
 			return
 		}
 		writeJSON(w, 200, info())
+	})
+	// Quit (Macs have no tray icon to quit from). Only from the agent's own page.
+	m.HandleFunc("POST /v1/quit", func(w http.ResponseWriter, r *http.Request) {
+		if o := r.Header.Get("Origin"); o != "" && o != fmt.Sprintf("http://127.0.0.1:%d", Port) && o != fmt.Sprintf("http://localhost:%d", Port) {
+			fail(w, 403, errors.New("quit the agent from its own page"))
+			return
+		}
+		writeJSON(w, 200, map[string]any{"ok": true})
+		go func() { time.Sleep(300 * time.Millisecond); os.Exit(0) }()
 	})
 	// Back to a fresh install: network printers and phone pairing removed. Only from the agent's own page.
 	m.HandleFunc("POST /v1/reset", func(w http.ResponseWriter, r *http.Request) {

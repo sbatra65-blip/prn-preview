@@ -90,9 +90,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
   <section>
     <h2>Settings</h2>
-    <label class="check" id="autoRow"><input type="checkbox" id="auto"> Start the agent when I sign in to Windows</label>
-    <div class="row" style="margin-top:12px"><button type="button" id="agReset" style="color:var(--bad);border-color:#fca5a5">Reset the Print Agent…</button></div>
-    <p class="sub" style="margin:6px 0 0">Removes the network printers added here and the phone pairing, as on a fresh install. Printers installed in Windows are not touched.</p>
+    <label class="check" id="autoRow"><input type="checkbox" id="auto"> Start the agent when I sign in to <span class="osn">Windows</span></label>
+    <div class="row" style="margin-top:12px"><button type="button" id="agQuit" hidden>Quit the Print Agent</button><button type="button" id="agReset" style="color:var(--bad);border-color:#fca5a5">Reset the Print Agent…</button></div>
+    <p class="sub" style="margin:6px 0 0">Removes the network printers added here and the phone pairing, as on a fresh install. Printers installed in <span class="osn">Windows</span> are not touched.</p>
     <div class="msg" id="agMsg" role="status"></div>
   </section>
 
@@ -113,13 +113,14 @@ async function loadPrinters() {
   $("prs").innerHTML = printers.length ? printers.map(p => `<tr><td>${esc(p.name)}${p.default ? ' <span class="tag">default</span>' : ""}</td>
     <td><span class="tag">${p.kind === "network" ? "Network" : "Installed"}</span></td><td><small>${esc(p.driver || "")}${p.driver && p.port ? "<br>" : ""}${esc(p.port || "")}</small></td>
     <td>${p.kind === "network" ? `<button type="button" class="link" data-del="${esc(p.name)}" aria-label="Remove ${esc(p.name)}">Remove</button>` : ""}</td></tr>`).join("")
-    : '<tr><td colspan="4">No printers found. Install the printer driver in Windows, or add a network printer below.</td></tr>';
+    : '<tr><td colspan="4">No printers found. ' + (window.__mac ? 'Add the printer in System Settings → Printers & Scanners, or add a network printer below.' : 'Install the printer driver in Windows, or add a network printer below.') + '</td></tr>';
   opts($("tPr")); opts($("sPr")); opts($("kPr"));
 }
 async function loadInfo() {
   const i = await api("/v1/info");
   $("ver").textContent = `Running · version ${i.version} · port ${i.port}`;
   $("auto").checked = i.autoStart; $("autoRow").hidden = !i.autoStartSupported;
+  window.__mac = i.os === "darwin"; document.querySelectorAll(".osn").forEach(e => e.textContent = i.os === "darwin" ? "this Mac" : i.os === "windows" ? "Windows" : "this computer"); $("agQuit").hidden = i.os === "windows";
   const s = i.station; opts($("sPr"), s.printer); $("sOn").checked = s.on; $("sOn").disabled = !s.paired;
   const m = $("sMsg");
   if (!s.paired) { m.className = "msg"; m.textContent = "Not paired yet. Pair from LabelDesk as described above."; }
@@ -172,6 +173,7 @@ $("agReset").onclick = async () => { const m = $("agMsg");
   catch (err) { m.className = "msg bad"; m.textContent = err.message; } };
 $("sOn").onchange = () => api("/v1/station", { method: "POST", body: JSON.stringify({ on: $("sOn").checked, printer: $("sPr").value }) }).then(loadInfo);
 $("sPr").onchange = () => api("/v1/station", { method: "POST", body: JSON.stringify({ printer: $("sPr").value }) }).then(loadInfo);
+$("agQuit").onclick = () => { if (confirm("Quit the Print Agent?\n\nLabelDesk can't print to this computer's printers until you open it again.")) api("/v1/quit", { method: "POST" }).then(() => { document.body.innerHTML = "<p style='padding:40px;font:16px system-ui'>The Print Agent has stopped. Open it again from Applications.</p>"; }).catch(e => alert(e.message)); };
 $("auto").onchange = () => api("/v1/autostart", { method: "POST", body: JSON.stringify({ on: $("auto").checked }) }).then(loadInfo).catch(e => alert(e.message));
 loadPrinters().then(() => { $("kPr").onchange(); return loadInfo(); }); loadLog(); setInterval(() => { loadInfo().catch(() => {}); loadLog(); }, 5000);
 </script>
