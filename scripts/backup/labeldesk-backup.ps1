@@ -46,6 +46,8 @@ if (-not (Test-Path $Zip)) {
 }
 Copy-Item (Join-Path $Code "docs\REBUILD.md") (Join-Path $Dest "REBUILD.md") -Force
 Copy-Item (Join-Path $Code "docs\REBUILD-PROMPT.md") (Join-Path $Dest "REBUILD-PROMPT.md") -Force -ErrorAction SilentlyContinue
+$Py = Get-Command python -ErrorAction SilentlyContinue; if (-not $Py) { $Py = Get-Command py -ErrorAction SilentlyContinue }
+if ($Py) { & $Py.Source (Join-Path $Code "scripts\backup\make_onefile.py") (Join-Path $Dest "LabelDesk-complete.txt") | Out-Null }
 Set-Content -Path (Join-Path $Dest "LAST-BACKUP.txt") -Value "Last backup: $(Get-Date -Format 'yyyy-MM-dd HH:mm')`r`nCode: $Commit`r`nRebuild guide: REBUILD.md`r`nCode zips: code\`r`nDatabase copies: database\"
 
 # 3. database copy, once a day, only if wrangler is signed in here (npx wrangler login)

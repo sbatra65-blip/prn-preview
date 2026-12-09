@@ -38,6 +38,7 @@ if [ ! -f "$ZIP" ]; then
 fi
 cp "$CODE/docs/REBUILD.md" "$DEST/REBUILD.md"
 cp "$CODE/docs/REBUILD-PROMPT.md" "$DEST/REBUILD-PROMPT.md" 2>/dev/null
+command -v python3 >/dev/null && python3 "$CODE/scripts/backup/make_onefile.py" "$DEST/LabelDesk-complete.txt" >/dev/null 2>&1
 printf "Last backup: %s\nCode: %s\nRebuild guide: REBUILD.md\nCode zips: code/\nDatabase copies: database/\n" "$(date '+%Y-%m-%d %H:%M')" "$COMMIT" > "$DEST/LAST-BACKUP.txt"
 
 # 3. database copy, once a day, only if wrangler is signed in here (npx wrangler login)

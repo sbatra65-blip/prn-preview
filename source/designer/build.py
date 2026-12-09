@@ -71,5 +71,6 @@ for code, m in META.items():
                      checklist=[list(c) for c in m["check"]]))
 
 html = open(os.path.join(HERE, "page.html"), encoding="utf-8").read().replace("__DATA__", json.dumps(data))
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
 open(OUT, "w", encoding="utf-8", newline="\n").write(html)
 print(len(html), "bytes")

@@ -9,7 +9,7 @@
 #   GitLab:        BACKUP_GIT_URL + BACKUP_GIT_TOKEN  (optional second copy with full history)
 # Every run also keeps its files as a run artifact for 90 days.
 #
-# Drive layout:   LabelDesk-Backup/REBUILD.md, REBUILD-PROMPT.md
+# Drive layout:   LabelDesk-Backup/REBUILD.md, REBUILD-PROMPT.md, LabelDesk-complete.txt (prompt + guide + all source in one text file)
 #                 LabelDesk-Backup/full/LabelDesk-full-<date>-<commit>.zip               (weekly; kept 90 days)
 #                 LabelDesk-Backup/changes/LabelDesk-changes-<date_time>-<commit>.zip    (every update; kept 90 days)
 name: Off-site backup
@@ -72,6 +72,7 @@ jobs:
           elif [ "$(date -u +%u)" = "1" ]; then FULL=yes; fi
           if [ "$FULL" = yes ]; then git archive --format=zip -9 -o "out/LabelDesk-full-${DAY}-${SHA}.zip" HEAD; echo "Full copy: $(du -h out/LabelDesk-full-*.zip | cut -f1)"; fi
           cp docs/REBUILD.md docs/REBUILD-PROMPT.md out/
+          python3 scripts/backup/make_onefile.py out/LabelDesk-complete.txt
           echo "name=LabelDesk-backup-${STAMP}-${SHA}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
@@ -85,7 +86,7 @@ jobs:
         run: |
           rclone copy out/ "$D/changes/" --include 'LabelDesk-changes-*.zip'
           rclone copy out/ "$D/full/" --include 'LabelDesk-full-*.zip'
-          rclone copy out/REBUILD.md "$D/" && rclone copy out/REBUILD-PROMPT.md "$D/"
+          rclone copy out/REBUILD.md "$D/" && rclone copy out/REBUILD-PROMPT.md "$D/" && rclone copy out/LabelDesk-complete.txt "$D/"
           rclone delete "$D/changes/" --min-age 90d --include 'LabelDesk-changes-*.zip'
           rclone delete "$D/full/" --min-age 90d --include 'LabelDesk-full-*.zip'
           echo "Saved to Google Drive: $D"
