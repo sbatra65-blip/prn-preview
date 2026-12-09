@@ -1211,7 +1211,7 @@ dialog input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=
             <button type="button" data-w="new"><b>Design a new label</b><span>Pick the printer and label size, then add text, barcodes and shapes</span></button>
             <button type="button" data-w="open"><b>Open a PRN file</b><span>See how a printer file will print, in any of 8 printer languages</span></button>
             <button type="button" data-w="paste"><b>Paste printer code</b><span>Paste TSPL, ZPL, EPL or other code to preview or edit it</span></button>
-            <button type="button" data-w="pic"><b>Turn a picture into PRN</b><span>A logo becomes a printer graphic; a label photo becomes editable code with AI</span></button>
+            <button type="button" data-w="pic"><b>Turn a picture into a design</b><span>A label photo becomes an editable design with AI; a logo becomes an image</span></button>
             <button type="button" data-w="lib"><b>Start from the library</b><span>LMPC, GS1, courier, address, pharma, jewellery, asset and bin labels</span></button>
           </div>
           <div class="dz-recentw" id="dzRecentW" hidden><h3>Recent designs</h3><div class="rl2"></div></div>
@@ -3828,7 +3828,7 @@ function dzInsertMenu(x, y) {
     ["Symbols", Object.keys(SYM_SVG).map(k => [SYM_SVG[k].n, () => symAdd(k, at)])],
     ["Food label fields", foodMenu()],
     ["Shape", [...Object.keys(DZ_SHAPES).map(k => [DZ_SHAPES[k], put("shape:" + k)]), "-", ["Text in a shape", ["rect", "ellipse", "star", "hexagon"].map(k => [DZ_SHAPES[k], put("tshape:" + k)])]]],
-    ["Picture", [["Image…", () => { dz.imgAt = at; $("dzImgFile").click(); }], ["Picture to PRN…", () => dzPicOpen(true)]]],
+    ["Picture", [["Image…", () => { dz.imgAt = at; $("dzImgFile").click(); }], ["Picture to design…", () => dzPicOpen(true)]]],
     ...(dz.clip ? ["-", ["Paste", dzPaste, "Ctrl+V"]] : []),
     "-",
     ["View", [["Fit", dzFit, "Ctrl+0"], ["Actual size", dzActual, "Ctrl+1"], ["Zoom in", () => dzZoomAt(dz.zoom * 1.25, x, y)], ["Zoom out", () => dzZoomAt(dz.zoom / 1.25, x, y)], "-", ["Grid", () => { $("dzGrid").checked = !$("dzGrid").checked; dzDraw(); }, "", null, () => $("dzGrid").checked]]]
@@ -5780,7 +5780,7 @@ function dzRibbonDef() {
   const isNoPrint = () => { const ids = dzSelIds(); return ids.length > 0 && ids.every(id => (dz.D.items.find(i => i.id === id) || {}).noprint); };
   const insertDD = D_("text", "Add", [M("Text", add("text")), M("Paragraph", add("para")), "-", M("Contact QR (vCard)", add("vcard")), M("GS1-128 with AI builder", add("gs1")), "-", M("Line or box", [M("Line", add("line")), M("Box", add("box")), "-", M("Guide line (not printed)", add("guide")), M("Vertical guide (not printed)", add("vguide"))]), M("Image…", () => $("dzImgFile").click())]);
   const shapesDD = D_("ellipse", "Shapes", [...Object.keys(DZ_SHAPES).map(k => M(DZ_SHAPES[k], add("shape:" + k))), "-", M("Text in a shape", ["rect", "ellipse", "star", "hexagon"].map(k => M(DZ_SHAPES[k], add("tshape:" + k))))]);
-  const pictureDD = D_("photo", "Picture", [M("Picture to PRN…", () => dzPicOpen(true))]);
+  const pictureDD = D_("photo", "Picture", [M("Picture to design…", () => dzPicOpen(true))]);
   const editDD = D_("paste", "Clipboard", [M("Paste", dzPaste, () => !!dz.clip, null, "Ctrl+V"), M("Copy", dzCopy, has, null, "Ctrl+C"), M("Duplicate", dzDuplicate, has, null, "Ctrl+D"), M("Delete", dzDelete, has, null, "Del")]);
   const alignDD = D_("ac", "Align", [M("Left", () => dzAlign("left"), has), M("Centre", () => dzAlign("center"), has), M("Right", () => dzAlign("right"), has), "-", M("Top", () => dzAlign("top"), has), M("Middle", () => dzAlign("middle"), has), M("Bottom", () => dzAlign("bottom"), has), "-", M("Space evenly across", () => dzDistribute("x"), () => dzSelIds().length > 2), M("Space evenly down", () => dzDistribute("y"), () => dzSelIds().length > 2)]);
   const orderDD = D_("front", "Order", [M("Bring to front", () => dzOrder("front"), has), M("Forward", () => dzOrder(1), has), M("Backward", () => dzOrder(-1), has), M("Send to back", () => dzOrder("back"), has)]);
@@ -5797,7 +5797,7 @@ function dzRibbonDef() {
     "#ERP and databases", M("SAP, Oracle or other ERP…", () => dzDataGo("erp", ldConnOpen)), M("Office database (SQL, ODBC)…", () => dzDataHelp("onprem")),
     "-", M("Saved connections…", () => ldConnOpen()), M("How to connect…", () => dzDataHelp("excel")),
     "-", M("Disconnect", () => dzDbOff(), () => !!(dz.D && dz.D.db))]);
-  const filesDD = D_("openf", "Printer files", [M("Open .prn…", () => $("fileIn").click()), M("Paste printer code…", () => { dzShowViewer(); $("pasteBtn").click(); }), M("Convert to another printer language…", () => { dzShowViewer(); setTimeout(() => { if (!$("prn").value.trim()) { toast("Open the .prn file first, then choose the new language under Printer → Language."); $("fileIn").click(); } const o = $("langSel"); o.scrollIntoView({ block: "center" }); o.focus(); }, 300); }), M("Picture to PRN…", () => dzPicOpen(true)), M("Flipkart shipping labels…", () => ldShipOpen())]);
+  const filesDD = D_("openf", "Printer files", [M("Open .prn…", () => $("fileIn").click()), M("Paste printer code…", () => { dzShowViewer(); $("pasteBtn").click(); }), M("Convert to another printer language…", () => { dzShowViewer(); setTimeout(() => { if (!$("prn").value.trim()) { toast("Open the .prn file first, then choose the new language under Printer → Language."); $("fileIn").click(); } const o = $("langSel"); o.scrollIntoView({ block: "center" }); o.focus(); }, 300); }), M("Picture to design…", () => dzPicOpen(true)), M("Flipkart shipping labels…", () => ldShipOpen())]);
   const checkDD = D_("check", "Check", [M("LMPC check", () => lmpcCheck(false, $("dzDlg").classList.contains("viewing") ? "viewer" : "design")), M("GS1 Sunrise 2027 check", () => sunCheck()), M("GS1 guide", () => window.open("gs1.html", "_blank"))]);
   const textDD = D_("text", "Text", [M("Text", add("text")), M("Paragraph (wraps in a box)", add("para"))]);
   const dtDD = D_("clock", "Date & time", () => dzDTMenu().map(x => x === "-" ? "-" : Array.isArray(x[1]) ? M(x[0], x[1].map(([a, b]) => M(a, b))) : M(x[0], x[1])), "Today's date, time, expiry and best-before dates; printed live or fixed");
