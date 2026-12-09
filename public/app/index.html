@@ -330,6 +330,18 @@ dialog.dz { width: 100vw; height: 100vh; height: 100dvh; max-width: 100vw; max-h
 .dz-o .em-t { top: -6px; left: 0; right: 0; height: 4px; border-radius: 2px; }
 .dz-o .em-b { bottom: -6px; left: 0; right: 0; height: 4px; border-radius: 2px; }
 .dz-label.ghost .dz-o.over, .dz-label.ghost .dz-o.head { opacity: 1; }
+.sym-dlg { width: min(760px, 96vw); padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); }
+.sym-dlg .dlg-body { max-height: min(72vh, 680px); overflow: auto; padding: 12px 20px 20px; }
+.sym-dlg .sym-q { width: 100%; height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; font: 15px var(--font); background: var(--bg); color: var(--ink); position: sticky; top: 0; z-index: 1; box-shadow: 0 -12px 0 10px var(--surface); }
+.sym-dlg h3 { font: 600 13px var(--font); color: var(--muted); margin: 16px 0 8px; }
+.sym-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.sym-grid button { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 96px; padding: 10px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.sym-grid button:hover, .sym-grid button:focus-visible { border-color: var(--accent); background: var(--bg); }
+.sym-grid img { width: 40px; height: 40px; background: #fff; border-radius: 4px; }
+.sym-grid b { font-size: 28px; line-height: 40px; height: 40px; }
+.sym-grid span { font: 12px/1.25 var(--font); text-align: center; color: var(--muted); }
+.sym-grid.ch { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+@media (pointer: coarse) { .sym-grid button { min-height: 104px; } .sym-dlg .sym-q { height: 44px; } }
 #dzWarn #dzFitIn { height: 30px; margin-left: 8px; vertical-align: middle; }
 #dzWarn .wk { font-size: 15px; line-height: 1; } #dzWarn .off { color: #dc2626; } #dzWarn .head { color: #7c3aed; } #dzWarn .edge { color: #d97706; }
 .dz-objs button[data-st="off"] { color: #b91c1c; } .dz-objs button[data-st="off"] i { color: #dc2626; }
@@ -3940,7 +3952,7 @@ function dzInsertMenu(x, y) {
     ["Barcode", [...barcodes, "-", ["Contact QR (vCard)", put("vcard")], ["GS1-128 with AI builder", put("gs1")], ["GS1 Sunrise 2D code (follows the EAN / UPC)", () => sunAddClick()]]],
     ["Line or box", [["Line", put("line")], ["Box", put("box")], "-", ["Guide line (not printed)", put("guide")], ["Vertical guide (not printed)", put("vguide")]]],
     ["Table", [["Table", () => { const it = tblNew([["Heading 1", "Heading 2", "Heading 3"], ["", "", ""], ["", "", ""]]); if (at) { it.x = r1(at.x); it.y = r1(at.y); } tblPlace(it); tblEdit(it); }], ["Nutrition information table", () => tblNutrition()], ["Paste a table from Excel", () => tblPasteNew()], ["Import Excel or CSV as a table…", () => tblImportFile()]]],
-    ["Symbols", Object.keys(SYM_SVG).map(k => [SYM_SVG[k].n, () => symAdd(k, at)])],
+    ["Symbols…", () => symPick(at)],
     ["Food label fields", foodMenu()],
     ["Shape", [...Object.keys(DZ_SHAPES).map(k => [DZ_SHAPES[k], put("shape:" + k)]), "-", ["Text in a shape", ["rect", "ellipse", "star", "hexagon"].map(k => [DZ_SHAPES[k], put("tshape:" + k)])]]],
     ["Picture", [["Image…", () => { dz.imgAt = at; $("dzImgFile").click(); }], ["Picture to design…", () => dzPicOpen(true)]]],
@@ -4363,6 +4375,84 @@ const SYM_SVG = {
   noplastic: { n: "Dispose of responsibly (bin)", s: 10, svg: '<g fill="none" stroke="#000" stroke-width="6" stroke-linejoin="round"><path d="M26 30h48l-6 60H32z"/><path d="M20 30h60M40 30v-8h20v8M42 42v38M58 42v38"/></g>' },
 };
 const SYM_CHARS = [["℃ degree Celsius", "℃"], ["° degree", "°"], ["℮ estimated quantity", "℮"], ["₹ rupee", "₹"], ["® registered", "®"], ["™ trade mark", "™"], ["© copyright", "©"], ["± plus or minus", "±"], ["µ micro", "µ"], ["½ half", "½"], ["× times", "×"], ["• bullet", "•"]];
+/* More symbols, drawn here (100 × 100 box). Standard public marks only: no brand or certification logos. */
+const SYMG = { // group headings for the picker, in order
+  food: "Food", handle: "Handling and storage", waste: "Recycling and disposal", ghs: "Hazard (GHS)", warn: "Warnings", med: "Medical and pharma", elec: "Electrical" };
+(function () {
+  const K = '<g stroke="#000" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round">', E = "</g>";
+  const box = (t, fs) => `<rect x="6" y="22" width="88" height="56" rx="4" fill="#fff" stroke="#000" stroke-width="6"/><text x="50" y="${50 + (fs || 30) * 0.36}" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="${fs || 30}" text-anchor="middle">${t}</text>`;
+  const dia = inner => `<path d="M50 4L96 50L50 96L4 50Z" fill="#fff" stroke="#d00" stroke-width="7" stroke-linejoin="round"/>${inner}`;
+  const tri = (inner, fill) => `<path d="M50 8L94 88H6Z" fill="${fill || "#fff"}" stroke="#000" stroke-width="6" stroke-linejoin="round"/>${inner}`;
+  const slash = '<path d="M14 86L86 14" stroke="#000" stroke-width="7" stroke-linecap="round"/>';
+  const resin = (n, a) => `${K}<path d="M50 10l12 20M62 30l-14 2M50 10L38 30"/><path d="M30 44L14 72h22M36 72l-8-10M14 72"/><path d="M70 44l16 28H64M64 72l8-10"/><path d="M38 30L30 44M62 30l8 14M36 72h28"/>${E}<text x="50" y="62" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="26" text-anchor="middle">${n}</text><text x="50" y="96" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="18" text-anchor="middle">${a}</text>`;
+  const add = (k, g, n, svg, s) => { SYM_SVG[k] = { n, s: s || 10, svg, g }; };
+  for (const k of ["veg", "nonveg"]) SYM_SVG[k].g = "food";
+  for (const k of ["frozen", "fridge", "dry", "up", "fragile"]) SYM_SVG[k].g = "handle";
+  for (const k of ["recycle", "noplastic"]) SYM_SVG[k].g = "waste";
+  // handling (ISO 780 style)
+  add("sun", "handle", "Keep away from sunlight", `${K}<circle cx="50" cy="50" r="16"/><path d="M50 10v12M50 78v12M10 50h12M78 50h12M22 22l8 8M70 70l8 8M22 78l8-8M70 30l8-8"/>${E}${slash}`);
+  add("heat", "handle", "Protect from heat", `${K}<circle cx="50" cy="26" r="11"/><path d="M50 4v5M30 26h-6M76 26h-6M35 11l4 4M65 11l-4 4"/><path d="M14 52h72v40H14z"/><path d="M8 46h84"/>${E}`);
+  add("nostack", "handle", "Do not stack", `${K}<rect x="22" y="56" width="56" height="34"/><rect x="28" y="10" width="44" height="30"/><path d="M18 6l64 40M82 6L18 46"/>${E}`);
+  add("stackmax", "handle", "Stacking limit", `${K}<rect x="18" y="56" width="64" height="34"/><path d="M50 8v34M38 30l12 12 12-12M18 50h64"/>${E}<text x="50" y="81" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="20" text-anchor="middle">n kg</text>`);
+  add("nohook", "handle", "Do not use hooks", `${K}<path d="M50 8v40a16 16 0 1 1-24 14"/>${E}${slash}`);
+  add("cog", "handle", "Centre of gravity", `<circle cx="50" cy="50" r="34" fill="#fff" stroke="#000" stroke-width="6"/><path d="M50 50V16A34 34 0 0 1 84 50Z M50 50V84A34 34 0 0 1 16 50Z" fill="#000"/><path d="M50 2v96M2 50h96" stroke="#000" stroke-width="4"/>`);
+  add("noroll", "handle", "Do not roll", `${K}<rect x="26" y="20" width="48" height="40"/><path d="M20 76a30 14 0 0 0 60 0M74 70l6 6 6-8"/>${E}${slash}`);
+  add("clamp", "handle", "Clamp here", `${K}<rect x="34" y="20" width="32" height="60"/><path d="M6 50h20M18 40l10 10-10 10M94 50H74M82 40L72 50l10 10"/>${E}`);
+  add("sling", "handle", "Sling here", `${K}<path d="M20 70a30 30 0 0 1 60 0"/><path d="M28 70v12M72 70v12"/>${E}<circle cx="50" cy="26" r="8" fill="#000"/>`);
+  add("temp", "handle", "Temperature limits", `${K}<path d="M44 70V20a6 6 0 0 1 12 0v50"/><circle cx="50" cy="78" r="12"/><path d="M66 18h24M66 82h24M78 18v8M78 82v-8"/>${E}<circle cx="50" cy="78" r="7" fill="#000"/>`);
+  add("esd", "handle", "Electrostatic sensitive", tri('<text x="50" y="76" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="24" text-anchor="middle">ESD</text>', "#fff"));
+  // recycling and disposal
+  add("tidy", "waste", "Put in a bin (tidyman)", `${K}<circle cx="34" cy="16" r="8"/><path d="M34 26l-6 30 8 34M30 40l26 10M28 56l-12 32"/><path d="M58 50h30l-4 42H62z"/>${E}`);
+  add("weee", "waste", "Do not put in household waste", `${K}<path d="M26 26h48l-6 52H32z"/><path d="M20 26h60M42 26v-8h16v8"/><circle cx="36" cy="84" r="4"/><path d="M12 10l76 76M88 10L12 86"/>${E}<rect x="14" y="92" width="72" height="6" fill="#000"/>`);
+  [["pet", 1, "PET"], ["hdpe", 2, "HDPE"], ["pvc", 3, "PVC"], ["ldpe", 4, "LDPE"], ["pp", 5, "PP"], ["ps", 6, "PS"], ["oplas", 7, "OTHER"]].forEach(([k, n, a]) => add(k, "waste", `Plastic code ${n} (${a})`, resin(n, a)));
+  // GHS pictograms
+  add("ghsflame", "ghs", "Flammable", dia(`<path d="M50 22c10 14 18 20 18 34a18 18 0 0 1-36 0c0-8 4-12 8-16 0 6 2 9 5 10-2-10 1-20 5-28z" fill="#000"/><rect x="26" y="74" width="48" height="5" fill="#000"/>`));
+  add("ghsoxid", "ghs", "Oxidising", dia(`<circle cx="50" cy="62" r="12" fill="none" stroke="#000" stroke-width="5"/><path d="M50 22c8 10 12 14 12 22a12 12 0 0 1-24 0c0-6 4-10 6-12 0 4 2 6 4 7-1-6 0-12 2-17z" fill="#000"/><rect x="26" y="78" width="48" height="5" fill="#000"/>`));
+  add("ghsexpl", "ghs", "Explosive", dia(`<circle cx="50" cy="60" r="12" fill="#000"/><path d="M50 22v14M32 30l8 12M68 30l-8 12M24 48h12M76 48H64" stroke="#000" stroke-width="5" stroke-linecap="round"/>`));
+  add("ghscorr", "ghs", "Corrosive", dia(`<path d="M30 26l10 18M58 26l10 18" stroke="#000" stroke-width="6" stroke-linecap="round"/><path d="M40 50v6M66 50v6" stroke="#000" stroke-width="4" stroke-linecap="round"/><path d="M24 68h22v6H24zM56 66c4 0 12 2 16 8H56z" fill="#000"/>`));
+  add("ghstox", "ghs", "Toxic", dia(`<circle cx="50" cy="40" r="13" fill="#000"/><circle cx="45" cy="39" r="3.5" fill="#fff"/><circle cx="55" cy="39" r="3.5" fill="#fff"/><path d="M30 58l40 18M70 58L30 76" stroke="#000" stroke-width="6" stroke-linecap="round"/>`));
+  add("ghsharm", "ghs", "Harmful or irritant (!)", dia(`<path d="M50 24v32" stroke="#000" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="70" r="5.5" fill="#000"/>`));
+  add("ghshealth", "ghs", "Serious health hazard", dia(`<circle cx="50" cy="26" r="7" fill="#000"/><path d="M38 36h24l-4 42H42z" fill="#000"/><path d="M50 46l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fff"/>`));
+  add("ghsenv", "ghs", "Hazardous to the environment", dia(`<path d="M34 58V30M34 30l-10 14M34 36l10 12" stroke="#000" stroke-width="5" stroke-linecap="round"/><path d="M48 66c6-8 18-8 24 0-6 8-18 8-24 0zM72 66l8-6v12z" fill="#000"/><path d="M24 76h52" stroke="#000" stroke-width="4"/>`));
+  add("ghsgas", "ghs", "Gas under pressure", dia(`<rect x="28" y="46" width="44" height="16" rx="8" fill="#000"/><rect x="72" y="50" width="6" height="8" fill="#000"/>`));
+  // warnings
+  add("caution", "warn", "Caution (!)", tri('<path d="M50 36v24" stroke="#000" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="74" r="5" fill="#000"/>', "#ffd400"));
+  add("hv", "warn", "High voltage", tri('<path d="M54 32L40 62h12l-6 20 18-30H52l6-20z" fill="#000"/>', "#ffd400"));
+  add("bio", "warn", "Biohazard", `${K}<circle cx="50" cy="36" r="16"/><circle cx="34" cy="64" r="16"/><circle cx="66" cy="64" r="16"/><circle cx="50" cy="54" r="6"/>${E}`);
+  add("rad", "warn", "Radiation", `<circle cx="50" cy="50" r="7" fill="#000"/><path d="M50 50L36 26A28 28 0 0 1 64 26Z M50 50L78 50A28 28 0 0 1 64 74Z M50 50L36 74A28 28 0 0 1 22 50Z" fill="#000"/><circle cx="50" cy="50" r="11" fill="none" stroke="#fff" stroke-width="4"/>`);
+  add("nofire", "warn", "No open flames", `${K}<circle cx="50" cy="50" r="42"/><path d="M20 80L80 20"/>${E}<path d="M50 26c8 10 14 16 14 26a14 14 0 0 1-28 0c0-6 3-9 6-12 0 4 1 7 4 8-1-8 1-15 4-22z" fill="#000"/>`);
+  // medical devices and pharma (ISO 15223-1 style)
+  add("mfr", "med", "Manufacturer", `<path d="M8 90V40l22 14V40l22 14V40l22 14V14h16v76z" fill="#000"/>`);
+  add("mdate", "med", "Date of manufacture", `${K}<path d="M8 90V40l22 14V40l22 14V40l22 14V14h16v76z"/>${E}`);
+  add("useby", "med", "Use-by date", `${K}<path d="M28 8h44M28 92h44M32 8c0 22 36 26 36 42S32 70 32 92M68 8c0 22-36 26-36 42s36 20 36 42"/>${E}`);
+  add("lot", "med", "Batch code (LOT)", box("LOT")); add("sn", "med", "Serial number (SN)", box("SN")); add("ref", "med", "Catalogue number (REF)", box("REF"));
+  add("md", "med", "Medical device (MD)", box("MD")); add("sterile", "med", "Sterile", box("STERILE", 17)); add("nonsterile", "med", "Non-sterile", box("NON STERILE", 13));
+  add("noreuse", "med", "Do not re-use", `${K}<circle cx="50" cy="50" r="40"/><path d="M22 78L78 22"/>${E}<text x="50" y="62" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="34" text-anchor="middle">2</text>`);
+  add("ifu", "med", "Consult instructions for use", `${K}<path d="M10 22c14-6 26-6 40 4 14-10 26-10 40-4v62c-14-6-26-6-40 4-14-10-26-10-40-4z"/><path d="M50 26v62"/>${E}<circle cx="70" cy="38" r="4" fill="#000"/><path d="M70 48v22" stroke="#000" stroke-width="6" stroke-linecap="round"/>`);
+  add("rx", "med", "Prescription only (Rx)", `<text x="50" y="72" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="64" text-anchor="middle">Rx</text>`);
+  // electrical
+  add("dblins", "elec", "Double insulated (Class II)", `${K}<rect x="10" y="10" width="80" height="80"/><rect x="30" y="30" width="40" height="40"/>${E}`);
+  add("ac", "elec", "Alternating current (~)", `${K}<path d="M10 50c10-24 30-24 40 0s30 24 40 0"/>${E}`);
+  add("dc", "elec", "Direct current", `${K}<path d="M10 38h80"/><path d="M10 62h16M42 62h16M74 62h16"/>${E}`);
+})();
+function symPick(at) { // the Symbols window: a grid by group, with a search field; characters at the end
+  let d = $("dzSymDlg");
+  if (!d) {
+    d = document.createElement("dialog"); d.id = "dzSymDlg"; d.dataset.help = "symbols"; d.setAttribute("aria-labelledby", "dzSymH"); d.className = "sym-dlg"; document.body.append(d);
+    const grp = Object.keys(SYMG).map(g => `<h3>${SYMG[g]}</h3><div class="sym-grid">` + Object.keys(SYM_SVG).filter(k => SYM_SVG[k].g === g).map(k =>
+      `<button type="button" data-sym="${k}" title="${SYM_SVG[k].n}"><img alt="" src="${symSrc(k)}"><span>${SYM_SVG[k].n}</span></button>`).join("") + "</div>").join("");
+    const chars = `<h3>Characters</h3><div class="sym-grid ch">` + SYM_CHARS.map(([n, c]) => `<button type="button" data-ch="${c}" title="${n}"><b>${c}</b><span>${n.replace(/^\S+\s/, "")}</span></button>`).join("") + "</div>";
+    d.innerHTML = `<div class="dlg-head"><div><h2 id="dzSymH">Symbols</h2></div><button type="button" class="x" aria-label="Close">✕</button></div>
+      <div class="dlg-body"><input type="search" class="sym-q" placeholder="Search symbols" aria-label="Search symbols"><div class="sym-list">${grp}${chars}</div></div>`;
+    d.querySelector(".x").onclick = () => d.close();
+    d.querySelector(".sym-q").oninput = e => { const q = e.target.value.trim().toLowerCase();
+      for (const b of d.querySelectorAll("[data-sym],[data-ch]")) b.hidden = !!q && !b.title.toLowerCase().includes(q);
+      for (const h of d.querySelectorAll("h3")) { const g = h.nextElementSibling; h.hidden = g.hidden = ![...g.children].some(b => !b.hidden); } };
+    d.addEventListener("click", e => { const b = e.target.closest("[data-sym],[data-ch]"); if (!b) return; d.close();
+      if (b.dataset.sym) symAdd(b.dataset.sym, d._at); else symChar(b.dataset.ch); });
+  }
+  d._at = at || null; const q = d.querySelector(".sym-q"); q.value = ""; q.oninput({ target: q }); d.showModal(); if (!matchMedia("(pointer: coarse)").matches) q.focus();
+}
 const symSrc = k => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="400" height="400">${SYM_SVG[k].svg}</svg>`);
 function symAdd(k, at) {
   const D = dz.D, s = SYM_SVG[k].s, id = dz.seq++;
@@ -6000,7 +6090,7 @@ function dzRibbonDef() {
   const dtDD = D_("clock", "Date & time", () => dzDTMenu().map(x => x === "-" ? "-" : Array.isArray(x[1]) ? M(x[0], x[1].map(([a, b]) => M(a, b))) : M(x[0], x[1])), "Today's date, time, expiry and best-before dates; printed live or fixed");
   const convDD = D_("convert", "Convert", () => { const l = dzConvertMenu(dz.D && dz.D.items.find(i => i.id === dz.sel)); return l.length ? l.map(x => x === "-" ? "-" : M(x[0], x[1])) : [M("Select an object to convert it", null, () => false)]; }, "Change the selected object into another kind: text ⇄ paragraph, text ⇄ barcode or QR, box ⇄ shape, table → texts");
   const tableDD = D_("table", "Table", [M("Table", () => { const it = tblNew([["Heading 1", "Heading 2", "Heading 3"], ["", "", ""], ["", "", ""]]); tblPlace(it); tblEdit(it); }), M("Nutrition information table", () => tblNutrition()), "-", M("Paste a table from Excel", () => tblPasteNew()), M("Import Excel or CSV as a table…", () => tblImportFile())], "Tables: nutrition facts, specifications; type in cells or bring them from Excel");
-  const symDD = D_("symbol", "Symbols", [...["veg", "nonveg"].map(k => M(SYM_SVG[k].n, () => symAdd(k))), "-", ...["frozen", "fridge", "dry", "up", "fragile", "recycle", "noplastic"].map(k => M(SYM_SVG[k].n, () => symAdd(k))), "-", M("Characters", SYM_CHARS.map(([n, c]) => M(n, () => symChar(c)))), M("Food label fields", foodMenu().map(x => x === "-" ? "-" : M(x[0], x[1])))], "Veg and non-veg marks, handling symbols, ℃ ℮ ₹ and food label fields");
+  const symDD = D_("symbol", "Symbols", [M("All symbols…", () => symPick()), "-", ...["veg", "nonveg"].map(k => M(SYM_SVG[k].n, () => symAdd(k))), "-", ...["up", "fragile", "dry", "frozen", "fridge", "recycle", "weee"].map(k => M(SYM_SVG[k].n, () => symAdd(k))), "-", M("Characters", SYM_CHARS.map(([n, c]) => M(n, () => symChar(c)))), M("Food label fields", foodMenu().map(x => x === "-" ? "-" : M(x[0], x[1])))], "Veg and non-veg marks, handling, recycling, hazard, medical and electrical symbols, ℃ ℮ ₹ and food label fields");
   const linesDD = D_("line", "Line or box", [M("Line", add("line")), M("Box", add("box")), "-", M("Guide line (not printed)", add("guide")), M("Vertical guide (not printed)", add("vguide"))]);
   const boldB = B("bold", "Bold", () => dzToggle("bold"), () => dzSelTextAll().some(o => o.font), () => { const l = dzSelTextAll().filter(o => o.font); return !!l.length && l.every(o => o.bold); }, "Bold (Ctrl+B)");
   const italB = B("italic", "Italic", () => dzToggle("italic"), () => dzSelTextAll().some(o => o.font), () => { const l = dzSelTextAll().filter(o => o.font); return !!l.length && l.every(o => o.italic); }, "Italic (Ctrl+I)");
@@ -8418,6 +8508,7 @@ const LD_HELP = {
   picture: { t: "Picture to label", i: "Turn a photo of a label into an editable design, or a logo into a printer graphic.", s: ["Take the photo straight on, flat, in good light, the whole label in the frame.", "Upload it or use the camera.", "Check the result: fix misread text, check barcode data."], x: ["Very small text reads less well: take the photo closer."], g: "manual#10-pictures-and-ai" },
   paste: { t: "Paste printer code", i: "Paste TSPL, ZPL, EPL2, DPL, SBPL, Fingerprint or CPCL code to preview it.", s: ["Paste the code.", "The preview shows the label as the printer prints it.", "<b>Edit in designer</b> turns it into objects."], g: "manual#11-prn-files-preview-paste-and-convert" },
   library: { t: "Templates", i: "Ready-made LMPC, GS1, courier, address, pharma, jewellery, asset and bin labels.", s: ["Pick a template.", "Change the text and the barcode data.", "Check Label setup for your printer and size."], g: "manual#2-getting-started" },
+  symbols: { t: "Symbols", i: "Symbols for labels: veg and non-veg marks, handling and storage, recycling and plastic codes, GHS hazard pictograms, warnings, medical device and pharma symbols, electrical marks, and special characters.", s: ["Type in the search field to find a symbol.", "Tap a symbol to put it on the label; drag a corner to size it.", "Colour symbols print in black on thermal printers."], g: "manual#22-glossary" },
   fssai: { t: "FSSAI check", i: "Checks a food label against the FSS (Labelling and Display) Regulations 2020: name, veg or non-veg mark, ingredients, allergens, nutrition, FSSAI logo and licence, batch, dates and letter size. Packs marked “Not for retail sale” are checked as non-retail containers.", s: ["Open Check ▸ FSSAI food label check.", "Fix anything marked ✕ or !; ? means check it by eye.", "Run the LMPC check too for net quantity, MRP and consumer care."], g: "manual#22-glossary" },
   lmpc: { t: "LMPC check", i: "Checks the label against the Legal Metrology (Packaged Commodities) rules for packaged goods in India.", s: ["Fill in what the label must declare.", "Fix anything marked ✕."], g: "manual#22-glossary" },
   sunrise: { t: "GS1 Sunrise 2027", i: "Retail tills are moving to 2D barcodes. Until most read them, packs carry the EAN/UPC and a 2D code with the same GTIN.", s: ["Run the check.", "Anything marked ✕: press <b>Re-size and re-place</b>, or move text away from the 2D code."], x: ["Print quality still needs a barcode verifier (ISO/IEC 15415)."], g: "manual#gs1-sunrise-2027-2d-codes-for-retail-tills" },
