@@ -31,7 +31,7 @@ function userPrompt(b) {
 All box_2d values are integers 0-1000, normalized to the WHOLE PHOTO (0,0 = photo top-left, 1000,1000 = photo bottom-right), in the order [ymin, xmin, ymax, xmax].
 label.box_2d is the outline of the label itself inside the photo (use [0,0,1000,1000] if the label fills the photo).
 Each element has "type" ("text", "barcode", "line", "box", "table" or "logo") and a tight "box_2d" around what is printed:
-- text: one element per printed line. "text" = the exact characters (keep case, digits and punctuation), "bold": true or false, "italic": true or false, "font": the typeface style, one of "sans" (Arial/Helvetica-like), "condensed" (narrow sans), "serif" (Times-like), "slab", "mono" (typewriter), "script" (handwriting) or "display" (heavy poster type). box_2d covers just that line of text, tightly from the top of its tallest letter to the bottom of its lowest letter.
+- text: one element per printed line. "text" = the exact characters (keep case, digits and punctuation), "bold": true or false, "italic": true only when slanted (leave it out otherwise), "font": the typeface style, one of "sans" (Arial/Helvetica-like), "condensed" (narrow sans), "serif" (Times-like), "slab", "mono" (typewriter), "script" (handwriting) or "display" (heavy poster type). box_2d covers just that line of text, tightly from the top of its tallest letter to the bottom of its lowest letter.
 - barcode: "symbology" is one of code128, ean13, upca, code39, gs1-128, qrcode, datamatrix, pdf417. "data" = the encoded value; if you cannot decode it, use the human-readable digits printed under it. box_2d covers the bars only; do not add the printed digits again as a separate text element.
 - line: a printed rule, with "thickness_mm".
 - box: a printed rectangular frame, with "thickness_mm".
@@ -93,7 +93,7 @@ async function viaClaude(env, model, prompt, mime, b64) {
     method: "POST",
     headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
     body: JSON.stringify({
-      model, max_tokens: 4096, system: SYSTEM,
+      model, max_tokens: 16000, system: SYSTEM,
       messages: [{ role: "user", content: [
         { type: "image", source: { type: "base64", media_type: mime, data: b64 } },
         { type: "text", text: prompt },

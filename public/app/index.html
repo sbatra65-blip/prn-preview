@@ -2810,7 +2810,8 @@ async function runAI() {
       $("bmStatus").textContent = "Matching the fonts…"; await dzAiFontsReady(L.items);
       const d = lang === "EPL2" ? 203 : dpi; clearTimeout(dzSave.t); if (dz.D) dzHist();
       const notes = dzFromModel({ items: [], dpi: d }, lang, d, L); const split = dzSplitColons(); if (split) notes.push(`${split} “label : value” line(s) split into label, colon and value`); notes.push(...sunAdd(dz.D));
-      $("picDlg").close(); dzOpen(); dzSave(); dzRibbonShow("Home");
+      if (j.provider && j.provider !== "claude") notes.push(`read by the backup AI (${who}), which can miss tables and fonts: try again for a closer match`);
+      $("picDlg").close(); dzOpen(); $("dzWelcome").hidden = true; store.set("p2l-welcomed", "1"); dzSave(); dzRibbonShow("Home");
       $("dzStatus").textContent = `Photo read into ${dz.D.items.length} objects${notes.length ? " · " + notes.join(" · ") : ""}. Check every text and barcode value against the label before printing.`;
       toast(`Design made: ${dz.D.items.length} objects`); if (!p2l.thenPrn) ldBeep("done"); dzPicPrn(); return;
     }
