@@ -1,0 +1,75 @@
+# Off-site backup on every update: each push to main copies the code to a second site.
+# Turn on either or both by adding repository secrets (GitHub → Settings → Secrets and variables → Actions).
+# Without them the job only keeps the zip as a run artifact for 90 days.
+#
+#   GitLab (full copy with history, every branch and tag):
+#     BACKUP_GIT_URL    e.g. https://gitlab.com/your-name/labeldesk-backup.git  (an empty private project)
+#     BACKUP_GIT_TOKEN  a GitLab project access token with the write_repository scope
+#
+#   Google Drive (a dated zip of the code + REBUILD.md + REBUILD-PROMPT.md per update; zips older than 60 days are removed):
+#     RCLONE_CONFIG     the text of rclone.conf after `rclone config` made a remote named  gdrive  (type drive)
+#     BACKUP_DRIVE_DIR  optional folder name in Drive; default LabelDesk-Backup
+name: Off-site backup
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: { group: offsite-backup, cancel-in-progress: false }
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+
+      - name: Make the zip
+        id: zip
+        run: |
+          STAMP=$(date -u +%Y-%m-%d_%H%M)
+          NAME="LabelDesk-source-${STAMP}-$(git rev-parse --short HEAD)"
+          git archive --format=zip -o "$NAME.zip" HEAD
+          cp docs/REBUILD.md docs/REBUILD-PROMPT.md .
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          ls -lh "$NAME.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.zip.outputs.name }}
+          path: |
+            ${{ steps.zip.outputs.name }}.zip
+            REBUILD.md
+            REBUILD-PROMPT.md
+          retention-days: 90
+
+      - name: Copy to GitLab
+        env:
+          URL: ${{ secrets.BACKUP_GIT_URL }}
+          TOKEN: ${{ secrets.BACKUP_GIT_TOKEN }}
+        if: env.URL != '' && env.TOKEN != ''
+        run: |
+          REMOTE=$(echo "$URL" | sed "s#https://#https://oauth2:${TOKEN}@#")
+          for B in $(git for-each-ref --format='%(refname:lstrip=3)' refs/remotes/origin | grep -vx HEAD); do
+            git push --force "$REMOTE" "refs/remotes/origin/$B:refs/heads/$B" 2>&1 | sed "s#${TOKEN}#***#g"
+          done
+          git push --force --tags "$REMOTE" 2>&1 | sed "s#${TOKEN}#***#g"
+          echo "Copied to $URL"
+
+      - name: Copy to Google Drive
+        env:
+          RCLONE_CONFIG_TEXT: ${{ secrets.RCLONE_CONFIG }}
+          DIR: ${{ secrets.BACKUP_DRIVE_DIR }}
+        if: env.RCLONE_CONFIG_TEXT != ''
+        run: |
+          curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+          mkdir -p ~/.config/rclone && printf '%s\n' "$RCLONE_CONFIG_TEXT" > ~/.config/rclone/rclone.conf
+          D="gdrive:${DIR:-LabelDesk-Backup}"
+          rclone copy "${{ steps.zip.outputs.name }}.zip" "$D/code/"
+          rclone copy REBUILD.md "$D/"
+          rclone copy REBUILD-PROMPT.md "$D/"
+          rclone delete "$D/code/" --min-age 60d --include "LabelDesk-source-*.zip"
+          echo "Copied to Google Drive: $D"
+          rm -f ~/.config/rclone/rclone.conf

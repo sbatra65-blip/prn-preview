@@ -45,6 +45,7 @@ if (-not (Test-Path $Zip)) {
   Trim $Zips "LabelDesk-source-*.zip"
 }
 Copy-Item (Join-Path $Code "docs\REBUILD.md") (Join-Path $Dest "REBUILD.md") -Force
+Copy-Item (Join-Path $Code "docs\REBUILD-PROMPT.md") (Join-Path $Dest "REBUILD-PROMPT.md") -Force -ErrorAction SilentlyContinue
 Set-Content -Path (Join-Path $Dest "LAST-BACKUP.txt") -Value "Last backup: $(Get-Date -Format 'yyyy-MM-dd HH:mm')`r`nCode: $Commit`r`nRebuild guide: REBUILD.md`r`nCode zips: code\`r`nDatabase copies: database\"
 
 # 3. database copy, once a day, only if wrangler is signed in here (npx wrangler login)

@@ -37,6 +37,7 @@ if [ ! -f "$ZIP" ]; then
   trim "$ZIPS" "LabelDesk-source-*.zip"
 fi
 cp "$CODE/docs/REBUILD.md" "$DEST/REBUILD.md"
+cp "$CODE/docs/REBUILD-PROMPT.md" "$DEST/REBUILD-PROMPT.md" 2>/dev/null
 printf "Last backup: %s\nCode: %s\nRebuild guide: REBUILD.md\nCode zips: code/\nDatabase copies: database/\n" "$(date '+%Y-%m-%d %H:%M')" "$COMMIT" > "$DEST/LAST-BACKUP.txt"
 
 # 3. database copy, once a day, only if wrangler is signed in here (npx wrangler login)
