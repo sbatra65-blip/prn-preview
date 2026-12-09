@@ -1090,7 +1090,7 @@ dialog input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=
   <div class="dlg-head"><div><h2 id="lmpcTitle">LMPC check</h2><div class="pills" id="lmpcPills"></div><div class="sub" id="lmpcSummary"></div></div><button type="button" class="x" data-close aria-label="Close">×</button></div>
   <div class="dlg-body">
     <ul class="checklist" id="checklist"></ul>
-    <details class="lmpc-help"><summary>What is checked</summary>
+    <details class="lmpc-help" data-kind="lmpc"><summary>What is checked</summary>
       <p>The check reads the text on the label shown and looks for the declarations the Legal Metrology (Packaged Commodities) Rules, 2011 ask for on retail packs (Rule 6), and compares the smallest letters with Rule 7, Table I, taking the label as the principal display panel.</p>
       <table class="t1">
       <thead><tr><th>Display panel area</th><th>Printed</th><th>Moulded / blown</th></tr></thead>
@@ -1104,6 +1104,21 @@ dialog input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=
     </table>
       <p>Letter width must be at least one third of its height. Wholesale packs (Rule 24), exempt goods and FSSAI, drug or BIS rules need their own review.</p>
       <div class="src">Source: <a href="https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf">LMPC Rules 2011, as amended to 13 Feb 2026</a></div>
+    </details>
+    <details class="lmpc-help" data-kind="fssai" hidden><summary>What is checked</summary>
+      <p>The check reads the text, tables and symbols on your label and looks for the declarations the FSS (Labelling and Display) Regulations, 2020 ask for (Regulation 5 for retail packs, Regulation 10 for non-retail containers). It takes the label as the principal display panel.</p>
+      <table class="t1">
+      <thead><tr><th>Display panel area</th><th>Letters</th><th>Veg / non-veg square</th></tr></thead>
+      <tbody>
+        <tr><td>up to 100 cm²</td><td>1 mm</td><td>6 mm (circle 3 mm)</td></tr>
+        <tr><td>100 to 200 cm²</td><td>1 mm</td><td>8 mm (circle 4 mm)</td></tr>
+        <tr><td>200 to 500 cm²</td><td>2 mm</td><td>8 mm (circle 4 mm)</td></tr>
+        <tr><td>500 to 2,500 cm²</td><td>3 mm</td><td>12 mm (circle 6 mm)</td></tr>
+        <tr><td>above 2,500 cm²</td><td>6 mm</td><td>16 mm (circle 8 mm)</td></tr>
+      </tbody>
+    </table>
+      <p>Packs marked “Not for retail sale” are checked as non-retail containers: ingredients, the veg mark and nutrition may then travel in the accompanying documents. Packs of 100 cm² or less may leave some details to the outer multi-unit pack. Net quantity, MRP and consumer care follow Legal Metrology: run the LMPC check too.</p>
+      <div class="src">Source: <a href="https://www.fssai.gov.in/upload/uploadfiles/files/Compendium_Labelling_Display_17_10_2022.pdf">FSSAI compendium, Labelling and Display Regulations 2020</a>, read with amendments to 24 March 2026</div>
     </details>
   </div>
   <div class="dlg-foot"><button type="button" class="btn" id="lmpcPdf">Download report (PDF)</button><button type="button" class="btn" id="lmpcCopy">Copy report</button><button type="button" class="btn primary" data-close>Done</button></div>
@@ -2941,6 +2956,14 @@ const LIB = [
     items: [T(4, 3, 2.4, "TO", 20), T(4, 7, 4.2, "Mr. Rahul Sharma", 92), T(4, 13, 3, "Flat 402, Lotus Residency, Sector 21", 92), T(4, 17.5, 3, "Gurugram, Haryana", 92),
       T(4, 22.5, 5, "PIN 122016", 60), T(4, 29.5, 3, "Ph: +91 98100 00000", 60),
       LN(3, 35, 94, 0.3, 0.3), T(4, 37, 2.2, "FROM", 20), T(4, 40.5, 2.4, "Infinite Solutions, Okhla Phase-II, New Delhi 110020", 92), T(4, 44.5, 2.4, "Ph: +91 11 0000 0000", 92)] },
+  { code: "FD-01", cat: "Food", name: "Food pack label, retail (FSSAI)", w: 100, h: 100, build: "retail",
+    short: "Full FSSAI label: name and veg mark, ingredients, allergens, nutrition table with %RDA, maker, FSSAI licence, batch, dates, net quantity, MRP, care and storage." },
+  { code: "FD-02", cat: "Food", name: "Food label, not for retail (institutional)", w: 100, h: 100, build: "institutional",
+    short: "Non-retail container for hotels and caterers: marked not for retail sale, with the FSSAI details, batch, dates and storage." },
+  { code: "FD-03", cat: "Food", name: "Small food pack label", w: 75, h: 50, build: "small",
+    short: "Small pouch (37 cm²): name and veg mark, ingredients, allergens, net quantity, MRP, batch, packing and use-by dates, FSSAI licence, maker and care." },
+  { code: "FD-04", cat: "Food", name: "Sweets and bakery box label", w: 100, h: 50, build: "sweets",
+    short: "Mithai, namkeen and bakery boxes: name and veg mark, ingredients, net weight, MRP, batch, made-on, best-before and use-by dates, FSSAI licence." },
   { code: "PRD-01", cat: "Retail", name: "Product barcode label", w: 50, h: 25,
     short: "Small shelf / product label: name, EAN-13 and MRP.",
     items: [T(2.5, 1.8, 2.6, "BASMATI RICE 1 KG"), BC(5, 6, 40, 12, "ean13", "8901234567890"), T(2.5, 21, 2.4, "MRP Rs. 185.00 (incl. of all taxes)")] },
@@ -2980,7 +3003,7 @@ const LIB = [
       BC(3, 24, 45, 11, "code128", "TTP-244-PH"), BC(54, 15, 18, 18, "qrcode", "PN:TTP-244-PH;QTY:1;BIN:B-02-07")] },
 ];
 // The original LMPC templates come with hand-made files; library entries are built from layouts.
-const CAT_ORDER = ["LMPC", "GS1", "Logistics", "Retail", "Pharma", "Assets", "Warehouse"];
+const CAT_ORDER = ["LMPC", "Food", "GS1", "Logistics", "Retail", "Pharma", "Assets", "Warehouse"];
 function libraryList() {
   return [...DATA.map((t, i) => ({ code: t.code, cat: "LMPC", name: "LMPC " + (t.code === "LM-05" ? "wholesale carton" : "retail") + " label", w: t.w, h: t.h, short: t.short, tplIndex: i })), ...LIB];
 }
@@ -2997,6 +3020,13 @@ function openLibrary() {
 function loadLibrary(code) {
   const e = libraryList().find(x => x.code === code); if (!e) return;
   if (e.tplIndex != null) { state.tpl = e.tplIndex; state.edited = false; loadFile(); syncButtons(); return; }
+  if (e.build) { // built in the designer from its own parts, so the fields, dates and tables work at once
+    const lang = state.lang || "TSPL", dpi = lang === "EPL2" ? 203 : (state.dpi || 203);
+    dzFromModel({ dpi, items: [] }, lang, dpi, { w: e.w, h: e.h, items: [] }); Object.assign(dz.D, { paper: e.w, h: e.h, across: 1 });
+    dzOpen(); const wl = document.getElementById("dzWelcome"); if (wl) wl.hidden = true;
+    Promise.resolve(foodTemplate(e.build)).then(() => { $("dzStatus").textContent = `${e.name}: change the texts and fields, add your FSSAI logo, then run Check ▸ FSSAI food label check.`; });
+    return;
+  }
   if (e.across > 1 && typeof APP !== "undefined" && APP) { // several labels across the roll: build the design directly, with the roll layout
     const lang = state.lang || "TSPL", dpi = lang === "EPL2" ? 203 : (state.dpi || 203);
     dzFromModel({ dpi, items: [] }, lang, dpi, libLayout(e));
@@ -3019,17 +3049,24 @@ function lmpcGather(from) {
   if (from === "design" && typeof dz !== "undefined" && dz.D) {
     const lines = [];
     for (const it of dz.D.items) {
-      if (it.type === "text" && dzPrints(it) && String(it.text || "").trim()) lines.push({ s: it.text, mm: it.h * 0.86 });
+      if (it.type === "text" && dzPrints(it) && String(it.text || "").trim()) lines.push({ s: Array.isArray(it.parts) && it.parts.some(q => q.t === "field") && !/\d/.test(it.text) ? it.parts.map(q => q.t === "field" ? `{${q.name}}` : q.v).join("") : it.text, mm: it.h * 0.86 }); // a field filled in at print counts as a value
       if (it.type === "shape") for (const l of dzFitText(it)) lines.push({ s: l.s, mm: l.h * 0.86 });
+      if (it.type === "table" && dzPrints(it)) { tblNorm(it); it.cells.forEach((row, r) => { const t = row.map(c => String(c || "").trim()).filter(Boolean).join("  "); if (t) lines.push({ s: t, mm: tblFs(it, r, 0) * 0.72, table: true }); }); }
     }
-    return { lines, Wmm: dzLW(), Hmm: dz.D.h, name: (dz.D.cloud && dz.D.cloud.name) || "Current design", src: "design" };
+    const imgs = dz.D.items.filter(it => it.type === "image" && dzPrints(it)).map(it => ({ name: String(it.name || ""), sym: it.sym || "", w: +it.w || 0, h: +it.h || 0 }));
+    const ph = dz.D.items.some(i => i.noprint && /fssai/i.test(i.name || ""));
+    return { lines, imgs, ph, Wmm: dzLW(), Hmm: dz.D.h, name: (dz.D.cloud && dz.D.cloud.name) || "Current design", src: "design" };
   }
   const model = state.lastModel; if (!model) return null; const dpmm = model.dpi / 25.4;
   return { lines: model.items.filter(i => i.k === "text" && i.s.trim()).map(i => ({ s: i.s, mm: (i.mono ? i.em * 0.75 : i.em * 0.72) / dpmm })),
     Wmm: state.ov.w || (state.lastW || model.w) / dpmm, Hmm: state.ov.h || (state.lastH || model.h) / dpmm, name: $("fileName").textContent || "Label", src: "viewer" };
 }
+function ckKind(k) { // the check window serves LMPC and FSSAI
+  $("lmpcTitle").textContent = k === "fssai" ? "FSSAI check" : "LMPC check";
+  for (const d of document.querySelectorAll("#lmpcPanel [data-kind]")) d.hidden = d.dataset.kind !== k;
+}
 function lmpcCheck(quiet, from) {
-  const G = lmpcGather(from || "viewer"); if (!G) return toast("Open or design a label first");
+  const G = lmpcGather(from || "viewer"); if (!G) return toast("Open or design a label first"); ckKind("lmpc");
   const texts = G.lines.map(l => l.s), all = texts.join("\n"), has = re => re.test(all), Wmm = G.Wmm, Hmm = G.Hmm;
   const area = Wmm * Hmm / 100, minH = lmpcMinLetter(area);
   const R = []; const add = (status, item, rule, note) => R.push([status, item, rule, note || ""]);
@@ -3048,15 +3085,91 @@ function lmpcCheck(quiet, from) {
   add(cc && ph && em ? "ok" : cc || ph || em ? "warn" : "miss", "Consumer care: name, address, phone and email", "Rule 6(2)", [!cc && "consumer care heading", !ph && "phone", !em && "email"].filter(Boolean).join(", ") ? "missing: " + [!cc && "consumer care heading", !ph && "phone", !em && "email"].filter(Boolean).join(", ") : "");
   add(has(/country\s*of\s*origin|made\s*in\s+\w+/i) ? "ok" : imported ? "miss" : "na", "Country of origin", "Rule 6(1)(aa)", imported ? "" : "needed for imported goods");
   add(has(/(best\s*before|use\s*by|expiry|exp\.?\s*date|\bexp\b)/i) ? "ok" : "check", "Best before / use by date", "Rule 6(1)(da)", "needed for food and other perishables");
+  // Rule 7 sizes the declarations this rule asks for (quantity, price, maker, dates, care), not every word on the pack
+  const decl = G.lines.filter(l => !l.table && /(net\s*(qty|quantity|wt|weight|content|vol)|m\.?\s?r\.?\s?p|unit\s*sale|price|mfd|mfg|manufactur|marketed|packed|pkd|import|best\s*before|use\s*by|expiry|consumer|customer|care|complaint|country\s*of|made\s*in|@|\b\d{3}\s?\d{3}\b)/i.test(l.s));
   let small = 0, minSeen = Infinity;
-  for (const l of G.lines) { minSeen = Math.min(minSeen, l.mm); if (l.mm + 0.05 < minH) small++; }
-  add(small ? "miss" : "ok", `Letters at least ${minH} mm high (panel ${area.toFixed(0)} cm²)`, "Rule 7, Table I", isFinite(minSeen) ? `smallest text about ${minSeen.toFixed(1)} mm${small ? `; ${small} line(s) too small` : ""}` : "no text found");
+  for (const l of (decl.length ? decl : G.lines)) { minSeen = Math.min(minSeen, l.mm); if (l.mm + 0.05 < minH) small++; }
+  add(small ? "miss" : "ok", `Declarations in letters at least ${minH} mm high (panel ${area.toFixed(0)} cm²)`, "Rule 7, Table I", isFinite(minSeen) ? `smallest declaration about ${minSeen.toFixed(1)} mm${small ? `; ${small} line(s) too small` : ""}` : "no text found");
   const ok = R.filter(r => r[0] === "ok").length, bad = R.filter(r => r[0] === "miss").length;
   const icon = { ok: ["✓", "ok", "Present"], miss: ["✕", "bad", "Missing"], warn: ["!", "warn", "Incomplete"], check: ["?", "na", "Check by hand"], na: ["–", "na", "Not required"] };
   const fix = R.filter(r => r[0] === "miss" || r[0] === "warn").length;
   $("lmpcPills").innerHTML = `<span class="pill ok">${ok} of ${R.length} passed</span>` + (fix ? `<span class="pill warn">${fix} to fix</span>` : "");
   $("lmpcSummary").textContent = `${G.src === "design" ? "Checked your design" : "Checked the label in the viewer"} (${G.name}, ${Wmm.toFixed(0)} × ${Hmm.toFixed(0)} mm). Nothing on the label was changed. Text check only; not legal advice.`;
-  lmpcCheck.last = { G, R, area, minH, ok, fix, when: new Date() };
+  lmpcCheck.last = { kind: "lmpc", G, R, area, minH, ok, fix, when: new Date() };
+  $("checklist").innerHTML = R.map(([st, item, rule, note]) => `<li><span class="mark ${icon[st][1]}" aria-label="${icon[st][2]}">${icon[st][0]}</span><span>${item}${note ? ` <span class="rule">· ${note}</span>` : ""}<br><span class="rule">${rule}</span></span></li>`).join("");
+  if (!quiet && !$("lmpcPanel").open) $("lmpcPanel").showModal();
+}
+
+/* ---------------- FSSAI check of the current design ---------------- */
+// FSS (Labelling and Display) Regulations 2020: Regulation 5 (retail), 10 (non-retail), 6(3) letter size, 5(4)(c) veg mark size.
+function fssaiMinLetter(a) { return a <= 200 ? 1 : a <= 500 ? 2 : a <= 2500 ? 3 : 6; }
+function fssaiMark(a) { return a <= 100 ? { sq: 6, circ: 3, tri: 2.5 } : a <= 500 ? { sq: 8, circ: 4, tri: 3.5 } : a <= 2500 ? { sq: 12, circ: 6, tri: 5 } : { sq: 16, circ: 8, tri: 7 }; }
+function fssaiCheck(quiet, from) {
+  const G = lmpcGather(from || "design"); if (!G) return toast("Open or design a label first"); ckKind("fssai");
+  const texts = G.lines.map(l => l.s), all = texts.join("\n"), has = re => re.test(all), imgs = G.imgs || [];
+  const area = G.Wmm * G.Hmm / 100, minH = fssaiMinLetter(area), mk = fssaiMark(area);
+  const nonRetail = has(/not\s*for\s*retail|non[\s-]*retail|institutional\s*(use|pack|sale)|for\s*(catering|horeca)\s*(use|purpose)/i);
+  const tiny = !nonRetail && area <= 100, micro = !nonRetail && area < 30;
+  const R = []; const add = (status, item, rule, note) => R.push([status, item, rule, note || ""]);
+  const docs = st => nonRetail && st === "miss" ? "na" : st, small = st => tiny && st === "miss" ? "check" : st;
+  // name of the food: the largest text on the label
+  const big = G.lines.filter(l => !l.table).slice().sort((a, b) => b.mm - a.mm)[0];
+  add(big ? "check" : "miss", "Name of the food, showing its true nature, on the front", nonRetail ? "Reg. 10(1)(a)" : "Reg. 5(1)", big ? `check that "${big.s.slice(0, 48)}" names the food` : "");
+  // veg / non-veg mark
+  const mark = imgs.find(i => i.sym === "veg" || i.sym === "nonveg" || /\b(veg|non[\s-]?veg)\b/i.test(i.name));
+  if (mark) { const side = Math.min(mark.w, mark.h), need = Math.max(mk.sq, mark.sym === "nonveg" ? mk.tri / 0.56 : mk.circ / 0.52);
+    add(side + 0.05 >= need ? "ok" : "warn", `${mark.sym === "nonveg" ? "Non-vegetarian" : "Vegetarian"} mark, at least ${mk.sq} mm square`, "Reg. 5(4)", side + 0.05 >= need ? `${side.toFixed(1)} mm` : `${side.toFixed(1)} mm now: make it at least ${need.toFixed(1)} mm`); }
+  else add(nonRetail ? "na" : imgs.length ? "check" : "miss", "Veg or non-veg mark near the name", nonRetail ? "Reg. 10(2)" : "Reg. 5(4)", nonRetail ? "may be in the accompanying documents" : imgs.length ? "check that one of the pictures is the green or brown mark" : "Insert ▸ Symbols ▸ Vegetarian or Non-vegetarian mark; not exempt even on small packs");
+  // ingredients and allergens
+  add(small(docs(has(/ingredients?\s*[:\-]/i) ? "ok" : "miss")), "List of ingredients, in descending order", nonRetail ? "Reg. 10(2)" : "Reg. 5(2)", nonRetail && !has(/ingredients?\s*[:\-]/i) ? "may be in the accompanying documents" : has(/ingredients?\s*[:\-]/i) ? "check the order and the % of any ingredient the name highlights" : "not needed for single-ingredient foods");
+  const allergen = has(/\b(contains|allergen|may\s*contain)\b/i);
+  add(nonRetail ? (allergen ? "ok" : "na") : allergen ? "ok" : "warn", "Allergen declaration (“Contains …”)", "Reg. 5(14)", allergen ? "" : "needed if it has gluten cereals, crustaceans, milk, egg, fish, peanuts, tree nuts, soy or sulphite (10 mg/kg+)");
+  // nutrition
+  const rows = [["energy", /energy|calori/i], ["protein", /protein/i], ["carbohydrate", /carbo/i], ["total sugars", /(total\s*)?sugars?/i], ["added sugars", /added\s*sugars?/i], ["total fat", /(total\s*)?fat/i], ["sodium", /sodium/i]];
+  const cond = [["saturated fat", /saturat/i], ["trans fat", /trans/i], ["cholesterol", /cholest/i]];
+  const anyN = has(/nutrition|energy|protein/i);
+  if (!anyN) add(small(docs("miss")), "Nutrition information", nonRetail ? "Reg. 10(2)" : "Reg. 5(3)", nonRetail ? "may be in the accompanying documents" : "per 100 g or 100 ml, with %RDA per serve; some foods are exempt (salt, spices, plain tea, single raw ingredients)");
+  else {
+    const missR = rows.filter(([, re]) => !re.test(all)).map(([n]) => n), missC = cond.filter(([, re]) => !re.test(all)).map(([n]) => n);
+    const per = has(/per\s*100\s*(g|gm|ml)|\/\s*100\s*(g|ml)|100\s*(g|ml)\b/i), rda = has(/rda|daily\s*(value|allowance)|%\s*dv/i);
+    add(missR.length ? "miss" : "ok", "Nutrition rows: energy, protein, carbohydrate, total and added sugars, total fat, sodium", "Reg. 5(3)(b)", missR.length ? "missing: " + missR.join(", ") : "");
+    add(missC.length ? "warn" : "ok", "Saturated fat, trans fat, cholesterol", "Reg. 5(3)(b)", missC.length ? "missing: " + missC.join(", ") + " (needed when total fat is over 0.5%; cholesterol for animal fat)" : "");
+    add(per && rda ? "ok" : "warn", "Per 100 g / 100 ml, serve size and %RDA per serve", "Reg. 5(3)(b)", [!per && "per 100 g / ml", !rda && "%RDA"].filter(Boolean).join(", ") ? "missing: " + [!per && "per 100 g / ml", !rda && "%RDA"].filter(Boolean).join(", ") : "");
+  }
+  // maker
+  const maker = has(/(mfd|mfg|manufactured|mkt|marketed|packed|pkd|imported|importer|bottled)\.?\s*(&|and)?\s*\w*\.?\s*by/i), pin = has(/\b\d{3}\s?[-–]?\s?\d{3}\b/);
+  add(small(maker ? (pin ? "ok" : "warn") : "miss"), "Name and complete address of manufacturer, packer or brand owner", nonRetail ? "Reg. 10(1)" : "Reg. 5(6)", maker && !pin ? "add the full address with PIN code" : "");
+  // FSSAI logo and licence
+  const logo = imgs.some(i => /fssai/i.test(i.name)) || has(/\bfssai\b/i), runs = (all.match(/\d[\d\s]{11,18}\d/g) || []).map(x => x.replace(/\s/g, ""));
+  const lic = runs.find(x => x.length === 14 && /^[12]/.test(x)), near = !lic && (all.match(/(lic(ence|ense)?|reg(istration)?)\.?\s*(no|number)?\.?\s*[:\-]?\s*([\d\s]{8,20})/i) || [])[5];
+  add(small(logo ? "ok" : "miss"), "FSSAI logo", nonRetail ? "Reg. 10(1)(b)" : "Reg. 5(7)", logo ? "in a colour that contrasts with the background" : G.ph ? "put your FSSAI logo picture in the blue box (Insert ▸ Image); the box itself does not print" : "add the FSSAI logo as a picture next to the licence number");
+  add(small(lic ? "ok" : near ? "warn" : "miss"), "FSSAI licence or registration number (14 digits)", nonRetail ? "Reg. 10(1)(b)" : "Reg. 5(7)", lic ? lic : near ? `found ${near.replace(/\s/g, "").length} digits: ${near.replace(/\s/g, "")}` : "licence numbers start with 1, registration with 2");
+  // lot and dates
+  const lotRe = /\b(batch|lot|code)\s*(no|number|#)?\.?\s*[:\-]?\s*/i, lotL = has(/\b(batch|lot|code)\s*(no|number|#)?\b/i);
+  const lotV = texts.some(t => { const m = t.match(lotRe); return m && /^[\w{«<]/.test(t.slice(m.index + m[0].length)); });
+  add(small(lotL ? (lotV ? "ok" : "warn") : "miss"), "Lot, batch or code number", nonRetail ? "Reg. 10(1)" : "Reg. 5(9)", lotL && !lotV ? "the heading has no number: type it or insert a batch field" : "");
+  // a heading alone is not enough: the date (or a field filled in at print) must follow it on the same line
+  const VAL = /[^\n]*?(\d{1,2}\s*[\/.\-]\s*\d{1,4}|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\{|«|<<)/.source;
+  const mfdL = /(date\s*of\s*(mfg|manufactur|packing|packaging)|mfd|mfg\.?\s*date|pkd|packed\s*on|manufactured\s*on)/i, expL = /(expiry|exp\.?\s*date|use\s*by|\bexp\b|date\s*of\s*expiry)/i;
+  const withVal = re => texts.some(t => new RegExp(re.source + VAL, "i").test(t));
+  const mfd = has(mfdL), exp = has(expL), bb = has(/best\s*before/i), mfdV = withVal(mfdL), expV = withVal(expL);
+  const dateSt = mfd && exp ? (mfdV && expV ? "ok" : "warn") : mfd && bb ? "warn" : "miss";
+  const noDate = [!mfdV && "manufacture", !expV && "expiry"].filter(Boolean).join(" and ");
+  add(micro && dateSt === "miss" ? "check" : dateSt, "Date of manufacture or packing, and expiry or use-by date", nonRetail ? "Reg. 10(1)" : "Reg. 5(10)", dateSt === "ok" ? "use day-month-year when shelf life is 3 months or less" : mfd && exp ? `no ${noDate} date after the heading: type it, or insert a date field filled in at print` : bb && !exp ? "“Best before” alone is not enough: add expiry or use-by" : [!mfd && "manufacture / packing date", !exp && "expiry / use-by date"].filter(Boolean).join(" and ") + " missing");
+  // net quantity, storage
+  const nqL = has(/net\s*(qty|quantity|wt|weight|content|vol(ume)?)/i), nq = nqL && texts.some(t => /net\s*(qty|quantity|wt|weight|content|vol(ume)?)\.?\s*[:\-]?\s*([\d.,]+\s*(kg|g|gm|mg|ml|l|ltr|litre|nos|pcs|units?)\b|\{|«|<<)/i.test(t));
+  add(nq ? "ok" : nqL ? "warn" : nonRetail ? "warn" : "miss", "Net quantity", nonRetail ? "Reg. 10(1)" : "Reg. 5(8), with Legal Metrology", nq ? "run the LMPC check for its letter size" : nqL ? "the heading has no quantity: type it (e.g. 2 kg) or insert a field" : nonRetail ? "on the label until 30 June 2027; after that it may go in the documents" : "");
+  if (!nonRetail) add(has(/m\.?\s?r\.?\s?p/i) ? "ok" : "miss", "MRP and consumer care details", "Reg. 5(8), with Legal Metrology", "the LMPC check covers these in full");
+  const cold = has(/frozen|refrigerat|chill|\b-?\d+\s*°\s*c\b/i);
+  add(has(/\b(store|storage|keep\s*(refrigerated|frozen|in|at|cool|dry))/i) ? "ok" : cold ? "warn" : "check", "Storage and use instructions", "Reg. 5(13)", has(/\b(store|storage)/i) ? "" : cold ? "a chilled or frozen food needs storage conditions" : "needed where safe use depends on them");
+  // letter size
+  let few = 0, minSeen = Infinity; for (const l of G.lines) { minSeen = Math.min(minSeen, l.mm); if (l.mm + 0.05 < minH) few++; }
+  add(few ? "miss" : "ok", `Letters at least ${minH} mm high (panel ${area.toFixed(0)} cm²)`, "Reg. 6(3), Table I", isFinite(minSeen) ? `smallest text about ${minSeen.toFixed(1)} mm${few ? `; ${few} line(s) too small` : ""}` : "no text found");
+  const ok = R.filter(r => r[0] === "ok").length, fix = R.filter(r => r[0] === "miss" || r[0] === "warn").length;
+  const icon = { ok: ["✓", "ok", "Present"], miss: ["✕", "bad", "Missing"], warn: ["!", "warn", "Incomplete"], check: ["?", "na", "Check by hand"], na: ["–", "na", "Not required"] };
+  $("lmpcPills").innerHTML = `<span class="pill ok">${ok} of ${R.length} passed</span>` + (fix ? `<span class="pill warn">${fix} to fix</span>` : "") + `<span class="pill">${nonRetail ? "Non-retail container" : tiny ? "Small pack (100 cm² or less)" : "Retail pack"}</span>`;
+  $("lmpcSummary").textContent = `Checked ${G.src === "design" ? "your design" : "the label in the viewer"} (${G.name}, ${G.Wmm.toFixed(0)} × ${G.Hmm.toFixed(0)} mm) as a ${nonRetail ? "non-retail container (it says not for retail sale)" : "retail pack"}. Nothing on the label was changed. Automatic check; not legal advice.`;
+  lmpcCheck.last = { kind: "fssai", G, R, area, minH, ok, fix, when: new Date() };
   $("checklist").innerHTML = R.map(([st, item, rule, note]) => `<li><span class="mark ${icon[st][1]}" aria-label="${icon[st][2]}">${icon[st][0]}</span><span>${item}${note ? ` <span class="rule">· ${note}</span>` : ""}<br><span class="rule">${rule}</span></span></li>`).join("");
   if (!quiet && !$("lmpcPanel").open) $("lmpcPanel").showModal();
 }
@@ -3070,7 +3183,7 @@ async function lmpcReportPDF() {
     const pdfSafe = t => String(t).replace(/·/g, "-").replace(/cm²/g, "sq cm").replace(/[–—]/g, "-").replace(/₹/g, "Rs.").replace(/[“”]/g, '"').replace(/[^\x00-\xFF]/g, "?"), txt0 = doc.text.bind(doc), split0 = doc.splitTextToSize.bind(doc);
     doc.text = (t, ...a) => txt0(Array.isArray(t) ? t.map(pdfSafe) : pdfSafe(t), ...a); doc.splitTextToSize = (t, w) => split0(pdfSafe(t), w);
     const line = (t, sz = 10, bold = false, col = [16, 24, 40]) => { doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(sz); doc.setTextColor(...col); for (const part of doc.splitTextToSize(t, 210 - 2 * M)) { if (y > 280) { doc.addPage(); y = 20; } doc.text(part, M, y); y += sz * 0.45; } };
-    line("LMPC label check report", 17, true); y += 2;
+    const F = L.kind === "fssai"; line(F ? "FSSAI label check report" : "LMPC label check report", 17, true); y += 2;
     line(`${L.G.name} · ${L.G.Wmm.toFixed(0)} × ${L.G.Hmm.toFixed(0)} mm · display panel ${L.area.toFixed(0)} cm² · minimum letter height ${L.minH} mm`, 10, false, [90, 100, 117]);
     line(`Checked ${L.when.toLocaleString()} · ${L.ok} of ${L.R.length} passed${L.fix ? ` · ${L.fix} to fix` : ""}`, 10, false, [90, 100, 117]); y += 4;
     const word = { ok: ["PASS", [27, 107, 58]], miss: ["MISSING", [180, 35, 24]], warn: ["INCOMPLETE", [154, 84, 0]], check: ["CHECK", [71, 85, 105]], na: ["N/A", [120, 128, 140]] };
@@ -3084,8 +3197,8 @@ async function lmpcReportPDF() {
     }
     y += 2; line("Text found on the label", 11, true); y += 1;
     for (const l of L.G.lines) line(`${l.s}   (${l.mm.toFixed(1)} mm)`, 9, false, [60, 70, 85]);
-    y += 4; line("Legal Metrology (Packaged Commodities) Rules, 2011: declarations in Rule 6, letter size in Rule 7. This is an automatic text check by LabelDesk (labeldesk.app), not legal advice; confirm with your Legal Metrology consultant.", 8.5, false, [120, 128, 140]);
-    saveBlob(doc.output("blob"), `LMPC-report-${L.G.name.replace(/[^\w.-]+/g, "_").slice(0, 40)}.pdf`); toast("Report downloaded");
+    y += 4; line(F ? "Food Safety and Standards (Labelling and Display) Regulations, 2020, as amended to 24 March 2026: declarations in Regulation 5 (retail) and 10 (non-retail), letter size in Regulation 6, veg / non-veg mark in Regulation 5(4). This is an automatic check by LabelDesk (labeldesk.app), not legal advice; confirm with your food regulatory consultant." : "Legal Metrology (Packaged Commodities) Rules, 2011: declarations in Rule 6, letter size in Rule 7. This is an automatic text check by LabelDesk (labeldesk.app), not legal advice; confirm with your Legal Metrology consultant.", 8.5, false, [120, 128, 140]);
+    saveBlob(doc.output("blob"), `${F ? "FSSAI" : "LMPC"}-report-${L.G.name.replace(/[^\w.-]+/g, "_").slice(0, 40)}.pdf`); toast("Report downloaded");
   } catch (e) { toast(e.message); }
 }
 $("lmpcPdf").onclick = lmpcReportPDF;
@@ -4284,7 +4397,7 @@ function foodMenu() {
     ["Whole food label (FSSAI style)", () => foodLabel()],
   ];
 }
-async function foodLabel() { // a complete food pack label like the usual Indian FSSAI layout, every part editable
+async function foodLabel(kind) { // a complete food pack label like the usual Indian FSSAI layout, every part editable
   const D = dz.D, lw = dzLW(); if ((lw < 80 || D.h < 80) && !await ldConfirm({ title: "Add the whole food label?", body: `It is laid out for a 100 × 100 mm label; this label is ${r1(lw)} × ${r1(D.h)} mm. Set the size in File → Label setup first, or add it and move things to fit.`, verb: "Add it" })) return;
   dzHist && dzHist(); const W = Math.min(100, lw - 2), x0 = 1, add = o => { const it = Object.assign({ id: dz.seq++ }, o); D.items.push(it); return it; };
   add({ type: "box", x: x0, y: 1, w: W, h: Math.min(D.h - 2, 98), thickness: 0.3 });
@@ -4295,13 +4408,14 @@ async function foodLabel() { // a complete food pack label like the usual Indian
   add({ type: "text", para: true, x: x0 + 2, y: 16.5, h: 1.7, bw: W - 4, w: W - 4, align: "justify", lg: 1.2, text: "Ingredients: Vegetables (42%) (Potato, Green Peas, Onion), Soaked Chickpeas (42%), Bread Crumbs (Refined Wheat Flour (Maida), Dextrose, Dried Yeast, Iodised Salt), Mixed Spices & Herbs, Edible Vegetable Oil, Sesame Seeds.", name: "Ingredients" });
   add({ type: "text", x: x0 + 18, y: 26.5, h: 1.8, text: "Allergens: CONTAINS WHEAT, MILK. MAY CONTAIN NUTS", name: "Allergens" });
   add({ type: "line", x: x0, y: 29.5, w: W, h: 0.3, thickness: 0.3 });
-  add({ type: "text", x: x0 + 12, y: 30.2, h: 1.8, text: "NOT FOR RETAIL SALE. INTENDED FOR INSTITUTIONAL USE ONLY.", name: "Sale note" });
+  if (kind === "retail") { dz.sel = null; foodField("MRP ₹ ", "MRP", { sample: "250.00", req: 1, post: " (incl. of all taxes)" }); Object.assign(D.items[D.items.length - 1], { x: x0 + 2, y: 30.2, h: 1.9 }); }
+  else add({ type: "text", x: x0 + 12, y: 30.2, h: 1.8, text: "NOT FOR RETAIL SALE. INTENDED FOR INSTITUTIONAL USE ONLY.", name: "Sale note" });
   add({ type: "line", x: x0, y: 33, w: W, h: 0.3, thickness: 0.3 });
   const t = tblNew(TBL_NUTRI.map(r => r.slice()), { x: x0 + 1.5, y: 34.5, cols: [24, 12, 10], w: 46, fs: 1.5, pad: 0.3, head: false, colAl: ["left", "center", "center"] });
-  t.sp = { "0,0": 3, "1,0": 3, "14,0": 3 }; t.st = { "0,0": { b: 1, al: "center" }, "1,0": { al: "center" }, "2,1": { b: 1 }, "2,2": { b: 1 }, "14,0": { fs: 1.3 } }; D.items.push(t); dzDims(t);
+  t.sp = { "0,0": 3, "1,0": 3, "14,0": 3 }; t.st = { "0,0": { b: 1, al: "center" }, "1,0": { al: "center" }, "2,1": { b: 1 }, "2,2": { b: 1 }, "14,0": { fs: 1.45 } }; D.items.push(t); dzDims(t);
   add({ type: "line", x: x0 + 49, y: 33, w: 0.3, h: 48, thickness: 0.3 });
   add({ type: "text", x: x0 + 51, y: 35, h: 1.9, text: "Manufactured and Marketed By:", name: "Maker heading" });
-  add({ type: "text", para: true, x: x0 + 51, y: 38, h: 1.7, bw: W - 53, w: W - 53, lg: 1.25, text: "Company name, Address line 1,\nAddress line 2, City, State – PIN, India.", name: "Maker address" });
+  add({ type: "text", para: true, x: x0 + 51, y: 38, h: 1.7, bw: W - 53, w: W - 53, lg: 1.25, text: "Company name, Address line 1,\nAddress line 2, City, State – 110001, India.", name: "Maker address" });
   add({ type: "box", x: x0 + 52, y: 46, w: 16, h: 8, thickness: 0.2, noprint: true, color: "#0ea5e9", name: "Place your FSSAI logo here (Insert → Image)" });
   const lic = { x: x0 + 51, y: 56 }; dz.sel = null; foodField("Lic. No.: ", "FSSAI licence no.", { sample: "12345678901234" }); Object.assign(D.items[D.items.length - 1], lic, { h: 2 });
   add({ type: "line", x: x0 + 49, y: 60, w: W - 49, h: 0.3, thickness: 0.3 });
@@ -4310,13 +4424,64 @@ async function foodLabel() { // a complete food pack label like the usual Indian
   at(() => dzAddDT("date", "DD/MM/YYYY", { pre: "Date of Manufacture: " }), 65.5);
   at(() => dzAddDT("date", "DD/MM/YYYY", { pre: "Date of Expiry: ", off: 6, unit: "months" }), 69);
   at(() => foodField("Net Quantity: ", "Net quantity", { sample: "500 g", req: 1 }), 72.5);
+  if (kind === "retail") at(() => foodField("Unit sale price: ₹ ", "Unit sale price", { sample: "0.50", post: " per g" }), 76);
   add({ type: "line", x: x0, y: 81, w: W, h: 0.3, thickness: 0.3 });
-  add({ type: "text", para: true, x: x0 + 2, y: 82, h: 1.6, bw: W - 4, w: W - 4, lg: 1.2, text: "For feedback or complaints please write to the manufacturer at the address on the pack, call 1800-000-0000 or email care@company.in", name: "Customer care" });
+  add({ type: "text", para: true, x: x0 + 2, y: 82, h: 1.8, bw: W - 4, w: W - 4, lg: 1.15, text: "For feedback or complaints please write to the manufacturer at the address on the pack, call 1800-000-0000 or email care@company.in", name: "Customer care" });
   add({ type: "line", x: x0, y: 88.5, w: W, h: 0.3, thickness: 0.3 });
   add({ type: "text", para: true, x: x0 + 2, y: 89.5, h: 1.8, bw: W - 4, w: W - 4, lg: 1.2, text: "STORE AT -18°C OR BELOW. ONCE THAWED, KEEP REFRIGERATED AT 1°C–5°C AND CONSUME WITHIN 5 DAYS.", name: "Storage" });
   for (const it of D.items) if (it.type === "text") dzDims(it);
   dz.sel = null; dzDraw(); dzProps(); dzSave();
   toast("Food label added: change the texts, fill the nutrition table, and put your FSSAI logo in the blue box (Insert → Image)", 5000);
+}
+/* Food templates (FSSAI): built with the designer's own parts so every text, field and table stays editable */
+function foodPut(o) { const it = Object.assign({ id: dz.seq++ }, o); dz.D.items.push(it); return it; }
+function foodAt(fn, o) { dz.sel = null; fn(); return Object.assign(dz.D.items[dz.D.items.length - 1], o); }
+function foodMark(x, y, s) { symAdd("veg", { x, y }); return Object.assign(dz.D.items[dz.D.items.length - 1], { w: s, h: s }); }
+function foodSmall() { // 75 × 50 mm: a small pack (37 cm²); FSSAI and LMPC both ask for letters of at least 1 mm here
+  const P = foodPut, W = 75;
+  P({ type: "box", x: 0.6, y: 0.6, w: W - 1.2, h: 48.8, thickness: 0.25 });
+  foodMark(2, 2, 6); P({ type: "text", x: 9.5, y: 2.6, h: 3, text: "ROASTED PEANUTS", name: "Product name" });
+  P({ type: "text", x: 2, y: 9.5, h: 1.6, text: "Ingredients: Peanuts (95%), Edible Vegetable Oil, Iodised Salt.", name: "Ingredients" });
+  P({ type: "text", x: 2, y: 12.3, h: 1.6, text: "Contains: Peanuts. Allergen advice: may contain tree nuts.", name: "Allergens" });
+  P({ type: "line", x: 0.6, y: 15.2, w: W - 1.2, h: 0.25, thickness: 0.25 });
+  foodAt(() => foodField("Net Quantity: ", "Net quantity", { sample: "100 g", req: 1 }), { x: 2, y: 16.5, h: 2.4 });
+  foodAt(() => foodField("MRP ₹ ", "MRP", { sample: "60.00", req: 1, post: " (incl. of all taxes)" }), { x: 2, y: 20.5, h: 2.4 });
+  foodAt(() => foodField("Batch No.: ", "Batch", { sample: "B2612A", req: 1 }), { x: 2, y: 24.8, h: 1.7 });
+  foodAt(() => dzAddDT("date", "DD/MM/YYYY", { pre: "Date of Packing: " }), { x: 2, y: 27.6, h: 1.7 });
+  foodAt(() => dzAddDT("date", "DD/MM/YYYY", { pre: "Use by: ", off: 4, unit: "months" }), { x: 2, y: 30.4, h: 1.7 });
+  P({ type: "box", x: 50, y: 17, w: 14, h: 7, thickness: 0.2, noprint: true, color: "#0ea5e9", name: "Place your FSSAI logo here (Insert → Image)" });
+  foodAt(() => foodField("Lic. No. ", "FSSAI licence no.", { sample: "12345678901234" }), { x: 44, y: 25.5, h: 1.7 });
+  foodAt(() => foodField("Unit sale price: ₹ ", "Unit sale price", { sample: "0.60", post: " per g" }), { x: 44, y: 28.6, h: 1.7 });
+  P({ type: "line", x: 0.6, y: 33.6, w: W - 1.2, h: 0.25, thickness: 0.25 });
+  P({ type: "text", para: true, x: 2, y: 34.6, h: 1.5, bw: W - 4, w: W - 4, lg: 1.2, text: "Packed & Marketed by: Company name, Address, City, State – 110001, India.\nConsumer care: 1800-000-0000, care@company.in. Store in a cool, dry place.", name: "Maker and care" });
+}
+function foodSweets() { // 100 × 50 mm: sweets, namkeen and bakery boxes
+  const P = foodPut, W = 100;
+  P({ type: "box", x: 0.6, y: 0.6, w: W - 1.2, h: 48.8, thickness: 0.3 });
+  foodMark(2, 2, 8); P({ type: "text", x: 12, y: 3, h: 3.6, text: "KAJU KATLI", name: "Product name" });
+  P({ type: "text", para: true, x: 2, y: 11.5, h: 1.7, bw: 60, w: 60, lg: 1.2, text: "Ingredients: Cashew Nuts (55%), Sugar, Milk Solids, Ghee, Edible Silver Leaf.", name: "Ingredients" });
+  P({ type: "text", x: 2, y: 16.6, h: 1.7, text: "Contains: Cashew Nuts, Milk.", name: "Allergens" });
+  P({ type: "line", x: 64, y: 10.5, w: 0.3, h: 22, thickness: 0.3 });
+  foodAt(() => foodField("Net Wt.: ", "Net quantity", { sample: "500 g", req: 1 }), { x: 66, y: 11, h: 2.4 });
+  foodAt(() => foodField("MRP ₹ ", "MRP", { sample: "550.00", req: 1 }), { x: 66, y: 15, h: 2.6 });
+  P({ type: "text", x: 66, y: 19.2, h: 1.5, text: "(incl. of all taxes)", name: "Tax note" });
+  foodAt(() => foodField("Batch No.: ", "Batch", { sample: "S0912", req: 1 }), { x: 66, y: 22.2, h: 1.8 });
+  foodAt(() => foodField("Unit sale price: ₹ ", "Unit sale price", { sample: "1.10", post: " per g" }), { x: 66, y: 25.6, h: 1.6 });
+  P({ type: "line", x: 0.6, y: 21, w: 63.4, h: 0.3, thickness: 0.3 });
+  foodAt(() => dzAddDT("date", "DD/MM/YYYY", { pre: "Mfd. on: " }), { x: 2, y: 22.5, h: 1.9 });
+  foodAt(() => dzAddDT("date", "DD/MM/YYYY", { pre: "Best before: ", off: 15, unit: "days" }), { x: 2, y: 25.6, h: 1.9 });
+  foodAt(() => dzAddDT("date", "DD/MM/YYYY", { pre: "Use by: ", off: 15, unit: "days" }), { x: 2, y: 28.7, h: 1.9 });
+  P({ type: "line", x: 0.6, y: 32.5, w: W - 1.2, h: 0.3, thickness: 0.3 });
+  P({ type: "text", para: true, x: 2, y: 33.6, h: 1.6, bw: 70, w: 70, lg: 1.2, text: "Manufactured by: Sweet Shop name, Shop address, City, State – 110006, India.\nFor complaints: 98100 00000, care@sweetshop.in. Store in a cool, dry place; keep refrigerated after opening.", name: "Maker and care" });
+  P({ type: "box", x: 76, y: 33.5, w: 14, h: 7, thickness: 0.2, noprint: true, color: "#0ea5e9", name: "Place your FSSAI logo here (Insert → Image)" });
+  foodAt(() => foodField("Lic. No. ", "FSSAI licence no.", { sample: "12345678901234" }), { x: 73, y: 42.5, h: 1.7 });
+}
+const FOOD_TPL = {
+  retail: () => foodLabel("retail"), institutional: () => foodLabel(), small: foodSmall, sweets: foodSweets };
+async function foodTemplate(kind) {
+  await FOOD_TPL[kind]();
+  for (const it of dz.D.items) if (it.type === "text") dzDims(it);
+  dz.sel = null; dzDraw(); dzProps(); dzSave();
 }
 /* ---------- Convert one kind of object into another: text ⇄ paragraph, text ⇄ barcode or QR, box ⇄ shape,
    table → texts and lines, several texts → one paragraph or a table ---------- */
@@ -5830,7 +5995,7 @@ function dzRibbonDef() {
     "-", M("Saved connections…", () => ldConnOpen()), M("How to connect…", () => dzDataHelp("excel")),
     "-", M("Disconnect", () => dzDbOff(), () => !!(dz.D && dz.D.db))]);
   const filesDD = D_("openf", "Printer files", [M("Open .prn…", () => $("fileIn").click()), M("Paste printer code…", () => { dzShowViewer(); $("pasteBtn").click(); }), M("Convert to another printer language…", () => { dzShowViewer(); setTimeout(() => { if (!$("prn").value.trim()) { toast("Open the .prn file first, then choose the new language under Printer → Language."); $("fileIn").click(); } const o = $("langSel"); o.scrollIntoView({ block: "center" }); o.focus(); }, 300); }), M("Picture to design…", () => dzPicOpen(true)), M("Flipkart shipping labels…", () => ldShipOpen())]);
-  const checkDD = D_("check", "Check", [M("LMPC check", () => lmpcCheck(false, $("dzDlg").classList.contains("viewing") ? "viewer" : "design")), M("GS1 Sunrise 2027 check", () => sunCheck()), M("GS1 guide", () => window.open("gs1.html", "_blank"))]);
+  const checkDD = D_("check", "Check", [M("LMPC check", () => lmpcCheck(false, $("dzDlg").classList.contains("viewing") ? "viewer" : "design")), M("FSSAI food label check", () => fssaiCheck(false, $("dzDlg").classList.contains("viewing") ? "viewer" : "design")), M("GS1 Sunrise 2027 check", () => sunCheck()), M("GS1 guide", () => window.open("gs1.html", "_blank"))]);
   const textDD = D_("text", "Text", [M("Text", add("text")), M("Paragraph (wraps in a box)", add("para"))]);
   const dtDD = D_("clock", "Date & time", () => dzDTMenu().map(x => x === "-" ? "-" : Array.isArray(x[1]) ? M(x[0], x[1].map(([a, b]) => M(a, b))) : M(x[0], x[1])), "Today's date, time, expiry and best-before dates; printed live or fixed");
   const convDD = D_("convert", "Convert", () => { const l = dzConvertMenu(dz.D && dz.D.items.find(i => i.id === dz.sel)); return l.length ? l.map(x => x === "-" ? "-" : M(x[0], x[1])) : [M("Select an object to convert it", null, () => false)]; }, "Change the selected object into another kind: text ⇄ paragraph, text ⇄ barcode or QR, box ⇄ shape, table → texts");
@@ -8253,6 +8418,7 @@ const LD_HELP = {
   picture: { t: "Picture to label", i: "Turn a photo of a label into an editable design, or a logo into a printer graphic.", s: ["Take the photo straight on, flat, in good light, the whole label in the frame.", "Upload it or use the camera.", "Check the result: fix misread text, check barcode data."], x: ["Very small text reads less well: take the photo closer."], g: "manual#10-pictures-and-ai" },
   paste: { t: "Paste printer code", i: "Paste TSPL, ZPL, EPL2, DPL, SBPL, Fingerprint or CPCL code to preview it.", s: ["Paste the code.", "The preview shows the label as the printer prints it.", "<b>Edit in designer</b> turns it into objects."], g: "manual#11-prn-files-preview-paste-and-convert" },
   library: { t: "Templates", i: "Ready-made LMPC, GS1, courier, address, pharma, jewellery, asset and bin labels.", s: ["Pick a template.", "Change the text and the barcode data.", "Check Label setup for your printer and size."], g: "manual#2-getting-started" },
+  fssai: { t: "FSSAI check", i: "Checks a food label against the FSS (Labelling and Display) Regulations 2020: name, veg or non-veg mark, ingredients, allergens, nutrition, FSSAI logo and licence, batch, dates and letter size. Packs marked “Not for retail sale” are checked as non-retail containers.", s: ["Open Check ▸ FSSAI food label check.", "Fix anything marked ✕ or !; ? means check it by eye.", "Run the LMPC check too for net quantity, MRP and consumer care."], g: "manual#22-glossary" },
   lmpc: { t: "LMPC check", i: "Checks the label against the Legal Metrology (Packaged Commodities) rules for packaged goods in India.", s: ["Fill in what the label must declare.", "Fix anything marked ✕."], g: "manual#22-glossary" },
   sunrise: { t: "GS1 Sunrise 2027", i: "Retail tills are moving to 2D barcodes. Until most read them, packs carry the EAN/UPC and a 2D code with the same GTIN.", s: ["Run the check.", "Anything marked ✕: press <b>Re-size and re-place</b>, or move text away from the 2D code."], x: ["Print quality still needs a barcode verifier (ISO/IEC 15415)."], g: "manual#gs1-sunrise-2027-2d-codes-for-retail-tills" },
   gs1: { t: "GS1-128 builder", i: "Builds the barcode data from GS1 Application Identifiers.", s: ["Pick an AI, e.g. (01) GTIN or (17) expiry.", "Type its value.", "Add more AIs, then <b>Use</b>."], g: "manual#22-glossary" },
@@ -8269,7 +8435,7 @@ const LD_HELP = {
   contact: { t: "Contact QR (vCard)", i: "A QR code that adds a contact when scanned.", s: ["Fill in the name, phone and email.", "Press <b>Use</b>."], g: "manual#5-adding-objects" },
   connlist: { t: "Saved connections", i: "Data connections saved for the company: Airtable, FileMaker, Zoho Inventory, ERPs and web APIs.", s: ["Pick one and press <b>Load</b>.", "Owners and admins add new ones: choose the system, fill in its details, <b>Test and save</b>."], x: ["Passwords and keys are sealed and never shown again."], g: "guides#guide-6-connect-your-data-one-label-per-record" }
 };
-const LD_HELP_FOR = { ldPrint: "print", dzSetupDlg: "setup", dzBgDlg: "bg", ldWifiDlg: "wifi", ldStation: "station", dzVarDlg: "ask", picDlg: "picture", dzPasteDlg: "paste", libDlg: "library", lmpcPanel: "lmpc", sunPanel: "sunrise", dzGs1Dlg: "gs1", ldFontDlg: "fonts", dzCalDlg: "calib", lvSet: "pin", ldAcct: "account", ldPickDlg: "pick", ldPrevDlg: "preview", dzCloudDlg: "cloud", ldlDlg: "ldl", ldShipDlg: "ship", ldShipPvDlg: "ship", dzCdDlg: "contact", dzTallyDlg: "data:tally",
+const LD_HELP_FOR = { ldPrint: "print", dzSetupDlg: "setup", dzBgDlg: "bg", ldWifiDlg: "wifi", ldStation: "station", dzVarDlg: "ask", picDlg: "picture", dzPasteDlg: "paste", libDlg: "library", lmpcPanel: () => (lmpcCheck.last && lmpcCheck.last.kind === "fssai" ? "fssai" : "lmpc"), sunPanel: "sunrise", dzGs1Dlg: "gs1", ldFontDlg: "fonts", dzCalDlg: "calib", lvSet: "pin", ldAcct: "account", ldPickDlg: "pick", ldPrevDlg: "preview", dzCloudDlg: "cloud", ldlDlg: "ldl", ldShipDlg: "ship", ldShipPvDlg: "ship", dzCdDlg: "contact", dzTallyDlg: "data:tally",
   ldGs: () => "data:" + (dz.ldGsKind || "gsheet"), ldConn: () => { const k = document.getElementById("ldConnKind"); const v = k && k.value; return v && LD_DATA[v] ? "data:" + v : v ? "data:erp" : "connlist"; } };
 function ldHelpGet(key) {
   if (key && key.startsWith("data:")) { const k = key.slice(5), d = LD_DATA[k] || LD_DATA.erp;
