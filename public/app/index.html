@@ -330,6 +330,7 @@ dialog.dz { width: 100vw; height: 100vh; height: 100dvh; max-width: 100vw; max-h
 .dz-o .em-t { top: -6px; left: 0; right: 0; height: 4px; border-radius: 2px; }
 .dz-o .em-b { bottom: -6px; left: 0; right: 0; height: 4px; border-radius: 2px; }
 .dz-label.ghost .dz-o.over, .dz-label.ghost .dz-o.head { opacity: 1; }
+#dzWarn #dzFitIn { height: 30px; margin-left: 8px; vertical-align: middle; }
 #dzWarn .wk { font-size: 15px; line-height: 1; } #dzWarn .off { color: #dc2626; } #dzWarn .head { color: #7c3aed; } #dzWarn .edge { color: #d97706; }
 .dz-objs button[data-st="off"] { color: #b91c1c; } .dz-objs button[data-st="off"] i { color: #dc2626; }
 .dz-objs button[data-st="head"] { color: #6d28d9; } .dz-objs button[data-st="head"] i { color: #7c3aed; }
@@ -4008,7 +4009,8 @@ function dzWarnCount() { // summary in the canvas bar
     for (const it of dz.D.items) for (let c = 0; c < dz.D.across; c++) { const st = dzFit2Label(it, c).state; if (st !== "ok") { n[st]++; break; } }
     const parts = []; if (n.off) parts.push(`<span class="wk off">●</span> ${n.off} off the label`); if (n.head) parts.push(`<span class="wk head">●</span> ${n.head} beyond printhead`); if (n.edge) parts.push(`<span class="wk edge">●</span> ${n.edge} within 1 mm of edge`);
     if (n.np + n.parked) parts.push(`<span class="wk" style="color:var(--muted)">●</span> ${n.np + n.parked} not printed`);
-    $("dzWarn").innerHTML = parts.join(" · ");
+    $("dzWarn").innerHTML = parts.join(" · ") + (n.off || n.head ? ` <button type="button" class="btn sm" id="dzFitIn" title="Shrink the design, keeping its layout, so everything fits inside the label">Fit inside label</button>` : "");
+    const fb = $("dzFitIn"); if (fb) fb.onclick = dzFitInside;
     for (const b of document.querySelectorAll("#dzProps [data-obj]")) { const it = dz.D.items.find(i => i.id === +b.dataset.obj); if (!it) continue; let st = "ok"; for (let c = 0; c < dz.D.across && st === "ok"; c++) st = dzFit2Label(it, c).state; b.dataset.st = st; }
   }, 30);
 }
@@ -5472,6 +5474,30 @@ function dzDistribute(axis) { // equal gaps between three or more objects
   let p = first; for (const it of its) { it[pos] = r1(p); p += size(it) + gap; }
   its.forEach(dzRefresh); dzProps(); dzSave();
 }
+function dzFitInside() { // shrink the whole printed layout, keeping its arrangement, until every object sits inside the label
+  const D = dz.D; if (!D) return; const its = D.items.filter(i => !i.noprint && !dzOutside(i)); if (!its.length) return;
+  const m = Math.min(1.5, D.h / 20), W = Math.min(dzLW(), (D.pw || 1e9) - (D.edge || 0)), H = D.h;
+  const box = () => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const i of its) { const b = dzBox(i); x0 = Math.min(x0, i.x); y0 = Math.min(y0, i.y); x1 = Math.max(x1, i.x + b.w); y1 = Math.max(y1, i.y + b.h); } return { x0, y0, x1, y1 }; };
+  const b = box(), bw = b.x1 - b.x0, bh = b.y1 - b.y0;
+  if (b.x0 >= -0.05 && b.y0 >= -0.05 && b.x1 <= W + 0.05 && b.y1 <= H + 0.05) return toast("Everything is already inside the label");
+  let total = 1;
+  for (let pass = 0; pass < 4; pass++) { // tables and text can come out a little taller than scaled: go round again
+  const b = box(), bw = b.x1 - b.x0, bh = b.y1 - b.y0; if (pass && b.x0 >= m - 0.05 && b.y0 >= m - 0.05 && b.x1 <= W - m + 0.05 && b.y1 <= H - m + 0.05) break;
+  const k = Math.min(1, (W - 2 * m) / bw, (H - 2 * m) / bh) * (pass ? 0.99 : 1); total *= k;
+  const nx = Math.max(m, Math.min(b.x0, W - m - bw * k)), ny = Math.max(m, Math.min(b.y0, H - m - bh * k));
+  for (const i of its) {
+    i.x = r1(nx + (i.x - b.x0) * k); i.y = r1(ny + (i.y - b.y0) * k); if (k >= 1) continue;
+    if (i.type === "text") { i.h = Math.max(1, +(i.h * k).toFixed(2)); if (i.bw) i.bw = r1(i.bw * k); }
+    else if (i.type === "line") { if (i.w >= i.h) i.w = r1(i.w * k); else i.h = r1(i.h * k); } // the stroke keeps its thickness
+    else if (i.type === "table") { i.w = r1(i.w * k); i.h = r1(i.h * k); if (Array.isArray(i.cols)) i.cols = i.cols.map(c => +(c * k).toFixed(2)); if (i.fs) i.fs = Math.max(4, +(i.fs * k).toFixed(1)); if (i.pad != null) i.pad = +(i.pad * k).toFixed(2); }
+    else { i.w = r1(i.w * k); i.h = r1(i.h * k); if (i.maxH) i.maxH = +(i.maxH * k).toFixed(2); }
+  }
+  }
+  // rounding can leave a sliver over the edge: nudge back in
+  const a = box(); const dx = a.x1 > W ? W - a.x1 : a.x0 < 0 ? -a.x0 : 0, dy = a.y1 > H ? H - a.y1 : a.y0 < 0 ? -a.y0 : 0;
+  if (dx || dy) for (const i of its) { i.x = r1(i.x + dx); i.y = r1(i.y + dy); }
+  dzDraw(); dzProps(); dzSave(); toast(total < 0.995 ? `Made everything ${Math.max(1, Math.round((1 - total) * 100))}% smaller to fit the label · ${matchMedia("(pointer: coarse)").matches ? "Undo" : /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘Z" : "Ctrl+Z"} undoes it` : "Moved everything inside the label");
+}
 function dzAlign(where) {
   const ids = dzSelIds(); if (ids.length > 1) return dzAlignMany(where, ids);
   where = dzMapDir(where);
@@ -5690,7 +5716,7 @@ function dzMenus() {
       ...(APP ? [] : [["Close designer", click("dzClose")]]), ["LabelDesk home page", () => { location.href = "/?home=1"; }], ["Download the apps", () => window.open("/download/", "_blank", "noopener")], ["Privacy policy", () => window.open("/privacy.html", "_blank", "noopener")], ["Delete my account…", () => (LD.me && LD.me.signedIn && LD.company ? ldAccount("delete") : window.open("/delete-account.html", "_blank", "noopener"))]],
     Edit: [["Undo", () => dzUndo(-1), "Ctrl+Z"], ["Redo", () => dzUndo(1), "Ctrl+Y"], "-", ["Copy", dzCopy, "Ctrl+C", has], ["Paste", dzPaste, "Ctrl+V", () => !!dz.clip], ["Duplicate", dzDuplicate, "Ctrl+D", has], ["Delete", dzDelete, "Del", has], "-", ["Select next object", () => dzSelNext(), "Tab"], ["Select previous object", () => dzSelNext(true), "Shift+Tab"], ["Select all", () => dzSelectMany(dz.D.items.map(i => i.id)), "Ctrl+A"], ["Select none", () => dzSelect(null), "Esc"]],
     Insert: [["Text", () => dzAdd("text")], ["Paragraph", () => dzAdd("para")], ["Barcode", () => dzAdd("barcode")], ["GS1-128 barcode", () => dzAdd("gs1")], ["QR code", () => dzAdd("qrcode")], ["Contact QR (vCard)", () => dzAdd("vcard")], ["DataMatrix", () => dzAdd("datamatrix")], ["Line", () => dzAdd("line")], ["Box", () => dzAdd("box")], ["Image (BMP, JPG, PNG)…", () => $("dzImgFile").click()], "#Shapes (text fits inside)", ...Object.entries(DZ_SHAPES).map(([k, n]) => [n, () => dzAdd("shape:" + k)]), "#Text shaped like (no outline)", ...Object.entries(DZ_SHAPES).map(([k, n]) => [n, () => dzAdd("tshape:" + k)])],
-    Arrange: ["#Align on the label", ["Left", () => dzAlign("left"), "", has], ["Centre across", () => dzAlign("center"), "", has], ["Right", () => dzAlign("right"), "", has], ["Top", () => dzAlign("top"), "", has], ["Middle", () => dzAlign("middle"), "", has], ["Bottom", () => dzAlign("bottom"), "", has], "#Order", ["Bring to front", () => dzOrder("front"), "", has], ["Bring forward", () => dzOrder(1), "", has], ["Send backward", () => dzOrder(-1), "", has], ["Send to back", () => dzOrder("back"), "", has], "#Turn", ["Turn 90° right", turn(90), "R", turnable], ["Turn 90° left", turn(-90), "Shift+R", turnable], ["Straighten (0°)", () => { const it = sel(); if (it) turn(-dzRot(it))(); }, "", turnable]],
+    Arrange: ["#Align on the label", ["Left", () => dzAlign("left"), "", has], ["Centre across", () => dzAlign("center"), "", has], ["Right", () => dzAlign("right"), "", has], ["Top", () => dzAlign("top"), "", has], ["Middle", () => dzAlign("middle"), "", has], ["Bottom", () => dzAlign("bottom"), "", has], ["Fit everything inside the label", dzFitInside], "#Order", ["Bring to front", () => dzOrder("front"), "", has], ["Bring forward", () => dzOrder(1), "", has], ["Send backward", () => dzOrder(-1), "", has], ["Send to back", () => dzOrder("back"), "", has], "#Turn", ["Turn 90° right", turn(90), "R", turnable], ["Turn 90° left", turn(-90), "Shift+R", turnable], ["Straighten (0°)", () => { const it = sel(); if (it) turn(-dzRot(it))(); }, "", turnable]],
     Text: [["Choose font…", () => { dzRibbonShow("Home"); setTimeout(() => { const b = document.querySelector(".rfontbtn"); if (b && !b.disabled) b.click(); }, 60); }, "", txt], ["Printer font (sharpest)", () => dzSetFont(""), "", txt, () => { const it = dzSelTextLike(); return !!it && !it.font; }], "-", ["Bold", () => dzToggle("bold"), "Ctrl+B", () => txt() && !!dzSelTextLike().font, () => !!dzSelTextLike() && !!dzSelTextLike().bold], ["Italic", () => dzToggle("italic"), "Ctrl+I", () => txt() && !!dzSelTextLike().font, () => !!dzSelTextLike() && !!dzSelTextLike().italic], "-", ["Bigger", () => dzSize(0.5), "Ctrl+]", txt], ["Smaller", () => dzSize(-0.5), "Ctrl+[", txt], "#Curve", ["Straight", () => dzCurveTo(0), "", isText], ["Arch up, half circle", () => dzCurveTo(180), "", isText], ["Arch down, half circle", () => dzCurveTo(-180), "", isText], ["Full circle", () => dzCurveTo(360), "", isText], "#Text along an outline", ...Object.entries(DZ_PATHS).map(([v, n]) => [n, () => dzPathTo(v), "", isText, () => !!sel() && sel().path === v])],
     View: [["Grid", () => { $("dzGrid").checked = !$("dzGrid").checked; dzDraw(); }, "", null, () => $("dzGrid").checked], "#Snap", ...[["0", "No snap"], ["0.5", "0.5 mm"], ["1", "1 mm"]].map(([v, n]) => [n, () => { $("dzSnap").value = v; }, "", null, () => $("dzSnap").value === v]), "#Zoom", ["Zoom in", click("dzZoomIn"), "Ctrl+="], ["Zoom out", click("dzZoomOut"), "Ctrl+-"], ["Fit to window", click("dzZoomFit"), "Ctrl+0"], ["Actual size", dzActual, "Ctrl+1"], ["Calibrate screen…", () => dzCalibrate()]],
   };
@@ -5783,7 +5809,7 @@ function dzRibbonDef() {
   const shapesDD = D_("ellipse", "Shapes", [...Object.keys(DZ_SHAPES).map(k => M(DZ_SHAPES[k], add("shape:" + k))), "-", M("Text in a shape", ["rect", "ellipse", "star", "hexagon"].map(k => M(DZ_SHAPES[k], add("tshape:" + k))))]);
   const pictureDD = D_("photo", "Picture", [M("Picture to design…", () => dzPicOpen(true))]);
   const editDD = D_("paste", "Clipboard", [M("Paste", dzPaste, () => !!dz.clip, null, "Ctrl+V"), M("Copy", dzCopy, has, null, "Ctrl+C"), M("Duplicate", dzDuplicate, has, null, "Ctrl+D"), M("Delete", dzDelete, has, null, "Del")]);
-  const alignDD = D_("ac", "Align", [M("Left", () => dzAlign("left"), has), M("Centre", () => dzAlign("center"), has), M("Right", () => dzAlign("right"), has), "-", M("Top", () => dzAlign("top"), has), M("Middle", () => dzAlign("middle"), has), M("Bottom", () => dzAlign("bottom"), has), "-", M("Space evenly across", () => dzDistribute("x"), () => dzSelIds().length > 2), M("Space evenly down", () => dzDistribute("y"), () => dzSelIds().length > 2)]);
+  const alignDD = D_("ac", "Align", [M("Left", () => dzAlign("left"), has), M("Centre", () => dzAlign("center"), has), M("Right", () => dzAlign("right"), has), "-", M("Top", () => dzAlign("top"), has), M("Middle", () => dzAlign("middle"), has), M("Bottom", () => dzAlign("bottom"), has), "-", M("Fit everything inside the label", dzFitInside), "-", M("Space evenly across", () => dzDistribute("x"), () => dzSelIds().length > 2), M("Space evenly down", () => dzDistribute("y"), () => dzSelIds().length > 2)]);
   const orderDD = D_("front", "Order", [M("Bring to front", () => dzOrder("front"), has), M("Forward", () => dzOrder(1), has), M("Backward", () => dzOrder(-1), has), M("Send to back", () => dzOrder("back"), has)]);
   const rotateDD = D_("rotr", "Rotate", [M("90° right", turn(90), turnable, null, "R"), M("90° left", turn(-90), turnable, null, "Shift+R"), M("Straighten", () => { const it = sel(); if (it) turn(-dzRot(it))(); }, turnable)]);
   const outputDD = D_("download", "Save", [M("Preview as printed", click("dzToViewer")), M("Download .prn", click("dzPrn")), "-", M("Save to cloud", click("dzSave"), null, null, "Ctrl+S"), M("My designs…", click("dzOpenBtn")), "-", M("Save as .ldl…", () => ldlSaveDialog(), null, null, "Ctrl+Shift+S"), M("Open .ldl…", () => ldlPick(), null, null, "Ctrl+O")]);
