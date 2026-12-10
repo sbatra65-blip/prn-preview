@@ -65,7 +65,7 @@ func stationLoop() {
 		if on && tok != "" && pr != "" {
 			err := func() error {
 				if time.Since(lastHello) > 25*time.Second || helloKey != tok+"|"+pr {
-					if err := queueCall(srv, tok, "hello", map[string]string{"name": pr + " (Print Agent)"}, nil); err != nil {
+					if err := queueCall(srv, tok, "hello", map[string]string{"name": pr + " (LabelDesk Connect)"}, nil); err != nil {
 						return err
 					}
 					lastHello, helloKey = time.Now(), tok+"|"+pr

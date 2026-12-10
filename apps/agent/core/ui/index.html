@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LabelDesk Print Agent</title>
+<title>LabelDesk Connect</title>
 <style>
 :root{--ink:#111827;--mute:#4b5563;--line:#e5e7eb;--bg:#f9fafb;--acc:#0071e3;--ok:#15803d;--bad:#b91c1c}
 [hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -29,7 +29,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 </style>
 </head>
 <body>
-<header><span class="dot" aria-hidden="true"></span><div><h1>LabelDesk Print Agent</h1><small id="ver">Running</small></div></header>
+<header><span class="dot" aria-hidden="true"></span><div><h1>LabelDesk Connect</h1><small id="ver">Running</small></div></header>
 <main>
   <section>
     <h2>How it works</h2>
@@ -80,7 +80,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
   <section>
     <h2>Phone printing</h2>
-    <p class="sub">Phones paired with this computer print here even when no browser is open. To pair: open LabelDesk on this computer, choose <b>File → Print more → Print station</b>, then <b>Let the Print Agent receive</b>, and scan the QR code with the phone.</p>
+    <p class="sub">Phones paired with this computer print here even when no browser is open. To pair: open LabelDesk on this computer, choose <b>File → Print more → Print station</b>, then <b>Let LabelDesk Connect receive</b>, and scan the QR code with the phone.</p>
     <div class="row">
       <label>Print phone jobs on<select id="sPr"></select></label>
       <label class="check"><input type="checkbox" id="sOn"> Receive from phones</label>
@@ -91,7 +91,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <section>
     <h2>Settings</h2>
     <label class="check" id="autoRow"><input type="checkbox" id="auto"> Start the agent when I sign in to <span class="osn">Windows</span></label>
-    <div class="row" style="margin-top:12px"><button type="button" id="agQuit" hidden>Quit the Print Agent</button><button type="button" id="agReset" style="color:var(--bad);border-color:#fca5a5">Reset the Print Agent…</button></div>
+    <div class="row" style="margin-top:12px"><button type="button" id="agQuit" hidden>Quit LabelDesk Connect</button><button type="button" id="agReset" style="color:var(--bad);border-color:#fca5a5">Reset LabelDesk Connect…</button></div>
     <p class="sub" style="margin:6px 0 0">Removes the network printers added here and the phone pairing, as on a fresh install. Printers installed in <span class="osn">Windows</span> are not touched.</p>
     <div class="msg" id="agMsg" role="status"></div>
   </section>
@@ -168,12 +168,12 @@ document.querySelectorAll("[data-k]").forEach(b => b.onclick = async () => {
     m.className = "msg ok"; m.textContent = act === "reset" ? `${pr} is going back to factory settings and may restart. Then press Calibrate label sensor.` : act === "conf" ? `${pr} is printing its settings.` : `${pr} is measuring the labels; a few blank labels will feed.`; loadLog(); }
   catch (err) { m.className = "msg bad"; m.textContent = err.message; } });
 $("agReset").onclick = async () => { const m = $("agMsg");
-  if (!confirm("Reset the Print Agent?\n\nThe network printers added here and the phone pairing are removed. Printers installed in Windows are not touched.")) return;
-  try { await api("/v1/reset", { method: "POST", body: "{}" }); m.className = "msg ok"; m.textContent = "The Print Agent is back to its first-install settings."; loadPrinters().then(loadInfo); loadLog(); }
+  if (!confirm("Reset LabelDesk Connect?\n\nThe network printers added here and the phone pairing are removed. Printers installed in Windows are not touched.")) return;
+  try { await api("/v1/reset", { method: "POST", body: "{}" }); m.className = "msg ok"; m.textContent = "LabelDesk Connect is back to its first-install settings."; loadPrinters().then(loadInfo); loadLog(); }
   catch (err) { m.className = "msg bad"; m.textContent = err.message; } };
 $("sOn").onchange = () => api("/v1/station", { method: "POST", body: JSON.stringify({ on: $("sOn").checked, printer: $("sPr").value }) }).then(loadInfo);
 $("sPr").onchange = () => api("/v1/station", { method: "POST", body: JSON.stringify({ printer: $("sPr").value }) }).then(loadInfo);
-$("agQuit").onclick = () => { if (confirm("Quit the Print Agent?\n\nLabelDesk can't print to this computer's printers until you open it again.")) api("/v1/quit", { method: "POST" }).then(() => { document.body.innerHTML = "<p style='padding:40px;font:16px system-ui'>The Print Agent has stopped. Open it again from Applications.</p>"; }).catch(e => alert(e.message)); };
+$("agQuit").onclick = () => { if (confirm("Quit LabelDesk Connect?\n\nLabelDesk can't print to this computer's printers until you open it again.")) api("/v1/quit", { method: "POST" }).then(() => { document.body.innerHTML = "<p style='padding:40px;font:16px system-ui'>LabelDesk Connect has stopped. Open it again from Applications.</p>"; }).catch(e => alert(e.message)); };
 $("auto").onchange = () => api("/v1/autostart", { method: "POST", body: JSON.stringify({ on: $("auto").checked }) }).then(loadInfo).catch(e => alert(e.message));
 loadPrinters().then(() => { $("kPr").onchange(); return loadInfo(); }); loadLog(); setInterval(() => { loadInfo().catch(() => {}); loadLog(); }, 5000);
 </script>

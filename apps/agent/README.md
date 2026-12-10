@@ -1,4 +1,4 @@
-# LabelDesk Print Agent
+# LabelDesk Connect
 
 A small program (Go, about 8 MB, no installer needed) for the computer next to the label printer. It replaces QZ Tray.
 
@@ -7,9 +7,9 @@ Layout: `core/` is the print server (shared), `cmd/print-agent/` the stand-alone
 - **Direct printing:** LabelDesk (website or Windows app) finds it on `http://127.0.0.1:41951` and lists its printers in the print window.
   - *Printer commands* (TSPL, ZPL, EPL, DPL…) go RAW to installed printers through the Windows spooler, or straight to network printers on port 9100.
   - *Pictures / PDF mode* prints each label row as a picture through the printer driver, at the exact label size.
-- **Network printers:** add a printer by IP address on the agent's page (tray icon → Open Print Agent).
-- **Phone printing without a browser:** in LabelDesk choose File → Print more → Print station → *Let the Print Agent receive*. Phones that scan the QR code print here even when no browser is open.
-- **Starts with Windows**, sits in the tray. First run copies itself to `%LOCALAPPDATA%\LabelDesk Print Agent` and adds a Start-menu shortcut (no admin rights).
+- **Network printers:** add a printer by IP address on the agent's page (tray icon → Open LabelDesk Connect).
+- **Phone printing without a browser:** in LabelDesk choose File → Print more → Print station → *Let LabelDesk Connect receive*. Phones that scan the QR code print here even when no browser is open.
+- **Starts with Windows**, sits in the tray. First run copies itself to `%LOCALAPPDATA%\LabelDesk Connect` and adds a Start-menu shortcut (no admin rights).
 
 ## Security
 - Listens on 127.0.0.1 only (not reachable from the network).
@@ -30,7 +30,7 @@ Layout: `core/` is the print server (shared), `cmd/print-agent/` the stand-alone
 
 ## Build
 ```bash
-GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui" -o dist/LabelDesk-Print-Agent.exe ./cmd/print-agent
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui" -o dist/LabelDesk-Connect.exe ./cmd/print-agent
 GOOS=windows GOARCH=amd64 go build -tags desktop,production -trimpath -ldflags "-s -w -H windowsgui" -o dist/LabelDesk.exe ./cmd/labeldesk
 go build -o dist/labeldesk-agent ./cmd/print-agent        # macOS / Linux (prints through CUPS)
 ```

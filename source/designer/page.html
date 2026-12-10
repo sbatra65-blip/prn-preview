@@ -16,7 +16,7 @@
 <meta property="og:title" content="LabelDesk: cloud label designer">
 <meta property="og:url" content="https://labeldesk.app/app/">
 <meta name="theme-color" content="#1f5eff">
-<script>/* Windows app (Go/Wails): links to other websites open in the normal browser through the built-in Print Agent */
+<script>/* Windows app (Go/Wails): links to other websites open in the normal browser through the built-in LabelDesk Connect */
 (function () {
   try { if (new URLSearchParams(location.search).get("app") === "wingo") sessionStorage.setItem("ld-app", "wingo"); if (sessionStorage.getItem("ld-app") !== "wingo") return; } catch (e) { return; }
   document.documentElement.classList.add("ld-native", "ld-windows");
@@ -3741,7 +3741,7 @@ function dzPrinterChanged(keep) {
 }
 function dzCaps() {
   const D = dz.D, p = dzPrinter();
-  $("dzCaps").textContent = p.driver ? `Colour inkjet · prints ${D.pw} mm wide · media up to ${D.mw} mm · prints in colour through its driver: Print sends a colour image (Windows, with the Print Agent) or a PDF (Mac)`
+  $("dzCaps").textContent = p.driver ? `Colour inkjet · prints ${D.pw} mm wide · media up to ${D.mw} mm · prints in colour through its driver: Print sends a colour image (Windows, with LabelDesk Connect) or a PDF (Mac)`
     : p.colour ? `Colour inkjet · prints ${D.pw} mm wide · media up to ${D.mw} mm · ZPL II prints black only; for colour use File → Export colour image with its driver`
     : `${p.kind} · prints ${D.pw} mm wide · media up to ${D.mw} mm · ${p.langs.map(l => DZ_LANG_NAME[l].split(" · ")[0]).join(", ")} · ${p.dpis.join("/")} dpi`;
   dzSizes();
@@ -7150,10 +7150,10 @@ function ldQzLoad() {
   if (LDQ.lib) return LDQ.lib;
   return LDQ.lib = new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/qz-tray@2.2.6/qz-tray.js"; s.onload = ok; s.onerror = () => { LDQ.lib = null; bad(new Error("Could not load the QZ Tray library (check the internet connection).")); }; document.head.append(s); });
 }
-/* LabelDesk Print Agent: our own helper on http://127.0.0.1:41951. When it runs, it stands in for QZ Tray
+/* LabelDesk Connect: our own helper on http://127.0.0.1:41951. When it runs, it stands in for QZ Tray
    behind the same small "qz" interface, so every print path below works with either. */
 const LDA_MAC = /Macintosh/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1); // a Mac computer (not an iPad)
-const LDA = { url: "http://127.0.0.1:41951", up: null, t: 0, info: null, dl: LDA_MAC ? "https://labeldesk.app/download/LabelDesk-Print-Agent-Mac.zip" : "https://labeldesk.app/download/LabelDesk-Print-Agent.exe", dlLabel: LDA_MAC ? "Download it for Mac" : "Download it for Windows" };
+const LDA = { url: "http://127.0.0.1:41951", up: null, t: 0, info: null, dl: LDA_MAC ? "https://labeldesk.app/download/LabelDesk-Connect-Mac.zip" : "https://labeldesk.app/download/LabelDesk-Connect.exe", dlLabel: LDA_MAC ? "Download it for Mac" : "Download it for Windows" };
 async function ldAgentUp(force) {
   if (!force && LDA.up !== null && Date.now() - LDA.t < 15000) return LDA.up;
   const c = new AbortController(), to = setTimeout(() => c.abort(), 1500);
@@ -7162,8 +7162,8 @@ async function ldAgentUp(force) {
 }
 async function ldStationId() { const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ld-agent:" + lsToken()))); return [...h.slice(0, 6)].map(b => b.toString(16).padStart(2, "0")).join(""); }
 const ldAgentCall = (path, body, method) => fetch(LDA.url + path, body === undefined && !method ? { cache: "no-store" } : { method: method || "POST", headers: { "content-type": "application/json", "x-labeldesk": "1" }, body: body === undefined ? undefined : JSON.stringify(body) })
-  .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Print Agent error " + r.status); return j; },
-    () => { LDA.up = false; throw new Error("The LabelDesk Print Agent is not running on this computer. Start it from the Start menu, then try again."); });
+  .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "LabelDesk Connect error " + r.status); return j; },
+    () => { LDA.up = false; throw new Error("LabelDesk Connect is not running on this computer. Start it from the Start menu, then try again."); });
 const LDA_QZ = {
   agent: true,
   websocket: { isActive: () => true, connect: async () => {}, disconnect: async () => {} },
@@ -7175,7 +7175,7 @@ const LDA_QZ = {
   configs: { create: (name, o) => ({ name, o: o || {} }) },
   print: async (cfg, data) => {
     const o = cfg.o, raw = data.every(d => d.type === "raw"), title = (dz && dz.D && dz.D.name) || "LabelDesk labels";
-    if (!raw && data.some(d => d.format !== "image")) throw new Error("Send as printer commands or pictures when printing through the Print Agent.");
+    if (!raw && data.some(d => d.format !== "image")) throw new Error("Send as printer commands or pictures when printing through LabelDesk Connect.");
     return ldAgentCall("/v1/print", raw ? { printer: cfg.name, type: "raw", data: data.map(d => d.data), copies: o.copies || 1, title }
       : { printer: cfg.name, type: "image", data: data.map(d => d.data), copies: o.copies || 1, widthMm: o.size && o.size.width, heightMm: o.size && o.size.height, title });
   }
@@ -7301,12 +7301,12 @@ async function ldPrintOpen() {
   if (!dlg.open) dlg.showModal();
   if (D.db && D.db.link && LD_LINKS[D.db.linkKind] && navigator.onLine !== false) { body.innerHTML = `<p class="dz-empty">Getting the latest rows from ${LD_LINKS[D.db.linkKind].name}…</p>`;
     try { await dzLinkLoad(D.db.linkKind, D.db.link, { quiet: true, name: D.db.name }); } catch (e) { toast(LD_LINKS[D.db.linkKind].name + ": " + e.message + " Printing from the rows read last."); } }
-  body.innerHTML = '<p class="dz-empty">Looking for the LabelDesk Print Agent on this computer…</p>';
+  body.innerHTML = '<p class="dz-empty">Looking for LabelDesk Connect on this computer…</p>';
   try { await ldQzConnect(); LDQ.printers = await qz.printers.find(); LDQ.details = {}; try { for (const d of await qz.printers.details()) LDQ.details[d.name] = d; } catch (e) {} }
   catch (e) { LDQ.printers = []; LDQ.err = e && e.message || ""; }
   const saved = store.get(ldPrKey()), guess = LDQ.printers.find(n => n === saved) || LDQ.printers.find(n => new RegExp(p.brand === "Any" ? "^$" : p.brand, "i").test(n) || new RegExp(p.model.split(" ")[0].replace(/\W/g, ""), "i").test(n.replace(/\W/g, ""))) || LDQ.printers[0];
   const colourOnly = p.driver, per = D.across;
-  body.innerHTML = `${LDQ.native ? `<div class="dz-cap" style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--line,#e5e7eb);border-radius:10px">${LDQ.printers.length ? "Printing over Wi-Fi." : "<b>No Wi-Fi printer yet.</b>"} <button type="button" class="ld-link" id="ldWifiAdd">Add Wi-Fi printer</button>${LDQ.printers.length ? ' · <button type="button" class="ld-link" id="ldWifiDel">Remove the chosen one</button>' : ""}</div>` : LDQ.printers.length ? (LDQ.agent ? `<p class="dz-cap" style="margin:0 0 10px">Print Agent ready · <a href="${LDA.url}/" target="_blank" rel="noopener">Add a network printer</a></p>` : "") : LDQ.agent ? `<div class="dz-warn ld-banner"><b>The Print Agent found no printers.</b><a class="btn sm" href="${LDA.url}/" target="_blank" rel="noopener">Add network printer</a><button type="button" class="btn sm" id="ldQzRetry">Try again</button></div>` : `<div class="dz-warn ld-banner"><b>Print Agent isn't running on this computer.</b><a class="btn sm" href="${LDA.dl}" rel="noopener">Download</a><button type="button" class="btn sm" id="ldQzRetry">Try again</button></div>`}
+  body.innerHTML = `${LDQ.native ? `<div class="dz-cap" style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--line,#e5e7eb);border-radius:10px">${LDQ.printers.length ? "Printing over Wi-Fi." : "<b>No Wi-Fi printer yet.</b>"} <button type="button" class="ld-link" id="ldWifiAdd">Add Wi-Fi printer</button>${LDQ.printers.length ? ' · <button type="button" class="ld-link" id="ldWifiDel">Remove the chosen one</button>' : ""}</div>` : LDQ.printers.length ? (LDQ.agent ? `<p class="dz-cap" style="margin:0 0 10px">LabelDesk Connect ready · <a href="${LDA.url}/" target="_blank" rel="noopener">Add a network printer</a></p>` : "") : LDQ.agent ? `<div class="dz-warn ld-banner"><b>LabelDesk Connect found no printers.</b><a class="btn sm" href="${LDA.url}/" target="_blank" rel="noopener">Add network printer</a><button type="button" class="btn sm" id="ldQzRetry">Try again</button></div>` : `<div class="dz-warn ld-banner"><b>LabelDesk Connect isn't running on this computer.</b><a class="btn sm" href="${LDA.dl}" rel="noopener">Download</a><button type="button" class="btn sm" id="ldQzRetry">Try again</button></div>`}
     <div class="ld-grid2">
       <label class="ld-f">${LDQ.native ? "Printer" : "Printer on this computer"}<select id="ldPrName">${LDQ.printers.map(n => `<option${n === guess ? " selected" : ""}>${ldEsc(n)}</option>`).join("")}</select></label>
       <label class="ld-f">Number of labels<input id="ldPrQty" type="number" min="1" max="99999" value="${per}" step="1"></label>
@@ -8497,13 +8497,13 @@ const LD_HELP = {
     x: ["<b>Right-click</b> (long-press on a phone) an object for its menu.", "<b>Data → Connect</b> fills labels from Excel, Google Sheets, Tally and more."], g: "manual#6-editing-objects" },
   print: { t: "Printing labels", i: "Sends the label straight to the printer: no print dialog, no resizing.",
     s: ["Pick the printer and the number of labels.", "Press <b>Print 1 test label</b> and check the position.", "Off a little? <b>Printer settings and fine-tuning</b> → Move print right / down.", "Press <b>Print</b>."],
-    x: ["<b>Start at label position</b> skips labels already used on a sheet or a part-printed row.", "<b>Resolution</b> must match the printer, or labels print the wrong size.", "<b>No printer listed?</b> Run the LabelDesk Print Agent once (Windows), or on a phone add a Wi-Fi printer.", "<b>Mac:</b> add the printer in System Settings → Printers &amp; Scanners with the maker's driver; for Image and PDF set the driver's label size to the label.", "<b>Calibrate label sensor</b> after loading a new roll, or when blank labels come out between labels.", "<b>Save as PDF or printer file</b> when there's no printer here."], g: "manual#13-printing" },
+    x: ["<b>Start at label position</b> skips labels already used on a sheet or a part-printed row.", "<b>Resolution</b> must match the printer, or labels print the wrong size.", "<b>No printer listed?</b> Run LabelDesk Connect once (Windows), or on a phone add a Wi-Fi printer.", "<b>Mac:</b> add the printer in System Settings → Printers &amp; Scanners with the maker's driver; for Image and PDF set the driver's label size to the label.", "<b>Calibrate label sensor</b> after loading a new roll, or when blank labels come out between labels.", "<b>Save as PDF or printer file</b> when there's no printer here."], g: "manual#13-printing" },
   setup: { t: "Label setup", i: "The printer, its language and resolution, and the label's size. Everything on the label keeps its place in mm.",
     s: ["<b>Printer</b>: your model; language and resolution fill in.", "<b>Label size</b>: pick a stock size, or type the width and height of one label.", "<b>Labels across</b> and the <b>gap</b>: LabelDesk works out the liner width.", "Close with <b>Done</b>."],
     x: ["The note under the printer shows its print width and languages. Printer specs are typical values: check the model's datasheet.", "<b>Turn label 90°</b> swaps portrait and landscape.", "Backgrounds show on screen, in PDF and image printing; thermal printer commands print black only.", "<b>GS1 Sunrise 2027</b> adds a 2D code next to EAN and UPC barcodes."], g: "manual#4-label-setup-printer-size-and-colours" },
   bg: { t: "Background", i: "A colour, gradient or picture behind the label.", s: ["Choose <b>Colour</b>, <b>Gradient</b> or <b>Picture</b>.", "Set the colours, angle or picture and its strength.", "Press <b>Done</b>."], x: ["Shows on screen, in PDF and in colour image printing. Thermal printer commands print black only, so the background is left out there."], g: "manual#4-label-setup-printer-size-and-colours" },
   wifi: { t: "Wi-Fi printer", i: "Label printers with Wi-Fi or Ethernet print straight from the phone app, with no computer.", s: ["Find the printer's IP address on its network-settings print.", "Type a name, the IP address and port <b>9100</b>.", "Press <b>Add printer</b>, then choose it in Print."], x: ["The phone and the printer must be on the same network.", "On iPhone allow <b>Local Network</b> when asked."], g: "manual#14-printing-from-a-phone" },
-  station: { t: "Print station", i: "Phones send labels to the printer connected to this computer.", s: ["Choose the printer.", "Each phone scans the QR code once.", "Leave this window open, or press <b>Let the Print Agent receive</b> so it works with the browser closed."], x: ["<b>Make a new pairing code</b> disconnects old phones."], g: "manual#14-printing-from-a-phone" },
+  station: { t: "Print station", i: "Phones send labels to the printer connected to this computer.", s: ["Choose the printer.", "Each phone scans the QR code once.", "Leave this window open, or press <b>Let LabelDesk Connect receive</b> so it works with the browser closed."], x: ["<b>Make a new pairing code</b> disconnects old phones."], g: "manual#14-printing-from-a-phone" },
   ask: { t: "Asked when printing", i: "Details typed in at print time, such as a weight, a batch or a name.", s: ["Set the question and the type (text, number, date, list, scan).", "Mark it required, or keep the last value.", "When you print, the form appears in the Print window; <b>Print and next</b> clears it for the next label."], g: "manual#9-asked-when-printing-data-entry-form" },
   picture: { t: "Picture to label", i: "Turn a photo of a label into an editable design, or a logo into a printer graphic.", s: ["Take the photo straight on, flat, in good light, the whole label in the frame.", "Upload it or use the camera.", "Check the result: fix misread text, check barcode data."], x: ["Very small text reads less well: take the photo closer."], g: "manual#10-pictures-and-ai" },
   paste: { t: "Paste printer code", i: "Paste TSPL, ZPL, EPL2, DPL, SBPL, Fingerprint or CPCL code to preview it.", s: ["Paste the code.", "The preview shows the label as the printer prints it.", "<b>Edit in designer</b> turns it into objects."], g: "manual#11-prn-files-preview-paste-and-convert" },
@@ -8900,7 +8900,7 @@ async function ldShipOpen() {
     err.textContent = ""; g("ldShipNote").hidden = true;
     const name = g("ldShipPr").value, lang = g("ldShipLang").value, dpi = lang === "EPL2" ? 203 : +g("ldShipDpi").value, size = g("ldShipSize").value, gap = Math.max(0, Math.min(10, +g("ldShipGap").value || 0));
     if (!LDS.pdf) { err.textContent = "Choose the Flipkart PDF first."; return; }
-    if (!name) { err.textContent = "No label printer found. Start the LabelDesk Print Agent (or add a Wi-Fi printer in the phone app), then open this window again."; return; }
+    if (!name) { err.textContent = "No label printer found. Start LabelDesk Connect (or add a Wi-Fi printer in the phone app), then open this window again."; return; }
     let list; try { list = resumeList || (await chosen()); if (test) list = [list[0]]; } catch (e) { err.textContent = e.message; return; }
     save(); store.set("ld-ship-pr", name); store.set("ld-pr:" + name, JSON.stringify(Object.assign((() => { try { return JSON.parse(store.get("ld-pr:" + name) || "{}"); } catch (_) { return {}; } })(), { lang, dpi })));
     const btns = d.querySelectorAll(".ld-actions button, #ldShipResume button"); btns.forEach(b => b.disabled = true);
@@ -8933,7 +8933,7 @@ async function ldShipOpen() {
     sel.innerHTML = list.length ? list.map(n => `<option>${ldEsc(n)}</option>`).join("") : '<option value="">No printer found</option>';
     if (keep && list.includes(keep)) sel.value = keep; sel.onchange = () => { store.set("ld-ship-pr", sel.value); prefs(); }; prefs();
   } catch (e) { g("ldShipPr").innerHTML = '<option value="">No printer found</option>';
-    err.innerHTML = 'Start the LabelDesk Print Agent to print straight to the label printer. <a href="' + LDA.dl + '" download>' + LDA.dlLabel + '</a>. No label printer yet? <a href="https://buytscprinters.com" target="_blank" rel="noopener">4-inch TSC printers from Infinite Solutions</a>.'; }
+    err.innerHTML = 'Start LabelDesk Connect to print straight to the label printer. <a href="' + LDA.dl + '" download>' + LDA.dlLabel + '</a>. No label printer yet? <a href="https://buytscprinters.com" target="_blank" rel="noopener">4-inch TSC printers from Infinite Solutions</a>.'; }
 }
 async function ldlSaveDialog(share) { if (!await ldlReady()) return; ldlSaveDialog2(share); }
 /* Sharing a .ldl file: the system share sheet (AirDrop, Mail, Messages, Bluetooth, Quick Share / Nearby Share,
@@ -9097,7 +9097,7 @@ document.addEventListener("drop", e => { const f = [...(e.dataTransfer.files || 
 </div>
 <div id="ldQPScan" hidden><video id="qsVideo" playsinline muted></video><div class="qs-box"></div><div class="qs-bar"><span id="qsMsg">Point the camera at a barcode or QR code</span><button type="button" id="qsClose">Cancel</button></div></div>
 <dialog id="ldStation" style="width:min(720px,96vw);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)">
-  <div class="dlg-head"><div><h2>Print station</h2><div class="sub">Phones send labels here; this computer prints them through the LabelDesk Print Agent or QZ Tray.</div></div><button type="button" class="x" id="lsClose" aria-label="Close">×</button></div>
+  <div class="dlg-head"><div><h2>Print station</h2><div class="sub">Phones send labels here; this computer prints them through LabelDesk Connect or QZ Tray.</div></div><button type="button" class="x" id="lsClose" aria-label="Close">×</button></div>
   <div class="ld-acct" id="lsBody"></div>
 </dialog>
 <script>
@@ -9297,8 +9297,8 @@ async function lsOpen() {
   let printers = []; try { await ldQzConnect(); printers = await qz.printers.find(); } catch (e) {}
   const ast = LDQ.agent && LDA.info && LDA.info.station || null, mine = ast && ast.id && ast.id === await ldStationId(), agentOn = !!(ast && ast.on && mine);
   const saved = store.get("ld-station-printer"), qr = bwipCanvas({ bcid: "qrcode", text: lsLink(), scale: 5, eclevel: "M" });
-  body.innerHTML = `${printers.length ? "" : `<div class="dz-warn" style="padding:10px 12px;border-radius:10px;margin-bottom:12px"><b>${LDQ.agent ? "The Print Agent found no printers." : "The LabelDesk Print Agent is needed on this computer."}</b> ${LDQ.agent ? `Install the printer driver or <a href="${LDA.url}/" target="_blank" rel="noopener">add a network printer</a>, then reopen this window.` : `<a href="${LDA.dl}" rel="noopener">${LDA.dlLabel}</a>, run it, then reopen this window. QZ Tray also works.`}</div>`}
-    ${LDQ.agent ? `<div class="dz-cap" style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--line,#e5e7eb);border-radius:10px"><b>Print Agent: ${agentOn ? `receiving phone jobs on ${ldEsc(ast.printer || "—")}` : ast && ast.on ? "receiving for a different pairing code" : "not receiving phone jobs"}.</b> ${agentOn ? "Phones print here even when this browser is closed." : "Let the agent receive and phones print here even when this browser is closed."} <button type="button" class="ld-link" id="lsAgent">${agentOn ? "Stop agent receiving" : "Let the Print Agent receive"}</button></div>` : ""}
+  body.innerHTML = `${printers.length ? "" : `<div class="dz-warn" style="padding:10px 12px;border-radius:10px;margin-bottom:12px"><b>${LDQ.agent ? "LabelDesk Connect found no printers." : "LabelDesk Connect is needed on this computer."}</b> ${LDQ.agent ? `Install the printer driver or <a href="${LDA.url}/" target="_blank" rel="noopener">add a network printer</a>, then reopen this window.` : `<a href="${LDA.dl}" rel="noopener">${LDA.dlLabel}</a>, run it, then reopen this window. QZ Tray also works.`}</div>`}
+    ${LDQ.agent ? `<div class="dz-cap" style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--line,#e5e7eb);border-radius:10px"><b>LabelDesk Connect: ${agentOn ? `receiving phone jobs on ${ldEsc(ast.printer || "—")}` : ast && ast.on ? "receiving for a different pairing code" : "not receiving phone jobs"}.</b> ${agentOn ? "Phones print here even when this browser is closed." : "Let the agent receive and phones print here even when this browser is closed."} <button type="button" class="ld-link" id="lsAgent">${agentOn ? "Stop agent receiving" : "Let LabelDesk Connect receive"}</button></div>` : ""}
     <div style="display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start">
       <div class="ls-qr" id="lsQr"></div>
       <div><p style="margin:0 0 8px"><b>1.</b> On the phone, open <b>labeldesk.app</b>, tap <b>Pair</b> and scan this code.<br><b>2.</b> Keep this tab open: labels sent from the phone print here.</p>
@@ -9312,7 +9312,7 @@ async function lsOpen() {
     const on = !agentOn, pr = qp$("lsPr").value;
     if (on && !pr) return toast("Choose the printer first");
     try { await ldAgentCall("/v1/station", on ? { token: lsToken(), printer: pr, on: true } : { on: false }); if (on && LS.on) lsStop(); await ldAgentUp(true);
-      toast(on ? `Print Agent now receives phone jobs on ${pr}` : "Print Agent stopped receiving"); } catch (e) { toast(e.message); }
+      toast(on ? `LabelDesk Connect now receives phone jobs on ${pr}` : "LabelDesk Connect stopped receiving"); } catch (e) { toast(e.message); }
     lsOpen(); };
   qp$("lsCopy").onclick = () => navigator.clipboard && navigator.clipboard.writeText(lsLink()).then(() => toast("Phone link copied"));
   qp$("lsNew").onclick = async () => { if (!await ldConfirm({ title: "Make a new pairing code?", body: "Phones paired with the old code must scan again.", verb: "Make new code", danger: 1 })) return; store.set("ld-station", "");

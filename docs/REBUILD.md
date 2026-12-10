@@ -12,7 +12,7 @@ This is the complete method to bring LabelDesk (labeldesk.app) back from this re
 | Designer and PRN viewer | `source/designer/page.html`, `source/designer/build.py` | The single-page app at labeldesk.app/app. `build.py` turns it into `public/app/index.html` |
 | LMPC template files | `public/templates/` (with `gen.py`) | Ready PRN files that the build puts into the app |
 | Database tables | `migrations/*.sql` | Cloudflare D1 database `pic2label-leads`: users, companies, designs, print queue, fonts, payments |
-| Print Agent and Windows / Mac apps | `apps/agent/` | Go program for direct printing; built by GitHub Actions |
+| LabelDesk Connect and Windows / Mac apps | `apps/agent/` | Go program for direct printing; built by GitHub Actions |
 | Android and iPhone apps | `apps/mobile/` | Capacitor shells around labeldesk.app |
 | Manuals | `docs/` | User manual, step-by-step guides, licensing set-up |
 | App builds in the cloud | `.github/workflows/apps.yml` | GitHub → Actions → "Build apps" |
@@ -40,7 +40,7 @@ Every push to `main` on GitHub redeploys the website by itself (Cloudflare Worke
 | Git | download and save the code | git-scm.com |
 | Node.js 20 or newer | runs `wrangler` (Cloudflare's tool) | nodejs.org |
 | Python 3.10 or newer | builds the designer | python.org |
-| Go 1.24 or newer | only to build the Print Agent yourself | go.dev |
+| Go 1.24 or newer | only to build LabelDesk Connect yourself | go.dev |
 
 Then, in a terminal:
 
@@ -116,7 +116,7 @@ Cloudflare dashboard → Workers & Pages → prn-preview → Settings → Builds
 - https://labeldesk.app/flipkart opens the Flipkart printing page.
 - Sign up with a test e-mail, save a design to the cloud, open it again.
 - File → New from picture (AI): a photo becomes a design (needs the AI keys).
-- https://labeldesk.app/download/ offers the Print Agent for Windows and Mac.
+- https://labeldesk.app/download/ offers LabelDesk Connect for Windows and Mac.
 
 ---
 
@@ -132,7 +132,7 @@ Rules for every change are in `CLAUDE.md` (Apple design guidelines, help behind 
 
 ## 6. Apps
 
-- **Print Agent, Windows app, Mac agent, Android, iPhone:** GitHub → Actions → "Build apps" → Run workflow; results are under the run's Artifacts. Signing secrets are listed at the top of `.github/workflows/apps.yml`.
+- **LabelDesk Connect, Windows app, Mac agent, Android, iPhone:** GitHub → Actions → "Build apps" → Run workflow; results are under the run's Artifacts. Signing secrets are listed at the top of `.github/workflows/apps.yml`.
 - Build on your own computer: see `apps/README.md` and `apps/agent/README.md`.
 - Downloads the website offers live in `public/download/` (commit new builds there).
 

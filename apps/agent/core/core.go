@@ -1,4 +1,4 @@
-// Package core is the LabelDesk Print Agent: a local print server on http://127.0.0.1:41951 that
+// Package core is the LabelDesk Connect: a local print server on http://127.0.0.1:41951 that
 // LabelDesk (website or Windows app) uses to print to installed and network printers, plus the
 // phone print-station worker. It runs on its own (cmd/print-agent) or inside the Windows app (cmd/labeldesk).
 package core
@@ -18,9 +18,9 @@ import (
 )
 
 const (
-	Version = "1.3.1"
+	Version = "1.3.2"
 	Port    = 41951
-	AppName = "LabelDesk Print Agent"
+	AppName = "LabelDesk Connect"
 )
 
 type NetPrinter struct {

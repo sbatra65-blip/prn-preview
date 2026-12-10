@@ -454,6 +454,9 @@ export default {
     // The Flipkart label printer lives at the short address labeldesk.app/flipkart (easy to share); older long links move there
     { const lp = url.pathname.toLowerCase();
       if (["/flipkart-label-printer", "/flipkart-label-printer.html", "/flipkart/", "/fk"].includes(lp) || (lp === "/flipkart" && url.pathname !== "/flipkart")) return Response.redirect(`https://${url.host}/flipkart${url.search}`, 301);
+      // The Print Agent is now LabelDesk Connect: old download links (WhatsApp, guides) still work
+      if (lp === "/download/labeldesk-print-agent.exe") return Response.redirect(`https://${url.host}/download/LabelDesk-Connect.exe`, 301);
+      if (lp === "/download/labeldesk-print-agent-mac.zip") return Response.redirect(`https://${url.host}/download/LabelDesk-Connect-Mac.zip`, 301);
       if (lp === "/flipkart") return withAnalytics(await env.ASSETS.fetch(new Request(new URL("/flipkart-label-printer" + url.search, url), request)), env); }
     if (url.pathname === "/api/pic2label") return pic2label(request, env);
     if (url.pathname === "/api/lead") return saveLead(request, env);

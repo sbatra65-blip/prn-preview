@@ -1,5 +1,5 @@
 // LabelDesk for Windows: the LabelDesk designer in a native window (Wails + WebView2), with the
-// Print Agent built in, so labels print straight to installed and network printers.
+// LabelDesk Connect built in, so labels print straight to installed and network printers.
 package main
 
 import (
@@ -60,9 +60,9 @@ func main() {
 	if !*portable && core.SelfInstall("LabelDesk", "LabelDesk.exe") {
 		return
 	}
-	// Built-in Print Agent. If the stand-alone agent already runs, LabelDesk uses that one.
+	// Built-in LabelDesk Connect. If the stand-alone agent already runs, LabelDesk uses that one.
 	if !core.Start(true) {
-		log.Println("Print Agent already running; using it")
+		log.Println("LabelDesk Connect already running; using it")
 	}
 
 	st := loadState()

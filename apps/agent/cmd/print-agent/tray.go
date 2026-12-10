@@ -32,7 +32,7 @@ func runTray() {
 			systray.SetTitle("LabelDesk")
 		}
 		systray.SetTooltip(core.AppName + " " + core.Version)
-		open := systray.AddMenuItem("Open Print Agent", "Printers, phone printing and recent jobs")
+		open := systray.AddMenuItem("Open LabelDesk Connect", "Printers, phone printing and recent jobs")
 		site := systray.AddMenuItem("Open LabelDesk", "https://labeldesk.app")
 		systray.AddSeparator()
 		startLabel := map[string]string{"windows": "Start with Windows", "darwin": "Open at Login"}[runtime.GOOS]
@@ -46,7 +46,7 @@ func runTray() {
 		systray.AddSeparator()
 		quitLabel := "Quit"
 		if runtime.GOOS == "darwin" {
-			quitLabel = "Quit LabelDesk Print Agent"
+			quitLabel = "Quit LabelDesk Connect"
 		}
 		quit := systray.AddMenuItem(quitLabel, "Stop the agent: LabelDesk can't print until it runs again")
 		systray.SetOnTapped(func() { core.OpenURL(core.StatusURL()) })

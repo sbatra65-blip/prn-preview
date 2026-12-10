@@ -1,4 +1,4 @@
-// LabelDesk Print Agent (stand-alone): tray program that keeps the print server running,
+// LabelDesk Connect (stand-alone): tray program that keeps the print server running,
 // starts with Windows and receives phone jobs even when LabelDesk is closed.
 package main
 
@@ -18,8 +18,11 @@ func main() {
 		core.Uninstall(core.AppName)
 		return
 	}
-	if !*background && !*portable && core.SelfInstall(core.AppName, "LabelDesk-Print-Agent.exe") {
+	if !*background && !*portable && core.SelfInstall(core.AppName, "LabelDesk-Connect.exe") {
 		return
+	}
+	if !*portable {
+		core.MigrateLegacy() // 1.3.2: "LabelDesk Print Agent" is now LabelDesk Connect
 	}
 	if !core.Start(false) { // already running: show it instead of starting twice
 		if !*background {

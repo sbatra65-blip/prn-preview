@@ -12,7 +12,7 @@ import (
 
 // The downloaded app copies itself to ~/Applications (no admin rights, and out of the Downloads folder
 // macOS runs it from in a read-only place), then starts the installed copy. True = this process exits.
-func appBundle() string { // ".../LabelDesk Print Agent.app" when running inside a bundle
+func appBundle() string { // ".../LabelDesk Connect.app" when running inside a bundle
 	exe, err := os.Executable()
 	if err != nil {
 		return ""

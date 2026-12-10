@@ -4,7 +4,7 @@
 # Optional secrets (Settings → Secrets and variables → Actions). Without them you still get
 # installable test builds; with them you get store-ready, signed builds.
 #   Android (Play Store):  ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
-#   Windows: sign LabelDesk.exe and LabelDesk-Print-Agent.exe with your code-signing certificate before sharing
+#   Windows: sign LabelDesk.exe and LabelDesk-Connect.exe with your code-signing certificate before sharing
 #   iPhone (TestFlight/App Store): IOS_P12_BASE64, IOS_P12_PASSWORD, IOS_PROFILE_BASE64, IOS_TEAM_ID
 name: Build apps
 
@@ -15,7 +15,7 @@ on:
 
 jobs:
   windows:
-    # LabelDesk for Windows (Go + Wails, Print Agent built in) and the stand-alone Print Agent.
+    # LabelDesk for Windows (Go + Wails, LabelDesk Connect built in) and the stand-alone LabelDesk Connect.
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: apps/agent } }
     steps:
@@ -28,7 +28,7 @@ jobs:
           for A in amd64 arm64; do
             S=$([ $A = amd64 ] && echo "" || echo "-arm64")
             GOOS=windows GOARCH=$A go build -tags desktop,production -trimpath -ldflags "-s -w -H windowsgui" -o dist/LabelDesk$S.exe ./cmd/labeldesk
-            GOOS=windows GOARCH=$A go build -trimpath -ldflags "-s -w -H windowsgui" -o dist/LabelDesk-Print-Agent$S.exe ./cmd/print-agent
+            GOOS=windows GOARCH=$A go build -trimpath -ldflags "-s -w -H windowsgui" -o dist/LabelDesk-Connect$S.exe ./cmd/print-agent
           done
           GOOS=linux GOARCH=amd64 go build -trimpath -o dist/labeldesk-agent-linux-x64 ./cmd/print-agent
       - uses: actions/upload-artifact@v4
@@ -50,7 +50,7 @@ jobs:
           lipo -info dist/labeldesk-agent-universal
           scripts/mac-app.sh dist/labeldesk-agent-universal dist
       - uses: actions/upload-artifact@v4
-        with: { name: LabelDesk-Print-Agent-mac, path: apps/agent/dist/LabelDesk-Print-Agent-Mac.zip }
+        with: { name: LabelDesk-Connect-mac, path: apps/agent/dist/LabelDesk-Connect-Mac.zip }
 
   android:
     runs-on: ubuntu-latest

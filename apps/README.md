@@ -4,13 +4,13 @@
 |---|---|---|---|
 | Android | `mobile/android` | Capacitor 8 (Java/Kotlin shell) | `.apk` to install, `.aab` for Google Play |
 | iPhone / iPad | `mobile/ios` | Capacitor 8 (Swift/Xcode shell) | Simulator build; `.ipa` for TestFlight when Apple secrets are set |
-| Windows | `agent/cmd/labeldesk` | Go + Wails (WebView2), Print Agent built in | `LabelDesk.exe` (~12 MB, installs itself, no admin). Download: https://labeldesk.app/download/LabelDesk.exe |
-| Print Agent (Windows, also macOS/Linux) | `agent/cmd/print-agent` | Go | `LabelDesk-Print-Agent.exe`: direct printing, network printers, phone printing. Download: https://labeldesk.app/download/LabelDesk-Print-Agent.exe |
+| Windows | `agent/cmd/labeldesk` | Go + Wails (WebView2), LabelDesk Connect built in | `LabelDesk.exe` (~12 MB, installs itself, no admin). Download: https://labeldesk.app/download/LabelDesk.exe |
+| LabelDesk Connect (Windows, also macOS/Linux) | `agent/cmd/print-agent` | Go | `LabelDesk-Connect.exe`: direct printing, network printers, phone printing. Download: https://labeldesk.app/download/LabelDesk-Connect.exe |
 
 All three open **https://labeldesk.app** inside a native window, so every website update reaches the apps at once with no new app release. App-only additions:
 
 - **Android / iPhone:** files the site downloads (.ldl, .prn, PDF, PNG) open the share sheet (save to Files/Drive, WhatsApp, print). Camera access for Picture to label. Friendly offline page.
-- **Windows:** built-in Print Agent (direct printing to installed and network printers, no QZ Tray), remembers window size, other websites open in the browser, single window, offline page.
+- **Windows:** built-in LabelDesk Connect (direct printing to installed and network printers, no QZ Tray), remembers window size, other websites open in the browser, single window, offline page.
 
 ## Build in the cloud (no Mac or Windows PC needed)
 
