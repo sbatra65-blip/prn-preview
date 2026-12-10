@@ -1543,43 +1543,56 @@ function parseEPL(t, dpi) {
 }
 
 function parsePGL(t, dpi, fallbackW) {
-  const m = { items: [], warn: [], dpi, w: 0, h: 0 };
+  const m = { items: [], warn: [], dpi, w: 0, h: 0 }, logos = {};
   const lines = t.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-  let block = null, bc = null;
+  const ROT = { CW: "R", INV: "I", CCW: "B", VSCAN: "B" }, rotOf = p => ROT[p.find(x => ROT[x.toUpperCase()]) ? p.find(x => ROT[x.toUpperCase()]).toUpperCase() : ""] || "N";
+  let block = null, bc = null, logo = null, sizeSet = false;
   for (const line of lines) {
     const up = line.toUpperCase();
-    if (up.startsWith("~CREATE")) { const p = line.split(";"); if (p[2] && /^\d+$/.test(p[2]) && +p[2] > 0) m.h = Math.round(+p[2] / 72 * dpi); continue; } // length in 1/72-inch rows
-    if (up.startsWith("SCALE;DOT")) { const p = line.split(";"); if (p[2]) m.dpi = +p[2]; continue; }
-    if (up.startsWith("~")) continue;
-    if (["ALPHA", "HORZ", "VERT", "BOX"].includes(up)) { block = up; continue; }
+    if (logo) { // ~LOGO;name;BMP, then the picture (kept as a @bmp token), then ~RASTEREND
+      const tok = line.match(/^(@bmp\d+)/); if (tok && BIN[tok[1]]) logos[logo] = pglBmpBits(BIN[tok[1]]);
+      if (/^END$/i.test(line)) logo = null; continue;
+    }
+    if (/^~LOGO;[^;]+;(BMP|PNG|PCX|TIFF)/i.test(line)) { logo = line.split(";")[1].toUpperCase(); continue; }
+    if (up.startsWith("~PAPER")) { const sz = line.match(/SIZE\s+(\d+)\s*,\s*(\d+)/i); if (sz) { m.w = +sz[1] / 1000 * m.dpi; m.h = +sz[2] / 1000 * m.dpi; sizeSet = true; } continue; }
+    if (up.startsWith("~CREATE")) { const p = line.split(";"); if (!sizeSet && p[2] && /^\d+$/.test(p[2]) && +p[2] > 0) m.h = Math.round(+p[2] / 72 * dpi); continue; } // length in 1/72-inch rows
+    if (up.startsWith("SCALE;DOT")) { const p = line.split(";"); if (p[2]) { const k = +p[2] / m.dpi; m.dpi = +p[2]; m.w *= k; m.h *= k; } continue; }
+    if (up.startsWith("~") || up.startsWith("FONT")) continue;
+    if (["ALPHA", "HORZ", "VERT", "BOX", "LOGO"].includes(up)) { block = up; continue; }
     if (up === "BARCODE") { block = "BARCODE"; bc = null; continue; }
     if (up === "STOP") { if (bc) m.items.push(bc); block = null; bc = null; continue; }
     if (up === "END") continue;
     if (block === "ALPHA") {
       const mm = line.match(/^(.*?)(\d+(?:\.\d+)?);(\d+(?:\.\d+)?);(\d+);(\d+);(.)(.*)\6$/);
       if (!mm) { m.warn.push("PGL ALPHA line not previewed"); continue; }
-      const point = /POINT/i.test(mm[1]);
-      const ve = +mm[4];
+      const point = /POINT/i.test(mm[1]), ve = +mm[4], he = +mm[5];
       const em = point ? ve / 72 * m.dpi : 12 * Math.max(1, ve);
-      m.items.push({ k: "text", x: +mm[3], y: +mm[2], em, s: mm[7], cond: true });
+      // the row is the text's baseline; CW / CCW / INV turn the text around that point
+      m.items.push({ k: "text", zpl: true, anchor: "FT", rot: rotOf(mm[1].split(";")), x: +mm[3], y: +mm[2], em, sx: point && he ? Math.min(2, he / ve) : 1, s: mm[7] });
     } else if (block === "HORZ") { const [lt, r, sc, ec] = line.split(";").map(Number); m.items.push({ k: "rect", x: sc, y: r, w: ec - sc, h: lt }); }
     else if (block === "VERT") { const [lt, c, sr, er] = line.split(";").map(Number); m.items.push({ k: "rect", x: c, y: sr, w: lt, h: er - sr }); }
-    else if (block === "BOX") { const [lt, sr, sc, er, ec] = line.split(";").map(Number); boxRects(m, sc, sr, ec - sc, er - sr, lt); }
+    else if (block === "BOX") { const [lt, sr, sc, er, ec] = line.split(";").map(Number); boxRects(m, sc, sr, ec - sc + lt, er - sr + lt, lt); } // the end row/column leave out the line
+    else if (block === "LOGO") { const [sr, sc, name] = line.split(";"), b = logos[String(name || "").toUpperCase()]; if (b) m.items.push({ k: "bmp", x: +sc, y: +sr, wb: b.wb, h: b.h, bits: b.bits }); else m.items.push({ k: "ghost", x: +sc, y: +sr, w: m.dpi, h: m.dpi / 2, name }); }
     else if (block === "BARCODE") {
       if (!bc) {
-        const p = line.split(";"); const type = p[0].toUpperCase();
+        const p = line.split(";"); const type = p[0].toUpperCase(), rot = rotOf(p), g = m.dpi / 10;
         const sr = +p[p.length - 2], sc = +p[p.length - 1];
-        const hp = p.find(x => /^H\d/i.test(x)); let h = 1.3 * m.dpi;
+        const hp = p.find(x => /^H\d/i.test(x)); let h = 0.9 * m.dpi;
         if (hp) { const [n, extra] = hp.slice(1).split("."); h = (+n / 10) * m.dpi + (+extra || 0); }
-        const xd = p.find(x => /^XD\d/i.test(x)), ec = p.find(x => /^E[LMQH0-3]$/i.test(x));
-        if (/^QR/.test(type)) bc = { k: "qr", x: sc, y: sr, mod: xd ? +xd.slice(2) : Math.round(m.dpi / 203 * 4), ecc: ec ? ("LMQH"[+ec[1]] || ec[1].toUpperCase()) : "M", ptype: type };
-        else if (/^(DATAMATRIX|DMATRIX|DM)/.test(type)) bc = { k: "dm", x: sc, y: sr, mod: xd ? +xd.slice(2) : Math.round(m.dpi / 203 * 4), ptype: type };
-        else bc = { k: "bar", x: sc, y: sr, h, mod: Math.round(m.dpi / 203 * 3), hri: false, ptype: type };
-      } else if (/^PDF/i.test(line)) bc.hri = true;
+        const xd = p.find(x => /^XD?\d/i.test(x) && !/^XR/i.test(x)), ec = p.find(x => /^E[LMQH0-3]$/i.test(x)), xr = p.find(x => /^XRD?\d/i.test(x));
+        const mod = xr ? Math.max(1, +xr.replace(/^XRD?/i, "").split(":")[0] * (/^XRD/i.test(xr) ? 1 : m.dpi / 60)) : Math.round(m.dpi / 203 * 3);
+        const cell = xd ? +xd.replace(/^XD?/i, "") * (/^XD/i.test(xd) ? 1 : m.dpi / 60) : Math.round(m.dpi / 203 * 4);
+        if (/^QR/.test(type)) bc = { k: "qr", rot, x: sc, y: sr, mod: cell, ecc: ec ? ("LMQH"[+ec[1]] || ec[1].toUpperCase()) : "M", ptype: type };
+        else if (/^(DATAMATRIX|DMATRIX|DM)/.test(type)) bc = { k: "dm", rot, x: sc, y: sr, mod: cell, ptype: type };
+        else { // H covers the 0.1-inch guard bands above and below plus the readable line
+          const side = rot === "R" || rot === "B";
+          bc = { k: "bar", rot, x: side ? sc + g : sc, y: side ? sr : sr + g, h: Math.max(4, h - 2 * g), mod, hri: false, ptype: type };
+        }
+      } else if (/^PDF/i.test(line)) { if (!/;S$/i.test(line)) { bc.hri = true; bc.h = Math.max(4, bc.h - 0.13 * m.dpi); } }
       else if (/^(.).*\1$/.test(line)) {
-        const data = line.slice(1, -1);
+        const data = line.slice(1, -1).replace(/\x0E[!1]/g, "\x1d");
         if (bc.k === "qr") bc.text = (bc.text ? bc.text + "\r\n" : "") + data;
-        else if (bc.k === "dm") { const gs1 = /^\(\d{2,4}\)/.test(data); Object.assign(bc, { gs1, text: data }); }
+        else if (bc.k === "dm") { const gs1 = /^\x1d?\(?\d{2,4}/.test(data) && /^\x1d|\(/.test(data); Object.assign(bc, { gs1, text: gs1 && !data.includes("(") ? gs1Paren(data) : data }); }
         else if (bc.ptype.startsWith("EAN13")) Object.assign(bc, { bcid: "ean13", text: data, hriText: ean13Full(data) });
         else if (bc.ptype.startsWith("UCC-128") || bc.ptype.startsWith("EAN128")) { const p = gs1Paren(data); Object.assign(bc, { bcid: "gs1-128", text: p, hriText: p }); }
         else if (bc.ptype.startsWith("C128")) Object.assign(bc, { bcid: "code128", text: data, hriText: data });
@@ -1591,8 +1604,19 @@ function parsePGL(t, dpi, fallbackW) {
       }
     }
   }
-  m.w = fallbackW ? fallbackW * m.dpi / 25.4 : 0;
+  if (!sizeSet) m.w = fallbackW ? fallbackW * m.dpi / 25.4 : 0;
   return m;
+}
+// 1-bit BMP (as LabelDesk writes PGL logos) -> top-down bit rows, a set bit printing black
+function pglBmpBits(b) {
+  try {
+    const v = new DataView(b.buffer, b.byteOffset, b.byteLength); if (b[0] !== 66 || b[1] !== 77 || v.getUint16(28, true) !== 1) return null;
+    const off = v.getUint32(10, true), wd = v.getInt32(18, true), hd0 = v.getInt32(22, true), hd = Math.abs(hd0), wb = Math.ceil(wd / 8), stride = Math.ceil(wb / 4) * 4;
+    const pal = 14 + v.getUint32(14, true), inv = b[pal] + b[pal + 1] + b[pal + 2] < 384; // colour 0 dark: bits are the other way round
+    const bits = new Uint8Array(wb * hd);
+    for (let r = 0; r < hd; r++) { const src = off + (hd0 > 0 ? hd - 1 - r : r) * stride; for (let i = 0; i < wb; i++) bits[r * wb + i] = inv ? 255 - b[src + i] : b[src + i]; }
+    return { wb, h: hd, bits };
+  } catch (e) { return null; }
 }
 
 /* ---------------- bitmap graphics (ZPL ^GF / ~DG / ^XG, TSPL BITMAP, EPL2 GW) ---------------- */
@@ -2507,8 +2531,85 @@ function dzExtBarcode(e, data, lang, c) {
     out.push(lang === "TSPL" ? `CODABLOCK ${x},${y},0,${rh},${n},"${q(data)}"` : `^BY${n}^FO${x},${y}^BBN,${rh},Y,,,F^FD${zq(data)}^FS`); return true; }
   return false;
 }
+/* Printronix PGL (IGP/PGL Programmer's Reference, thermal printers).
+   Rows/columns are printer dots (SCALE;DOT); text rows are the BASELINE; barcode H (0.1-inch steps, 0.3-9.9")
+   includes 0.1" guard bands above and below; bar widths are exact printer dots (XRD); pictures go as 1-bit BMP logos. */
+function pglBmp(r, wd, hd, dpi) {
+  const stride = Math.ceil(r.wb / 4) * 4, img = stride * hd, size = 62 + img, b = new Uint8Array(size), v = new DataView(b.buffer), ppm = Math.round(dpi / 0.0254);
+  b[0] = 66; b[1] = 77; v.setUint32(2, size, true); v.setUint32(10, 62, true);
+  v.setUint32(14, 40, true); v.setInt32(18, wd, true); v.setInt32(22, hd, true); v.setUint16(26, 1, true); v.setUint16(28, 1, true);
+  v.setUint32(34, img, true); v.setInt32(38, ppm, true); v.setInt32(42, ppm, true); v.setUint32(46, 2, true);
+  b.set([255, 255, 255, 0, 0, 0, 0, 0], 54); // colour 0 white, colour 1 black (a set bit prints)
+  for (let row = 0; row < hd; row++) b.set(r.bytes.subarray(row * r.wb, (row + 1) * r.wb), 62 + (hd - 1 - row) * stride); // BMP rows run bottom-up
+  return b;
+}
+function layoutPGL(L, dpi) {
+  const D = mm => dotsOf(mm, dpi), warn = [], alpha = [], horz = [], vert = [], box = [], bars = [], logos = [], defs = [];
+  const P = v => Math.max(1, Math.round(v)); // rows and columns start at 1
+  const delim = s => ["*", "|", "#", "\"", "@", "!", "%", "^", "`", "'"].find(c => !String(s).includes(c)) || "*";
+  const DIR = { 90: "CW;", 180: "INV;", 270: "CCW;" }, g = Math.round(dpi / 10); // barcode guard band: 0.1 inch
+  const items = L.items.filter(e => e.w > 0 && e.h > 0 || e.type === "line");
+  for (const e of items) {
+    const x = D(e.x), y = D(e.y), w = D(e.w), h = D(e.h);
+    const rot = (((+e.rot || 0) % 360) + 360) % 360, dir = DIR[rot] || "";
+    const mp = (lx, ly) => rot === 90 ? [x + h - ly, y + lx] : rot === 180 ? [x + w - lx, y + h - ly] : rot === 270 ? [x + ly, y + w - lx] : [x + lx, y + ly];
+    const zo = (lx, ly, ew, eh) => { const c = [mp(lx, ly), mp(lx + ew, ly), mp(lx, ly + eh), mp(lx + ew, ly + eh)]; return [Math.min(...c.map(q => q[0])), Math.min(...c.map(q => q[1]))]; };
+    if (e.type === "text") {
+      let s = String(e.text || "").replace(/[\r\n]+/g, " ").replace(/~/g, "-").trim(); if (!s) continue;
+      const em = Math.max(8, Math.round(e.em1 && !e.dz ? h : h * 1.2)), dy = e.dz ? Math.round(h * 0.842 - em * 0.8) : 0;
+      const sx = e.em1 || e.dz ? 1 : w ? Math.min(1, Math.max(0.55, w / Math.max(1, measureEm(e.mtext || s, em)))) : 1;
+      const pt = Math.max(4, Math.round(em / dpi * 72)), he = sx < 0.97 ? Math.max(4, Math.round(pt * sx)) : 0;
+      const [bx, by] = mp(0, dy + Math.round(em * 0.8)), d = delim(s); // the start of the baseline; turned text turns around it
+      alpha.push(`${dir}POINT;${P(by)};${P(bx)};${pt};${he};${d}${s}${d}`);
+    } else if (e.type === "barcode") {
+      const sym = normSym(e.symbology); let data = String(e.data || "").trim();
+      if (!data) { warn.push("A barcode had no readable data and was skipped."); continue; }
+      if (sym === "qrcode" || sym === "datamatrix") {
+        const mods = twoDModules(sym, data) || 25, cell = Math.max(1, Math.round(Math.min(w, h) / mods)), [qx, qy] = zo(0, 0, mods * cell, mods * cell);
+        const gs1 = sym === "datamatrix" && /^\(\d{2,4}\)/.test(data), body = gs1 ? "\x0E1" + gs1Raw(data, "\x0E1") : data.replace(/\r?\n/g, " "), d = delim(body);
+        bars.push("BARCODE", sym === "qrcode" ? `QRCODE;${dir}XD${cell};T2;E1;${P(qy)};${P(qx)}` : `DATAMATRIX;${dir}XD${cell};${P(qy)};${P(qx)}`, `${d}${body}${d}`, "STOP");
+        continue;
+      }
+      let kind = sym;
+      if (sym === "upca") { data = ("0" + data.replace(/\D/g, "")).slice(0, 12); kind = "ean13"; }
+      if (kind === "ean13") { data = data.replace(/\D/g, "").slice(0, 12); if (data.length < 12) kind = "code128"; }
+      if (!["code128", "ean13", "code39", "gs1-128"].includes(kind)) { kind = "code128"; warn.push(`${(DZ_SYM[e.symbology] || {}).name || e.symbology} is printed as Code 128 in PGL.`); }
+      const paren = kind === "gs1-128" ? (data.includes("(") ? data : gs1Paren("\x1d" + data)) : data;
+      const mods = linearModules(kind, kind === "gs1-128" ? paren : kind === "ean13" ? ean13Full(data) : data) || 80;
+      let n = Math.max(1, Math.min(10, Math.round(w / mods))); while (n > 1 && mods * n > w * 1.01) n--;
+      const sw = mods * n, lx = Math.max(0, Math.round((w - sw) / 2)), [sx0, sy0] = zo(lx, -g, sw, h + 2 * g); // the symbol box with its guard bands
+      // bars only when LabelDesk writes its own digits line under them (as the other languages do)
+      const pdf = !e.hriOff, Hd = (pdf ? h : Math.max(D(4), Math.round(h * 0.78))) + 2 * g; let tenth = Math.min(99, Math.floor(Hd / dpi * 10)), extra = Math.max(0, Hd - Math.round(tenth * dpi / 10));
+      const minT = kind === "ean13" && !pdf ? 2 : 3;
+      if (tenth < minT) { tenth = minT; extra = 0; warn.push(`A barcode is lower than PGL allows (${minT / 10} inch with its guard bands); it prints ${minT / 10} inch tall.`); }
+      if (pdf && tenth < 3) tenth = 3;
+      if (pdf && tenth === 3 && !extra) extra = 1; // exactly 0.3 inch cannot carry the readable line
+      const mag = kind === "code39" ? `XRD${n}:${n}:${3 * n}:${3 * n}` : `XRD${n}:${n}:${2 * n}:${2 * n}:${3 * n}:${3 * n}:${4 * n}:${4 * n}`;
+      const body = kind === "gs1-128" ? gs1Raw(paren, "\x0E!") : data, d = delim(body);
+      const t = { code128: "C128B", ean13: "EAN13", code39: "C3/9", "gs1-128": "UCC-128" }[kind];
+      bars.push("BARCODE", `${t};${dir}${mag};H${tenth}${extra ? "." + extra : ""};${P(sy0)};${P(sx0)}`, `${d}${body}${d}`, ...(pdf ? ["PDF"] : kind === "ean13" ? ["PDF;B;S"] : []), "STOP");
+    } else if (e.type === "image") {
+      const im = e.imgEl; if (!im || !im.naturalWidth) { warn.push("An image had not loaded and was skipped."); continue; }
+      const [src, bw, bhh] = turnImage(im, w, h, rot), r = rasterize(src, bw, bhh, e.method || "threshold", e.threshold ?? 128, !!e.invert);
+      const name = "LDP" + (logos.length + 1);
+      defs.push(`~LOGO;${name};BMP`, putBin(pglBmp(r, bw, bhh, dpi)) + "~RASTEREND", "END");
+      logos.push(`${P(y)};${P(x)};${name}`);
+    } else if (e.type === "line" || e.type === "box") {
+      const th = Math.max(1, D(e.thickness || 0.3)), horiz = e.type === "line" && w >= h;
+      const ww = e.type === "line" ? (horiz ? Math.max(w, th) : th) : Math.max(w, th), hh = e.type === "line" ? (horiz ? th : Math.max(h, th)) : Math.max(h, th);
+      if (e.type === "box") box.push(`${th};${P(y)};${P(x)};${Math.max(P(y) + 1, y + hh - th)};${Math.max(P(x) + 1, x + ww - th)}`); // the end row/column leaves out the line thickness
+      else if (horiz) horz.push(`${th};${P(y)};${P(x)};${Math.max(P(x) + 1, x + ww)}`); else vert.push(`${th};${P(x)};${P(y)};${Math.max(P(y) + 1, y + hh)}`);
+    }
+  }
+  const inch = mm => Math.round(mm / 25.4 * 1000);
+  const o = [...defs, `~PAPER;SIZE ${inch(L.w)},${inch(L.h)}`, "~CREATE;LDLABEL;0", `SCALE;DOT;${dpi};${dpi}`, "FONT;FACE 92244"];
+  for (const [k, rows] of [["HORZ", horz], ["VERT", vert], ["BOX", box], ["LOGO", logos], ["ALPHA", alpha]]) if (rows.length) o.push(k, ...rows, "STOP");
+  o.push(...bars, "END", "~EXECUTE;LDLABEL;1", "~NORMAL");
+  return { prn: o.join("\n") + "\n", warn };
+}
 function layoutPRN(L, lang, dpi) {
   if (NEW_LANGS.includes(lang)) return layoutPRN2(L, lang, dpi);
+  if (lang === "PGL") return layoutPGL(L, dpi);
   const D = mm => dotsOf(mm, dpi), W = D(L.w), H = D(L.h), out = [], warn = [];
   const items = L.items.filter(e => e.w > 0 && e.h > 0 || e.type === "line");
   if (lang === "TSPL") out.push(`SIZE ${L.w} mm, ${L.h} mm`, `GAP ${L.gap ?? 2} mm, 0 mm`, "DIRECTION 1", "CODEPAGE UTF-8", "CLS");
@@ -7162,7 +7263,7 @@ function ldQzLoad() {
 /* LabelDesk Connect: our own helper on http://127.0.0.1:41951. When it runs, it stands in for QZ Tray
    behind the same small "qz" interface, so every print path below works with either. */
 const LDA_MAC = /Macintosh/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1); // a Mac computer (not an iPad)
-const LDA = { url: "http://127.0.0.1:41951", up: null, t: 0, info: null, dl: LDA_MAC ? "https://labeldesk.app/download/LabelDesk-Connect-Mac.zip" : "https://labeldesk.app/download/LabelDesk-Connect.exe", dlLabel: LDA_MAC ? "Download it for Mac" : "Download it for Windows" };
+const LDA = { url: "http://127.0.0.1:41951", up: null, t: 0, info: null, dl: LDA_MAC ? "https://labeldesk.app/download/LabelDesk-Connect-Mac.zip" : "https://labeldesk.app/download/LabelDesk-Connect-Windows.zip", dlLabel: LDA_MAC ? "Download it for Mac" : "Download it for Windows" };
 async function ldAgentUp(force) {
   if (!force && LDA.up !== null && Date.now() - LDA.t < 15000) return LDA.up;
   const c = new AbortController(), to = setTimeout(() => c.abort(), 1500);
@@ -9874,7 +9975,8 @@ const LD_TOOLS = {
   ZPL: { auto: "~JC\r\n", conf: "~WC\r\n", reset: "^XA^JUF^JUS^XZ\r\n" },
   EPL2: { auto: "\r\nxa\r\n", conf: "\r\nU\r\n", reset: "\r\n^default\r\n" },
   DPL: { auto: "\x02K}Q\r\n" },
-  FP: { auto: "TESTFEED\r\n" }
+  FP: { auto: "TESTFEED\r\n" },
+  PGL: { auto: "~PAPER;CALIBRATE\r\n" } // IGP/PGL Paper command: finds the gap, notch or black mark
 };
 const LD_TOOL_NAME = { gap: "Calibrate: gap labels", bline: "Calibrate: black-mark labels", auto: "Calibrate label sensor", conf: "Print printer settings (self-test)", reset: "Factory reset…" };
 // Front-panel ways for what a language has no command for

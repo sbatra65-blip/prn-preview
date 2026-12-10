@@ -181,11 +181,17 @@ func sysPrintImages(name string, pngs [][]byte, wmm, hmm float64, copies int, ti
 		put16(82, uint16(wmm*10+0.5))
 	}
 	dm[72], dm[73], dm[74], dm[75] = byte(fields), byte(fields>>8), byte(fields>>16), byte(fields>>24)
-	pDocumentProperties.Call(0, h, uintptr(unsafe.Pointer(dev)), uintptr(unsafe.Pointer(&dm[0])), uintptr(unsafe.Pointer(&dm[0])), 2|8)
+	orig := append([]byte(nil), dm...)
+	if r, _, _ := pDocumentProperties.Call(0, h, uintptr(unsafe.Pointer(dev)), uintptr(unsafe.Pointer(&dm[0])), uintptr(unsafe.Pointer(&dm[0])), 2|8); int32(r) < 0 {
+		copy(dm, orig) // the driver refused the label size: use its own settings
+	}
 
 	hdc, _, _ := pCreateDC.Call(uintptr(unsafe.Pointer(u16("WINSPOOL"))), uintptr(unsafe.Pointer(dev)), 0, uintptr(unsafe.Pointer(&dm[0])))
+	if hdc == 0 { // some label drivers reject a custom paper size here: try with the printer's own settings
+		hdc, _, _ = pCreateDC.Call(uintptr(unsafe.Pointer(u16("WINSPOOL"))), uintptr(unsafe.Pointer(dev)), 0, uintptr(unsafe.Pointer(&orig[0])))
+	}
 	if hdc == 0 {
-		return errors.New("could not open the printer driver")
+		return fmt.Errorf("could not open the printer driver for %q (%v)", name, windows.GetLastError())
 	}
 	defer pDeleteDC.Call(hdc)
 	cap := func(i uintptr) int { r, _, _ := pGetDeviceCaps.Call(hdc, i); return int(int32(r)) }
@@ -225,8 +231,11 @@ func sysPrintImages(name string, pngs [][]byte, wmm, hmm float64, copies int, ti
 				return errors.New("the printer stopped the job")
 			}
 			b := img.Bounds()
-			pStretchDIBits.Call(hdc, uintptr(int32(-offX)), uintptr(int32(-offY)), uintptr(dw), uintptr(dh), 0, 0, uintptr(b.Dx()), uintptr(b.Dy()),
+			r, _, _ := pStretchDIBits.Call(hdc, uintptr(int32(-offX)), uintptr(int32(-offY)), uintptr(dw), uintptr(dh), 0, 0, uintptr(b.Dx()), uintptr(b.Dy()),
 				uintptr(unsafe.Pointer(&bits[0])), uintptr(unsafe.Pointer(&bmi)), 0, 0x00CC0020)
+			if int32(r) <= 0 { // 0 lines drawn or GDI_ERROR
+				return fmt.Errorf("the printer driver could not draw the label picture (%v)", windows.GetLastError())
+			}
 			if r, _, _ := pEndPage.Call(hdc); int32(r) <= 0 {
 				return errors.New("the printer stopped the job")
 			}
@@ -245,7 +254,8 @@ type bitmapInfoHeader struct {
 	ClrUsed, ClrImportant      uint32
 }
 
-// dib24 turns a picture into a top-down 24-bit Windows bitmap (white behind transparent parts).
+// dib24 turns a picture into a bottom-up 24-bit Windows bitmap (white behind transparent parts).
+// Bottom-up is the classic layout every printer driver accepts; some reject top-down pictures.
 func dib24(src image.Image) ([]byte, bitmapInfoHeader) {
 	b := src.Bounds()
 	rgba := image.NewRGBA(image.Rect(0, 0, b.Dx(), b.Dy()))
@@ -256,12 +266,12 @@ func dib24(src image.Image) ([]byte, bitmapInfoHeader) {
 	out := make([]byte, stride*h)
 	for y := 0; y < h; y++ {
 		row := rgba.Pix[y*rgba.Stride:]
-		o := out[y*stride:]
+		o := out[(h-1-y)*stride:]
 		for x := 0; x < w; x++ {
 			o[x*3], o[x*3+1], o[x*3+2] = row[x*4+2], row[x*4+1], row[x*4]
 		}
 	}
-	hdr := bitmapInfoHeader{Width: int32(w), Height: -int32(h), Planes: 1, BitCount: 24, SizeImage: uint32(len(out))}
+	hdr := bitmapInfoHeader{Width: int32(w), Height: int32(h), Planes: 1, BitCount: 24, SizeImage: uint32(len(out))}
 	hdr.Size = uint32(unsafe.Sizeof(hdr))
 	return out, hdr
 }
