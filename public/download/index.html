@@ -40,6 +40,7 @@ footer{border-top:1px solid var(--line);padding:24px 0;font-size:14px;color:var(
 @media (max-width:760px){.grid{grid-template-columns:1fr}nav .hide-s{display:none}}
 /* One button size (Apple HIG): 44 high, same minimum width */
 .btn{height:auto;min-height:44px;min-width:220px;max-width:100%;padding:10px 20px;box-sizing:border-box;line-height:1.25;white-space:normal;text-align:center}header .btn,nav .btn{min-width:0}.cta{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:max-content;max-width:100%;gap:12px}.card .btn{width:100%}@media(max-width:600px){.cta{grid-auto-flow:row;width:100%}.cta .btn,.hero .btn{width:100%}header .btn{width:auto}}
+.row .alt{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--accent);text-decoration:none}.row .alt:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -56,14 +57,15 @@ footer{border-top:1px solid var(--line);padding:24px 0;font-size:14px;color:var(
     <ul><li>Chrome, Edge, Safari or Firefox</li><li>Always the latest version</li><li>Install it like an app: Chrome/Edge address bar → Install; iPhone Safari → Share → Add to Home Screen</li></ul>
     <div class="row"><a class="btn p" href="/app/">Open LabelDesk</a></div></section>
 
-  <section class="card" id="c-win"><span class="tag">Recommended for Windows</span><h3>LabelDesk for Windows</h3><p class="meta">Windows 10 and 11 · 12 MB · LabelDesk.exe</p>
+  <section class="card" id="c-win"><span class="tag">Recommended for Windows</span><h3>LabelDesk for Windows</h3><p class="meta">Windows 10 and 11 · 5 MB zip</p>
     <ul><li>Its own window and Start-menu icon</li><li>LabelDesk Connect built in: prints straight to installed and network label printers</li><li>No admin rights needed</li></ul>
-    <ol class="steps"><li>Download and run LabelDesk.exe.</li><li>If Windows says “Windows protected your PC”: <b>More info → Run anyway</b> (until the app is code-signed).</li><li>Open LabelDesk from the Start menu next time.</li></ol>
-    <div class="row"><a class="btn p" href="/download/LabelDesk.exe" download>Download for Windows</a></div></section>
+    <ol class="steps"><li>Download the zip, right-click it and choose <b>Extract All</b>, then open LabelDesk.exe.</li><li>If Windows says “Windows protected your PC”: <b>More info → Run anyway</b> (until the app is code-signed).</li><li>Open LabelDesk from the Start menu next time.</li></ol>
+    <div class="row"><a class="btn p" href="/download/LabelDesk-Windows.zip" download>Download for Windows</a><a class="alt" href="/download/LabelDesk.exe" download>or the .exe (12 MB)</a></div></section>
 
-  <section class="card" id="c-agent"><span class="tag">For browser users</span><h3>LabelDesk Connect</h3><p class="meta">Windows · 8 MB · LabelDesk-Connect.exe · Mac · 6 MB</p>
+  <section class="card" id="c-agent"><span class="tag">For browser users</span><h3>LabelDesk Connect</h3><p class="meta">Windows · 3 MB zip · Mac · 6 MB zip</p>
     <ul><li>Lets LabelDesk in the browser print straight to label printers</li><li>Adds network printers by IP, receives jobs from phones</li><li>Not needed with the Windows app</li></ul>
-    <div class="row"><a class="btn" href="/download/LabelDesk-Connect.exe" download>Download for Windows</a><a class="btn" href="/download/LabelDesk-Connect-Mac.zip" download>Download for Mac</a></div></section>
+    <ol class="steps"><li>Windows: download the zip, right-click it and choose <b>Extract All</b>, then open LabelDesk-Connect.exe. If Windows says “Windows protected your PC”: <b>More info → Run anyway</b>.</li></ol>
+    <div class="row"><a class="btn" href="/download/LabelDesk-Connect-Windows.zip" download>Download for Windows</a><a class="btn" href="/download/LabelDesk-Connect-Mac.zip" download>Download for Mac</a><a class="alt" href="/download/LabelDesk-Connect.exe" download>or the Windows .exe (8 MB)</a></div></section>
 
   <section class="card" id="c-mac"><span class="tag">In the browser</span><h3>Mac</h3><p class="meta">macOS · Safari or Chrome</p>
     <ul><li>Use LabelDesk in Safari or Chrome</li><li>Print straight to label printers with the <b>LabelDesk Connect for Mac</b> (Apple silicon and Intel, macOS 11 or later)</li><li>Add the printer in System Settings → Printers &amp; Scanners first</li></ul>
