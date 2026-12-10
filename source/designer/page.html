@@ -10105,7 +10105,7 @@ const LD_TOOLS = {
   EPL2: { auto: "\r\nxa\r\n", conf: "\r\nU\r\n", reset: "\r\n^default\r\n" },
   DPL: { auto: "\x02K}Q\r\n" },
   FP: { auto: "TESTFEED\r\n" },
-  PGL: { auto: "~PAPER;CALIBRATE\r\n" } // IGP/PGL Paper command: finds the gap, notch or black mark
+  PGL: { auto: "~PAPER;CALIBRATE\r\n", reset: "~RESET\r\n~CONFIG\r\nRESET\r\nEND\r\n" } // ~PAPER;CALIBRATE finds the gap, notch or mark; ~RESET puts the Paper settings (label size, orientation) back to defaults and ~CONFIG RESET the PGL settings
 };
 const LD_TOOL_NAME = { gap: "Calibrate: gap labels", bline: "Calibrate: black-mark labels", auto: "Calibrate label sensor", conf: "Print printer settings (self-test)", reset: "Factory reset…" };
 // Front-panel ways for what a language has no command for
@@ -10137,7 +10137,8 @@ async function ldTool(act) {
   const cmd = act === "cal" ? (t.gap || t.auto) : t[act];
   err.style.color = "";
   if (!cmd) { err.textContent = ldToolHand(lang, act === "cal" ? "cal" : act); err.style.color = "var(--ink, #111827)"; return; }
-  if (act === "reset" && !(await ldConfirm({ title: `Factory reset ${name}?`, body: `Every setting on this printer goes back to how it left the factory: speed, darkness, label size, sensor type, tear/peel/cut and stored fonts or logos.${lang === "ZPL" ? " Network settings are kept." : " Network settings may also be reset, and a network printer may get a new IP address."} Afterwards, press Calibrate label sensor. This cannot be undone.`, verb: "Factory reset", danger: true }))) return;
+  if (act === "reset" && lang === "PGL") { if (!(await ldConfirm({ title: `Reset ${name}'s PGL settings?`, body: "Label size, orientation and the printer's PGL settings go back to their defaults, and forms and logos stored in the printer are deleted. Then press Calibrate label sensor.", verb: "Reset", danger: 1 }))) return; }
+  else if (act === "reset" && !(await ldConfirm({ title: `Factory reset ${name}?`, body: `Every setting on this printer goes back to how it left the factory: speed, darkness, label size, sensor type, tear/peel/cut and stored fonts or logos.${lang === "ZPL" ? " Network settings are kept." : " Network settings may also be reset, and a network printer may get a new IP address."} Afterwards, press Calibrate label sensor. This cannot be undone.`, verb: "Factory reset", danger: true }))) return;
   try {
     await ldQzConnect(); await qz.print(qz.configs.create(name, { copies: 1 }), [{ type: "raw", format: "command", flavor: "base64", data: btoa(cmd) }]); err.textContent = "";
     toast(act === "reset" ? `${name} is going back to factory settings; it may restart. Then press Calibrate label sensor.` : act === "conf" ? `${name} is printing its settings` : `${name} is measuring the labels; a few blank labels will feed`, 4200);
