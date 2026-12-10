@@ -49,7 +49,7 @@ h1{font-size:clamp(32px,4.4vw,50px);line-height:1.12;margin:0 0 16px;letter-spac
 .shot{border-radius:14px;border:1px solid var(--line);box-shadow:0 20px 50px -20px rgba(17,24,39,.35);overflow:hidden}
 section{padding:56px 0}section.alt{background:var(--bg)}
 h2{font-size:clamp(26px,3vw,34px);line-height:1.2;margin:0 0 10px;letter-spacing:-.01em}.sub{color:var(--mu);margin:0 0 28px;max-width:42em}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
 .card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;color:var(--w-mu2);font-size:15.5px}
 .ic{width:40px;height:40px;border-radius:10px;background:var(--w-soft2);color:var(--ac);display:grid;place-items:center;margin-bottom:12px;font-weight:700}
@@ -140,6 +140,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 calc(28px + env(safe-area
   <h2>Guides</h2>
   <p class="sub">Practical help for everyday label jobs.</p>
   <div class="grid4">
+    <a class="card" href="/flipkart" style="text-decoration:none;color:inherit"><h3>Flipkart labels, free</h3><p>Print Flipkart shipping labels on TSC, Zebra and Honeywell printers</p></a>
     <a class="card" href="/prn-file-viewer" style="text-decoration:none;color:inherit"><h3>PRN file viewer</h3><p>Open and convert TSPL, ZPL and EPL files</p></a>
     <a class="card" href="/tally-barcode-labels" style="text-decoration:none;color:inherit"><h3>Labels from Tally</h3><p>Print stock item labels from a Tally export</p></a>
     <a class="card" href="/gs1-sunrise-2027" style="text-decoration:none;color:inherit"><h3>GS1 Sunrise 2027</h3><p>Add the 2D code next to your EAN-13</p></a>
