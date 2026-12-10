@@ -7544,7 +7544,7 @@ async function ldPrintOpen() {
       <label class="ld-f">Printer language<select id="ldPrLang">${Object.keys(DZ_LANG_NAME).map(l => `<option value="${l}">${ldEsc(DZ_LANG_NAME[l])}</option>`).join("")}</select></label>
     </div>
     <p class="dz-cap" id="ldPrDpiNote" hidden></p></template>
-    <select id="ldPrMode" hidden aria-hidden="true" tabindex="-1"><option value="raw">raw</option><option value="image">image</option><option value="pdf">pdf</option></select>
+    <select id="ldPrMode" hidden aria-hidden="true" tabindex="-1"><option value="raw">raw</option><option value="pic">pic</option><option value="image">image</option><option value="pdf">pdf</option></select>
     <p class="dz-cap" id="ldPrInfo" style="margin:-4px 0 12px"></p>
     <div class="ld-grid2" id="ldPaperRow">
       <label class="ld-f">Paper<select id="ldPrPaper"><option value="roll">Label roll, one label per page</option><optgroup label="Label sheets">${LD_SHEETS.map(x => `<option value="${x.id}">${x.name}</option>`).join("")}</optgroup><option value="custom">Custom sheet…</option></select></label>
@@ -7663,6 +7663,14 @@ async function ldPrintRun(test, to, keepOpen) {
       const data = [{ type: "raw", format: "command", flavor: "base64", data: await ldB64(prnBytes(q.prn)) }];
       await qz.print(qz.configs.create(name, { copies: q.done ? 1 : rows }), data);
       if (printed) ldSerialSave(printed);
+    } else if (mode === "pic") { // label printers: each row of labels as one picture inside printer commands
+      const lang = document.getElementById("ldPrLang").value, dpi = lang === "EPL2" ? 203 : +document.getElementById("ldPrDpi").value;
+      if (name) store.set("ld-pr:" + name, JSON.stringify({ dpi, lang }));
+      let labels = ldLabels(test ? 1 : qty); if (test) labels = labels.filter(l => !l.blank).slice(0, D.across); if (!labels.length) throw new Error("Nothing to print: the file has no rows, or every qty is 0.");
+      if (!test && labels.length > 2000 && !await ldConfirm({ title: `Print ${labels.length} labels on ${name}?`, verb: "Print labels" })) return;
+      const prn = ldQualityCmd(lang) + ldAfterApply(ldPicPRN(labels, lang, dpi), lang);
+      await qz.print(qz.configs.create(name, { copies: 1 }), [{ type: "raw", format: "command", flavor: "base64", data: await ldB64(prnBytes(prn)) }]);
+      if (!test) printed = labels.filter(l => !l.blank); if (printed) ldSerialSave(printed);
     } else if (mode === "pdf") { // one PDF page per label row, sent to the printer as PDF: works with fields, serials and records
       let labels = ldLabels(test ? 1 : qty); if (test) labels = labels.filter(l => !l.blank).slice(0, D.across); if (!labels.length) throw new Error("Nothing to print.");
       // draw at the printer's own resolution when its driver says (rescaling 12 dots/mm to 8 drops whole dot columns from bars)
@@ -8746,7 +8754,7 @@ const LD_HELP = {
     x: ["<b>Right-click</b> (long-press on a phone) an object for its menu.", "<b>Data → Connect</b> fills labels from Excel, Google Sheets, Tally and more."], g: "manual#6-editing-objects" },
   print: { t: "Printing labels", i: "Sends the label straight to the printer: no print dialog, no resizing.",
     s: ["Pick the printer and the number of labels.", "Press <b>Print</b>. Need a file instead? <b>Download PDF</b>.", "Too light or smudged? Under <b>Print quality</b> untick <b>Use the printer's own settings</b> and move <b>Darkness</b> or <b>Speed</b>.", "Off a little? <b>More</b> → Move print right / down, or Print 1 test label."],
-    x: ["<b>Start at label position</b> skips labels already used on a sheet or a part-printed row.", "<b>Resolution</b> must match the printer, or labels print the wrong size.", "<b>No printer listed?</b> Run LabelDesk Connect once (Windows), or on a phone add a Wi-Fi printer.", "<b>Mac:</b> add the printer in System Settings → Printers &amp; Scanners with the maker's driver; for Image and PDF set the driver's label size to the label.", "<b>Calibrate label sensor</b> after loading a new roll, or when blank labels come out between labels.", "Printers on this computer get the label as a picture through their driver, exactly as on screen. Printers added by network address and phones over Wi-Fi get printer commands. Nothing to choose.", "<b>Darkness and Speed</b> go to the printer just before the label (TSC, Zebra, Eltron, Printronix). Some drivers send their own settings with each label and win: then set them in the driver's Printing Preferences.", "<b>More</b> also has PDF page options and the printer file (.prn)."], g: "manual#13-printing" },
+    x: ["<b>Start at label position</b> skips labels already used on a sheet or a part-printed row.", "<b>Resolution</b> must match the printer, or labels print the wrong size.", "<b>No printer listed?</b> Run LabelDesk Connect once (Windows), or on a phone add a Wi-Fi printer.", "<b>Mac:</b> add the printer in System Settings → Printers &amp; Scanners with the maker's driver; for Image and PDF set the driver's label size to the label.", "<b>Calibrate label sensor</b> after loading a new roll, or when blank labels come out between labels.", "Nothing to choose: label printers (TSC, Zebra, Printronix, Honeywell…) get each label as one picture inside their own commands, so it lands on the label exactly as on screen, Hindi and logos included. Office printers get it through their driver. Printers added by network address and phones over Wi-Fi get printer commands.", "<b>Darkness and Speed</b> go to the printer just before the label (TSC, Zebra, Eltron, Printronix). Some drivers send their own settings with each label and win: then set them in the driver's Printing Preferences.", "<b>More</b> also has PDF page options and the printer file (.prn)."], g: "manual#13-printing" },
   setup: { t: "Label setup", i: "The printer, its language and resolution, and the label's size. Everything on the label keeps its place in mm.",
     s: ["<b>Printer</b>: your model; language and resolution fill in.", "<b>Label size</b>: pick a stock size, or type the width and height of one label.", "<b>Labels across</b> and the <b>gap</b>: LabelDesk works out the liner width.", "Close with <b>Done</b>."],
     x: ["The note under the printer shows its print width and languages. Printer specs are typical values: check the model's datasheet.", "<b>Turn label 90°</b> swaps portrait and landscape.", "Backgrounds show on screen, in PDF and image printing; thermal printer commands print black only.", "<b>GS1 Sunrise 2027</b> adds a 2D code next to EAN and UPC barcodes."], g: "manual#4-label-setup-printer-size-and-colours" },
@@ -9976,8 +9984,9 @@ function ldAfterSync() {
   const g = id => document.getElementById(id), sel = g("ldAfter"); if (!sel) return;
   const lang = g("ldPrLang") ? g("ldPrLang").value : dz.D.lang, mode = g("ldPrMode") ? g("ldPrMode").value : "raw", raw = mode !== "pdf" && !(dzPrinter() || {}).driver, m0 = sel.value, note = g("ldAfterNote");
   // pictures through the driver: tear, peel and cut-every-label go to the printer just before; cutting in batches needs printer commands
-  for (const o of sel.options) o.hidden = mode !== "raw" && (o.value === "cutn" || o.value === "batch");
-  if (mode !== "raw" && (m0 === "cutn" || m0 === "batch")) sel.value = "cut1"; const m = sel.value;
+  const cmds = mode === "raw" || mode === "pic";
+  for (const o of sel.options) o.hidden = !cmds && (o.value === "cutn" || o.value === "batch");
+  if (!cmds && (m0 === "cutn" || m0 === "batch")) sel.value = "cut1"; const m = sel.value;
   g("ldAfterRow").hidden = !raw; g("ldCutNL").hidden = !raw || m !== "cutn";
   if (g("ldPosRow")) {
     g("ldPosRow").hidden = !raw; if (g("ldPrCal")) g("ldPrCal").hidden = !raw; if (g("ldPrTool")) { g("ldPrTool").hidden = !raw; if (g("ldPrTool").dataset.lang !== lang) { g("ldPrTool").innerHTML = ldToolOpts(lang); g("ldPrTool").dataset.lang = lang; } }
@@ -10001,7 +10010,28 @@ function ldAfterKeep() { const g = id => document.getElementById(id), name = g("
 function ldAutoRoute(name) {
   const d = LDQ.details && LDQ.details[name];
   if (LDQ.native || (d && d.network)) return "raw";
+  // label printers: the whole label as one picture in the printer's own commands. The printer places it by its gap
+  // sensor, at its own resolution, so nothing depends on the driver's page size (which label drivers often ignore).
+  if (LD_LABEL_PRN.test(`${name} ${d && d.driver || ""}`) && LD_PQ_LANGS.includes(ldGuessPrinter(name).lang)) return "pic";
   return "image";
+}
+// Label rows as pictures in printer commands (TSPL BITMAP, ZPL ^GF, EPL2 GW, PGL BMP logo); identical rows go once with a quantity
+function ldPicPRN(labels, lang, dpi) {
+  const D = dz.D, k = dpi / 25.4, rowsN = Math.ceil(labels.length / D.across), base = dzLayoutFor(lang), chunks = [];
+  const mx = (+(document.getElementById("ldPosX") || {}).value || 0) * k, my = (+(document.getElementById("ldPosY") || {}).value || 0) * k;
+  try {
+    for (let r = 0; r < rowsN; r++) {
+      dz.ctx = { labels, base: r * D.across };
+      const full = dzColourPNG(true, { plain: true, k, mono: true }), row = document.createElement("canvas"); row.width = Math.round(D.paper * k); row.height = Math.round(D.h * k);
+      const x = row.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, row.width, row.height); x.drawImage(full, Math.round(mx), Math.round(my - D.vgap * k));
+      const key = row.toDataURL("image/png");
+      if (chunks.length && chunks[chunks.length - 1].key === key) { chunks[chunks.length - 1].n++; continue; }
+      row.naturalWidth = row.width; // layoutPRN takes it as a loaded picture
+      const L = Object.assign({}, base, { items: [{ type: "image", x: 0, y: 0, w: D.paper, h: D.h, imgEl: row, method: "threshold", threshold: 128 }] });
+      chunks.push({ key, prn: layoutPRN(L, lang, dpi).prn, n: 1 });
+    }
+  } finally { dz.ctx = null; dz.gfx = null; }
+  return chunks.map(c => { const q = ldWithQty(c.prn, lang, c.n); return q.done ? q.prn : c.prn.repeat(c.n); }).join("");
 }
 // Darkness (1 lighter - 15 darker) and speed (inches per second), per printer, sent in its own language just before the label
 const LD_PQ_LANGS = ["TSPL", "ZPL", "EPL2", "PGL"];
