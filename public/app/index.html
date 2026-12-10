@@ -9885,13 +9885,13 @@ function ldToolHand(lang, act) {
     DPL: "Honeywell / Datamax: on the printer's menu choose Setup (or System Settings) → Restore / Set Factory Defaults.",
     FP: "Honeywell Fingerprint: on the printer's menu choose Setup → System → Restore defaults, or use its web page.",
     SBPL: "SATO: on the printer's menu choose Settings → Applications → Factory Reset (CL4NX/CT4-LX), or hold FEED and LINE while switching on (older models).",
-    PGL: "Printronix: on the printer's menu choose Configuration → Reset (factory defaults), or use its web page.",
+    PGL: "Printronix: press PAUSE, then on the printer's menu open Configuration and load the Factory configuration (Cfg 0), or do it on the printer's web page. Your saved settings and label sizes are replaced.",
     CPCL: "Zebra mobile: switch off, hold FEED and switch on, release after the second flash, or use Zebra Setup Utilities."
   }[lang] || `${b}: use the printer's own menu or settings tool to restore factory defaults.`;
   if (act === "conf") return `${b}: switch the printer off, hold FEED while switching on, and release when it starts printing (works on most printers).`;
   return {
     SBPL: "SATO: on the printer's menu choose Settings → Printing → Calibrate → Auto-calibration (CL4NX, CT4-LX), or hold FEED while switching on.",
-    PGL: "Printronix: on the printer's menu choose Sensors → Calibrate → Auto Calibrate, or switch off, hold FEED, switch on and release after two beeps.",
+    PGL: "Printronix: press PAUSE so the printer is offline, choose the Calibrate icon on the home screen and press ENTER (or Sensors → Calibrate → Auto Calibrate). The labels move until the gap is found, then the printer goes online.",
     CPCL: "Zebra mobile: open and close the media cover, then press FEED; the printer measures the labels."
   }[lang] || `${b}: hold FEED (or PAUSE + FEED) while switching on until labels feed, or use the calibrate item in the printer's menu.`;
 }
