@@ -1,4 +1,4 @@
-//go:build windows || linux
+//go:build windows || linux || (darwin && cgo)
 
 package main
 
@@ -14,24 +14,41 @@ import (
 //go:embed res/icon.ico
 var trayIcon []byte
 
+// Mac menu bar: a black-and-clear "template" picture that macOS tints for light and dark menu bars.
+//
+//go:embed res/tray-mac.png
+var trayIconMac []byte
+
 func trayAvailable() bool {
-	return runtime.GOOS == "windows" || os.Getenv("DBUS_SESSION_BUS_ADDRESS") != ""
+	return runtime.GOOS == "windows" || runtime.GOOS == "darwin" || os.Getenv("DBUS_SESSION_BUS_ADDRESS") != ""
 }
 
 func runTray() {
 	systray.Run(func() {
-		systray.SetIcon(trayIcon)
-		systray.SetTitle("LabelDesk")
+		if runtime.GOOS == "darwin" {
+			systray.SetTemplateIcon(trayIconMac, trayIconMac) // menu bar: icon only, no title text
+		} else {
+			systray.SetIcon(trayIcon)
+			systray.SetTitle("LabelDesk")
+		}
 		systray.SetTooltip(core.AppName + " " + core.Version)
 		open := systray.AddMenuItem("Open Print Agent", "Printers, phone printing and recent jobs")
 		site := systray.AddMenuItem("Open LabelDesk", "https://labeldesk.app")
 		systray.AddSeparator()
-		auto := systray.AddMenuItemCheckbox("Start with Windows", "Start the agent when you sign in", core.AutoStartOn())
+		startLabel := map[string]string{"windows": "Start with Windows", "darwin": "Open at Login"}[runtime.GOOS]
+		if startLabel == "" {
+			startLabel = "Start when I sign in"
+		}
+		auto := systray.AddMenuItemCheckbox(startLabel, "Start the agent when you sign in", core.AutoStartOn())
 		if !core.AutoStartSupported() {
 			auto.Hide()
 		}
 		systray.AddSeparator()
-		quit := systray.AddMenuItem("Quit", "Stop the agent: LabelDesk can't print until it runs again")
+		quitLabel := "Quit"
+		if runtime.GOOS == "darwin" {
+			quitLabel = "Quit LabelDesk Print Agent"
+		}
+		quit := systray.AddMenuItem(quitLabel, "Stop the agent: LabelDesk can't print until it runs again")
 		systray.SetOnTapped(func() { core.OpenURL(core.StatusURL()) })
 		for {
 			select {

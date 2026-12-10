@@ -41,12 +41,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with: { go-version-file: apps/agent/go.mod }
-      - run: |
+      - name: Build the menu-bar app (Apple silicon + Intel)
+        run: |
           mkdir -p dist
-          GOARCH=arm64 go build -trimpath -o dist/labeldesk-agent-mac-arm64 ./cmd/print-agent
-          GOARCH=amd64 CGO_ENABLED=1 go build -trimpath -o dist/labeldesk-agent-mac-x64 ./cmd/print-agent
+          CGO_ENABLED=1 GOARCH=arm64 go build -trimpath -ldflags "-s -w" -o dist/labeldesk-agent-mac-arm64 ./cmd/print-agent
+          CGO_ENABLED=1 GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o dist/labeldesk-agent-mac-x64 ./cmd/print-agent
+          lipo -create -output dist/labeldesk-agent-universal dist/labeldesk-agent-mac-arm64 dist/labeldesk-agent-mac-x64
+          lipo -info dist/labeldesk-agent-universal
+          scripts/mac-app.sh dist/labeldesk-agent-universal dist
       - uses: actions/upload-artifact@v4
-        with: { name: LabelDesk-Print-Agent-mac, path: apps/agent/dist/* }
+        with: { name: LabelDesk-Print-Agent-mac, path: apps/agent/dist/LabelDesk-Print-Agent-Mac.zip }
 
   android:
     runs-on: ubuntu-latest
