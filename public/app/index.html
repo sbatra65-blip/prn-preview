@@ -10026,14 +10026,16 @@ function ldPicPRN(labels, lang, dpi) {
   try {
     for (let r = 0; r < rowsN; r++) {
       dz.ctx = { labels, base: r * D.across };
-      const full = dzColourPNG(true, { plain: true, k, mono: true }), row = document.createElement("canvas"); row.width = Math.round(D.paper * k); row.height = Math.round(D.h * k);
+      // PGL: the form length is whole 1/72-inch rows (rounded down) and positions start at 1, so the picture is cut
+      // 2 dots inside the label (cut, not shrunk: bar widths stay whole dots)
+      const pgl = lang === "PGL", hd = pgl ? Math.floor(Math.floor(D.h / 25.4 * 72) / 72 * dpi) - 2 : Math.round(D.h * k), wd = Math.round(D.paper * k) - (pgl ? 2 : 0);
+      const full = dzColourPNG(true, { plain: true, k, mono: true }), row = document.createElement("canvas"); row.width = wd; row.height = hd;
       const x = row.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, row.width, row.height); x.drawImage(full, Math.round(mx), Math.round(my - D.vgap * k));
       const key = row.toDataURL("image/png");
       if (chunks.length && chunks[chunks.length - 1].key === key) { chunks[chunks.length - 1].n++; continue; }
       row.naturalWidth = row.width; // layoutPRN takes it as a loaded picture
       // PGL checks that the form fits the label: rows and columns start at 1, so the picture stays 2 dots inside the label
-      const cut = lang === "PGL" ? 2 / k : 0;
-      const L = Object.assign({}, base, { items: [{ type: "image", x: 0, y: 0, w: D.paper - cut, h: D.h - cut, imgEl: row, method: "threshold", threshold: 128 }] });
+      const L = Object.assign({}, base, { items: [{ type: "image", x: 0, y: 0, w: wd / k, h: hd / k, imgEl: row, method: "threshold", threshold: 128 }] });
       chunks.push({ key, prn: layoutPRN(L, lang, dpi).prn, n: 1 });
     }
   } finally { dz.ctx = null; dz.gfx = null; }
