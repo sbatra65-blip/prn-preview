@@ -2539,8 +2539,9 @@ function pglBmp(r, wd, hd, dpi) {
   b[0] = 66; b[1] = 77; v.setUint32(2, size, true); v.setUint32(10, 62, true);
   v.setUint32(14, 40, true); v.setInt32(18, wd, true); v.setInt32(22, hd, true); v.setUint16(26, 1, true); v.setUint16(28, 1, true);
   v.setUint32(34, img, true); v.setInt32(38, ppm, true); v.setInt32(42, ppm, true); v.setUint32(46, 2, true);
-  b.set([255, 255, 255, 0, 0, 0, 0, 0], 54); // colour 0 white, colour 1 black (a set bit prints)
-  for (let row = 0; row < hd; row++) b.set(r.bytes.subarray(row * r.wb, (row + 1) * r.wb), 62 + (hd - 1 - row) * stride); // BMP rows run bottom-up
+  // the standard 1-bit form: colour 0 black, colour 1 white. Printronix printers read 0 as black whatever the colour table says
+  b.set([0, 0, 0, 0, 255, 255, 255, 0], 54);
+  for (let row = 0; row < hd; row++) { const o = 62 + (hd - 1 - row) * stride; for (let i = 0; i < r.wb; i++) b[o + i] = 255 - r.bytes[row * r.wb + i]; } // BMP rows run bottom-up
   return b;
 }
 function layoutPGL(L, dpi) {
@@ -2601,8 +2602,8 @@ function layoutPGL(L, dpi) {
       else if (horiz) horz.push(`${th};${P(y)};${P(x)};${Math.max(P(x) + 1, x + ww)}`); else vert.push(`${th};${P(x)};${P(y)};${Math.max(P(y) + 1, y + hh)}`);
     }
   }
-  const inch = mm => Math.round(mm / 25.4 * 1000);
-  const o = [...defs, `~PAPER;SIZE ${inch(L.w)},${inch(L.h)}`, "~CREATE;LDLABEL;0", `SCALE;DOT;${dpi};${dpi}`, "FONT;FACE 92250"]; // CG Triumvirate Bold Condensed: closest to LabelDesk's bold condensed type
+  // no ~PAPER;SIZE: it overwrites the label size stored in the printer (gap errors on the next jobs)
+  const o = [...defs, "~CREATE;LDLABEL;0", `SCALE;DOT;${dpi};${dpi}`, "FONT;FACE 92250"]; // CG Triumvirate Bold Condensed: closest to LabelDesk's bold condensed type
   for (const [k, rows] of [["HORZ", horz], ["VERT", vert], ["BOX", box], ["LOGO", logos], ["ALPHA", alpha]]) if (rows.length) o.push(k, ...rows, "STOP");
   o.push(...bars, "END", "~EXECUTE;LDLABEL;1", "~NORMAL");
   return { prn: o.join("\n") + "\n", warn };
