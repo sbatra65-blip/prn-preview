@@ -41,19 +41,27 @@ func sysPrintRaw(name string, data []byte, title string) error {
 	return nil
 }
 
-func sysPrintImages(name string, pngs [][]byte, wmm, hmm float64, copies int, title string) error {
+func sysPrintImages(name string, pngs [][]byte, wmm, hmm float64, copies int, title, paper string, dpi int) error {
 	dir, err := os.MkdirTemp("", "ldagent")
 	if err != nil {
 		return err
 	}
 	defer os.RemoveAll(dir)
 	media := fmt.Sprintf("Custom.%.1fx%.1fmm", wmm, hmm)
+	scale := []string{"-o", "fit-to-page"}
+	if paper == "A4" || paper == "Letter" { // label sheets: standard paper at exact size, so the labels meet the sheet's cut lines
+		media = paper
+		if dpi > 0 {
+			scale = []string{"-o", fmt.Sprintf("ppi=%d", dpi)}
+		}
+	}
 	for i, p := range pngs {
 		f := filepath.Join(dir, fmt.Sprintf("p%04d.png", i))
 		if err := os.WriteFile(f, p, 0o600); err != nil {
 			return err
 		}
-		out, err := exec.Command("lp", "-d", name, "-n", fmt.Sprint(copies), "-o", "media="+media, "-o", "fit-to-page", "-t", title, f).CombinedOutput()
+		args := append([]string{"-d", name, "-n", fmt.Sprint(copies), "-o", "media=" + media}, scale...)
+		out, err := exec.Command("lp", append(args, "-t", title, f)...).CombinedOutput()
 		if err != nil {
 			return lpErr(name, out, err)
 		}

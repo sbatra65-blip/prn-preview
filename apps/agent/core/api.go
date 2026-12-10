@@ -60,6 +60,8 @@ type Job struct {
 	WidthMM  float64  `json:"widthMm"`
 	HeightMM float64  `json:"heightMm"`
 	Title    string   `json:"title"`
+	Paper    string   `json:"paper,omitempty"` // "A4" or "Letter": office printers get that standard paper, printed at 100%
+	DPI      int      `json:"dpi,omitempty"`   // pixels per inch of the pictures, for printing at exact size
 }
 
 func allPrinters() []Printer {
@@ -140,7 +142,7 @@ func printJob(j Job) error {
 		if j.WidthMM <= 0 || j.HeightMM <= 0 || j.WidthMM > 2000 || j.HeightMM > 5000 {
 			return errors.New("label size is missing or wrong")
 		}
-		return sysPrintImages(j.Printer, parts, j.WidthMM, j.HeightMM, j.Copies, j.Title)
+		return sysPrintImages(j.Printer, parts, j.WidthMM, j.HeightMM, j.Copies, j.Title, j.Paper, j.DPI)
 	}
 	return errors.New("unknown print type")
 }

@@ -330,6 +330,10 @@ dialog.dz { width: 100vw; height: 100vh; height: 100dvh; max-width: 100vw; max-h
 .dz-o .em-t { top: -6px; left: 0; right: 0; height: 4px; border-radius: 2px; }
 .dz-o .em-b { bottom: -6px; left: 0; right: 0; height: 4px; border-radius: 2px; }
 .dz-label.ghost .dz-o.over, .dz-label.ghost .dz-o.head { opacity: 1; }
+.dz-warn1 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; font-size: 13px; color: var(--ink); }
+.dz-warn1 .btn.sm { height: 30px; padding: 0 12px; }
+.dz-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.dz-dot.ok { background: #34c759; } .dz-dot.warn { background: #ff9f0a; } .dz-dot.bad { background: #ff3b30; }
 .sym-dlg { width: min(760px, 96vw); padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); }
 .sym-dlg .dlg-body { max-height: min(72vh, 680px); overflow: auto; padding: 12px 20px 20px; }
 .sym-dlg .sym-q { width: 100%; height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; font: 15px var(--font); background: var(--bg); color: var(--ink); position: sticky; top: 0; z-index: 1; box-shadow: 0 -12px 0 10px var(--surface); }
@@ -6663,6 +6667,7 @@ dialog.tbl-dlg .ld-actions { padding: 10px 20px 16px; margin: 0; }
 .ld-sec { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
 .ld-sec summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--ink); }
 .ld-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ld-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 /* account chip in the ribbon tab row */
 .dz-ribbon .rt .ldchip { margin-left: auto; align-self: center; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 10px 4px 4px; font: 500 13px var(--font-body, inherit); color: var(--ink); cursor: pointer; margin-bottom: 4px; max-width: 360px; }
 .dz-ribbon .rt .ldchip:hover { border-color: var(--accent); }
@@ -6684,7 +6689,7 @@ dialog.tbl-dlg .ld-actions { padding: 10px 20px 16px; margin: 0; }
 .ld-tbl { width: 100%; border-collapse: collapse; font-size: 13px; } .ld-tbl th, .ld-tbl td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .ld-tbl th { color: var(--muted); font-weight: 600; font-size: 12px; }
 .ld-inv { display: grid; grid-template-columns: 160px 1fr auto; gap: 8px; align-items: end; }
-@media (max-width: 640px) { .ld-inv, .ld-grid2 { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .ld-inv, .ld-grid2 { grid-template-columns: 1fr; } .ld-grid3 { grid-template-columns: 1fr 1fr; } }
 .ld-pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); }
 .ldh { width: min(980px, 96vw); max-height: 92vh; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); }
 .ldh-body { display: grid; grid-template-columns: 250px 1fr; min-height: 0; max-height: calc(92vh - 80px); }
@@ -7177,7 +7182,7 @@ const LDA_QZ = {
     const o = cfg.o, raw = data.every(d => d.type === "raw"), title = (dz && dz.D && dz.D.name) || "LabelDesk labels";
     if (!raw && data.some(d => d.format !== "image")) throw new Error("Send as printer commands or pictures when printing through LabelDesk Connect.");
     return ldAgentCall("/v1/print", raw ? { printer: cfg.name, type: "raw", data: data.map(d => d.data), copies: o.copies || 1, title }
-      : { printer: cfg.name, type: "image", data: data.map(d => d.data), copies: o.copies || 1, widthMm: o.size && o.size.width, heightMm: o.size && o.size.height, title });
+      : { printer: cfg.name, type: "image", data: data.map(d => d.data), copies: o.copies || 1, widthMm: o.size && o.size.width, heightMm: o.size && o.size.height, title, paper: o.paper, dpi: o.dpi });
   }
 };
 // Phone app: label printers on Wi-Fi or Ethernet, printed straight from the phone (native LDPrinter plugin; no computer)
@@ -7250,6 +7255,89 @@ function ldCanvasOutline(ctx, x, y, w, h, k) { // the same outline drawn on a ca
   const o = ldOutline(); if (o === "none") return; ctx.save(); ctx.strokeStyle = "#969696"; ctx.lineWidth = Math.max(1, 0.2 * k); const ins = ctx.lineWidth / 2;
   ctx.beginPath(); if (o === "square") ctx.rect(x + ins, y + ins, w - 2 * ins, h - 2 * ins); else { const r = (o === "r1" ? 1.5 : 3) * k; ctx.roundRect ? ctx.roundRect(x + ins, y + ins, w - 2 * ins, h - 2 * ins, r) : ctx.rect(x + ins, y + ins, w - 2 * ins, h - 2 * ins); } ctx.stroke(); ctx.restore();
 }
+/* Label sheets for office printers (laser, inkjet, PostScript or PCL): standard A4 and Letter layouts, printed at 100% so
+   each label meets the sheet's die-cut. Sizes in mm: label w × h, columns × rows, top and left margin, gaps across and down. */
+const LD_SHEETS = [
+  { id: "a4-2x7", name: "A4 · 14 labels, 2 × 7 (99.1 × 38.1 mm)", paper: "A4", cols: 2, rows: 7, w: 99.1, h: 38.1, top: 15.15, left: 4.65, gx: 2.5, gy: 0, like: "L7163" },
+  { id: "a4-2x8", name: "A4 · 16 labels, 2 × 8 (99.1 × 33.9 mm)", paper: "A4", cols: 2, rows: 8, w: 99.1, h: 33.9, top: 12.9, left: 4.65, gx: 2.5, gy: 0, like: "L7162" },
+  { id: "a4-2x4", name: "A4 · 8 labels, 2 × 4 (99.1 × 67.7 mm)", paper: "A4", cols: 2, rows: 4, w: 99.1, h: 67.7, top: 13.1, left: 4.65, gx: 2.5, gy: 0, like: "L7165" },
+  { id: "a4-3x7", name: "A4 · 21 labels, 3 × 7 (63.5 × 38.1 mm)", paper: "A4", cols: 3, rows: 7, w: 63.5, h: 38.1, top: 15.15, left: 7.2, gx: 2.5, gy: 0, like: "L7160" },
+  { id: "a4-3x8", name: "A4 · 24 labels, 3 × 8 (63.5 × 33.9 mm)", paper: "A4", cols: 3, rows: 8, w: 63.5, h: 33.9, top: 12.9, left: 7.2, gx: 2.5, gy: 0, like: "L7159" },
+  { id: "a4-3x8b", name: "A4 · 24 labels, 3 × 8 (70 × 37 mm, no margins)", paper: "A4", cols: 3, rows: 8, w: 70, h: 37, top: 0.5, left: 0, gx: 0, gy: 0 },
+  { id: "a4-4x10", name: "A4 · 40 labels, 4 × 10 (45.7 × 25.4 mm)", paper: "A4", cols: 4, rows: 10, w: 45.7, h: 25.4, top: 21.5, left: 9.7, gx: 2.6, gy: 0, like: "L7654" },
+  { id: "a4-5x13", name: "A4 · 65 labels, 5 × 13 (38.1 × 21.2 mm)", paper: "A4", cols: 5, rows: 13, w: 38.1, h: 21.2, top: 10.7, left: 4.7, gx: 2.5, gy: 0, like: "L7651" },
+  { id: "a4-1x2", name: "A4 · 2 labels, 1 × 2 (199.6 × 143.5 mm)", paper: "A4", cols: 1, rows: 2, w: 199.6, h: 143.5, top: 5, left: 5.2, gx: 0, gy: 0, like: "L7168" },
+  { id: "a4-1x1", name: "A4 · 1 label (199.6 × 289.1 mm)", paper: "A4", cols: 1, rows: 1, w: 199.6, h: 289.1, top: 3.95, left: 5.2, gx: 0, gy: 0, like: "L7167" },
+  { id: "let-3x10", name: "Letter · 30 labels, 3 × 10 (66.7 × 25.4 mm)", paper: "Letter", cols: 3, rows: 10, w: 66.7, h: 25.4, top: 12.7, left: 4.8, gx: 3.2, gy: 0, like: "5160" },
+  { id: "let-2x5", name: "Letter · 10 labels, 2 × 5 (101.6 × 50.8 mm)", paper: "Letter", cols: 2, rows: 5, w: 101.6, h: 50.8, top: 12.7, left: 4, gx: 4.8, gy: 0, like: "5163" },
+];
+const LD_PAPER = { A4: [210, 297], Letter: [215.9, 279.4] };
+function ldSheetCustom() { try { return Object.assign({ id: "custom", name: "Custom sheet", paper: "A4", cols: 2, rows: 7, w: 99.1, h: 38.1, top: 15, left: 4.6, gx: 2.5, gy: 0 }, JSON.parse(store.get("ld-sheet-custom") || "{}")); } catch (_) { return null; } }
+function ldSheetById(id) { return id === "custom" ? ldSheetCustom() : LD_SHEETS.find(s => s.id === id) || null; }
+function ldSheet() { const el = document.getElementById("ldPrPaper"), m = document.getElementById("ldPrMode"); if (!el || !m || m.value === "raw") return null; return ldSheetById(el.value); }
+function ldSheetFits(S) { const [pw, ph] = LD_PAPER[S.paper] || LD_PAPER.A4; return S.left + S.cols * S.w + (S.cols - 1) * S.gx <= pw + 0.5 && S.top + S.rows * S.h + (S.rows - 1) * S.gy <= ph + 0.5; }
+// Every label as its own picture, k pixels per mm (null for a skipped position). Shared by sheet printing.
+async function ldLabelCanvases(labels, k, mono) {
+  const D = dz.D, lw = dzLW(), rows = Math.ceil(labels.length / D.across), var_ = dzVarNeeds().any || labels.some(l => l.blank), cache = {}, out = [];
+  try {
+    for (let r = 0; r < rows; r++) {
+      dz.ctx = { labels, base: r * D.across };
+      const key = var_ ? "r" + r : "same"; let row = cache[key];
+      if (!row) { const full = dzColourPNG(true, { plain: true, k, mono }); row = document.createElement("canvas"); row.width = full.width; row.height = Math.round(D.h * k); row.getContext("2d").drawImage(full, 0, -Math.round(D.vgap * k)); if (!var_) cache[key] = row; }
+      for (let c = 0; c < D.across && r * D.across + c < labels.length; c++) {
+        if (labels[r * D.across + c].blank) { out.push(null); continue; }
+        const one = document.createElement("canvas"); one.width = Math.round(lw * k); one.height = row.height; one.getContext("2d").drawImage(row, -Math.round((D.edge + c * (lw + D.hgap)) * k), 0); out.push(one);
+      }
+      if (r % 20 === 19) await new Promise(ok => setTimeout(ok, 0));
+    }
+  } finally { dz.ctx = null; dz.gfx = null; }
+  return out;
+}
+// Lay the labels out on sheets: one canvas per page, k pixels per mm; dx, dy nudge the whole page (mm)
+function ldSheetPages(cvs, S, k, dx, dy) {
+  const [pw, ph] = LD_PAPER[S.paper] || LD_PAPER.A4, per = S.cols * S.rows, pages = [], lw = dzLW(), lh = dz.D.h;
+  const f = Math.min(1, S.w / lw, S.h / lh); // a bigger design shrinks to fit the sheet's label; a smaller one sits centred
+  for (let i = 0; i < cvs.length; i += per) {
+    const pg = document.createElement("canvas"); pg.width = Math.round(pw * k); pg.height = Math.round(ph * k); const x = pg.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, pg.width, pg.height);
+    for (let j = 0; j < per && i + j < cvs.length; j++) {
+      const cx = j % S.cols, cy = Math.floor(j / S.cols), X = S.left + cx * (S.w + S.gx) + (dx || 0), Y = S.top + cy * (S.h + S.gy) + (dy || 0);
+      const c = cvs[i + j]; if (c) { const w = lw * f, h = lh * f; x.drawImage(c, (X + (S.w - w) / 2) * k, (Y + (S.h - h) / 2) * k, w * k, h * k); }
+      ldCanvasOutline(x, X * k, Y * k, S.w * k, S.h * k, k);
+    }
+    pages.push(pg);
+  }
+  return pages;
+}
+function ldSheetSync() { // print window: show the paper choice for driver printing, and say how the label sits on the sheet
+  const m = document.getElementById("ldPrMode"), row = document.getElementById("ldPaperRow"); if (!m || !row) return;
+  const raw = m.value === "raw"; row.hidden = raw; const S = raw ? null : ldSheetById(document.getElementById("ldPrPaper").value);
+  const after = document.getElementById("ldAfterRow"); if (after) after.hidden = !!S;
+  const cu = document.getElementById("ldSheetCustom"); if (cu) cu.hidden = !(S && S.id === "custom");
+  const tb = document.getElementById("ldPrTest"); if (tb) tb.textContent = S ? "Print 1 test sheet" : "Print 1 test label";
+  const inf = document.getElementById("ldSheetInfo"), warn = document.getElementById("ldSheetWarn"); if (!inf || !warn) return;
+  if (!S) { inf.textContent = ""; warn.hidden = true; return; }
+  inf.textContent = `${S.cols * S.rows} labels per ${S.paper} sheet · print at 100%`;
+  const lw = r1(dzLW()), lh = r1(dz.D.h), off = Math.abs(lw - S.w) > 1 || Math.abs(lh - S.h) > 1;
+  warn.hidden = !off && ldSheetFits(S);
+  if (!ldSheetFits(S)) warn.innerHTML = `This layout is bigger than ${S.paper} paper: check the sizes.`;
+  else if (off) warn.innerHTML = `Your label is ${lw} × ${lh} mm; these are ${S.w} × ${S.h} mm, so it ${lw > S.w || lh > S.h ? "shrinks to fit" : "sits in the middle"}. <button type="button" class="btn sm" id="ldSheetMatch">Make my label ${S.w} × ${S.h} mm</button>`;
+  const b = document.getElementById("ldSheetMatch"); if (b) b.onclick = () => {
+    $("dzAcross").value = 1; $("dzEdge").value = 0; $("dzHGap").value = 0; $("dzPaper").value = S.w; $("dzH").value = S.h; dzMedia(); dzDraw(); dzSave();
+    toast(`Label is now ${S.w} × ${S.h} mm`); ldSheetSync(); document.getElementById("ldPrInfo") && document.getElementById("ldPrQty").oninput(); };
+}
+async function ldSheetPrint(S, test) { // label sheets straight to an office printer, one picture per page at 300 dpi
+  const err = document.getElementById("ldPrErr"), name = document.getElementById("ldPrName").value, qty = Math.max(1, Math.min(99999, +document.getElementById("ldPrQty").value || 1));
+  let labels = ldLabels(test ? 1 : qty); if (test) { const sk = labels.filter(l => l.blank); labels = [...sk, ...labels.filter(l => !l.blank).slice(0, 1)]; }
+  if (!labels.some(l => !l.blank)) throw new Error("Nothing to print.");
+  const k = 300 / 25.4, pages = ldSheetPages(await ldLabelCanvases(labels, k, false), S, k, +document.getElementById("ldPosX").value || 0, +document.getElementById("ldPosY").value || 0);
+  if (!test && pages.length > 20 && !await ldConfirm({ title: `Print ${pages.length} sheets on ${name}?`, verb: "Print sheets" })) return null;
+  const [pw, ph] = LD_PAPER[S.paper];
+  if (LDQ.agent) await qz.print(qz.configs.create(name, { size: { width: pw, height: ph }, units: "mm", paper: S.paper, dpi: 300 }), pages.map(c => ({ type: "pixel", format: "image", flavor: "base64", data: c.toDataURL("image/png").split(",")[1] })));
+  else { const jsPDF = await loadJsPDF(), doc = new jsPDF({ unit: "mm", format: S.paper === "Letter" ? "letter" : "a4", compress: true }); pages.forEach((c, i) => { if (i) doc.addPage(); doc.addImage(c.toDataURL("image/png"), "PNG", 0, 0, pw, ph, undefined, "FAST"); });
+    await qz.print(qz.configs.create(name, { size: { width: pw, height: ph }, units: "mm", margins: 0, scaleContent: false }), [{ type: "pixel", format: "pdf", flavor: "base64", data: doc.output("datauristring").split(",")[1] }]); }
+  store.set("ld-sheet:" + name, S.id);
+  return labels.filter(l => !l.blank);
+}
 async function ldPrintPDF() {
   const D = dz.D, err = document.getElementById("ldPrErr"), btn = document.getElementById("ldPdfGo"), mode = document.getElementById("ldPdfMode").value; err.textContent = "";
   const q0 = Math.max(1, Math.min(99999, +document.getElementById("ldPrQty").value || 1));
@@ -7259,7 +7347,7 @@ async function ldPrintPDF() {
   btn.disabled = true; btn.textContent = "Making PDF…";
   try {
     const jsPDF = await loadJsPDF(), k = 12, lw = dzLW(), rows = Math.ceil(labels.length / D.across), var_ = dzVarNeeds().any || labels.some(l => l.blank), mono = !dzPrinter().colour && !D.items.some(i => i.color || i.fillColor || i.textColor);
-    let doc = null, cache = {}, placed = 0;
+    let doc = null, cache = {}, placed = 0; const SH = mode === "a4" ? ldSheetById((document.getElementById("ldPrPaper") || {}).value) : null, sheetCvs = []; // an A4 PDF follows the chosen label sheet
     const A4 = { w: 210, h: 297, m: 8, gx: Math.max(2, D.hgap || 0), gy: Math.max(2, D.vgap || 0) }, perRow = Math.max(1, Math.floor((A4.w - 2 * A4.m + A4.gx) / (lw + A4.gx))), perCol = Math.max(1, Math.floor((A4.h - 2 * A4.m + A4.gy) / (D.h + A4.gy)));
     const page = (w, h) => { const o = w > h ? "l" : "p"; if (!doc) doc = new jsPDF({ unit: "mm", format: [w, h], orientation: o, compress: true }); else doc.addPage([w, h], o); };
     for (let r = 0; r < rows; r++) {
@@ -7272,13 +7360,16 @@ async function ldPrintPDF() {
         const one = document.createElement("canvas"); one.width = Math.round(lw * k); one.height = row.height; one.getContext("2d").drawImage(row, -Math.round((D.edge + c * (lw + D.hgap)) * k), 0);
         const url = one.toDataURL("image/png"), alias = var_ ? undefined : key + "c" + c;
         if (mode === "label") { page(lw, D.h); doc.addImage(url, "PNG", 0, 0, lw, D.h, alias, "FAST"); ldPdfOutline(doc, 0, 0, lw, D.h); }
+        else if (SH) { sheetCvs.push(one); }
         else { const i = placed % (perRow * perCol); if (i === 0) page(A4.w, A4.h); const cx = i % perRow, cy = Math.floor(i / perRow);
           doc.addImage(url, "PNG", A4.m + cx * (lw + A4.gx), A4.m + cy * (D.h + A4.gy), lw, D.h, alias, "FAST"); ldPdfOutline(doc, A4.m + cx * (lw + A4.gx), A4.m + cy * (D.h + A4.gy), lw, D.h); placed++; }
       }
       if (r % 20 === 19) await new Promise(ok => setTimeout(ok, 0)); // keep the page responsive on long runs
     }
-    doc.save(`labels_${labels.length}_${mode === "a4" ? "A4" : mode === "label" ? "single" : "roll"}.pdf`); ldSerialSave(labels); ldBeep("done");
-    toast(`PDF with ${labels.length} label(s)${mode === "a4" ? `, ${perRow * perCol} per A4 page` : ""}`);
+    if (SH) { const [pw, ph] = LD_PAPER[SH.paper]; const cvs = labels.map((l, i) => l.blank ? null : sheetCvs[i]);
+      for (const pg of ldSheetPages(cvs, SH, k, 0, 0)) { const o = "p"; if (!doc) doc = new jsPDF({ unit: "mm", format: [pw, ph], orientation: o, compress: true }); else doc.addPage([pw, ph], o); doc.addImage(pg.toDataURL("image/png"), "PNG", 0, 0, pw, ph, undefined, "FAST"); } }
+    doc.save(`labels_${labels.length}_${mode === "a4" ? (SH ? SH.paper : "A4") : mode === "label" ? "single" : "roll"}.pdf`); ldSerialSave(labels); ldBeep("done");
+    toast(`PDF with ${labels.length} label(s)${mode === "a4" ? `, ${SH ? SH.cols * SH.rows : perRow * perCol} per ${SH ? SH.paper : "A4"} page` : ""}${SH ? " · print it at 100%" : ""}`);
   } catch (e) { err.textContent = (e && e.message || String(e)).slice(0, 300); }
   finally { dz.ctx = null; dz.gfx = null; dz.serialStart = null; btn.disabled = false; btn.textContent = "Download PDF"; }
 }
@@ -7326,6 +7417,14 @@ async function ldPrintOpen() {
         <option value="pdf"${colourOnly ? " selected" : ""}>${colourOnly ? "Colour pages through the driver (fields, serials and records work)" : "PDF to the printer (printers with PDF printing, Mac drivers)"}</option></select></label>
       <div class="ld-f">Label<small id="ldPrInfo"></small></div>
     </div>
+    <div class="ld-grid2" id="ldPaperRow">
+      <label class="ld-f">Paper<select id="ldPrPaper"><option value="roll">Label roll, one label per page</option><optgroup label="Label sheets">${LD_SHEETS.map(x => `<option value="${x.id}">${x.name}</option>`).join("")}</optgroup><option value="custom">Custom sheet…</option></select></label>
+      <div class="ld-f">Sheet<small id="ldSheetInfo"></small></div>
+    </div>
+    <p class="dz-warn1" id="ldSheetWarn" hidden></p>
+    <details class="ld-more" id="ldSheetCustom" hidden open><summary>Custom sheet layout</summary>
+      <div class="ld-grid3">${[["paper", "Paper", 0], ["cols", "Labels across", 1], ["rows", "Labels down", 1], ["w", "Label width, mm", 0.1], ["h", "Label height, mm", 0.1], ["top", "Top margin, mm", 0.05], ["left", "Left margin, mm", 0.05], ["gx", "Gap across, mm", 0.05], ["gy", "Gap down, mm", 0.05]].map(([k, l, st]) => k === "paper" ? `<label class="ld-f">${l}<select data-sc="paper"><option>A4</option><option>Letter</option></select></label>` : `<label class="ld-f">${l}<input data-sc="${k}" type="number" min="0" step="${st}" inputmode="decimal"></label>`).join("")}</div>
+    </details>
     <div class="ld-grid2" id="ldAfterRow">
       <label class="ld-f">After printing<select id="ldAfter">
         <option value="">As set on the printer</option>
@@ -7373,7 +7472,10 @@ async function ldPrintOpen() {
     if (raw && dpi !== D.dpi && lang !== "EPL2") msg.push(`The design is set for ${D.dpi} dpi; it will be made at ${dpi} dpi for this printer. The size in mm stays the same.`);
     if (raw && lang !== D.lang) msg.push(`Commands will be ${DZ_LANG_NAME[lang]} instead of the design's ${DZ_LANG_NAME[D.lang]}.`);
     n.hidden = !msg.length; n.textContent = msg.join(" "); };
-  $p("ldPrName").onchange = () => { fit(); ldAfterLoad(); }; $p("ldPrDpi").onchange = note; $p("ldPrLang").onchange = () => { note(); ldAfterSync(); }; $p("ldPrMode").onchange = () => { note(); ldAfterSync(); }; fit();
+  $p("ldPrName").onchange = () => { fit(); ldAfterLoad(); }; $p("ldPrDpi").onchange = note; $p("ldPrLang").onchange = () => { note(); ldAfterSync(); }; $p("ldPrMode").onchange = () => { note(); ldAfterSync(); ldSheetSync(); }; fit();
+  { const sv = store.get("ld-sheet:" + $p("ldPrName").value); if (sv && ldSheetById(sv)) $p("ldPrPaper").value = sv;
+    const cu = ldSheetCustom(); for (const el of document.querySelectorAll("[data-sc]")) { el.value = cu[el.dataset.sc]; el.onchange = () => { const c = ldSheetCustom(); c[el.dataset.sc] = el.dataset.sc === "paper" ? el.value : Math.max(0, +el.value || 0); store.set("ld-sheet-custom", JSON.stringify(c)); ldSheetSync(); }; }
+    $p("ldPrPaper").onchange = () => { store.set("ld-sheet:" + $p("ldPrName").value, $p("ldPrPaper").value); ldSheetSync(); }; ldSheetSync(); }
   for (const id of ["ldPosX", "ldPosY"]) $p(id).onchange = () => { const e = $p(id), lim = id === "ldPosX" ? 20 : 10; e.value = Math.max(-lim, Math.min(lim, Math.round((+e.value || 0) * 2) / 2)); ldAfterKeep(); ldAfterSync(); };
   $p("ldPrCal").onclick = ldCalibrate;
   if ($p("ldWifiAdd")) $p("ldWifiAdd").onclick = () => ldWifiAdd(() => ldPrintOpen());
@@ -7402,6 +7504,10 @@ async function ldPrintRun(test, to, keepOpen) {
   try {
     if (name) store.set(ldPrKey(), name);
     let printed = null; ldSerialApply();
+    const S = to === "file" ? null : ldSheet();
+    if (S) { const r = await ldSheetPrint(S, test); if (!r) return; printed = test ? null : r; if (printed) ldSerialSave(printed);
+      toast(test ? `Test sheet sent to ${name}` : `${r.length} label(s) on ${Math.ceil((r.length + ldSkip()) / (S.cols * S.rows))} sheet(s) sent to ${name}`); ldBeep(test ? "small" : "done");
+      if (!test && !keepOpen) document.getElementById("ldPrint").close(); return true; }
     if (mode === "raw" || to === "file") {
       if (!dzCheck()) throw new Error("Fix the problems shown on the label first.");
       const lang = document.getElementById("ldPrLang").value, dpi = lang === "EPL2" ? 203 : +document.getElementById("ldPrDpi").value;

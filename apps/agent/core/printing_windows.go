@@ -120,7 +120,7 @@ func sysPrintRaw(name string, data []byte, title string) error {
 
 // sysPrintImages prints PNG pictures through the printer driver, one label row per page,
 // at the exact label size (the driver gets a custom paper size in 0.1 mm).
-func sysPrintImages(name string, pngs [][]byte, wmm, hmm float64, copies int, title string) error {
+func sysPrintImages(name string, pngs [][]byte, wmm, hmm float64, copies int, title, paper string, _ int) error {
 	h, err := openPrinter(name)
 	if err != nil {
 		return err
@@ -141,9 +141,16 @@ func sysPrintImages(name string, pngs [][]byte, wmm, hmm float64, copies int, ti
 	fields |= 0x1 | 0x2 | 0x4 | 0x8
 	dm[68], dm[69], dm[70], dm[71] = byte(fields), byte(fields>>8), byte(fields>>16), byte(fields>>24)
 	put16(72, 1)   // portrait
-	put16(74, 256) // DMPAPER_USER
-	put16(76, uint16(hmm*10+0.5))
-	put16(78, uint16(wmm*10+0.5))
+	switch paper { // label sheets on office printers: the driver's own standard paper (custom sizes upset some laser drivers)
+	case "A4":
+		put16(74, 9) // DMPAPER_A4
+	case "Letter":
+		put16(74, 1) // DMPAPER_LETTER
+	default:
+		put16(74, 256) // DMPAPER_USER
+		put16(76, uint16(hmm*10+0.5))
+		put16(78, uint16(wmm*10+0.5))
+	}
 	pDocumentProperties.Call(0, h, uintptr(unsafe.Pointer(dev)), uintptr(unsafe.Pointer(&dm[0])), uintptr(unsafe.Pointer(&dm[0])), 2|8)
 
 	hdc, _, _ := pCreateDC.Call(uintptr(unsafe.Pointer(u16("WINSPOOL"))), uintptr(unsafe.Pointer(dev)), 0, uintptr(unsafe.Pointer(&dm[0])))

@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	Version = "1.3.2"
+	Version = "1.3.3"
 	Port    = 41951
 	AppName = "LabelDesk Connect"
 )
