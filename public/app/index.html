@@ -2533,7 +2533,8 @@ function dzExtBarcode(e, data, lang, c) {
 }
 /* Printronix PGL (IGP/PGL Programmer's Reference, thermal printers).
    Rows/columns are printer dots (SCALE;DOT); text rows are the BASELINE (CG Triumvirate Bold Condensed, one font per form); barcode H (0.1-inch steps, 0.3-9.9")
-   includes 0.1" guard bands above and below; bar widths are exact printer dots (XRD); pictures go as 1-bit BMP logos. */
+   includes 0.1" guard bands above and below; bar widths are exact printer dots (XRD); pictures go as 1-bit BMP logos;
+   ~CREATE gives the label length in 1/72-inch rows so each label starts at its gap. */
 function pglBmp(r, wd, hd, dpi) {
   const stride = Math.ceil(r.wb / 4) * 4, img = stride * hd, size = 62 + img, b = new Uint8Array(size), v = new DataView(b.buffer), ppm = Math.round(dpi / 0.0254);
   b[0] = 66; b[1] = 77; v.setUint32(2, size, true); v.setUint32(10, 62, true);
@@ -2602,8 +2603,10 @@ function layoutPGL(L, dpi) {
       else if (horiz) horz.push(`${th};${P(y)};${P(x)};${Math.max(P(x) + 1, x + ww)}`); else vert.push(`${th};${P(x)};${P(y)};${Math.max(P(y) + 1, y + hh)}`);
     }
   }
-  // no ~PAPER;SIZE: it overwrites the label size stored in the printer (gap errors on the next jobs)
-  const o = [...defs, "~CREATE;LDLABEL;0", `SCALE;DOT;${dpi};${dpi}`, "FONT;FACE 92250"]; // CG Triumvirate Bold Condensed: closest to LabelDesk's bold condensed type
+  // no ~PAPER;SIZE: it overwrites the label size stored in the printer (gap errors on the next jobs).
+  // The form length is the label's, in 1/72-inch rows (0 would end the form after its last element, and the next
+  // label would start there instead of at the next gap).
+  const o = [...defs, `~CREATE;LDLABEL;${Math.max(1, Math.floor(L.h / 25.4 * 72))}`, `SCALE;DOT;${dpi};${dpi}`, "FONT;FACE 92250"]; // CG Triumvirate Bold Condensed: closest to LabelDesk's bold condensed type
   for (const [k, rows] of [["HORZ", horz], ["VERT", vert], ["BOX", box], ["LOGO", logos], ["ALPHA", alpha]]) if (rows.length) o.push(k, ...rows, "STOP");
   o.push(...bars, "END", "~EXECUTE;LDLABEL;1", "~NORMAL");
   return { prn: o.join("\n") + "\n", warn };
