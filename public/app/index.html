@@ -10105,9 +10105,9 @@ const LD_TOOLS = {
   EPL2: { auto: "\r\nxa\r\n", conf: "\r\nU\r\n", reset: "\r\n^default\r\n" },
   DPL: { auto: "\x02K}Q\r\n" },
   FP: { auto: "TESTFEED\r\n" },
-  PGL: { auto: "~PAPER;CALIBRATE\r\n", reset: "~RESET\r\n~CONFIG\r\nRESET\r\nEND\r\n" } // ~PAPER;CALIBRATE finds the gap, notch or mark; ~RESET puts the Paper settings (label size, orientation) back to defaults and ~CONFIG RESET the PGL settings
+  PGL: { feedtest: 1, auto: "~PAPER;CALIBRATE\r\n", reset: "~RESET\r\n~CONFIG\r\nRESET\r\nEND\r\n" } // ~PAPER;CALIBRATE finds the gap, notch or mark; ~RESET puts the Paper settings (label size, orientation) back to defaults and ~CONFIG RESET the PGL settings
 };
-const LD_TOOL_NAME = { gap: "Calibrate: gap labels", bline: "Calibrate: black-mark labels", auto: "Calibrate label sensor", conf: "Print printer settings (self-test)", reset: "Factory reset…" };
+const LD_TOOL_NAME = { feedtest: "Label feed test (A, B, C, D)", gap: "Calibrate: gap labels", bline: "Calibrate: black-mark labels", auto: "Calibrate label sensor", conf: "Print printer settings (self-test)", reset: "Factory reset…" };
 // Front-panel ways for what a language has no command for
 function ldToolHand(lang, act) {
   const b = (dzPrinter() || {}).brand || "";
@@ -10128,19 +10128,33 @@ function ldToolHand(lang, act) {
 }
 function ldToolOpts(lang) {
   const t = LD_TOOLS[lang] || {}, o = ['<option value="">More printer tools…</option>'];
-  for (const k of ["gap", "bline", "conf", "reset"]) if (t[k] || k === "conf" || k === "reset") o.push(`<option value="${k}">${LD_TOOL_NAME[k]}</option>`);
+  for (const k of ["gap", "bline", "conf", "reset", "feedtest"]) if (t[k] || k === "conf" || k === "reset") o.push(`<option value="${k}">${LD_TOOL_NAME[k]}</option>`);
   return o.join("");
+}
+/* Printronix PGL: four ways to make the printer move to the next label, each printing 2 rows marked with its letter.
+   The letter whose rows come out one per label tells which way this printer follows. */
+function ldPglFeedTest() {
+  const D = dz.D, dpi = +(document.getElementById("ldPrDpi") || {}).value || 203, fl = Math.max(1, Math.floor(D.h / 25.4 * 72)), rows = Math.round(D.h / 25.4 * dpi) - 4;
+  const form = (name, len, letter) => [`~CREATE;${name};${len}`, `SCALE;DOT;${dpi};${dpi}`, "BOX", `3;2;2;${Math.max(10, rows)};${Math.max(10, Math.round(D.paper / 25.4 * dpi) - 6)}`, "STOP",
+    "ALPHA", `POINT;${Math.round(rows * 0.7)};${Math.round(dpi * 0.3)};${Math.max(12, Math.round(D.h / 25.4 * 72 * 0.55))};0;*${letter}*`, `POINT;${Math.round(rows * 0.3)};${Math.round(dpi * 1.4)};10;0;*Feed test ${letter}*`, "STOP", "END"];
+  const out = [];
+  out.push(...form("LDTA", fl, "A"), "~EXECUTE;LDTA;2", "~NORMAL");                                    // A: label length, form count 2
+  out.push(...form("LDTB", fl, "B"), "~EXECUTE;LDTB;1", "~NORMAL", "~EXECUTE;LDTB;1", "~NORMAL");     // B: label length, one form at a time
+  out.push(...form("LDTC", 0, "C"), "~EXECUTE;LDTC;1", "~NORMAL", "\f", "~EXECUTE;LDTC;1", "~NORMAL", "\f"); // C: no length, form feed to the next label
+  out.push(...form("LDTD", "X", "D"), "~EXECUTE;LDTD;2", "~NORMAL");                                  // D: length from the printer's page setting
+  return out.join("\r\n") + "\r\n";
 }
 async function ldTool(act) {
   if (act !== "cal" && typeof ldPro === "function" && !ldPro("Printer tools")) return;
   const g = id => document.getElementById(id), name = g("ldPrName").value, lang = g("ldPrLang").value, err = g("ldPrErr"), t = LD_TOOLS[lang] || {};
-  const cmd = act === "cal" ? (t.gap || t.auto) : t[act];
+  const cmd = act === "feedtest" ? ldPglFeedTest() : act === "cal" ? (t.gap || t.auto) : t[act];
   err.style.color = "";
   if (!cmd) { err.textContent = ldToolHand(lang, act === "cal" ? "cal" : act); err.style.color = "var(--ink, #111827)"; return; }
   if (act === "reset" && lang === "PGL") { if (!(await ldConfirm({ title: `Reset ${name}'s PGL settings?`, body: "Label size, orientation and the printer's PGL settings go back to their defaults, and forms and logos stored in the printer are deleted. Then press Calibrate label sensor.", verb: "Reset", danger: 1 }))) return; }
   else if (act === "reset" && !(await ldConfirm({ title: `Factory reset ${name}?`, body: `Every setting on this printer goes back to how it left the factory: speed, darkness, label size, sensor type, tear/peel/cut and stored fonts or logos.${lang === "ZPL" ? " Network settings are kept." : " Network settings may also be reset, and a network printer may get a new IP address."} Afterwards, press Calibrate label sensor. This cannot be undone.`, verb: "Factory reset", danger: true }))) return;
   try {
     await ldQzConnect(); await qz.print(qz.configs.create(name, { copies: 1 }), [{ type: "raw", format: "command", flavor: "base64", data: btoa(cmd) }]); err.textContent = "";
+    if (act === "feedtest") { toast(`${name} is printing feed tests A, B, C and D (2 rows each). Tell us which letter came out one per label.`, 6000); return; }
     toast(act === "reset" ? `${name} is going back to factory settings; it may restart. Then press Calibrate label sensor.` : act === "conf" ? `${name} is printing its settings` : `${name} is measuring the labels; a few blank labels will feed`, 4200);
   } catch (e) { err.textContent = "Could not reach the printer: " + (e.message || e); }
 }
