@@ -446,6 +446,8 @@ export default {
     const url = new URL(request.url);
     // LabelDesk lives on labeldesk.app. www goes to the bare domain. The old address sends every
     // page except the app itself (which carries the browser's workspace key across) and the API.
+    // Google's ownership check for the www property reads the home page there; everyone else moves to the main address
+    if (url.hostname === "www." + APP_HOST && url.pathname === "/" && /Google-Site-Verification/i.test(request.headers.get("user-agent") || "")) return env.ASSETS.fetch(new Request(new URL("/" + url.search, url), request));
     if (url.hostname === "www." + APP_HOST) return Response.redirect(`https://${APP_HOST}${url.pathname}${url.search}`, 301);
     if (url.hostname === OLD_HOST && !url.pathname.startsWith("/api/") && url.pathname !== "/" && url.pathname !== "/index.html")
       return Response.redirect(`https://${APP_HOST}${url.pathname}${url.search}`, 301);
