@@ -6789,6 +6789,7 @@ dialog.tbl-dlg .ld-actions { padding: 10px 20px 16px; margin: 0; }
 /* Print window: print quality (darkness and speed) */
 .ld-pq { border-top: 1px solid var(--line); padding-top: 12px; margin: 4px 0 12px; display: grid; gap: 8px; }
 .ld-pq h3 { margin: 0; font-size: 13px; }
+.ld-acct .ld-rot { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink); margin: 0 0 12px; }
 .ld-pq .ld-chk { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 400; color: var(--ink); }
 .ld-pqs { display: grid; grid-template-columns: 72px 1fr 64px; align-items: center; gap: 2px 10px; font-size: 13px; color: var(--ink); }
 .ld-pqs .ld-pqe { grid-column: 2; display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
@@ -7569,6 +7570,7 @@ async function ldPrintOpen() {
       <label class="ld-f" id="ldCutNL" hidden>Labels per cut<input id="ldCutN" type="number" min="2" max="9999" value="10" inputmode="numeric"></label>
     </div>
     <p class="dz-cap" id="ldAfterNote" hidden></p>
+    <label class="ld-chk ld-rot"><input type="checkbox" id="ldRot180"> Turn the label 180° (prints upside down)</label>
     <div class="ld-pq" id="ldPqBox"><h3>Print quality</h3>
       <label class="ld-chk"><input type="checkbox" id="ldPqOwn" checked> Use the printer's own settings</label>
       <div class="ld-pqs"><label for="ldPqDark">Darkness</label><input type="range" id="ldPqDark" min="1" max="15" step="1" value="8"><output id="ldPqDarkV" for="ldPqDark">8</output><span class="ld-pqe" aria-hidden="true"><span>Lighter</span><span>Darker</span></span></div>
@@ -7612,6 +7614,7 @@ async function ldPrintOpen() {
     n.hidden = !msg.length; n.textContent = msg.join(" "); };
   $p("ldPrName").onchange = () => { fit(); ldAfterLoad(); }; $p("ldPrDpi").onchange = note; $p("ldPrLang").onchange = () => { note(); ldAfterSync(); }; $p("ldPrMode").onchange = () => { note(); ldAfterSync(); ldSheetSync(); };
   for (const id of ["ldPqOwn", "ldPqDark", "ldPqSpeed"]) $p(id).oninput = () => { ldPqSync(); ldPqSave($p("ldPrName").value); };
+  $p("ldRot180").onchange = () => store.set("ld-rot:" + $p("ldPrName").value, $p("ldRot180").checked ? "1" : "0");
   $p("ldPrCancel").onclick = () => dlg.close();
   fit();
   { const sv = store.get("ld-sheet:" + $p("ldPrName").value); if (sv && ldSheetById(sv)) $p("ldPrPaper").value = sv;
@@ -7662,7 +7665,7 @@ async function ldPrintRun(test, to, keepOpen) {
         if (!test && labels.length > 2000 && !await ldConfirm({ title: `Print ${labels.length} labels on ${name}?`, verb: "Print labels" })) return;
         const v = ldVarPRN(labels, lang, dpi); q = { prn: v.prn, done: true }; if (!test) printed = labels; toast(`${labels.filter(l => !l.blank).length} label(s) prepared`);
       } else { const { prn } = layoutPRN(dzLayoutFor(lang), lang, dpi); q = ldWithQty(prn, lang, rows); }
-      q.prn = ldQualityCmd(lang) + ldPosApply(ldAfterApply(q.prn, lang), lang, dpi);
+      q.prn = ldQualityCmd(lang) + ldRotApply(ldPosApply(ldAfterApply(q.prn, lang), lang, dpi), lang);
       if (to === "file") { const a = document.createElement("a"); a.href = URL.createObjectURL(prnBytes(q.prn)); a.download = `labels_${lang}_${dpi}dpi.prn`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); if (printed) ldSerialSave(printed); toast("Printer file downloaded"); return; }
       const data = [{ type: "raw", format: "command", flavor: "base64", data: await ldB64(prnBytes(q.prn)) }];
       await qz.print(qz.configs.create(name, { copies: q.done ? 1 : rows }), data);
@@ -7683,7 +7686,7 @@ async function ldPrintRun(test, to, keepOpen) {
       if (LDQ.agent && !dzPrinter().driver) { const pre = ldPreJob(); if (pre) await qz.print(qz.configs.create(name, { copies: 1 }), [{ type: "raw", format: "command", flavor: "base64", data: await ldB64(prnBytes(pre)) }]); }
       const jsPDF = await loadJsPDF(), rowsN = Math.ceil(labels.length / D.across), pages = []; let doc = null;
       try { for (let r = 0; r < rowsN; r++) { dz.ctx = { labels, base: r * D.across }; const full = dzColourPNG(true, { plain: true, k, mono: !dzPrinter().colour }); const row = document.createElement("canvas"); row.width = full.width; row.height = Math.round(D.h * k); row.getContext("2d").drawImage(full, Math.round(pmx), Math.round(pmy - D.vgap * k));
-          const png = row.toDataURL("image/png"); if (LDQ.agent) { pages.push(png.split(",")[1]); continue; } const o = D.paper > D.h ? "l" : "p"; if (!doc) doc = new jsPDF({ unit: "mm", format: [D.paper, D.h], orientation: o, compress: true }); else doc.addPage([D.paper, D.h], o); doc.addImage(png, "PNG", 0, 0, D.paper, D.h, undefined, "FAST"); for (let c = 0; c < Math.min(D.across, labels.length - r * D.across); c++) if (!labels[r * D.across + c].blank) ldPdfOutline(doc, D.edge + c * (dzLW() + D.hgap), 0, dzLW(), D.h); } }
+          const png = (ldRot180() ? ldTurn180(row) : row).toDataURL("image/png"); if (LDQ.agent) { pages.push(png.split(",")[1]); continue; } const o = D.paper > D.h ? "l" : "p"; if (!doc) doc = new jsPDF({ unit: "mm", format: [D.paper, D.h], orientation: o, compress: true }); else doc.addPage([D.paper, D.h], o); doc.addImage(png, "PNG", 0, 0, D.paper, D.h, undefined, "FAST"); for (let c = 0; c < Math.min(D.across, labels.length - r * D.across); c++) if (!labels[r * D.across + c].blank) ldPdfOutline(doc, D.edge + c * (dzLW() + D.hgap), 0, dzLW(), D.h); } }
       finally { dz.ctx = null; dz.gfx = null; }
       if (LDQ.agent) await qz.print(qz.configs.create(name, { size: { width: D.paper, height: D.h }, units: "mm" }), pages.map(data => ({ type: "pixel", format: "image", flavor: "base64", data })));
       else { const b64 = doc.output("datauristring").split(",")[1];
@@ -10019,6 +10022,16 @@ function ldAutoRoute(name) {
   if (LD_LABEL_PRN.test(`${name} ${d && d.driver || ""}`) && LD_PQ_LANGS.includes(ldGuessPrinter(name).lang)) return "pic";
   return "image";
 }
+const ldRot180 = () => !!(document.getElementById("ldRot180") || {}).checked;
+function ldTurn180(c) { const t = document.createElement("canvas"); t.width = c.width; t.height = c.height; const x = t.getContext("2d"); x.translate(c.width, c.height); x.rotate(Math.PI); x.drawImage(c, 0, 0); return t; }
+// printer-command jobs: the language's own 180° setting
+function ldRotApply(prn, lang) {
+  if (!ldRot180()) return prn;
+  if (lang === "TSPL") return prn.replace(/^DIRECTION 1\b/gm, "DIRECTION 0").replace(/^(SIZE [^\r\n]*\r?\n)(?![\s\S]*?DIRECTION)/gm, "$1DIRECTION 0\n");
+  if (lang === "ZPL") return prn.replace(/\^XA(?!\^PO)/g, "^XA^POI");
+  if (lang === "EPL2") return prn.replace(/^N\s*$/gm, "N\nZB");
+  return prn;
+}
 // Label rows as pictures in printer commands (TSPL BITMAP, ZPL ^GF, EPL2 GW, PGL BMP logo); identical rows go once with a quantity
 function ldPicPRN(labels, lang, dpi) {
   const D = dz.D, k = dpi / 25.4, rowsN = Math.ceil(labels.length / D.across), base = dzLayoutFor(lang), chunks = [];
@@ -10029,12 +10042,12 @@ function ldPicPRN(labels, lang, dpi) {
       // PGL: the form length is whole 1/72-inch rows (rounded down) and positions start at 1, so the picture is cut
       // 2 dots inside the label (cut, not shrunk: bar widths stay whole dots)
       const pgl = lang === "PGL", hd = pgl ? Math.floor(Math.floor(D.h / 25.4 * 72) / 72 * dpi) - 2 : Math.round(D.h * k), wd = Math.round(D.paper * k) - (pgl ? 2 : 0);
-      const full = dzColourPNG(true, { plain: true, k, mono: true }), row = document.createElement("canvas"); row.width = wd; row.height = hd;
+      const full = dzColourPNG(true, { plain: true, k, mono: true }); let row = document.createElement("canvas"); row.width = wd; row.height = hd;
       const x = row.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, row.width, row.height); x.drawImage(full, Math.round(mx), Math.round(my - D.vgap * k));
+      if (ldRot180()) row = ldTurn180(row);
       const key = row.toDataURL("image/png");
       if (chunks.length && chunks[chunks.length - 1].key === key) { chunks[chunks.length - 1].n++; continue; }
       row.naturalWidth = row.width; // layoutPRN takes it as a loaded picture
-      // PGL checks that the form fits the label: rows and columns start at 1, so the picture stays 2 dots inside the label
       const L = Object.assign({}, base, { items: [{ type: "image", x: 0, y: 0, w: wd / k, h: hd / k, imgEl: row, method: "threshold", threshold: 128 }] });
       chunks.push({ key, prn: layoutPRN(L, lang, dpi).prn, n: 1 });
     }
@@ -10044,7 +10057,7 @@ function ldPicPRN(labels, lang, dpi) {
 // Darkness (1 lighter - 15 darker) and speed (inches per second), per printer, sent in its own language just before the label
 const LD_PQ_LANGS = ["TSPL", "ZPL", "EPL2", "PGL"];
 function ldPqLoad(name) {
-  const g = id => document.getElementById(id); if (!g("ldPqOwn")) return; let v = null; try { v = JSON.parse(store.get("ld-pq:" + name) || "null"); } catch (e) {}
+  const g = id => document.getElementById(id); if (!g("ldPqOwn")) return; if (g("ldRot180")) g("ldRot180").checked = store.get("ld-rot:" + name) === "1"; let v = null; try { v = JSON.parse(store.get("ld-pq:" + name) || "null"); } catch (e) {}
   g("ldPqOwn").checked = !v || v.own !== false; g("ldPqDark").value = v && v.d || 8; g("ldPqSpeed").value = v && v.s || 4; ldPqSync();
 }
 function ldPqSave(name) { const g = id => document.getElementById(id); if (name && g("ldPqOwn")) store.set("ld-pq:" + name, JSON.stringify({ own: g("ldPqOwn").checked, d: +g("ldPqDark").value, s: +g("ldPqSpeed").value })); }
