@@ -1267,8 +1267,9 @@ dialog input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=
 
 <script src="https://cdn.jsdelivr.net/npm/bwip-js@4.5.1/dist/bwip-js-min.js"></script>
 <script>
-// Dots per millimetre, as printers count them: a "203 dpi" head is 8 dots/mm (203.2 dpi), not 203 / 25.4 = 7.99.
-function ldDpmm(dpi) { dpi = +dpi || 203; return Math.abs(dpi - 203) < 1 ? 8 : dpi / 25.4; }
+// Dots per millimetre, as printers count them (TSC, Zebra, Printronix): 203 dpi = 8, 300 dpi = 12, 600 dpi = 24 dots/mm,
+// not dpi / 25.4 (7.99, 11.81, 23.62).
+function ldDpmm(dpi) { dpi = +dpi || 203; const s = { 203: 8, 300: 12, 600: 24 }[Math.round(dpi)]; return s || dpi / 25.4; }
 const DATA = __DATA__;
 
 /* ---------------- GS1 helpers ---------------- */
