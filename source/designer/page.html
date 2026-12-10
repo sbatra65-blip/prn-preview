@@ -4287,8 +4287,17 @@ function dzPathAt(g, d) { // point at distance d along the path (wraps when clos
 }
 function dzDims(it) { // the item's own size in mm, before any rotation
   if (it.type === "table") { const g = tblGeom(it); it.w = r1(g.W); it.h = Math.max(+it.h || 0, g.H); return { w: g.W, h: g.H }; }
-  if (it.type === "text") { it.w = dzTextW(it); if (it.para) return { w: it.w, h: Math.max(1, dzParaLines(it).length) * dzParaPitch(it) }; if (dzOnPath(it)) { const g = dzPathGeom(it); return { w: g.w, h: g.h }; } if (dzCurve(it)) { const a = dzArc(it); return { w: a.w, h: a.h }; } if (it.font || dzNonLatin(it)) return { w: it.w, h: it.h * 1.7 }; return { w: it.w, h: it.h }; }
+  if (it.type === "text") { it.w = dzTextW(it); if (it.para) return { w: it.w, h: Math.max(1, dzParaLines(it).length) * dzParaPitch(it) }; if (dzOnPath(it)) { const g = dzPathGeom(it); return { w: g.w, h: g.h }; } if (dzCurve(it)) { const a = dzArc(it); return { w: a.w, h: a.h }; } if (it.font || dzNonLatin(it)) return { w: it.w, h: dzTextExt(it).h }; return { w: it.w, h: it.h }; }
   return { w: it.w, h: it.h };
+}
+// Text in other scripts (Hindi, Thai, Japanese…) or a chosen font: the box fits the glyphs as drawn (matras, tone marks and
+// descenders included) instead of a fixed 1.7 × the size, so lines sit evenly on screen and on the label.
+function dzTextExt(it) {
+  const c = dzTextExt.c || (dzTextExt.c = document.createElement("canvas").getContext("2d")), s = String(it.text || ""), fs = it.h * 1.2;
+  c.font = dzFontCss(it, 100); c.textBaseline = "middle"; const m = s ? c.measureText(s) : null;
+  const asc = m ? m.actualBoundingBoxAscent / 100 * fs : 0, desc = m ? m.actualBoundingBoxDescent / 100 * fs : 0, pad = it.h * 0.12;
+  if (!(asc + desc > 0)) return { h: it.h * 1.7, y: 0.5 }; // nothing measurable yet: the old box
+  const h = Math.max(it.h, asc + desc + 2 * pad); return { h, y: (pad + asc + (h - asc - desc - 2 * pad) / 2) / h }; // y: where the middle line sits, as a share of the box
 }
 function dzBox(it) { const d = dzDims(it), r = dzRot(it) * Math.PI / 180, c = Math.abs(Math.cos(r)), sn = Math.abs(Math.sin(r)); return { w: d.w * c + d.h * sn, h: d.w * sn + d.h * c }; }
 const dzNative = it => it.type !== "shape" && it.type !== "table" && !(it.type === "barcode" && (!dzSymNative(it.symbology) || it.esc || (!DZ_CLASSIC_SYM.has(it.symbology) && dzSymKind(it) !== "1d" && dzRot(it)))) && dzRot(it) % 90 === 0 && !dzCurve(it) && !dzOnPath(it) && !(it.type === "text" && (it.font || dzNonLatin(it) || it.para)); // printers turn these themselves; others print as a graphic
@@ -4846,7 +4855,7 @@ function dzRenderItem(it, k, part, guide) {
     });
   } else if (it.type === "text") {
     x.font = dzFontCss(it, it.h * 1.2 * k); x.textBaseline = "middle";
-    if (!dzCurve(it)) x.fillText(it.text || "", 0, H / 2);
+    if (!dzCurve(it)) x.fillText(it.text || "", 0, (it.font || dzNonLatin(it)) && !dzOnPath(it) ? H * dzTextExt(it).y : H / 2);
     else {
       const a = dzArc(it), s = String(it.text || ""), widths = [...s].map(ch => x.measureText(ch).width), tot = widths.reduce((p, q) => p + q, 0) || 1;
       const span = a.full ? 2 * Math.PI * (tot / (tot + x.measureText(" ").width)) : a.A; // leave a small gap where a ring closes
