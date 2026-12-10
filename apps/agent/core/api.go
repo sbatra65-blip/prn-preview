@@ -50,6 +50,7 @@ type Printer struct {
 	Port    string `json:"port,omitempty"`
 	Kind    string `json:"kind"` // "installed" or "network"
 	Default bool   `json:"default,omitempty"`
+	DPI     int    `json:"dpi,omitempty"` // the resolution the driver is set to, when it says
 }
 
 type Job struct {

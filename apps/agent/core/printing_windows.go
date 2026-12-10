@@ -68,9 +68,37 @@ func sysPrinters() ([]Printer, error) {
 	for i := uint32(0); i < returned; i++ {
 		pi := (*printerInfo2)(unsafe.Pointer(&buf[uintptr(i)*size]))
 		n := windows.UTF16PtrToString(pi.PrinterName)
-		out = append(out, Printer{Name: n, Driver: windows.UTF16PtrToString(pi.DriverName), Port: windows.UTF16PtrToString(pi.PortName), Kind: "installed", Default: n == def})
+		out = append(out, Printer{Name: n, Driver: windows.UTF16PtrToString(pi.DriverName), Port: windows.UTF16PtrToString(pi.PortName), Kind: "installed", Default: n == def, DPI: devmodeDPI(buf, pi.DevMode)})
 	}
 	return out, nil
+}
+
+// devmodeDPI reads the resolution the printer's driver is set to (0 when it does not say).
+// DEVMODEW: dmSize @68, dmFields @72, dmPrintQuality @90, dmYResolution @96.
+// The DEVMODE lives inside buf (EnumPrinters' answer), so it is read from there.
+func devmodeDPI(buf []byte, p uintptr) int {
+	base := uintptr(unsafe.Pointer(&buf[0]))
+	if p < base || p+98 > base+uintptr(len(buf)) {
+		return 0
+	}
+	dm := buf[p-base:]
+	size := int(dm[68]) | int(dm[69])<<8
+	if size < 98 {
+		return 0
+	}
+	fields := uint32(dm[72]) | uint32(dm[73])<<8 | uint32(dm[74])<<16 | uint32(dm[75])<<24
+	ok := func(v int) bool { return v >= 100 && v <= 1200 }
+	if fields&0x2000 != 0 { // DM_YRESOLUTION
+		if y := int(int16(uint16(dm[96]) | uint16(dm[97])<<8)); ok(y) {
+			return y
+		}
+	}
+	if fields&0x400 != 0 { // DM_PRINTQUALITY: positive values are dots per inch
+		if q := int(int16(uint16(dm[90]) | uint16(dm[91])<<8)); ok(q) {
+			return q
+		}
+	}
+	return 0
 }
 
 func defaultPrinter() string {
@@ -135,22 +163,24 @@ func sysPrintImages(name string, pngs [][]byte, wmm, hmm float64, copies int, ti
 	if r, _, _ := pDocumentProperties.Call(0, h, uintptr(unsafe.Pointer(dev)), uintptr(unsafe.Pointer(&dm[0])), 0, 2); int32(r) < 0 {
 		return errors.New("could not read the printer settings")
 	}
-	// DEVMODEW: dmFields @68, dmOrientation @72, dmPaperSize @74, dmPaperLength @76, dmPaperWidth @78
+	// DEVMODEW: dmFields @72, dmOrientation @76, dmPaperSize @78, dmPaperLength @80, dmPaperWidth @82
+	// (dmDeviceName is 32 UTF-16 characters, then four WORDs: spec version, driver version, size, driver extra)
 	put16 := func(off int, v uint16) { dm[off], dm[off+1] = byte(v), byte(v>>8) }
-	fields := uint32(dm[68]) | uint32(dm[69])<<8 | uint32(dm[70])<<16 | uint32(dm[71])<<24
-	fields |= 0x1 | 0x2 | 0x4 | 0x8
-	dm[68], dm[69], dm[70], dm[71] = byte(fields), byte(fields>>8), byte(fields>>16), byte(fields>>24)
-	put16(72, 1)   // portrait
+	fields := uint32(dm[72]) | uint32(dm[73])<<8 | uint32(dm[74])<<16 | uint32(dm[75])<<24
+	fields |= 0x1 | 0x2 // DM_ORIENTATION | DM_PAPERSIZE
+	put16(76, 1)        // portrait
 	switch paper { // label sheets on office printers: the driver's own standard paper (custom sizes upset some laser drivers)
 	case "A4":
-		put16(74, 9) // DMPAPER_A4
+		put16(78, 9) // DMPAPER_A4
 	case "Letter":
-		put16(74, 1) // DMPAPER_LETTER
+		put16(78, 1) // DMPAPER_LETTER
 	default:
-		put16(74, 256) // DMPAPER_USER
-		put16(76, uint16(hmm*10+0.5))
-		put16(78, uint16(wmm*10+0.5))
+		fields |= 0x4 | 0x8 // DM_PAPERLENGTH | DM_PAPERWIDTH
+		put16(78, 256)      // DMPAPER_USER
+		put16(80, uint16(hmm*10+0.5))
+		put16(82, uint16(wmm*10+0.5))
 	}
+	dm[72], dm[73], dm[74], dm[75] = byte(fields), byte(fields>>8), byte(fields>>16), byte(fields>>24)
 	pDocumentProperties.Call(0, h, uintptr(unsafe.Pointer(dev)), uintptr(unsafe.Pointer(&dm[0])), uintptr(unsafe.Pointer(&dm[0])), 2|8)
 
 	hdc, _, _ := pCreateDC.Call(uintptr(unsafe.Pointer(u16("WINSPOOL"))), uintptr(unsafe.Pointer(dev)), 0, uintptr(unsafe.Pointer(&dm[0])))
