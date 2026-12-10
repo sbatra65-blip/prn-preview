@@ -10019,7 +10019,10 @@ function ldAutoRoute(name) {
   if (LDQ.native || (d && d.network)) return "raw";
   // label printers: the whole label as one picture in the printer's own commands. The printer places it by its gap
   // sensor, at its own resolution, so nothing depends on the driver's page size (which label drivers often ignore).
-  if (LD_LABEL_PRN.test(`${name} ${d && d.driver || ""}`) && LD_PQ_LANGS.includes(ldGuessPrinter(name).lang)) return "pic";
+  // Printronix (PGL) printers go through their Windows driver instead (Seagull's), as PDFs and BarTender do: PGL's own
+  // form length follows the printer's stored label length, which the driver sets correctly for each job.
+  const gl = ldGuessPrinter(name).lang;
+  if (LD_LABEL_PRN.test(`${name} ${d && d.driver || ""}`) && LD_PQ_LANGS.includes(gl) && gl !== "PGL") return "pic";
   return "image";
 }
 const ldRot180 = () => !!(document.getElementById("ldRot180") || {}).checked;

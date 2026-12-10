@@ -9,6 +9,7 @@ import (
 	"image"
 	"image/draw"
 	_ "image/png"
+	"strings"
 	"syscall"
 	"unsafe"
 
@@ -28,6 +29,7 @@ var (
 	pEndPagePrinter        = winspool.NewProc("EndPagePrinter")
 	pWritePrinter          = winspool.NewProc("WritePrinter")
 	pDocumentProperties    = winspool.NewProc("DocumentPropertiesW")
+	pDeviceCapabilities    = winspool.NewProc("DeviceCapabilitiesW")
 	pCreateDC              = gdi32.NewProc("CreateDCW")
 	pDeleteDC              = gdi32.NewProc("DeleteDC")
 	pStartDoc              = gdi32.NewProc("StartDocW")
@@ -101,6 +103,38 @@ func devmodeDPI(buf []byte, p uintptr) int {
 	return 0
 }
 
+// labelPaper picks the driver's paper for a label: a listed size within 1 mm (id, false), or the driver's
+// "USER" stock (id, true: give it the size), or Windows' DMPAPER_USER (256, true).
+func labelPaper(name string, wmm, hmm float64) (uint16, bool) {
+	dev := u16(name)
+	n, _, _ := pDeviceCapabilities.Call(uintptr(unsafe.Pointer(dev)), 0, 2, 0, 0) // DC_PAPERS
+	if int32(n) <= 0 || n > 4096 {
+		return 256, true
+	}
+	ids := make([]uint16, n)
+	sizes := make([]int32, 2*n)
+	names := make([]uint16, 64*n)
+	pDeviceCapabilities.Call(uintptr(unsafe.Pointer(dev)), 0, 2, uintptr(unsafe.Pointer(&ids[0])), 0)
+	pDeviceCapabilities.Call(uintptr(unsafe.Pointer(dev)), 0, 3, uintptr(unsafe.Pointer(&sizes[0])), 0)  // DC_PAPERSIZE, 0.1 mm
+	pDeviceCapabilities.Call(uintptr(unsafe.Pointer(dev)), 0, 16, uintptr(unsafe.Pointer(&names[0])), 0) // DC_PAPERNAMES, 64 chars each
+	w, l := int32(wmm*10+0.5), int32(hmm*10+0.5)
+	abs := func(v int32) int32 { if v < 0 { return -v }; return v }
+	user := -1
+	for i := 0; i < int(n); i++ {
+		if abs(sizes[2*i]-w) <= 10 && abs(sizes[2*i+1]-l) <= 10 {
+			return ids[i], false
+		}
+		nm := strings.ToUpper(strings.TrimSpace(windows.UTF16ToString(names[64*i : 64*i+64])))
+		if user < 0 && (nm == "USER" || nm == "USER DEFINED" || nm == "CUSTOM") {
+			user = i
+		}
+	}
+	if user >= 0 {
+		return ids[user], true
+	}
+	return 256, true
+}
+
 func defaultPrinter() string {
 	var n uint32 = 512
 	b := make([]uint16, n)
@@ -163,6 +197,7 @@ func sysPrintImages(name string, pngs [][]byte, wmm, hmm float64, copies int, ti
 	if r, _, _ := pDocumentProperties.Call(0, h, uintptr(unsafe.Pointer(dev)), uintptr(unsafe.Pointer(&dm[0])), 0, 2); int32(r) < 0 {
 		return errors.New("could not read the printer settings")
 	}
+	orig := append([]byte(nil), dm...) // the driver's own settings, as a fallback
 	// DEVMODEW: dmFields @72, dmOrientation @76, dmPaperSize @78, dmPaperLength @80, dmPaperWidth @82
 	// (dmDeviceName is 32 UTF-16 characters, then four WORDs: spec version, driver version, size, driver extra)
 	put16 := func(off int, v uint16) { dm[off], dm[off+1] = byte(v), byte(v>>8) }
@@ -175,13 +210,17 @@ func sysPrintImages(name string, pngs [][]byte, wmm, hmm float64, copies int, ti
 	case "Letter":
 		put16(78, 1) // DMPAPER_LETTER
 	default:
-		fields |= 0x4 | 0x8 // DM_PAPERLENGTH | DM_PAPERWIDTH
-		put16(78, 256)      // DMPAPER_USER
-		put16(80, uint16(hmm*10+0.5))
-		put16(82, uint16(wmm*10+0.5))
+		// Label drivers (Seagull, maker drivers) keep their own list of label sizes ("stocks"). Use the one that matches
+		// the label, as PDF readers do; else the driver's "USER" slot with our size in it; else the Windows custom size.
+		id, custom := labelPaper(name, wmm, hmm)
+		put16(78, id)
+		if custom {
+			fields |= 0x4 | 0x8 // DM_PAPERLENGTH | DM_PAPERWIDTH
+			put16(80, uint16(hmm*10+0.5))
+			put16(82, uint16(wmm*10+0.5))
+		}
 	}
 	dm[72], dm[73], dm[74], dm[75] = byte(fields), byte(fields>>8), byte(fields>>16), byte(fields>>24)
-	orig := append([]byte(nil), dm...)
 	if r, _, _ := pDocumentProperties.Call(0, h, uintptr(unsafe.Pointer(dev)), uintptr(unsafe.Pointer(&dm[0])), uintptr(unsafe.Pointer(&dm[0])), 2|8); int32(r) < 0 {
 		copy(dm, orig) // the driver refused the label size: use its own settings
 	}
