@@ -6773,6 +6773,17 @@ dialog.tbl-dlg .ld-actions { padding: 10px 20px 16px; margin: 0; }
 .ld-sec { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
 .ld-sec summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--ink); }
 .ld-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* Print window: print quality (darkness and speed) */
+.ld-pq { border-top: 1px solid var(--line); padding-top: 12px; margin: 4px 0 12px; display: grid; gap: 8px; }
+.ld-pq h3 { margin: 0; font-size: 13px; }
+.ld-pq .ld-chk { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 400; color: var(--ink); }
+.ld-pqs { display: grid; grid-template-columns: 72px 1fr 64px; align-items: center; gap: 2px 10px; font-size: 13px; color: var(--ink); }
+.ld-pqs .ld-pqe { grid-column: 2; display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+.ld-pqs output { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ld-acct .ld-pqs input[type=range] { padding: 0; border: 0; background: none; width: 100%; min-height: 28px; accent-color: var(--accent); }
+.ld-pq.off .ld-pqs { opacity: .45; }
+@media (max-width: 640px) { #ldPrCancel { display: none; } } /* the sheet's ✕ closes it on a phone */
+@media (pointer: coarse) { .ld-acct .ld-pqs input[type=range] { min-height: 44px; } .ld-pqs { grid-template-columns: 64px 1fr 56px; } }
 .ld-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 /* account chip in the ribbon tab row */
 .dz-ribbon .rt .ldchip { margin-left: auto; align-self: center; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 10px 4px 4px; font: 500 13px var(--font-body, inherit); color: var(--ink); cursor: pointer; margin-bottom: 4px; max-width: 360px; }
@@ -7414,9 +7425,13 @@ function ldSheetPages(cvs, S, k, dx, dy) {
   }
   return pages;
 }
+const LD_LABEL_PRN = /\b(tsc|zebra|zdesigner|printronix|honeywell|intermec|datamax|sato|citizen|godex|argox|tvs|bixolon|postek|gprinter|xprinter|toshiba b-|cab |avery|dymo|brother ql|t[468]\d{3}[a-z]?\b|te\d{3}|tx\d{3}|ttp|mh\d{3}|zd\d|zt\d|gk4|gx4|pc4|pm4|px4)/i;
 function ldSheetSync() { // print window: show the paper choice for driver printing, and say how the label sits on the sheet
   const m = document.getElementById("ldPrMode"), row = document.getElementById("ldPaperRow"); if (!m || !row) return;
-  const raw = m.value === "raw"; row.hidden = raw; const S = raw ? null : ldSheetById(document.getElementById("ldPrPaper").value);
+  // label printers print rolls: the A4 / Letter sheet choice is only for office printers
+  const pn = (document.getElementById("ldPrName") || {}).value || "", d = LDQ.details && LDQ.details[pn], lab = LD_LABEL_PRN.test(`${pn} ${d && d.driver || ""}`);
+  if (lab) document.getElementById("ldPrPaper").value = "roll";
+  const raw = m.value === "raw"; row.hidden = raw || lab; const S = raw ? null : ldSheetById(document.getElementById("ldPrPaper").value);
   const after = document.getElementById("ldAfterRow"); if (after) after.hidden = !!S;
   const cu = document.getElementById("ldSheetCustom"); if (cu) cu.hidden = !(S && S.id === "custom");
   const tb = document.getElementById("ldPrTest"); if (tb) tb.textContent = S ? "Print 1 test sheet" : "Print 1 test label";
@@ -7520,13 +7535,8 @@ async function ldPrintOpen() {
       <label class="ld-f">Printer language<select id="ldPrLang">${Object.keys(DZ_LANG_NAME).map(l => `<option value="${l}">${ldEsc(DZ_LANG_NAME[l])}</option>`).join("")}</select></label>
     </div>
     <p class="dz-cap" id="ldPrDpiNote" hidden></p></template>
-    <div class="ld-grid2">
-      <label class="ld-f">Send as<select id="ldPrMode">
-        ${colourOnly ? "" : `<option value="raw" selected>Printer commands (sharpest, fastest)</option>`}
-        <option value="image">Image via driver${p.colour ? " (colour)" : ""}</option>
-        <option value="pdf"${colourOnly ? " selected" : ""}>${colourOnly ? "Colour pages through the driver (fields, serials and records work)" : "PDF to the printer (printers with PDF printing, Mac drivers)"}</option></select></label>
-      <div class="ld-f">Label<small id="ldPrInfo"></small></div>
-    </div>
+    <select id="ldPrMode" hidden aria-hidden="true" tabindex="-1"><option value="raw">raw</option><option value="image">image</option><option value="pdf">pdf</option></select>
+    <p class="dz-cap" id="ldPrInfo" style="margin:-4px 0 12px"></p>
     <div class="ld-grid2" id="ldPaperRow">
       <label class="ld-f">Paper<select id="ldPrPaper"><option value="roll">Label roll, one label per page</option><optgroup label="Label sheets">${LD_SHEETS.map(x => `<option value="${x.id}">${x.name}</option>`).join("")}</optgroup><option value="custom">Custom sheet…</option></select></label>
       <div class="ld-f">Sheet<small id="ldSheetInfo"></small></div>
@@ -7546,22 +7556,27 @@ async function ldPrintOpen() {
       <label class="ld-f" id="ldCutNL" hidden>Labels per cut<input id="ldCutN" type="number" min="2" max="9999" value="10" inputmode="numeric"></label>
     </div>
     <p class="dz-cap" id="ldAfterNote" hidden></p>
-    <details class="ld-more" id="ldPrMore"><summary>Printer settings and fine-tuning</summary>
+    <div class="ld-pq" id="ldPqBox"><h3>Print quality</h3>
+      <label class="ld-chk"><input type="checkbox" id="ldPqOwn" checked> Use the printer's own settings</label>
+      <div class="ld-pqs"><label for="ldPqDark">Darkness</label><input type="range" id="ldPqDark" min="1" max="15" step="1" value="8"><output id="ldPqDarkV" for="ldPqDark">8</output><span class="ld-pqe" aria-hidden="true"><span>Lighter</span><span>Darker</span></span></div>
+      <div class="ld-pqs"><label for="ldPqSpeed">Speed</label><input type="range" id="ldPqSpeed" min="2" max="8" step="1" value="4"><output id="ldPqSpeedV" for="ldPqSpeed">4 in/s</output><span class="ld-pqe" aria-hidden="true"><span>Slower</span><span>Faster</span></span></div>
+      <p class="dz-cap" id="ldPqNote" hidden></p>
+    </div>
+    <details class="ld-more" id="ldPrMore"><summary>More: resolution, printer language and tools</summary>
     <div id="ldPrRawHere"></div>
     <div class="ld-grid2" id="ldPosRow">
       <label class="ld-f">Move print right, mm<input id="ldPosX" type="number" min="-20" max="20" step="0.5" value="0" inputmode="decimal" title="Negative moves left"></label>
       <label class="ld-f">Move print down, mm<input id="ldPosY" type="number" min="-10" max="10" step="0.5" value="0" inputmode="decimal" title="Negative moves up"></label>
     </div>
     <p class="dz-cap" id="ldPosNote" hidden></p>
+    <div class="ld-row"><button type="button" class="btn" id="ldPrTest"${LDQ.printers.length ? "" : " disabled"}>Print 1 test label</button><button type="button" class="btn" id="ldPrPrev">Preview</button></div>
     <div class="ld-row"><button type="button" class="btn" id="ldPrCal"${LDQ.printers.length ? "" : " disabled"}>Calibrate label sensor</button><select id="ldPrTool" aria-label="More printer tools"${LDQ.printers.length ? "" : " disabled"}>${ldToolOpts(D.lang)}</select></div>
-    </details>
-    <details class="ld-more" id="ldPrSave"${LDQ.printers.length ? "" : " open"}><summary>Save as PDF or printer file</summary>
-    <div class="ld-row"><select id="ldPdfMode" aria-label="PDF pages"><option value="row">PDF: labels as on the roll</option><option value="label">PDF: one label per page</option><option value="a4">PDF: A4 sheet of labels</option></select>
+    <div class="ld-row"><label class="ld-f" style="margin:0">PDF pages<select id="ldPdfMode"><option value="row">Labels as on the roll</option><option value="label">One label per page</option><option value="a4">A4 sheet of labels</option></select></label>
       ${ldOutlineSelect()}
-      <button type="button" class="btn" id="ldPdfGo">Download PDF</button><button type="button" class="btn" id="ldPrnGo">Download .prn</button></div>
+      <button type="button" class="btn" id="ldPrnGo">Download printer file (.prn)</button></div>
     </details>
     <p class="ld-err" id="ldPrErr" role="alert"></p>
-    <div class="ld-row ld-actions ld-foot"><button type="button" class="btn" id="ldPrTest"${LDQ.printers.length ? "" : " disabled"}>Print 1 test label</button><button type="button" class="btn" id="ldPrPrev">Preview</button><span style="flex:1"></span>${dzVarNeeds().fields.some(f => f.ask) ? `<button type="button" class="btn" id="ldPrNext"${LDQ.printers.length ? "" : " disabled"} title="Print, then clear the form for the next label (Enter in the last box)">Print and next</button>` : ""}<button type="button" class="btn primary" id="ldPrGo"${LDQ.printers.length ? "" : " disabled"}>Print</button></div>`;
+    <div class="ld-row ld-actions ld-foot"><span style="flex:1"></span><button type="button" class="btn" id="ldPdfGo">Download PDF</button><button type="button" class="btn" id="ldPrCancel">Cancel</button>${dzVarNeeds().fields.some(f => f.ask) ? `<button type="button" class="btn" id="ldPrNext"${LDQ.printers.length ? "" : " disabled"} title="Print, then clear the form for the next label (Enter in the last box)">Print and next</button>` : ""}<button type="button" class="btn primary" id="ldPrGo"${LDQ.printers.length ? "" : " disabled"}>Print</button></div>`;
   { const t = document.getElementById("ldPrRawTpl"); document.getElementById("ldPrRawHere").append(t.content.cloneNode(true)); t.remove(); document.getElementById("ldPrRawSlot").remove();
     // the button row sits outside the scrolling area, pinned to the bottom of the window
     for (const old of dlg.querySelectorAll(":scope > .ld-foot, :scope > .ld-hmain > .ld-foot, :scope > .ld-qrow, :scope > .ld-hmain > .ld-qrow")) old.remove();
@@ -7572,17 +7587,20 @@ async function ldPrintOpen() {
   document.getElementById("ldPrQty").oninput = info; document.getElementById("ldPrSkip").oninput = info; info();
   ldVarWire(() => { const file = /^(file|db)$/.test((document.querySelector('input[name="ldVarSrc"]:checked') || {}).value); document.querySelector('label:has(#ldPrQty)').firstChild.textContent = file ? "Copies of each record" : "Number of labels"; info(); });
   const $p = id => document.getElementById(id);
-  const fit = () => { // per Windows printer: saved choice, else read from its name/driver, else the design's own settings
-    const name = $p("ldPrName").value, g = ldGuessPrinter(name), lang = $p("ldPrLang").value;
-    $p("ldPrDpi").value = String(g.dpi); $p("ldPrLang").value = g.lang; note();
+  const fit = () => { // per printer: how it gets the label, plus its resolution and language (saved choice, else its name/driver, else the design)
+    const name = $p("ldPrName").value, g = ldGuessPrinter(name);
+    $p("ldPrDpi").value = String(g.dpi); $p("ldPrLang").value = g.lang; $p("ldPrMode").value = ldAutoRoute(name); ldPqLoad(name); note(); ldAfterSync(); ldSheetSync();
   };
   const note = () => { const dpi = +$p("ldPrDpi").value, lang = $p("ldPrLang").value, raw = $p("ldPrMode").value === "raw", n = $p("ldPrDpiNote");
-    $p("ldPrRawRow").hidden = !raw; $p("ldPrDpi").disabled = lang === "EPL2"; if (lang === "EPL2") $p("ldPrDpi").value = "203";
+    $p("ldPrDpi").disabled = lang === "EPL2"; if (lang === "EPL2") $p("ldPrDpi").value = "203"; ldPqSync();
     const msg = [];
     if (raw && dpi !== D.dpi && lang !== "EPL2") msg.push(`The design is set for ${D.dpi} dpi; it will be made at ${dpi} dpi for this printer. The size in mm stays the same.`);
     if (raw && lang !== D.lang) msg.push(`Commands will be ${DZ_LANG_NAME[lang]} instead of the design's ${DZ_LANG_NAME[D.lang]}.`);
     n.hidden = !msg.length; n.textContent = msg.join(" "); };
-  $p("ldPrName").onchange = () => { fit(); ldAfterLoad(); }; $p("ldPrDpi").onchange = note; $p("ldPrLang").onchange = () => { note(); ldAfterSync(); }; $p("ldPrMode").onchange = () => { note(); ldAfterSync(); ldSheetSync(); }; fit();
+  $p("ldPrName").onchange = () => { fit(); ldAfterLoad(); }; $p("ldPrDpi").onchange = note; $p("ldPrLang").onchange = () => { note(); ldAfterSync(); }; $p("ldPrMode").onchange = () => { note(); ldAfterSync(); ldSheetSync(); };
+  for (const id of ["ldPqOwn", "ldPqDark", "ldPqSpeed"]) $p(id).oninput = () => { ldPqSync(); ldPqSave($p("ldPrName").value); };
+  $p("ldPrCancel").onclick = () => dlg.close();
+  fit();
   { const sv = store.get("ld-sheet:" + $p("ldPrName").value); if (sv && ldSheetById(sv)) $p("ldPrPaper").value = sv;
     const cu = ldSheetCustom(); for (const el of document.querySelectorAll("[data-sc]")) { el.value = cu[el.dataset.sc]; el.onchange = () => { const c = ldSheetCustom(); c[el.dataset.sc] = el.dataset.sc === "paper" ? el.value : Math.max(0, +el.value || 0); store.set("ld-sheet-custom", JSON.stringify(c)); ldSheetSync(); }; }
     $p("ldPrPaper").onchange = () => { store.set("ld-sheet:" + $p("ldPrName").value, $p("ldPrPaper").value); ldSheetSync(); }; ldSheetSync(); }
@@ -7631,7 +7649,7 @@ async function ldPrintRun(test, to, keepOpen) {
         if (!test && labels.length > 2000 && !await ldConfirm({ title: `Print ${labels.length} labels on ${name}?`, verb: "Print labels" })) return;
         const v = ldVarPRN(labels, lang, dpi); q = { prn: v.prn, done: true }; if (!test) printed = labels; toast(`${labels.filter(l => !l.blank).length} label(s) prepared`);
       } else { const { prn } = layoutPRN(dzLayoutFor(lang), lang, dpi); q = ldWithQty(prn, lang, rows); }
-      q.prn = ldPosApply(ldAfterApply(q.prn, lang), lang, dpi);
+      q.prn = ldQualityCmd(lang) + ldPosApply(ldAfterApply(q.prn, lang), lang, dpi);
       if (to === "file") { const a = document.createElement("a"); a.href = URL.createObjectURL(prnBytes(q.prn)); a.download = `labels_${lang}_${dpi}dpi.prn`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); if (printed) ldSerialSave(printed); toast("Printer file downloaded"); return; }
       const data = [{ type: "raw", format: "command", flavor: "base64", data: await ldB64(prnBytes(q.prn)) }];
       await qz.print(qz.configs.create(name, { copies: q.done ? 1 : rows }), data);
@@ -7640,8 +7658,10 @@ async function ldPrintRun(test, to, keepOpen) {
       let labels = ldLabels(test ? 1 : qty); if (test) labels = labels.filter(l => !l.blank).slice(0, D.across); if (!labels.length) throw new Error("Nothing to print.");
       // draw at the printer's own resolution when its driver says (rescaling 12 dots/mm to 8 drops whole dot columns from bars)
       const ddpi = LDQ.agent && LDQ.details && LDQ.details[name] && +LDQ.details[name].dpi, k = ddpi >= 150 ? ddpi / 25.4 : 12;
+      const pmx = (+(document.getElementById("ldPosX") || {}).value || 0) * k, pmy = (+(document.getElementById("ldPosY") || {}).value || 0) * k; // Move print right / down
+      if (LDQ.agent && !dzPrinter().driver) { const pre = ldPreJob(); if (pre) await qz.print(qz.configs.create(name, { copies: 1 }), [{ type: "raw", format: "command", flavor: "base64", data: await ldB64(prnBytes(pre)) }]); }
       const jsPDF = await loadJsPDF(), rowsN = Math.ceil(labels.length / D.across), pages = []; let doc = null;
-      try { for (let r = 0; r < rowsN; r++) { dz.ctx = { labels, base: r * D.across }; const full = dzColourPNG(true, { plain: true, k, mono: !dzPrinter().colour }); const row = document.createElement("canvas"); row.width = full.width; row.height = Math.round(D.h * k); row.getContext("2d").drawImage(full, 0, -Math.round(D.vgap * k));
+      try { for (let r = 0; r < rowsN; r++) { dz.ctx = { labels, base: r * D.across }; const full = dzColourPNG(true, { plain: true, k, mono: !dzPrinter().colour }); const row = document.createElement("canvas"); row.width = full.width; row.height = Math.round(D.h * k); row.getContext("2d").drawImage(full, Math.round(pmx), Math.round(pmy - D.vgap * k));
           const png = row.toDataURL("image/png"); if (LDQ.agent) { pages.push(png.split(",")[1]); continue; } const o = D.paper > D.h ? "l" : "p"; if (!doc) doc = new jsPDF({ unit: "mm", format: [D.paper, D.h], orientation: o, compress: true }); else doc.addPage([D.paper, D.h], o); doc.addImage(png, "PNG", 0, 0, D.paper, D.h, undefined, "FAST"); for (let c = 0; c < Math.min(D.across, labels.length - r * D.across); c++) if (!labels[r * D.across + c].blank) ldPdfOutline(doc, D.edge + c * (dzLW() + D.hgap), 0, dzLW(), D.h); } }
       finally { dz.ctx = null; dz.gfx = null; }
       if (LDQ.agent) await qz.print(qz.configs.create(name, { size: { width: D.paper, height: D.h }, units: "mm" }), pages.map(data => ({ type: "pixel", format: "image", flavor: "base64", data })));
@@ -8716,8 +8736,8 @@ const LD_HELP = {
     s: ["<b>File → Label setup</b>: pick the printer and the label size.", "Add objects from <b>Insert</b> (or the Edit tab's Text, Barcodes, Image).", "Drag to move; drag a round corner handle to resize. Red and blue lines show when objects line up.", "Change an object in the panel on the right (the bottom sheet on a phone).", "<b>Print</b> (⌘P): test label first."],
     x: ["<b>Right-click</b> (long-press on a phone) an object for its menu.", "<b>Data → Connect</b> fills labels from Excel, Google Sheets, Tally and more."], g: "manual#6-editing-objects" },
   print: { t: "Printing labels", i: "Sends the label straight to the printer: no print dialog, no resizing.",
-    s: ["Pick the printer and the number of labels.", "Press <b>Print 1 test label</b> and check the position.", "Off a little? <b>Printer settings and fine-tuning</b> → Move print right / down.", "Press <b>Print</b>."],
-    x: ["<b>Start at label position</b> skips labels already used on a sheet or a part-printed row.", "<b>Resolution</b> must match the printer, or labels print the wrong size.", "<b>No printer listed?</b> Run LabelDesk Connect once (Windows), or on a phone add a Wi-Fi printer.", "<b>Mac:</b> add the printer in System Settings → Printers &amp; Scanners with the maker's driver; for Image and PDF set the driver's label size to the label.", "<b>Calibrate label sensor</b> after loading a new roll, or when blank labels come out between labels.", "<b>Save as PDF or printer file</b> when there's no printer here."], g: "manual#13-printing" },
+    s: ["Pick the printer and the number of labels.", "Press <b>Print</b>. Need a file instead? <b>Download PDF</b>.", "Too light or smudged? Under <b>Print quality</b> untick <b>Use the printer's own settings</b> and move <b>Darkness</b> or <b>Speed</b>.", "Off a little? <b>More</b> → Move print right / down, or Print 1 test label."],
+    x: ["<b>Start at label position</b> skips labels already used on a sheet or a part-printed row.", "<b>Resolution</b> must match the printer, or labels print the wrong size.", "<b>No printer listed?</b> Run LabelDesk Connect once (Windows), or on a phone add a Wi-Fi printer.", "<b>Mac:</b> add the printer in System Settings → Printers &amp; Scanners with the maker's driver; for Image and PDF set the driver's label size to the label.", "<b>Calibrate label sensor</b> after loading a new roll, or when blank labels come out between labels.", "Printers on this computer get the label as a picture through their driver, exactly as on screen. Printers added by network address and phones over Wi-Fi get printer commands. Nothing to choose.", "<b>Darkness and Speed</b> go to the printer just before the label (TSC, Zebra, Eltron, Printronix). Some drivers send their own settings with each label and win: then set them in the driver's Printing Preferences.", "<b>More</b> also has PDF page options and the printer file (.prn)."], g: "manual#13-printing" },
   setup: { t: "Label setup", i: "The printer, its language and resolution, and the label's size. Everything on the label keeps its place in mm.",
     s: ["<b>Printer</b>: your model; language and resolution fill in.", "<b>Label size</b>: pick a stock size, or type the width and height of one label.", "<b>Labels across</b> and the <b>gap</b>: LabelDesk works out the liner width.", "Close with <b>Done</b>."],
     x: ["The note under the printer shows its print width and languages. Printer specs are typical values: check the model's datasheet.", "<b>Turn label 90°</b> swaps portrait and landscape.", "Backgrounds show on screen, in PDF and image printing; thermal printer commands print black only.", "<b>GS1 Sunrise 2027</b> adds a 2D code next to EAN and UPC barcodes."], g: "manual#4-label-setup-printer-size-and-colours" },
@@ -9945,7 +9965,10 @@ async function lvSettings() {
 const ldAfterOK = lang => lang === "TSPL" || lang === "ZPL";
 function ldAfterSync() {
   const g = id => document.getElementById(id), sel = g("ldAfter"); if (!sel) return;
-  const lang = g("ldPrLang") ? g("ldPrLang").value : dz.D.lang, raw = g("ldPrMode") ? g("ldPrMode").value === "raw" : true, m = sel.value, note = g("ldAfterNote");
+  const lang = g("ldPrLang") ? g("ldPrLang").value : dz.D.lang, mode = g("ldPrMode") ? g("ldPrMode").value : "raw", raw = mode !== "pdf" && !(dzPrinter() || {}).driver, m0 = sel.value, note = g("ldAfterNote");
+  // pictures through the driver: tear, peel and cut-every-label go to the printer just before; cutting in batches needs printer commands
+  for (const o of sel.options) o.hidden = mode !== "raw" && (o.value === "cutn" || o.value === "batch");
+  if (mode !== "raw" && (m0 === "cutn" || m0 === "batch")) sel.value = "cut1"; const m = sel.value;
   g("ldAfterRow").hidden = !raw; g("ldCutNL").hidden = !raw || m !== "cutn";
   if (g("ldPosRow")) {
     g("ldPosRow").hidden = !raw; if (g("ldPrCal")) g("ldPrCal").hidden = !raw; if (g("ldPrTool")) { g("ldPrTool").hidden = !raw; if (g("ldPrTool").dataset.lang !== lang) { g("ldPrTool").innerHTML = ldToolOpts(lang); g("ldPrTool").dataset.lang = lang; } }
@@ -9964,6 +9987,47 @@ function ldAfterSync() {
 }
 function ldAfterKeep() { const g = id => document.getElementById(id), name = g("ldPrName") ? g("ldPrName").value : ""; store.set("ld-after:" + (name || "-"), JSON.stringify({ m: g("ldAfter").value, n: +g("ldCutN").value || 10, x: +(g("ldPosX") || {}).value || 0, y: +(g("ldPosY") || {}).value || 0 })); }
 // Fine-tune where the printer puts the label (per printer): TSPL SHIFT, ZPL ^LS/^LT
+/* How the label reaches the printer, without asking: printers installed on the computer get a picture through their
+   driver (exact on screen); printers added only by network address, and phones over Wi-Fi, get printer commands. */
+function ldAutoRoute(name) {
+  const d = LDQ.details && LDQ.details[name];
+  if (LDQ.native || (d && d.network)) return "raw";
+  return "image";
+}
+// Darkness (1 lighter - 15 darker) and speed (inches per second), per printer, sent in its own language just before the label
+const LD_PQ_LANGS = ["TSPL", "ZPL", "EPL2", "PGL"];
+function ldPqLoad(name) {
+  const g = id => document.getElementById(id); if (!g("ldPqOwn")) return; let v = null; try { v = JSON.parse(store.get("ld-pq:" + name) || "null"); } catch (e) {}
+  g("ldPqOwn").checked = !v || v.own !== false; g("ldPqDark").value = v && v.d || 8; g("ldPqSpeed").value = v && v.s || 4; ldPqSync();
+}
+function ldPqSave(name) { const g = id => document.getElementById(id); if (name && g("ldPqOwn")) store.set("ld-pq:" + name, JSON.stringify({ own: g("ldPqOwn").checked, d: +g("ldPqDark").value, s: +g("ldPqSpeed").value })); }
+function ldPqSync() {
+  const g = id => document.getElementById(id); if (!g("ldPqOwn")) return;
+  const lang = g("ldPrLang") ? g("ldPrLang").value : dz.D.lang, ok = LD_PQ_LANGS.includes(lang), own = g("ldPqOwn").checked || !ok, box = g("ldPqBox");
+  box.hidden = !!(dzPrinter() || {}).driver || !!ldSheet(); box.classList.toggle("off", own);
+  g("ldPqDark").disabled = g("ldPqSpeed").disabled = own; g("ldPqOwn").disabled = !ok;
+  g("ldPqDarkV").textContent = g("ldPqDark").value; g("ldPqSpeedV").textContent = g("ldPqSpeed").value + " in/s";
+  const n = g("ldPqNote"); n.hidden = ok; n.textContent = ok ? "" : `Set darkness and speed on the printer for ${DZ_LANG_NAME[lang] || lang}.`;
+}
+function ldQualityCmd(lang) {
+  const g = id => document.getElementById(id); if (!g("ldPqOwn") || g("ldPqOwn").checked || g("ldPqBox").hidden) return "";
+  const d = Math.max(1, Math.min(15, +g("ldPqDark").value || 8)), s = Math.max(2, Math.min(8, +g("ldPqSpeed").value || 4));
+  if (lang === "TSPL") return `DENSITY ${d}\r\nSPEED ${s}\r\n`;
+  if (lang === "ZPL") return `~SD${String(d * 2).padStart(2, "0")}\r\n^XA^PR${s}^XZ\r\n`; // ~SD 00-30, ^PR inches per second
+  if (lang === "EPL2") return `\r\nD${d}\r\nS${Math.min(6, Math.max(1, s - 1))}\r\n`;
+  if (lang === "PGL") return `~PAPER;INTENSITY ${Math.max(-15, Math.min(15, (d - 8) * 2))};SPEED IPS ${s}\r\n`; // IGP/PGL Paper command
+  return "";
+}
+// Settings sent before a picture job: darkness and speed, and tear / peel / cut after every label
+function ldPreJob() {
+  const g = id => document.getElementById(id), lang = g("ldPrLang") ? g("ldPrLang").value : dz.D.lang, m = g("ldAfter") ? g("ldAfter").value : "";
+  let pre = ldQualityCmd(lang);
+  if (m && ldAfterOK(lang) && !g("ldAfterRow").hidden) {
+    if (lang === "TSPL") pre += { tear: "SET PEEL OFF\r\nSET CUTTER OFF\r\nSET TEAR ON\r\n", peel: "SET CUTTER OFF\r\nSET PEEL ON\r\n", cut1: "SET PEEL OFF\r\nSET CUTTER 1\r\n" }[m] || "";
+    if (lang === "ZPL") pre += { tear: "^XA^MMT^XZ\r\n", peel: "^XA^MMP^XZ\r\n", cut1: "^XA^MMC^XZ\r\n" }[m] || "";
+  }
+  return pre;
+}
 function ldPosApply(prn, lang, dpi) {
   const g = id => document.getElementById(id); if (!g("ldPosX")) return prn;
   const dx = Math.round((+g("ldPosX").value || 0) / 25.4 * dpi), dy = Math.round((+g("ldPosY").value || 0) / 25.4 * dpi);
