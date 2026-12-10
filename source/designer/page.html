@@ -1548,7 +1548,7 @@ function parsePGL(t, dpi, fallbackW) {
   let block = null, bc = null;
   for (const line of lines) {
     const up = line.toUpperCase();
-    if (up.startsWith("~CREATE")) { const p = line.split(";"); if (p[2] && /^\d+$/.test(p[2])) m.h = +p[2]; continue; }
+    if (up.startsWith("~CREATE")) { const p = line.split(";"); if (p[2] && /^\d+$/.test(p[2]) && +p[2] > 0) m.h = Math.round(+p[2] / 72 * dpi); continue; } // length in 1/72-inch rows
     if (up.startsWith("SCALE;DOT")) { const p = line.split(";"); if (p[2]) m.dpi = +p[2]; continue; }
     if (up.startsWith("~")) continue;
     if (["ALPHA", "HORZ", "VERT", "BOX"].includes(up)) { block = up; continue; }
@@ -2576,7 +2576,10 @@ function layoutPRN(L, lang, dpi) {
         const [ax, ay] = mp(bx - x, 0); out.push(`B${ax},${ay},${rot / 90},${t},${n},${kind === "code39" ? n * 3 : n},${bh},${e.hriOff ? "N" : "B"},"${kind === "gs1-128" ? raw : data}"`);
       } else {
         const t = { code128: "C128B", ean13: "EAN13", code39: "C3/9", "gs1-128": "UCC-128" }[kind];
-        const hin = bh / dpi, tenth = Math.max(1, Math.floor(hin * 10)), extra = Math.max(0, bh - Math.round(tenth / 10 * dpi));
+        // PGL height: H3..H99 = 0.3-9.9 inch, plus ".m" extra dots; at exactly 0.3 inch the human-readable line is not allowed
+        const hin = bh / dpi; let tenth = Math.min(99, Math.floor(hin * 10)), extra = Math.max(0, bh - Math.round(tenth / 10 * dpi));
+        if (tenth < 3) { tenth = 3; extra = e.hriOff ? 0 : 1; warn.push("A barcode is shorter than 0.3 inch (7.6 mm), the smallest PGL allows: it prints 0.3 inch tall."); }
+        else if (tenth === 3 && !extra && !e.hriOff) extra = 1;
         pgl.bars.push("BARCODE", `${t};H${tenth}${extra ? "." + extra : ""};${y};${bx}`, `*${kind === "gs1-128" ? raw : data}*`, ...(e.hriOff ? [] : ["PDF"]), "STOP");
       }
     } else if (e.type === "image") {
@@ -2600,7 +2603,8 @@ function layoutPRN(L, lang, dpi) {
   if (lang === "ZPL") out.push("^PQ1", "^XZ");
   if (lang === "EPL2") out.push("P1");
   if (lang === "PGL") {
-    const o = [`~CREATE;P2L;${H}`, `SCALE;DOT;${dpi};${dpi}`];
+    // ~CREATE's length is in 1/72-inch rows, not printer dots; 0 = length from the label gap (no boundary errors)
+    const o = ["~CREATE;P2L;0", `SCALE;DOT;${dpi};${dpi}`];
     for (const [k, rows] of [["ALPHA", pgl.alpha], ["HORZ", pgl.horz], ["VERT", pgl.vert], ["BOX", pgl.box]]) if (rows.length) o.push(k, ...rows, "STOP");
     o.push(...pgl.bars, "END", "~EXECUTE;P2L;1", "~NORMAL");
     return { prn: o.join("\n") + "\n", warn };
