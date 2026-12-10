@@ -1,0 +1,30 @@
+# Tells Bing, Yandex, Seznam and other IndexNow search engines about changed pages right after each update.
+# (Google does not use IndexNow; it reads public/sitemap.xml, submitted once in Search Console.)
+name: IndexNow
+on:
+  push:
+    branches: [main]
+    paths: ["public/**/*.html", "source/designer/page.html", "public/sitemap.xml"]
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - name: Send the changed pages
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          sleep 90   # let Cloudflare finish deploying the update first
+          python3 - <<'PY'
+          import json, os, subprocess, sys, urllib.request
+          sys.path.insert(0, "scripts/seo"); from pages import PAGES, SITE
+          before = os.environ.get("BEFORE") or "HEAD~1"
+          changed = set(subprocess.run(["git", "diff", "--name-only", before, "HEAD"], capture_output=True, text=True).stdout.split())
+          urls = [SITE + u for u, f, p in PAGES if f in changed] or [SITE + "/"]
+          body = json.dumps({"host": "labeldesk.app", "key": "053286836cc3b29669e2f79ad37875bd",
+                             "keyLocation": SITE + "/053286836cc3b29669e2f79ad37875bd.txt", "urlList": urls}).encode()
+          req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, headers={"content-type": "application/json; charset=utf-8"})
+          try: print(urllib.request.urlopen(req, timeout=30).status, urls)
+          except Exception as e: print("IndexNow:", e, urls)
+          PY

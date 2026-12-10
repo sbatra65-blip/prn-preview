@@ -16,6 +16,9 @@
 - The designer and viewer source is `source/designer/page.html`. Build with `python3 source/designer/build.py` (writes `public/app/index.html`); commit both.
 - `docs/REBUILD.md` is the complete rebuild method; keep it current when adding a secret, binding, migration or build step. `scripts/backup/` backs the code up to the owner's laptop at sign-in.
 
+## Search engines
+- New or renamed public page: add it to `scripts/seo/pages.py`, give it a canonical link and a description, then run `python3 scripts/seo/make_sitemap.py`. IndexNow (`.github/workflows/indexnow.yml`) announces changed pages on every push.
+
 ## Docs
 - Don't update `docs/LabelDesk-Manual.md` or `docs/LabelDesk-Step-by-Step-Guides.md` with each change. The owner says when to update them (section, version, change-log row, then sync both to the claude.ai Project docs).
 

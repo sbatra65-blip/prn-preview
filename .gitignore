@@ -1,3 +1,4 @@
 .dev.vars
 .wrangler-test.jsonc
 .wrangler/
+__pycache__/

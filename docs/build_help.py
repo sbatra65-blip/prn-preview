@@ -14,7 +14,7 @@ for src, out, title in PAGES:
     page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(title)}: how to design and print labels with LabelDesk.">
-<link rel="stylesheet" href="/theme.css"><script src="/theme.js"></script>
+<link rel="canonical" href="https://labeldesk.app/help/{out[:-5]}"><link rel="stylesheet" href="/theme.css"><script src="/theme.js"></script>
 <style>
 body{{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;background:var(--bg,#f5f5f7);color:var(--ink,#1d1d1f)}}
 header{{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#d2d2d7)}}
