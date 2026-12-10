@@ -446,6 +446,8 @@ export default {
     const url = new URL(request.url);
     // LabelDesk lives on labeldesk.app. www goes to the bare domain. The old address sends every
     // page except the app itself (which carries the browser's workspace key across) and the API.
+    // Google Search Console verification file: served as-is on labeldesk.app and www (no redirect, no .html stripping)
+    if (url.pathname === "/google3f11773a8a327933.html") return new Response("google-site-verification: google3f11773a8a327933.html", { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     // Google's ownership check for the www property reads the home page there; everyone else moves to the main address
     if (url.hostname === "www." + APP_HOST && url.pathname === "/" && /Google-Site-Verification/i.test(request.headers.get("user-agent") || "")) return env.ASSETS.fetch(new Request(new URL("/" + url.search, url), request));
     if (url.hostname === "www." + APP_HOST) return Response.redirect(`https://${APP_HOST}${url.pathname}${url.search}`, 301);
