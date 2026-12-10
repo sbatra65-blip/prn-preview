@@ -10031,7 +10031,9 @@ function ldPicPRN(labels, lang, dpi) {
       const key = row.toDataURL("image/png");
       if (chunks.length && chunks[chunks.length - 1].key === key) { chunks[chunks.length - 1].n++; continue; }
       row.naturalWidth = row.width; // layoutPRN takes it as a loaded picture
-      const L = Object.assign({}, base, { items: [{ type: "image", x: 0, y: 0, w: D.paper, h: D.h, imgEl: row, method: "threshold", threshold: 128 }] });
+      // PGL checks that the form fits the label: rows and columns start at 1, so the picture stays 2 dots inside the label
+      const cut = lang === "PGL" ? 2 / k : 0;
+      const L = Object.assign({}, base, { items: [{ type: "image", x: 0, y: 0, w: D.paper - cut, h: D.h - cut, imgEl: row, method: "threshold", threshold: 128 }] });
       chunks.push({ key, prn: layoutPRN(L, lang, dpi).prn, n: 1 });
     }
   } finally { dz.ctx = null; dz.gfx = null; }
