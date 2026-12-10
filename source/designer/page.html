@@ -2535,6 +2535,11 @@ function dzExtBarcode(e, data, lang, c) {
    Rows/columns are printer dots (SCALE;DOT); text rows are the BASELINE (CG Triumvirate Bold Condensed, one font per form); barcode H (0.1-inch steps, 0.3-9.9")
    includes 0.1" guard bands above and below; bar widths are exact printer dots (XRD); pictures go as 1-bit BMP logos;
    ~CREATE gives the label length in 1/72-inch rows so each label starts at its gap. */
+// Printronix printers measure the label in 0.1-inch steps, rounded down (a 50 mm label is 1.9"), and refuse or clip
+// anything longer: forms and pictures keep to that length.
+const pglPageIn = hmm => Math.max(0.3, Math.floor(hmm / 2.54 + 1e-6) / 10);
+const pglFL = hmm => Math.floor(pglPageIn(hmm) * 72);                            // form length, 1/72-inch rows
+const pglRows = (hmm, dpi) => Math.floor(pglFL(hmm) / 72 * dpi) - 2;             // printable dot rows inside it (rows start at 1)
 function pglBmp(r, wd, hd, dpi) {
   const stride = Math.ceil(r.wb / 4) * 4, img = stride * hd, size = 62 + img, b = new Uint8Array(size), v = new DataView(b.buffer), ppm = Math.round(dpi / 0.0254);
   b[0] = 66; b[1] = 77; v.setUint32(2, size, true); v.setUint32(10, 62, true);
@@ -2606,7 +2611,7 @@ function layoutPGL(L, dpi) {
   // no ~PAPER;SIZE: it overwrites the label size stored in the printer (gap errors on the next jobs).
   // The form length is the label's, in 1/72-inch rows (0 would end the form after its last element, and the next
   // label would start there instead of at the next gap).
-  const o = [...defs, `~CREATE;LDLABEL;${Math.max(1, Math.floor(L.h / 25.4 * 72))}`, `SCALE;DOT;${dpi};${dpi}`, "FONT;FACE 92250"]; // CG Triumvirate Bold Condensed: closest to LabelDesk's bold condensed type
+  const o = [...defs, `~CREATE;LDLABEL;${pglFL(L.h)}`, `SCALE;DOT;${dpi};${dpi}`, "FONT;FACE 92250"]; // CG Triumvirate Bold Condensed: closest to LabelDesk's bold condensed type
   for (const [k, rows] of [["HORZ", horz], ["VERT", vert], ["BOX", box], ["LOGO", logos], ["ALPHA", alpha]]) if (rows.length) o.push(k, ...rows, "STOP");
   o.push(...bars, "END", "~EXECUTE;LDLABEL;1", "~NORMAL");
   return { prn: o.join("\n") + "\n", warn };
@@ -7675,6 +7680,8 @@ async function ldPrintRun(test, to, keepOpen) {
       if (name) store.set("ld-pr:" + name, JSON.stringify({ dpi, lang }));
       let labels = ldLabels(test ? 1 : qty); if (test) labels = labels.filter(l => !l.blank).slice(0, D.across); if (!labels.length) throw new Error("Nothing to print: the file has no rows, or every qty is 0.");
       if (!test && labels.length > 2000 && !await ldConfirm({ title: `Print ${labels.length} labels on ${name}?`, verb: "Print labels" })) return;
+      if (lang === "PGL") { const cut = pglRows(D.h, dpi) / dpi * 25.4, low = D.items.filter(it => dzPrints(it) && it.y + dzBox(it).h > cut + 0.05);
+        if (low.length) toast(`${low.length} object(s) reach below ${r1(cut)} mm. The printer measures this ${r1(D.h)} mm label as ${pglPageIn(D.h)}", so that strip at the bottom does not print.`, 7000); }
       const prn = ldQualityCmd(lang) + ldAfterApply(ldPicPRN(labels, lang, dpi), lang);
       await qz.print(qz.configs.create(name, { copies: 1 }), [{ type: "raw", format: "command", flavor: "base64", data: await ldB64(prnBytes(prn)) }]);
       if (!test) printed = labels.filter(l => !l.blank); if (printed) ldSerialSave(printed);
@@ -10019,10 +10026,9 @@ function ldAutoRoute(name) {
   if (LDQ.native || (d && d.network)) return "raw";
   // label printers: the whole label as one picture in the printer's own commands. The printer places it by its gap
   // sensor, at its own resolution, so nothing depends on the driver's page size (which label drivers often ignore).
-  // Printronix (PGL) printers go through their Windows driver instead (Seagull's), as PDFs and BarTender do: PGL's own
-  // form length follows the printer's stored label length, which the driver sets correctly for each job.
+  // Printronix (PGL): the form length is the label rounded down to 0.1 inch, as the printer measures it (pglPageIn).
   const gl = ldGuessPrinter(name).lang;
-  if (LD_LABEL_PRN.test(`${name} ${d && d.driver || ""}`) && LD_PQ_LANGS.includes(gl) && gl !== "PGL") return "pic";
+  if (LD_LABEL_PRN.test(`${name} ${d && d.driver || ""}`) && LD_PQ_LANGS.includes(gl)) return "pic";
   return "image";
 }
 const ldRot180 = () => !!(document.getElementById("ldRot180") || {}).checked;
@@ -10044,7 +10050,7 @@ function ldPicPRN(labels, lang, dpi) {
       dz.ctx = { labels, base: r * D.across };
       // PGL: the form length is whole 1/72-inch rows (rounded down) and positions start at 1, so the picture is cut
       // 2 dots inside the label (cut, not shrunk: bar widths stay whole dots)
-      const pgl = lang === "PGL", hd = pgl ? Math.floor(Math.floor(D.h / 25.4 * 72) / 72 * dpi) - 2 : Math.round(D.h * k), wd = Math.round(D.paper * k) - (pgl ? 2 : 0);
+      const pgl = lang === "PGL", hd = pgl ? pglRows(D.h, dpi) : Math.round(D.h * k), wd = Math.round(D.paper * k) - (pgl ? 2 : 0);
       const full = dzColourPNG(true, { plain: true, k, mono: true }); let row = document.createElement("canvas"); row.width = wd; row.height = hd;
       const x = row.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, row.width, row.height); x.drawImage(full, Math.round(mx), Math.round(my - D.vgap * k));
       if (ldRot180()) row = ldTurn180(row);
@@ -10137,7 +10143,7 @@ function ldToolOpts(lang) {
 /* Printronix PGL: four ways to make the printer move to the next label, each printing 2 rows marked with its letter.
    The letter whose rows come out one per label tells which way this printer follows. */
 function ldPglFeedTest() {
-  const D = dz.D, dpi = +(document.getElementById("ldPrDpi") || {}).value || 203, fl = Math.max(1, Math.floor(D.h / 25.4 * 72)), rows = Math.round(D.h / 25.4 * dpi) - 4;
+  const D = dz.D, dpi = +(document.getElementById("ldPrDpi") || {}).value || 203, fl = pglFL(D.h), rows = pglRows(D.h, dpi) - 2;
   const form = (name, len, letter) => [`~CREATE;${name};${len}`, `SCALE;DOT;${dpi};${dpi}`, "BOX", `3;2;2;${Math.max(10, rows)};${Math.max(10, Math.round(D.paper / 25.4 * dpi) - 6)}`, "STOP",
     "ALPHA", `POINT;${Math.round(rows * 0.7)};${Math.round(dpi * 0.3)};${Math.max(12, Math.round(D.h / 25.4 * 72 * 0.55))};0;*${letter}*`, `POINT;${Math.round(rows * 0.3)};${Math.round(dpi * 1.4)};10;0;*Feed test ${letter}*`, "STOP", "END"];
   const out = [];
