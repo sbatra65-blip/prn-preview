@@ -2532,7 +2532,7 @@ function dzExtBarcode(e, data, lang, c) {
   return false;
 }
 /* Printronix PGL (IGP/PGL Programmer's Reference, thermal printers).
-   Rows/columns are printer dots (SCALE;DOT); text rows are the BASELINE; barcode H (0.1-inch steps, 0.3-9.9")
+   Rows/columns are printer dots (SCALE;DOT); text rows are the BASELINE (CG Triumvirate Bold Condensed, one font per form); barcode H (0.1-inch steps, 0.3-9.9")
    includes 0.1" guard bands above and below; bar widths are exact printer dots (XRD); pictures go as 1-bit BMP logos. */
 function pglBmp(r, wd, hd, dpi) {
   const stride = Math.ceil(r.wb / 4) * 4, img = stride * hd, size = 62 + img, b = new Uint8Array(size), v = new DataView(b.buffer), ppm = Math.round(dpi / 0.0254);
@@ -2602,7 +2602,7 @@ function layoutPGL(L, dpi) {
     }
   }
   const inch = mm => Math.round(mm / 25.4 * 1000);
-  const o = [...defs, `~PAPER;SIZE ${inch(L.w)},${inch(L.h)}`, "~CREATE;LDLABEL;0", `SCALE;DOT;${dpi};${dpi}`, "FONT;FACE 92244"];
+  const o = [...defs, `~PAPER;SIZE ${inch(L.w)},${inch(L.h)}`, "~CREATE;LDLABEL;0", `SCALE;DOT;${dpi};${dpi}`, "FONT;FACE 92250"]; // CG Triumvirate Bold Condensed: closest to LabelDesk's bold condensed type
   for (const [k, rows] of [["HORZ", horz], ["VERT", vert], ["BOX", box], ["LOGO", logos], ["ALPHA", alpha]]) if (rows.length) o.push(k, ...rows, "STOP");
   o.push(...bars, "END", "~EXECUTE;LDLABEL;1", "~NORMAL");
   return { prn: o.join("\n") + "\n", warn };
@@ -4878,7 +4878,8 @@ function dzRenderItem(it, k, part, guide) {
       const bcid = sym, txt = sym === "gs1-128" && !data.includes("(") ? "(01)" + data : data, b = bwipCanvas({ bcid, text: txt, height: 5, ...dzBw(it) });
       if (!b && live) { x.fillStyle = "#b42318"; x.font = `${Math.max(8, H / 5)}px sans-serif`; x.fillText("Check barcode data", 2, H / 2); }
       if (b) {
-        const dpi = (dz.D && dz.D.dpi) || 203, mods = b.width, wd = dotsOf(it.w, dpi); let n = Math.max(1, Math.min(10, Math.round(wd / mods))); while (n > 1 && mods * n > wd * 1.01) n--;
+        // printing (black and white): bar widths in whole printer dots at the picture's own resolution, so no bar is a dot wider than another
+        const dpi = !live && k * 25.4 >= 150 ? Math.round(k * 25.4) : (dz.D && dz.D.dpi) || 203, mods = b.width, wd = dotsOf(it.w, dpi); let n = Math.max(1, Math.min(10, Math.round(wd / mods))); while (n > 1 && mods * n > wd * 1.01) n--;
         const bw = Math.min(W, mods * n * (k * 25.4 / dpi)), hri = it.hri || "below", th = hri === "none" ? 0 : (it.hriSize > 0 ? it.hriSize * k : H * 0.2), bh = Math.round(hri === "none" ? H : H - th * 1.1);
         const by = hri === "above" ? H - bh : 0, off = Math.max(0, Math.round((W - bw) / 2));
         x.drawImage(b, off, by, bw, bh);
@@ -7605,7 +7606,9 @@ async function ldPrintOpen() {
 }
 async function ldPrintRun(test, to, keepOpen) {
   const D = dz.D, err = document.getElementById("ldPrErr"), btns = document.querySelectorAll("#ldPrintBody button"); err.textContent = "";
-  const name = document.getElementById("ldPrName").value, mode = document.getElementById("ldPrMode").value;
+  const name = document.getElementById("ldPrName").value, mode0 = document.getElementById("ldPrMode").value;
+  // Through LabelDesk Connect, "Image via driver" takes the same road as the PDF route: one black-and-white picture per row of labels
+  const mode = mode0 === "image" && LDQ.agent ? "pdf" : mode0;
   const qty = test ? D.across : Math.max(1, Math.min(99999, +document.getElementById("ldPrQty").value || 1)), rows = Math.ceil(qty / D.across);
   if (!name && to !== "file") { err.textContent = "No printer found on this computer."; return; }
   if (!test && to !== "file" && rows > 50 && !await ldConfirm({ title: `Print ${rows * D.across} labels on ${name}?`, verb: "Print labels" })) return;
@@ -7635,7 +7638,9 @@ async function ldPrintRun(test, to, keepOpen) {
       if (printed) ldSerialSave(printed);
     } else if (mode === "pdf") { // one PDF page per label row, sent to the printer as PDF: works with fields, serials and records
       let labels = ldLabels(test ? 1 : qty); if (test) labels = labels.filter(l => !l.blank).slice(0, D.across); if (!labels.length) throw new Error("Nothing to print.");
-      const jsPDF = await loadJsPDF(), k = 12, rowsN = Math.ceil(labels.length / D.across), pages = []; let doc = null;
+      // draw at the printer's own resolution when its driver says (rescaling 12 dots/mm to 8 drops whole dot columns from bars)
+      const ddpi = LDQ.agent && LDQ.details && LDQ.details[name] && +LDQ.details[name].dpi, k = ddpi >= 150 ? ddpi / 25.4 : 12;
+      const jsPDF = await loadJsPDF(), rowsN = Math.ceil(labels.length / D.across), pages = []; let doc = null;
       try { for (let r = 0; r < rowsN; r++) { dz.ctx = { labels, base: r * D.across }; const full = dzColourPNG(true, { plain: true, k, mono: !dzPrinter().colour }); const row = document.createElement("canvas"); row.width = full.width; row.height = Math.round(D.h * k); row.getContext("2d").drawImage(full, 0, -Math.round(D.vgap * k));
           const png = row.toDataURL("image/png"); if (LDQ.agent) { pages.push(png.split(",")[1]); continue; } const o = D.paper > D.h ? "l" : "p"; if (!doc) doc = new jsPDF({ unit: "mm", format: [D.paper, D.h], orientation: o, compress: true }); else doc.addPage([D.paper, D.h], o); doc.addImage(png, "PNG", 0, 0, D.paper, D.h, undefined, "FAST"); for (let c = 0; c < Math.min(D.across, labels.length - r * D.across); c++) if (!labels[r * D.across + c].blank) ldPdfOutline(doc, D.edge + c * (dzLW() + D.hgap), 0, dzLW(), D.h); } }
       finally { dz.ctx = null; dz.gfx = null; }
