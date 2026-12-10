@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>
-// Installed apps, invite and payment links, the phone print screen and people who already use LabelDesk
-// go straight to the designer at /app/. Everyone else sees this page. /?home=1 always shows it.
+// Installed apps, invite and payment links and the phone print screen go straight to the designer at /app/.
+// A browser tab always opens this home page, also for people who used LabelDesk before. /?home=1 always shows it.
 (function () { try {
   var L = location, q = new URLSearchParams(L.search);
   if (q.has("home")) return;
   var go = q.has("app") || q.has("zoho") || q.has("print") || q.has("station") || q.has("about") || (L.hash && L.hash.length > 1)
-    || (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone || localStorage.getItem("ld-used");
+    || (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
   if (go) L.replace("/app/" + L.search + L.hash);
 } catch (e) {} })();
 </script>
