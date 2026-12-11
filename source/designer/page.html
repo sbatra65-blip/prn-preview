@@ -1549,11 +1549,18 @@ function parsePGL(t, dpi, fallbackW) {
   const m = { items: [], warn: [], dpi, w: 0, h: 0 }, logos = {};
   const lines = t.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   const ROT = { CW: "R", INV: "I", CCW: "B", VSCAN: "B" }, rotOf = p => ROT[p.find(x => ROT[x.toUpperCase()]) ? p.find(x => ROT[x.toUpperCase()]).toUpperCase() : ""] || "N";
-  let block = null, bc = null, logo = null, sizeSet = false;
+  let block = null, bc = null, logo = null, sizeSet = false, ptx = false;
+  // BarTender and the Printronix driver send the label size for the job: !PTX_SETUP ENGINE-WIDTH;w:LENGTH;l. PTX_END (1/1000 inch)
+  const px = t.match(/PTX_SETUP([\s\S]*?)PTX_END/), pw = px && px[1].match(/WIDTH;(\d+)/), pl = px && px[1].match(/LENGTH;(\d+)/);
+  if (pw && pl && +pw[1] > 0 && +pl[1] > 0) { m.w = +pw[1] / 1000 * dpi; m.h = +pl[1] / 1000 * dpi; sizeSet = true; }
   for (const line of lines) {
     const up = line.toUpperCase();
-    if (logo) { // ~LOGO;name;BMP, then the picture (kept as a @bmp token), then ~RASTEREND
-      const tok = line.match(/^(@bmp\d+)/); if (tok && BIN[tok[1]]) logos[logo] = pglBmpBits(BIN[tok[1]]);
+    if (/PTX_SETUP$/.test(up)) { ptx = true; continue; }
+    if (ptx) { if (up === "PTX_END") ptx = false; continue; }
+    if (logo) { // ~LOGO;name;BMP|PCX, then the picture (kept as a @bmp token), then ~RASTEREND
+      const tok = line.match(/^(@bmp\d+)/);
+      if (tok && BIN[tok[1]]) { const b = BIN[tok[1]]; logos[logo] = b[0] === 10 ? pcxBits(b) : pglBmpBits(b); }
+      else if (/^@damaged/.test(line)) { logos[logo] = "damaged"; m.warn.push(`Picture ${logo} in this file is damaged (the file was saved as text), so it shows as a dashed box. Open the original .prn file to see it.`); }
       if (/^END$/i.test(line)) logo = null; continue;
     }
     if (/^~LOGO;[^;]+;(BMP|PNG|PCX|TIFF)/i.test(line)) { logo = line.split(";")[1].toUpperCase(); continue; }
@@ -1568,14 +1575,21 @@ function parsePGL(t, dpi, fallbackW) {
     if (block === "ALPHA") {
       const mm = line.match(/^(.*?)(\d+(?:\.\d+)?);(\d+(?:\.\d+)?);(\d+);(\d+);(.)(.*)\6$/);
       if (!mm) { m.warn.push("PGL ALPHA line not previewed"); continue; }
-      const point = /POINT/i.test(mm[1]), ve = +mm[4], he = +mm[5];
+      const point = /POINT/i.test(mm[1]), ve = +mm[4], he = +mm[5], cn = mm[1].match(/(?:^|;)C(\d{2})[AB]?;/i);
+      if (cn && !point) { // Cn: the printer's fixed-pitch font (10 cpi by default; 10A/10B are OCR-A/OCR-B), the row is the baseline
+        const cw = m.dpi / Math.max(10, Math.min(30, +cn[1])), em = cw * 1.45, b = em * 0.85, rot = rotOf(mm[1].split(";")), sr = +mm[2], sc = +mm[3];
+        const [x, y, deg] = rot === "I" ? [sc, sr + b, 180] : rot === "R" ? [sc + b, sr, 90] : rot === "B" ? [sc - b, sr, 270] : [sc, sr - b, 0];
+        m.items.push({ k: "text", x, y, em, cw, s: mm[7], mono: true, deg }); continue;
+      }
       const em = point ? ve / 72 * m.dpi : 12 * Math.max(1, ve);
       // the row is the text's baseline; CW / CCW / INV turn the text around that point
       m.items.push({ k: "text", zpl: true, anchor: "FT", rot: rotOf(mm[1].split(";")), x: +mm[3], y: +mm[2], em, sx: point && he ? Math.min(2, he / ve) : 1, s: mm[7] });
     } else if (block === "HORZ") { const [lt, r, sc, ec] = line.split(";").map(Number); m.items.push({ k: "rect", x: sc, y: r, w: ec - sc, h: lt }); }
     else if (block === "VERT") { const [lt, c, sr, er] = line.split(";").map(Number); m.items.push({ k: "rect", x: c, y: sr, w: lt, h: er - sr }); }
-    else if (block === "BOX") { const [lt, sr, sc, er, ec] = line.split(";").map(Number); boxRects(m, sc, sr, ec - sc + lt, er - sr + lt, lt); } // the end row/column leave out the line
-    else if (block === "LOGO") { const [sr, sc, name] = line.split(";"), b = logos[String(name || "").toUpperCase()]; if (b) m.items.push({ k: "bmp", x: +sc, y: +sr, wb: b.wb, h: b.h, bits: b.bits }); else m.items.push({ k: "ghost", x: +sc, y: +sr, w: m.dpi, h: m.dpi / 2, name }); }
+    else if (block === "BOX") { const [lt, sr, sc, er, ec, rd] = line.split(";").map(Number); // the end row/column leave out the line
+      if (rd > 8) { m.warn.push(`A box has corner rounding ${rd}; Printronix printers accept 0 to 8, so they skip it and print error 029 on the next label. It is left out here.`); continue; }
+      boxRects(m, sc, sr, ec - sc + lt, er - sr + lt, lt); }
+    else if (block === "LOGO") { const [sr, sc, name] = line.split(";"), b = logos[String(name || "").toUpperCase()]; if (b && b !== "damaged") m.items.push({ k: "bmp", x: +sc, y: +sr, wb: b.wb, h: b.h, bits: b.bits }); else m.items.push({ k: "ghost", x: +sc, y: +sr, w: m.dpi, h: m.dpi / 2, name }); }
     else if (block === "BARCODE") {
       if (!bc) {
         const p = line.split(";"); const type = p[0].toUpperCase(), rot = rotOf(p), g = m.dpi / 10;
@@ -1622,6 +1636,20 @@ function pglBmpBits(b) {
   } catch (e) { return null; }
 }
 
+// 1-bit PCX (as BarTender sends Printronix pictures) -> top-down bit rows, a set bit printing black
+function pcxBits(b) {
+  try {
+    const v = new DataView(b.buffer, b.byteOffset, b.byteLength); if (b[0] !== 10 || b[2] !== 1 || b[3] * (b[65] || 1) !== 1) return null;
+    const wd = v.getUint16(8, true) - v.getUint16(4, true) + 1, hd = v.getUint16(10, true) - v.getUint16(6, true) + 1, bpl = v.getUint16(66, true), wb = Math.ceil(wd / 8);
+    if (wd < 1 || hd < 1 || bpl < wb) return null;
+    const raw = new Uint8Array(bpl * hd); for (let p = 128, i = 0; i < raw.length && p < b.length;) { const c = b[p++]; if ((c & 0xc0) === 0xc0) { const d = b[p++]; for (let n = c & 0x3f; n-- && i < raw.length;) raw[i++] = d; } else raw[i++] = c; }
+    const inv = !(b[19] + b[20] + b[21] < b[16] + b[17] + b[18]), last = wd % 8 ? (0xff << (8 - wd % 8)) & 0xff : 0xff; // colour 0 black (the usual): bits the other way round
+    const bits = new Uint8Array(wb * hd);
+    for (let r = 0; r < hd; r++) for (let i = 0; i < wb; i++) { let x = raw[r * bpl + i]; if (inv) x = 255 - x; bits[r * wb + i] = i === wb - 1 ? x & last : x; }
+    return { wb, h: hd, bits };
+  } catch (e) { return null; }
+}
+
 /* ---------------- bitmap graphics (ZPL ^GF / ~DG / ^XG, TSPL BITMAP, EPL2 GW) ---------------- */
 // Binary bitmap payloads never live in the textarea: they are kept here and referenced by @bmpN tokens.
 const BIN = {}; let binSeq = 0;
@@ -1641,6 +1669,16 @@ function extractBinaries(t) {
       if (t.startsWith("@bmp", start)) continue;
       const n = len(m); out += t.slice(last, start) + putBin(latin1Bytes(t.substr(start, n)));
       last = start + n; re.lastIndex = last;
+    }
+    t = out + t.slice(last);
+  }
+  { // PGL pictures: ~LOGO;name;BMP|PCX|PNG|TIFF, a line break, the picture, then ~RASTEREND
+    const re = /~LOGO;[^;\r\n]+;(?:BMP|PCX|PNG|TIFF?)[^\r\n]*\r?\n/gi; let out = "", last = 0, m;
+    while ((m = re.exec(t))) {
+      const start = m.index + m[0].length, end = t.indexOf("~RASTEREND", start);
+      if (end < 0 || t.startsWith("@bmp", start) || t.startsWith("@damaged", start)) continue;
+      const raw = t.slice(start, end); // a .prn saved as text turns the picture's bytes into U+FFFD: it can't be shown
+      out += t.slice(last, start) + (/\uFFFD|[^\x00-\xff]/.test(raw) ? "@damaged" : putBin(latin1Bytes(raw))); last = end; re.lastIndex = end;
     }
     t = out + t.slice(last);
   }
@@ -2406,7 +2444,8 @@ function guessDpi(text) {
   return 0;
 }
 $("fileIn").onchange = async e => { const f = e.target.files[0]; if (!f) return; const buf = await f.arrayBuffer(); let txt;
-  try { txt = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (err) { txt = new TextDecoder("latin1").decode(buf); }
+  // not UTF-8: one character per byte (TextDecoder "latin1" is really Windows-1252, which changes bytes 80–9F inside pictures)
+  try { txt = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (err) { const u = new Uint8Array(buf); txt = ""; for (let i = 0; i < u.length; i += 8192) txt += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); }
   state.genNotes = []; state.source = null; state.sizeHint = null; state.convOrig = null; $("srcBadge").hidden = true; $("prn").value = showCtl(extractBinaries(txt)); state.edited = true; clearOv(); $("fileName").textContent = f.name;
   const d = f.name.match(/(203|300|600)/), g = d ? 0 : guessDpi(txt);
   if (d) { state.dpi = +d[1]; syncButtons(); } else if (g && g !== state.dpi) { state.dpi = g; syncButtons(); setTimeout(() => toast(`Set to ${g} dpi: the file's content fits the label at that resolution`, 3200), 300); }
