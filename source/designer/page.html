@@ -2141,7 +2141,7 @@ function modelToLayout(model) {
       if (it.k === "gbox" && Math.min(it.w, it.h) <= it.th) items.push({ type: "line", x: it.x * k, y: it.y * k, w: it.w * k, h: it.h * k, thickness: th * k }); // a ^GB line
       else items.push({ type: it.k === "gell" ? "ellipse" : it.r ? "round" : "box", x: it.x * k, y: it.y * k, w: it.w * k, h: it.h * k, thickness: th * k, solid });
     }
-    else if (it.k === "bar") { const c = bwipCanvas({ bcid: it.bcid, text: it.text, height: 5 }); items.push({ type: "barcode", symbology: it.bcid, data: it.bcid === "ean13" ? it.text : it.text, x: it.x * k, y: it.y * k, w: (c ? c.width : 80) * it.mod * k, h: it.h / 0.78 * k }); }
+    else if (it.k === "bar") { const c = bwipCanvas({ bcid: it.bcid, text: it.text, height: 5 }); items.push({ type: "barcode", symbology: it.bcid, data: it.bcid === "ean13" ? it.text : it.text, x: it.x * k, y: it.y * k, w: (c ? c.width : 80) * it.mod * k, ...(it.hri === false ? { hri: "none", h: it.h * k } : { h: it.h / 0.78 * k }) }); } // no digits line in the file: none in the design (files often print the digits as separate text)
     else if (it.k === "qr" || it.k === "dm") { const t2 = twoD(it.k, it.text, it.mod, it.ecc); items.push({ type: "barcode", symbology: it.k === "qr" ? "qrcode" : "datamatrix", data: it.text, x: it.x * k, y: it.y * k, w: t2.s * k, h: t2.s * k }); }
   }
   return { w: model.w * k, h: model.h * k, items };
@@ -3035,6 +3035,43 @@ async function dzPicPrn() {
   } catch (e) { toast("Could not make the PRN: " + e.message); ldBeep("err"); }
 }
 $("bmGo").onclick = () => { p2l.thenPrn = null; if (!p2l.img) { $("bmStatus").textContent = "Choose an image or photo first."; return; } $("useAI").checked ? runAI() : (typeof APP !== "undefined" && APP ? dzImageDesign() : genBitmap()); };
+// A picture holding several lines of text or marks (BarTender sends its Windows-font text that way): the boxes of its
+// separate pieces, one per line of text or per mark. Ink closer than gapH side by side (words) or gapV above and below
+// (accents, matras) stays together. Null when it is one piece or too broken up (a photo) to split usefully.
+function dzInkPieces(c, pxmm, gapH = 1.5, gapV = 0.4) {
+  const W = c.width, H = c.height; if (W < 8 || H < 8) return null;
+  const d = c.getContext("2d").getImageData(0, 0, W, H).data, cs = 2, gw = Math.ceil(W / cs), gh = Math.ceil(H / cs), ink = new Uint8Array(gw * gh);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (d[i + 3] > 127 && d[i] + d[i + 1] + d[i + 2] < 384) ink[((y / cs) | 0) * gw + ((x / cs) | 0)] = 1; }
+  const rh = Math.max(1, Math.ceil(gapH * pxmm / cs / 2)), rv = Math.max(1, Math.ceil(gapV * pxmm / cs / 2)), a = new Uint8Array(gw * gh), g = new Uint8Array(gw * gh);
+  for (let y = 0; y < gh; y++) { let run = -1e9; for (let x = 0; x < gw; x++) { if (ink[y * gw + x]) run = x; if (x - run <= rh) a[y * gw + x] = 1; } run = 1e9; for (let x = gw - 1; x >= 0; x--) { if (ink[y * gw + x]) run = x; if (run - x <= rh) a[y * gw + x] = 1; } }
+  for (let x = 0; x < gw; x++) { let run = -1e9; for (let y = 0; y < gh; y++) { if (a[y * gw + x]) run = y; if (y - run <= rv) g[y * gw + x] = 1; } run = 1e9; for (let y = gh - 1; y >= 0; y--) { if (a[y * gw + x]) run = y; if (run - y <= rv) g[y * gw + x] = 1; } }
+  const lab = new Int32Array(gw * gh), boxes = []; let n = 0;
+  for (let s0 = 0; s0 < gw * gh; s0++) {
+    if (!g[s0] || lab[s0]) continue; n++; const st = [s0]; lab[s0] = n; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, cells = 0;
+    while (st.length) { const q = st.pop(), qx = q % gw, qy = (q / gw) | 0;
+      if (ink[q]) { cells++; if (qx < x0) x0 = qx; if (qx > x1) x1 = qx; if (qy < y0) y0 = qy; if (qy > y1) y1 = qy; }
+      for (const r of [qx > 0 ? q - 1 : -1, qx < gw - 1 ? q + 1 : -1, qy > 0 ? q - gw : -1, qy < gh - 1 ? q + gw : -1]) if (r >= 0 && g[r] && !lab[r]) { lab[r] = n; st.push(r); } }
+    if (cells >= 3) boxes.push({ x: x0 * cs, y: y0 * cs, w: Math.min(W, (x1 + 1) * cs) - x0 * cs, h: Math.min(H, (y1 + 1) * cs) - y0 * cs });
+  }
+  // words of one line: side by side, overlapping in height, closer than about one letter height (big type has wide spaces)
+  const near = (p, q) => { const ov = Math.min(p.y + p.h, q.y + q.h) - Math.max(p.y, q.y), gap = Math.max(p.x, q.x) - Math.min(p.x + p.w, q.x + q.w);
+    const small = Math.max(p.w, p.h) < 1.2 * pxmm || Math.max(q.w, q.h) < 1.2 * pxmm; // a dot or comma joins what is next to it
+    return small ? ov > -0.6 * pxmm && gap < 1.5 * pxmm : ov >= 0.5 * Math.min(p.h, q.h) && gap <= 0.8 * Math.max(p.h, q.h) && Math.max(p.h, q.h) <= 1.6 * Math.min(p.h, q.h); }; // a logo beside a line stays apart
+  for (let merged = true; merged;) { merged = false;
+    for (let i = 0; i < boxes.length && !merged; i++) for (let j = i + 1; j < boxes.length; j++) if (near(boxes[i], boxes[j])) {
+      const p = boxes[i], q = boxes[j], x = Math.min(p.x, q.x), y = Math.min(p.y, q.y); boxes[i] = { x, y, w: Math.max(p.x + p.w, q.x + q.w) - x, h: Math.max(p.y + p.h, q.y + q.h) - y }; boxes.splice(j, 1); merged = true; break; } }
+  if (boxes.length < 2 || boxes.length > 60) return null;
+  return boxes.sort((p, q) => p.y - q.y || p.x - q.x);
+}
+// one image object per piece; whole picture when it doesn't split
+function dzPicturePieces(c, xmm, ymm, wmm, hmm, extra) {
+  const pxmm = c.width / wmm, ps = dzInkPieces(c, pxmm) || [{ x: 0, y: 0, w: c.width, h: c.height }], out = [];
+  for (const [i, p] of ps.entries()) {
+    const t = document.createElement("canvas"); t.width = p.w; t.height = p.h; const x = t.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, p.w, p.h); x.drawImage(c, p.x, p.y, p.w, p.h, 0, 0, p.w, p.h);
+    out.push(Object.assign({ type: "image", x: r1(xmm + p.x / pxmm), y: r1(ymm + p.y * hmm / c.height), w: r1(Math.max(0.5, p.w / pxmm)), h: r1(Math.max(0.5, p.h * hmm / c.height)), src: t.toDataURL("image/png"), ratio: (p.h * hmm / c.height) / (p.w / pxmm), name: ps.length > 1 ? `Picture part ${i + 1}` : "Picture" }, extra || {}));
+  }
+  return out;
+}
 // Without AI, in the app: the picture becomes an image object on a new design, sized from the dialog
 function dzImageDesign() {
   const im = p2l.img, lw = +$("bmW").value || 50, iwIn = +$("bmIW").value || 0, ratio = im.naturalHeight / im.naturalWidth;
@@ -3043,8 +3080,11 @@ function dzImageDesign() {
   const k = Math.min(1, 800 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
   const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
   const center = $("bmPos").value === "center", D0 = dz.D || dzDefault(); clearTimeout(dzSave.t); if (dz.D) dzHist();
-  dz.D = Object.assign(dzDefault(), { printer: D0.printer, lang: D0.lang, dpi: D0.dpi, pw: D0.pw, mw: D0.mw, paper: lw, across: 1, edge: 0, h: lh, items: [{ id: 1, type: "image", x: r1(center ? (lw - iw) / 2 : 2), y: r1(center ? (lh - ih) / 2 : 2), w: r1(iw), h: r1(ih), src: c.toDataURL("image/png"), ratio, name: p2l.name, method: $("bmMethod").value, threshold: +$("bmThr").value, invert: $("bmInv").checked }] });
-  dz.sel = 1; dz.seq = 2; $("picDlg").close(); dzOpen(); dzSave(); dzRibbonShow("Home");
+  dz.D = Object.assign(dzDefault(), { printer: D0.printer, lang: D0.lang, dpi: D0.dpi, pw: D0.pw, mw: D0.mw, paper: lw, across: 1, edge: 0, h: lh, items: [] });
+  // a picture of text lines and marks comes in as one object per line and mark; a photo stays one picture
+  dz.D.items = dzPicturePieces(c, center ? (lw - iw) / 2 : 2, center ? (lh - ih) / 2 : 2, iw, ih, { method: $("bmMethod").value, threshold: +$("bmThr").value, invert: $("bmInv").checked }).map((it, i) => Object.assign(it, { id: i + 1 }));
+  if (dz.D.items.length === 1) dz.D.items[0].name = p2l.name;
+  dz.sel = 1; dz.seq = dz.D.items.length + 1; $("picDlg").close(); dzOpen(); dzSave(); dzRibbonShow("Home");
   $("dzStatus").textContent = "Picture placed as an image object: add text, barcodes or shapes around it.";
   if (!p2l.thenPrn) ldBeep("done"); dzPicPrn();
 }
@@ -6812,7 +6852,8 @@ function dzFromModel(model, lang, dpi, Lpre) {
     const x = c.getContext("2d"), img = x.createImageData(wd, b.h);
     for (let yy = 0; yy < b.h; yy++) for (let xx = 0; xx < wd; xx++) { let on = !!(b.bits[yy * b.wb + (xx >> 3)] & (0x80 >> (xx & 7))); if (b.zeroBlack) on = !on; const i = (yy * wd + xx) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = on ? 0 : 255; img.data[i + 3] = 255; }
     x.putImageData(img, 0, 0);
-    items.push({ id: id++, type: "image", x: r1(b.x * k), y: r1(b.y * k), w: r1(wd * (b.mx || 1) * k), h: r1(b.h * (b.my || 1) * k), src: c.toDataURL("image/png"), ratio: b.h * (b.my || 1) / (wd * (b.mx || 1)), method: "threshold", threshold: 128, invert: false, name: "graphic" });
+    // each line of text and each mark in the printer picture becomes its own object
+    for (const it of dzPicturePieces(c, b.x * k, b.y * k, wd * (b.mx || 1) * k, b.h * (b.my || 1) * k, { method: "threshold", threshold: 128, invert: false })) items.push(Object.assign(it, { id: id++ }));
   }
   const skipped = model.items.filter(i => (i.deg && i.k !== "text") || ((i.k === "gbox" || i.k === "gell") && i.white)).length, ghosts = model.items.filter(i => i.k === "ghost").length;
   const cur = dz.D || dzDefault(), fits = p => p.langs.includes(lang) && p.dpis.includes(dpi);
