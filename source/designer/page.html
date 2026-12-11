@@ -7474,7 +7474,9 @@ function ldWithQty(prn, lang, rows) {
   else if (lang === "ZPL" && /\^PQ1\b/.test(prn)) prn = prn.replace(/\^PQ1\b(?![\s\S]*\^PQ1\b)/, `^PQ${n}`);
   else if (lang === "EPL2" && /\nP1\s*$/.test(prn)) prn = prn.replace(/\nP1(\s*)$/, `\nP${n}$1`);
   else if (lang === "DPL" && /Q0001/.test(prn)) prn = prn.replace(/Q0001(?![\s\S]*Q0001)/, "Q" + String(Math.min(n, 9999)).padStart(4, "0"));
-  else if (lang === "PGL" && /~EXECUTE;([^;\s]+);1/.test(prn)) prn = prn.replace(/~EXECUTE;([^;\s]+);1/, `~EXECUTE;$1;${n}`);
+  // PGL: one ~EXECUTE per label, as BarTender sends it, so the printer finds the gap again for every label
+  // (a single ~EXECUTE;form;n lost its place after 6-8 labels on a T6204e)
+  else if (lang === "PGL" && /~EXECUTE;([^;\s]+);1(\r?\n)~NORMAL/.test(prn)) prn = prn.replace(/~EXECUTE;([^;\s]+);1(\r?\n)~NORMAL/, (m, f, nl) => Array(n).fill(`~EXECUTE;${f};1${nl}~NORMAL`).join(nl));
   else done = false;
   return { prn, done };
 }
