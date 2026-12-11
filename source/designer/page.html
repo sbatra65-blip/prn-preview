@@ -2625,7 +2625,15 @@ function dzExtBarcode(e, data, lang, c) {
 const pglPageIn = hmm => Math.max(0.3, hmm / 25.4);
 // !PTX_SETUP: page width and length for this job, in 1/1000 inch, then no 180° turn at the printer
 const pglSetup = (wmm, hmm) => `!PTX_SETUP\r\nENGINE-WIDTH;${Math.round(wmm / 25.4 * 1000)}:LENGTH;${Math.round(hmm / 25.4 * 1000)}:MIRROR;0.\r\nPTX_END\r\n~PAPER;ROTATE 0\r\n`;
-let pglSeq = 0; // form and picture names are new for each job and deleted after it, so nothing old stays in the printer
+let pglSeq = 0, pglTurn = false; // pglTurn: printer-command jobs turned 180° (Printronix reads upright that way, as BarTender's do)
+// the whole layout turned 180° within the label: each object moves to the opposite corner and turns 180° itself
+function ldTurnL(L) {
+  return Object.assign({}, L, { items: L.items.map(e => {
+    const r = (((+e.rot || 0) % 360) + 360) % 360, side = r === 90 || r === 270, th = e.type === "line" ? (+e.thickness || 0.3) : 0;
+    const bw = Math.max(side ? +e.h || 0 : +e.w || 0, th), bh = Math.max(side ? +e.w || 0 : +e.h || 0, th);
+    return Object.assign({}, e, { x: L.w - e.x - bw, y: L.h - e.y - bh, rot: (r + 180) % 360 });
+  }) });
+} // form and picture names are new for each job and deleted after it, so nothing old stays in the printer
 const pglFL = hmm => Math.floor(pglPageIn(hmm) * 72);                            // form length, 1/72-inch rows
 const pglRows = (hmm, dpi) => Math.floor(pglFL(hmm) / 72 * dpi) - 2;             // printable dot rows inside it (rows start at 1)
 function pglBmp(r, wd, hd, dpi) {
@@ -2639,6 +2647,7 @@ function pglBmp(r, wd, hd, dpi) {
   return b;
 }
 function layoutPGL(L, dpi) {
+  if (pglTurn) L = ldTurnL(L);
   const D = mm => dotsOf(mm, dpi), warn = [], alpha = [], horz = [], vert = [], box = [], bars = [], logos = [], defs = [], names = [];
   const job = "LD" + (Math.floor(Date.now() / 1000) % 1679616).toString(36).toUpperCase() + (++pglSeq % 100); // e.g. LD3F9K7: up to 10 characters
   const P = v => Math.max(1, Math.round(v)); // rows and columns start at 1
@@ -2673,13 +2682,15 @@ function layoutPGL(L, dpi) {
       const paren = kind === "gs1-128" ? (data.includes("(") ? data : gs1Paren("\x1d" + data)) : data;
       const mods = linearModules(kind, kind === "gs1-128" ? paren : kind === "ean13" ? ean13Full(data) : data) || 80;
       let n = Math.max(1, Math.min(10, Math.round(w / mods))); while (n > 1 && mods * n > w * 1.01) n--;
-      const sw = mods * n, lx = Math.max(0, Math.round((w - sw) / 2)), [sx0, sy0] = zo(lx, -g, sw, h + 2 * g); // the symbol box with its guard bands
+      const sw = mods * n, lx = Math.max(0, Math.round((w - sw) / 2));
       // bars only when LabelDesk writes its own digits line under them (as the other languages do)
       const pdf = !e.hriOff, Hd = (pdf ? h : Math.max(D(4), Math.round(h * 0.78))) + 2 * g; let tenth = Math.min(99, Math.floor(Hd / dpi * 10)), extra = Math.max(0, Hd - Math.round(tenth * dpi / 10));
       const minT = kind === "ean13" && !pdf ? 2 : 3;
       if (tenth < minT) { tenth = minT; extra = 0; warn.push(`A barcode is lower than PGL allows (${minT / 10} inch with its guard bands); it prints ${minT / 10} inch tall.`); }
       if (pdf && tenth < 3) tenth = 3;
       if (pdf && tenth === 3 && !extra) extra = 1; // exactly 0.3 inch cannot carry the readable line
+      // the symbol's own box (bars, guard bands, any printer digits): turned, it sits where its bars are, not the whole object box
+      const [sx0, sy0] = zo(lx, -g, sw, Math.round(tenth * dpi / 10) + extra);
       const mag = kind === "code39" ? `XRD${n}:${n}:${3 * n}:${3 * n}` : `XRD${n}:${n}:${2 * n}:${2 * n}:${3 * n}:${3 * n}:${4 * n}:${4 * n}`;
       const body = kind === "gs1-128" ? gs1Raw(paren, "\x0E!") : data, d = delim(body);
       const t = { code128: "C128B", ean13: "EAN13", code39: "C3/9", "gs1-128": "UCC-128" }[kind];
@@ -7748,7 +7759,7 @@ async function ldPrintRun(test, to, keepOpen) {
     if (S) { const r = await ldSheetPrint(S, test); if (!r) return; printed = test ? null : r; if (printed) ldSerialSave(printed);
       toast(test ? `Test sheet sent to ${name}` : `${r.length} label(s) on ${Math.ceil((r.length + ldSkip()) / (S.cols * S.rows))} sheet(s) sent to ${name}`); ldBeep(test ? "small" : "done");
       if (!test && !keepOpen) document.getElementById("ldPrint").close(); return true; }
-    if (mode === "raw" || to === "file") {
+    if (mode === "raw" || (to === "file" && mode !== "pic")) { // the printer file is what Print sends: pictures for label printers on the picture route
       if (!dzCheck()) throw new Error("Fix the problems shown on the label first.");
       const lang = document.getElementById("ldPrLang").value, dpi = lang === "EPL2" ? 203 : +document.getElementById("ldPrDpi").value;
       if (name) store.set("ld-pr:" + name, JSON.stringify({ dpi, lang }));
@@ -7757,8 +7768,8 @@ async function ldPrintRun(test, to, keepOpen) {
         let labels = ldLabels(test ? 1 : qty); if (test) labels = labels.filter(l => !l.blank).slice(0, D.across);
         if (!labels.length) throw new Error("Nothing to print: the file has no rows, or every qty is 0.");
         if (!test && labels.length > 2000 && !await ldConfirm({ title: `Print ${labels.length} labels on ${name}?`, verb: "Print labels" })) return;
-        const v = ldVarPRN(labels, lang, dpi); q = { prn: v.prn, done: true }; if (!test) printed = labels; toast(`${labels.filter(l => !l.blank).length} label(s) prepared`);
-      } else { const { prn } = layoutPRN(dzLayoutFor(lang), lang, dpi); q = ldWithQty(prn, lang, rows); }
+        pglTurn = lang === "PGL" && !ldRot180(); let v; try { v = ldVarPRN(labels, lang, dpi); } finally { pglTurn = false; } q = { prn: v.prn, done: true }; if (!test) printed = labels; toast(`${labels.filter(l => !l.blank).length} label(s) prepared`);
+      } else { pglTurn = lang === "PGL" && !ldRot180(); try { const { prn } = layoutPRN(dzLayoutFor(lang), lang, dpi); q = ldWithQty(prn, lang, rows); } finally { pglTurn = false; } }
       q.prn = (lang === "PGL" ? pglSetup(D.paper, D.h) : "") + ldQualityCmd(lang) + ldRotApply(ldPosApply(ldAfterApply(q.prn, lang), lang, dpi), lang);
       if (to === "file") { const a = document.createElement("a"); a.href = URL.createObjectURL(prnBytes(q.prn)); a.download = `labels_${lang}_${dpi}dpi.prn`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); if (printed) ldSerialSave(printed); toast("Printer file downloaded"); return; }
       const data = [{ type: "raw", format: "command", flavor: "base64", data: await ldB64(prnBytes(q.prn)) }];
@@ -7770,6 +7781,7 @@ async function ldPrintRun(test, to, keepOpen) {
       let labels = ldLabels(test ? 1 : qty); if (test) labels = labels.filter(l => !l.blank).slice(0, D.across); if (!labels.length) throw new Error("Nothing to print: the file has no rows, or every qty is 0.");
       if (!test && labels.length > 2000 && !await ldConfirm({ title: `Print ${labels.length} labels on ${name}?`, verb: "Print labels" })) return;
       const prn = (lang === "PGL" ? pglSetup(D.paper, D.h) : "") + ldQualityCmd(lang) + ldAfterApply(ldPicPRN(labels, lang, dpi), lang);
+      if (to === "file") { const a = document.createElement("a"); a.href = URL.createObjectURL(prnBytes(prn)); a.download = `labels_${lang}_${dpi}dpi.prn`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); return true; }
       await qz.print(qz.configs.create(name, { copies: 1 }), [{ type: "raw", format: "command", flavor: "base64", data: await ldB64(prnBytes(prn)) }]);
       if (!test) printed = labels.filter(l => !l.blank); if (printed) ldSerialSave(printed);
     } else if (mode === "pdf") { // one PDF page per label row, sent to the printer as PDF: works with fields, serials and records
