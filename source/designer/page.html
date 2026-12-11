@@ -2273,7 +2273,8 @@ function render(model, canvas, opts) {
       ctx.restore();
     } else if (it.k === "bmp") {
       const c = bitmapCanvas(it), w = it.wb * 8 * (it.mx || 1), h = it.h * (it.my || 1);
-      track(w, h, it.x, it.y); ctx.drawImage(c, it.x, it.y, w, h);
+      // shrunk to fit the screen, single dots would drop out at random (grainy): smooth it; Print look draws every dot
+      track(w, h, it.x, it.y); ctx.save(); ctx.imageSmoothingEnabled = !native; ctx.imageSmoothingQuality = "high"; ctx.drawImage(c, it.x, it.y, w, h); ctx.restore();
     } else if (it.k === "dm" || it.k === "qr") {
       const c = bwipCanvas({ bcid: it.k === "qr" ? "qrcode" : (it.gs1 ? "gs1datamatrix" : "datamatrix"), text: it.text, ...(it.k === "qr" ? { eclevel: /^[LMQH]$/.test(it.ecc) ? it.ecc : "M" } : {}) });
       if (!c) { drawError(ctx, it, "2D data invalid"); continue; }
