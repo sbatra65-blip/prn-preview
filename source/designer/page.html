@@ -1612,7 +1612,7 @@ function parsePGL(t, dpi, fallbackW) {
         else if (bc.k === "dm") { const gs1 = /^\x1d?\(?\d{2,4}/.test(data) && /^\x1d|\(/.test(data); Object.assign(bc, { gs1, text: gs1 && !data.includes("(") ? gs1Paren(data) : data }); }
         else if (bc.ptype.startsWith("EAN13")) Object.assign(bc, { bcid: "ean13", text: data, hriText: ean13Full(data) });
         else if (bc.ptype.startsWith("UCC-128") || bc.ptype.startsWith("EAN128")) { const p = gs1Paren(data); Object.assign(bc, { bcid: "gs1-128", text: p, hriText: p }); }
-        else if (bc.ptype.startsWith("C128")) Object.assign(bc, { bcid: "code128", text: data, hriText: data });
+        else if (bc.ptype.startsWith("C128")) { const d = data.replace(/\x0E[%&'"#$(]/g, ""); Object.assign(bc, { bcid: "code128", text: d, hriText: d }); } // <SO>% & ' switch to subset A, B, C (BarTender starts with <SO>&), <SO>" # $ ( are FNC 2, 3, 4 and Shift: none of them are data
         else if (/^C3\/?9|^CODE39/.test(bc.ptype)) Object.assign(bc, { bcid: "code39", text: data, hriText: data });
         else if (/^UPC-?A/.test(bc.ptype)) Object.assign(bc, { bcid: "upca", text: data, hriText: data });
         else if (/^EAN8/.test(bc.ptype)) Object.assign(bc, { bcid: "ean8", text: data, hriText: data });
