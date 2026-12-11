@@ -19,3 +19,6 @@ function current(){var norm=function(p){return(p||"/").replace(/index\.html$/,""
 function boot(){mount();current()}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 window.ldTheme={get:get,set:set,now:now};})();
+
+/* Beta tag on every page */
+(function(){if(document.querySelector("script[src=\"/beta.js\"]"))return;var s=document.createElement("script");s.src="/beta.js";s.defer=true;document.head.appendChild(s);})();
