@@ -2577,9 +2577,12 @@ function dzExtBarcode(e, data, lang, c) {
    Rows/columns are printer dots (SCALE;DOT); text rows are the BASELINE (CG Triumvirate Bold Condensed, one font per form); barcode H (0.1-inch steps, 0.3-9.9")
    includes 0.1" guard bands above and below; bar widths are exact printer dots (XRD); pictures go as 1-bit BMP logos;
    ~CREATE gives the label length in 1/72-inch rows so each label starts at its gap. */
-// Printronix printers measure the label in 0.1-inch steps, rounded down (a 50 mm label is 1.9"), and refuse or clip
-// anything longer: forms and pictures keep to that length.
-const pglPageIn = hmm => Math.max(0.3, Math.floor(hmm / 2.54 + 1e-6) / 10);
+// Printronix: each job starts with the label's exact size (pglSetup, as BarTender does), so forms and pictures use the
+// whole label, not the length the printer measured for itself (0.1-inch steps, rounded down).
+const pglPageIn = hmm => Math.max(0.3, hmm / 25.4);
+// !PTX_SETUP: page width and length for this job, in 1/1000 inch, then no 180° turn at the printer
+const pglSetup = (wmm, hmm) => `!PTX_SETUP\r\nENGINE-WIDTH;${Math.round(wmm / 25.4 * 1000)}:LENGTH;${Math.round(hmm / 25.4 * 1000)}:MIRROR;0.\r\nPTX_END\r\n~PAPER;ROTATE 0\r\n`;
+let pglSeq = 0; // form and picture names are new for each job and deleted after it, so nothing old stays in the printer
 const pglFL = hmm => Math.floor(pglPageIn(hmm) * 72);                            // form length, 1/72-inch rows
 const pglRows = (hmm, dpi) => Math.floor(pglFL(hmm) / 72 * dpi) - 2;             // printable dot rows inside it (rows start at 1)
 function pglBmp(r, wd, hd, dpi) {
@@ -2593,7 +2596,8 @@ function pglBmp(r, wd, hd, dpi) {
   return b;
 }
 function layoutPGL(L, dpi) {
-  const D = mm => dotsOf(mm, dpi), warn = [], alpha = [], horz = [], vert = [], box = [], bars = [], logos = [], defs = [];
+  const D = mm => dotsOf(mm, dpi), warn = [], alpha = [], horz = [], vert = [], box = [], bars = [], logos = [], defs = [], names = [];
+  const job = "LD" + (Math.floor(Date.now() / 1000) % 1679616).toString(36).toUpperCase() + (++pglSeq % 100); // e.g. LD3F9K7: up to 10 characters
   const P = v => Math.max(1, Math.round(v)); // rows and columns start at 1
   const delim = s => ["*", "|", "#", "\"", "@", "!", "%", "^", "`", "'"].find(c => !String(s).includes(c)) || "*";
   const DIR = { 90: "CW;", 180: "INV;", 270: "CCW;" }, g = Math.round(dpi / 10); // barcode guard band: 0.1 inch
@@ -2640,7 +2644,7 @@ function layoutPGL(L, dpi) {
     } else if (e.type === "image") {
       const im = e.imgEl; if (!im || !im.naturalWidth) { warn.push("An image had not loaded and was skipped."); continue; }
       const [src, bw, bhh] = turnImage(im, w, h, rot), r = rasterize(src, bw, bhh, e.method || "threshold", e.threshold ?? 128, !!e.invert);
-      const name = "LDP" + (logos.length + 1);
+      const name = `${job}P${logos.length + 1}`; names.push(name);
       defs.push(`~LOGO;${name};BMP`, putBin(pglBmp(r, bw, bhh, dpi)) + "~RASTEREND", "END");
       logos.push(`${P(y)};${P(x)};${name}`);
     } else if (e.type === "line" || e.type === "box") {
@@ -2653,9 +2657,9 @@ function layoutPGL(L, dpi) {
   // no ~PAPER;SIZE: it overwrites the label size stored in the printer (gap errors on the next jobs).
   // The form length is the label's, in 1/72-inch rows (0 would end the form after its last element, and the next
   // label would start there instead of at the next gap).
-  const o = [...defs, `~CREATE;LDLABEL;${pglFL(L.h)}`, `SCALE;DOT;${dpi};${dpi}`, "FONT;FACE 92250"]; // CG Triumvirate Bold Condensed: closest to LabelDesk's bold condensed type
+  const o = [...defs, `~CREATE;${job};${pglFL(L.h)}`, `SCALE;DOT;${dpi};${dpi}`, "FONT;FACE 92250"]; // CG Triumvirate Bold Condensed: closest to LabelDesk's bold condensed type
   for (const [k, rows] of [["HORZ", horz], ["VERT", vert], ["BOX", box], ["LOGO", logos], ["ALPHA", alpha]]) if (rows.length) o.push(k, ...rows, "STOP");
-  o.push(...bars, "END", "~EXECUTE;LDLABEL;1", "~NORMAL");
+  o.push(...bars, "END", `~EXECUTE;${job};1`, "~NORMAL", `~DELETE FORM;${job}`, ...names.map(n => `~DELETE LOGO;${n}`));
   return { prn: o.join("\n") + "\n", warn };
 }
 function layoutPRN(L, lang, dpi) {
@@ -7712,7 +7716,7 @@ async function ldPrintRun(test, to, keepOpen) {
         if (!test && labels.length > 2000 && !await ldConfirm({ title: `Print ${labels.length} labels on ${name}?`, verb: "Print labels" })) return;
         const v = ldVarPRN(labels, lang, dpi); q = { prn: v.prn, done: true }; if (!test) printed = labels; toast(`${labels.filter(l => !l.blank).length} label(s) prepared`);
       } else { const { prn } = layoutPRN(dzLayoutFor(lang), lang, dpi); q = ldWithQty(prn, lang, rows); }
-      q.prn = ldQualityCmd(lang) + ldRotApply(ldPosApply(ldAfterApply(q.prn, lang), lang, dpi), lang);
+      q.prn = (lang === "PGL" ? pglSetup(D.paper, D.h) : "") + ldQualityCmd(lang) + ldRotApply(ldPosApply(ldAfterApply(q.prn, lang), lang, dpi), lang);
       if (to === "file") { const a = document.createElement("a"); a.href = URL.createObjectURL(prnBytes(q.prn)); a.download = `labels_${lang}_${dpi}dpi.prn`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); if (printed) ldSerialSave(printed); toast("Printer file downloaded"); return; }
       const data = [{ type: "raw", format: "command", flavor: "base64", data: await ldB64(prnBytes(q.prn)) }];
       await qz.print(qz.configs.create(name, { copies: q.done ? 1 : rows }), data);
@@ -7722,9 +7726,7 @@ async function ldPrintRun(test, to, keepOpen) {
       if (name) store.set("ld-pr:" + name, JSON.stringify({ dpi, lang }));
       let labels = ldLabels(test ? 1 : qty); if (test) labels = labels.filter(l => !l.blank).slice(0, D.across); if (!labels.length) throw new Error("Nothing to print: the file has no rows, or every qty is 0.");
       if (!test && labels.length > 2000 && !await ldConfirm({ title: `Print ${labels.length} labels on ${name}?`, verb: "Print labels" })) return;
-      if (lang === "PGL") { const cut = pglRows(D.h, dpi) / ldDpmm(dpi), low = D.items.filter(it => dzPrints(it) && it.y + dzBox(it).h > cut + 0.05);
-        if (low.length) toast(`${low.length} object(s) reach below ${r1(cut)} mm. The printer measures this ${r1(D.h)} mm label as ${pglPageIn(D.h)}", so that strip at the bottom does not print.`, 7000); }
-      const prn = ldQualityCmd(lang) + ldAfterApply(ldPicPRN(labels, lang, dpi), lang);
+      const prn = (lang === "PGL" ? pglSetup(D.paper, D.h) : "") + ldQualityCmd(lang) + ldAfterApply(ldPicPRN(labels, lang, dpi), lang);
       await qz.print(qz.configs.create(name, { copies: 1 }), [{ type: "raw", format: "command", flavor: "base64", data: await ldB64(prnBytes(prn)) }]);
       if (!test) printed = labels.filter(l => !l.blank); if (printed) ldSerialSave(printed);
     } else if (mode === "pdf") { // one PDF page per label row, sent to the printer as PDF: works with fields, serials and records
@@ -10068,7 +10070,7 @@ function ldAutoRoute(name) {
   if (LDQ.native || (d && d.network)) return "raw";
   // label printers: the whole label as one picture in the printer's own commands. The printer places it by its gap
   // sensor, at its own resolution, so nothing depends on the driver's page size (which label drivers often ignore).
-  // Printronix (PGL): the form length is the label rounded down to 0.1 inch, as the printer measures it (pglPageIn).
+  // Printronix (PGL): each job sends the label's size first (pglSetup), as BarTender does.
   const gl = ldGuessPrinter(name).lang;
   if (LD_LABEL_PRN.test(`${name} ${d && d.driver || ""}`) && LD_PQ_LANGS.includes(gl)) return "pic";
   return "image";
@@ -10095,7 +10097,8 @@ function ldPicPRN(labels, lang, dpi) {
       const pgl = lang === "PGL", hd = pgl ? pglRows(D.h, dpi) : Math.round(D.h * k), wd = Math.round(D.paper * k) - (pgl ? 2 : 0);
       const full = dzColourPNG(true, { plain: true, k, mono: true }); let row = document.createElement("canvas"); row.width = wd; row.height = hd;
       const x = row.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, row.width, row.height); x.drawImage(full, Math.round(mx), Math.round(my - D.vgap * k));
-      if (ldRot180()) row = ldTurn180(row);
+      // Printronix feeds the label out bottom first: turned 180° (as BarTender does) it reads upright as it comes out
+      if (pgl ? !ldRot180() : ldRot180()) row = ldTurn180(row);
       const key = row.toDataURL("image/png");
       if (chunks.length && chunks[chunks.length - 1].key === key) { chunks[chunks.length - 1].n++; continue; }
       row.naturalWidth = row.width; // layoutPRN takes it as a loaded picture
