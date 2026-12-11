@@ -2618,7 +2618,7 @@ function dzExtBarcode(e, data, lang, c) {
 }
 /* Printronix PGL (IGP/PGL Programmer's Reference, thermal printers).
    Rows/columns are printer dots (SCALE;DOT); text rows are the BASELINE (CG Triumvirate Bold Condensed, one font per form); barcode H (0.1-inch steps, 0.3-9.9")
-   includes 0.1" guard bands above and below; bar widths are exact printer dots (XRD); pictures go as 1-bit BMP logos;
+   includes 0.1" guard bands above and below; bar widths are exact printer dots (XRD); pictures go as 1-bit PCX logos (as BarTender sends them);
    ~CREATE gives the label length in 1/72-inch rows so each label starts at its gap. */
 // Printronix: each job starts with the label's exact size (pglSetup, as BarTender does), so forms and pictures use the
 // whole label, not the length the printer measured for itself (0.1-inch steps, rounded down).
@@ -2645,6 +2645,19 @@ function pglBmp(r, wd, hd, dpi) {
   b.set([0, 0, 0, 0, 255, 255, 255, 0], 54);
   for (let row = 0; row < hd; row++) { const o = 62 + (hd - 1 - row) * stride; for (let i = 0; i < r.wb; i++) b[o + i] = 255 - r.bytes[row * r.wb + i]; } // BMP rows run bottom-up
   return b;
+}
+// 1-bit PCX, run-length packed, as BarTender sends Printronix pictures (about a fifth of the BMP's size for a label):
+// colour 0 black, colour 1 white
+function pglPcx(r, wd, hd, dpi) {
+  const bpl = r.wb + (r.wb & 1), out = [], h = new Uint8Array(128), v = new DataView(h.buffer);
+  h[0] = 10; h[1] = 5; h[2] = 1; h[3] = 1; v.setUint16(8, wd - 1, true); v.setUint16(10, hd - 1, true); v.setUint16(12, dpi, true); v.setUint16(14, dpi, true);
+  h.set([255, 255, 255], 19); h[65] = 1; v.setUint16(66, bpl, true); v.setUint16(68, 1, true);
+  const row = new Uint8Array(bpl);
+  for (let y = 0; y < hd; y++) {
+    row.fill(255); for (let i = 0; i < r.wb; i++) row[i] = 255 - r.bytes[y * r.wb + i];
+    for (let i = 0; i < bpl;) { const c = row[i]; let n = 1; while (i + n < bpl && n < 63 && row[i + n] === c) n++; if (n > 1 || c >= 0xc0) out.push(0xc0 | n, c); else out.push(c); i += n; }
+  }
+  const b = new Uint8Array(128 + out.length); b.set(h); b.set(out, 128); return b;
 }
 function layoutPGL(L, dpi) {
   if (pglTurn) L = ldTurnL(L);
@@ -2699,7 +2712,7 @@ function layoutPGL(L, dpi) {
       const im = e.imgEl; if (!im || !im.naturalWidth) { warn.push("An image had not loaded and was skipped."); continue; }
       const [src, bw, bhh] = turnImage(im, w, h, rot), r = rasterize(src, bw, bhh, e.method || "threshold", e.threshold ?? 128, !!e.invert);
       const name = `${job}P${logos.length + 1}`; names.push(name);
-      defs.push(`~LOGO;${name};BMP`, putBin(pglBmp(r, bw, bhh, dpi)) + "~RASTEREND", "END");
+      defs.push(`~LOGO;${name};PCX`, putBin(pglPcx(r, bw, bhh, dpi)) + "~RASTEREND", "END");
       logos.push(`${P(y)};${P(x)};${name}`);
     } else if (e.type === "line" || e.type === "box") {
       const th = Math.max(1, D(e.thickness || 0.3)), horiz = e.type === "line" && w >= h;
@@ -2713,7 +2726,7 @@ function layoutPGL(L, dpi) {
   // label would start there instead of at the next gap).
   const o = [...defs, `~CREATE;${job};${pglFL(L.h)}`, `SCALE;DOT;${dpi};${dpi}`, "FONT;FACE 92250"]; // CG Triumvirate Bold Condensed: closest to LabelDesk's bold condensed type
   for (const [k, rows] of [["HORZ", horz], ["VERT", vert], ["BOX", box], ["LOGO", logos], ["ALPHA", alpha]]) if (rows.length) o.push(k, ...rows, "STOP");
-  o.push(...bars, "END", `~EXECUTE;${job};1`, "~NORMAL", `~DELETE FORM;${job}`, ...names.map(n => `~DELETE LOGO;${n}`));
+  o.push(...bars, "END", `~EXECUTE;${job};1`, "", "~NORMAL", `~DELETE FORM;${job}`, ...names.map(n => `~DELETE LOGO;${n}`));
   return { prn: o.join("\n") + "\n", warn };
 }
 function layoutPRN(L, lang, dpi) {
@@ -7474,9 +7487,8 @@ function ldWithQty(prn, lang, rows) {
   else if (lang === "ZPL" && /\^PQ1\b/.test(prn)) prn = prn.replace(/\^PQ1\b(?![\s\S]*\^PQ1\b)/, `^PQ${n}`);
   else if (lang === "EPL2" && /\nP1\s*$/.test(prn)) prn = prn.replace(/\nP1(\s*)$/, `\nP${n}$1`);
   else if (lang === "DPL" && /Q0001/.test(prn)) prn = prn.replace(/Q0001(?![\s\S]*Q0001)/, "Q" + String(Math.min(n, 9999)).padStart(4, "0"));
-  // PGL: one ~EXECUTE per label, as BarTender sends it, so the printer finds the gap again for every label
-  // (a single ~EXECUTE;form;n lost its place after 6-8 labels on a T6204e)
-  else if (lang === "PGL" && /~EXECUTE;([^;\s]+);1(\r?\n)~NORMAL/.test(prn)) prn = prn.replace(/~EXECUTE;([^;\s]+);1(\r?\n)~NORMAL/, (m, f, nl) => Array(n).fill(`~EXECUTE;${f};1${nl}~NORMAL`).join(nl));
+  // PGL: the copy count on ~EXECUTE, then a blank line and ~NORMAL, as BarTender writes it (checked: 20 copies)
+  else if (lang === "PGL" && /~EXECUTE;([^;\s]+);1\b/.test(prn)) prn = prn.replace(/~EXECUTE;([^;\s]+);1\b/, `~EXECUTE;$1;${n}`);
   else done = false;
   return { prn, done };
 }
@@ -10142,7 +10154,7 @@ function ldRotApply(prn, lang) {
   if (lang === "EPL2") return prn.replace(/^N\s*$/gm, "N\nZB");
   return prn;
 }
-// Label rows as pictures in printer commands (TSPL BITMAP, ZPL ^GF, EPL2 GW, PGL BMP logo); identical rows go once with a quantity
+// Label rows as pictures in printer commands (TSPL BITMAP, ZPL ^GF, EPL2 GW, PGL PCX logo); identical rows go once with a quantity
 function ldPicPRN(labels, lang, dpi) {
   const D = dz.D, k = ldDpmm(dpi), rowsN = Math.ceil(labels.length / D.across), base = dzLayoutFor(lang), chunks = [];
   const mx = (+(document.getElementById("ldPosX") || {}).value || 0) * k, my = (+(document.getElementById("ldPosY") || {}).value || 0) * k;
