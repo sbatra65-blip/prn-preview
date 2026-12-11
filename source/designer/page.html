@@ -1411,6 +1411,8 @@ function boxRects(m, x, y, w, h, t) {
 // BarTender / Seagull drivers wrap jobs in <xpml><page …>…</page></xpml>: drop the tags, keep what is between them
 const stripXpml = (t, sep) => t.replace(/<\/?(xpml|page|end|form|label|var|date|time)\b[^>]*>/gi, sep);
 const ZPL_IGNORE = new Set(["XA","XZ","CI","PQ","FS","MM","PR","MD","PO","SZ","JM","MC","PM","JZ","LR","LT","LS","MN","MT","JU","FX","FH","FR","PF","ID","IL","IS","JB","JW","KD","KN","SS","ST","TO","DF","XF","FN","EG","HH","WD"]);
+// ZPL bitmap fonts at 203 dpi: [cell height, cell width, gap between characters] (E is OCR-B, H is OCR-A)
+const ZPL_BITF = { A: [9, 5, 1], B: [11, 7, 2], C: [18, 10, 2], D: [18, 10, 2], E: [28, 15, 5], F: [26, 13, 3], G: [60, 40, 8], H: [21, 13, 6] };
 function parseZPL(t, dpi) {
   const m = { items: [], warn: [], dpi, w: 0, h: 0, meta: {} };
   const pitch = t.match(/pitch='([\d.]+)\s*mm'/i);
@@ -1489,7 +1491,14 @@ function parseZPL(t, dpi) {
       }
       case "FD": {
         const data = rest, pos = { x: fo[0], y: fo[1], anchor };
-        if (!field) m.items.push({ k: "text", ...pos, em: font.h, sx: font.w ? font.w / font.h : 1, rot: font.rot || "N", s: data, cond: true, zpl: true });
+        const bf = ZPL_BITF[String(font.name || "").toUpperCase()], fr = font.rot || "N";
+        if (!field && bf && (fr === "N" || fr === "I")) { // bitmap fonts A–H: fixed pitch, cell = whole multiples of the base size
+          const k = dpi / 203, my = Math.max(1, Math.round(font.h / (bf[0] * k))), mx = font.w ? Math.max(1, Math.round(font.w / (bf[1] * k))) : my;
+          const em = font.h, cw = (bf[1] + bf[2]) * k * mx, top = anchor === "FT" ? (fr === "I" ? pos.y + em * 0.88 : pos.y - em * 0.88) : (fr === "I" ? pos.y + em : pos.y);
+          const x = fr === "I" ? pos.x + cw * data.length : pos.x; // ^FO of turned text is the top-left of its box
+          m.items.push({ k: "text", x: anchor === "FT" && fr === "I" ? pos.x : x, y: top, em, cw, s: data, mono: true, deg: fr === "I" ? 180 : 0 });
+        }
+        else if (!field) m.items.push({ k: "text", ...pos, em: font.h, sx: font.w ? font.w / font.h : 1, rot: font.rot || "N", s: data, cond: true, zpl: true });
         else if (field.kind === "ean13") m.items.push({ k: "bar", ...pos, rot: field.rot, h: field.h, mod: by, bcid: "ean13", text: data, hri: field.hri, hriText: ean13Full(data) });
         else if (field.kind === "c39") m.items.push({ k: "bar", ...pos, rot: field.rot, h: field.h, mod: by, bcid: "code39", text: data, hri: field.hri, hriText: data });
         else if (field.kind === "gen") { const d = field.cs ? field.cs[0] + data + field.cs[1] : field.bcid === "itf14" ? String(data).replace(/\D/g, "").slice(0, 13) : data;
@@ -1636,6 +1645,14 @@ function pglBmpBits(b) {
   } catch (e) { return null; }
 }
 
+// bytes a 1-bit PCX picture takes in a string (header + run-length data), or 0 if it isn't one
+function pcxLen(t, p0) {
+  const B = i => t.charCodeAt(p0 + i) & 255, W = i => B(i) | B(i + 1) << 8;
+  if (B(0) !== 10 || B(2) !== 1 || B(3) * (B(65) || 1) !== 1) return 0;
+  const hd = W(10) - W(6) + 1, need = W(66) * hd; if (hd < 1 || need < 1) return 0;
+  let p = 128, got = 0; while (got < need && p0 + p < t.length) { const c = B(p++); if ((c & 0xc0) === 0xc0) { p++; got += c & 0x3f; } else got++; }
+  return got >= need ? p : 0;
+}
 // 1-bit PCX (as BarTender sends Printronix pictures) -> top-down bit rows, a set bit printing black
 function pcxBits(b) {
   try {
@@ -1669,6 +1686,15 @@ function extractBinaries(t) {
       if (t.startsWith("@bmp", start)) continue;
       const n = len(m); out += t.slice(last, start) + putBin(latin1Bytes(t.substr(start, n)));
       last = start + n; re.lastIndex = last;
+    }
+    t = out + t.slice(last);
+  }
+  { // DPL pictures: <STX>I, memory module, P (PCX), name, CR, then the picture; its length comes from the PCX itself
+    const re = /\x02I[A-Za-z]P[^\x02\r\n]+\r/g; let out = "", last = 0, m;
+    while ((m = re.exec(t))) {
+      const start = m.index + m[0].length; if (t.startsWith("@bmp", start)) continue;
+      const n = pcxLen(t, start); if (!n) continue;
+      out += t.slice(last, start) + putBin(latin1Bytes(t.substr(start, n))); last = start + n; re.lastIndex = last;
     }
     t = out + t.slice(last);
   }
@@ -1800,10 +1826,12 @@ const DPL_BC = { A: "code39", B: "upca", C: "upce", D: "interleaved2of5", E: "co
 function parseDPL(t, dpi) {
   t = realCtl(t);
   const m = { items: [], warn: [], dpi, w: 0, h: 0, meta: {} };
-  let metric = false, inFmt = false, dotX = 1, dotY = 1;
+  let metric = false, inFmt = false, dotX = 1, dotY = 1, imgName = null; const imgs = {};
   const u = v => v * (metric ? dpi / 254 : dpi / 100);
   for (let line of t.split(/\r\n|\r|\n/)) {
     line = line.replace(/\x01./g, "");
+    if (imgName) { const tok = line.match(/^(@bmp\d+)/); if (tok && BIN[tok[1]]) { const b = BIN[tok[1]], g = b[0] === 10 ? pcxBits(b) : pglBmpBits(b); if (g) imgs[imgName] = g; } imgName = null; if (tok) continue; }
+    { const im = line.match(/\x02I[A-Za-z]([PB])([^\x02\s]+)\s*$/); if (im) { imgName = im[2]; continue; } } // <STX>I module format name: PCX (P) or BMP (B) picture next
     const segs = line.split("\x02");
     let body = segs[0];
     for (const sg of segs.slice(1)) {
@@ -1818,7 +1846,7 @@ function parseDPL(t, dpi) {
     if (w2d) {
       const deg = { 1: 0, 2: 270, 3: 180, 4: 90 }[w2d[1]], type = w2d[2].toLowerCase(), mod = Math.max(1, b36(w2d[3]));
       const P = [u(+w2d[7]), u(+w2d[6])]; let data = w2d[8];
-      if (type === "1d") { const ecc = (data.match(/^[12]?([LMQH])[AM],/) || [, "M"])[1]; data = data.replace(/^[12]?[LMQH]?[AM],/, ""); const q = twoD("qr", data, mod, ecc); upPush(m, q.it, P, q.s, q.s, 0, 0, deg); }
+      if (type === "1d") { data = data.replace(/^[12],(?=[LMQH]?[AM],)/, ""); const ecc = (data.match(/^[12]?([LMQH])[AM],/) || [, "M"])[1]; data = data.replace(/^[12]?[LMQH]?[AM],/, ""); /* "2,LA,data" (BarTender) or "2LA,data" */ const q = twoD("qr", data, mod, ecc); upPush(m, q.it, P, q.s, q.s, 0, 0, deg); }
       else if (type === "1c") { const d = twoD("dm", data, mod); upPush(m, d.it, P, d.s, d.s, 0, 0, deg); }
       else m.warn.push("DPL 2D symbol W" + w2d[2] + " not previewed");
       continue;
@@ -1831,7 +1859,7 @@ function parseDPL(t, dpi) {
       else if (!/^[HPSQAC RzyMUeKpTGF+-^]/.test(c)) m.warn.push("DPL line not previewed: " + s.slice(0, 20));
       continue;
     }
-    const [, r, id, cm, dm, eee, row, col, data] = rec;
+    let [, r, id, cm, dm, eee, row, col, data] = rec;
     const deg = { 1: 0, 2: 270, 3: 180, 4: 90 }[r], P = [u(+col), u(+row)];
     if (/[0-8]/.test(id)) {
       const f = DPL_F[id], k = dpi / 203, em = f[1] * k * b36(dm) * dotY, cw = f[0] * k * b36(cm) * dotX;
@@ -1840,23 +1868,31 @@ function parseDPL(t, dpi) {
       const pt = /^[A-Z]\d\d$/i.test(eee) ? +eee.slice(1) : (+eee || 10), em = pt / 72 * dpi, sx = b36(cm) / Math.max(1, b36(dm));
       upPush(m, { k: "text", s: data, em, sx, align: 1 }, P, textW(data, em, sx), em * 0.85, 0, 0, deg);
     } else if (id === "X") {
-      const lm = data.match(/^l(\d{4})(\d{4})/), bm = data.match(/^b(\d{4})(\d{4})(\d{4})(\d{4})/);
+      const lm = data.match(/^[lL](\d{4})(\d{4})/), bm = data.match(/^b(\d{4})(\d{4})(\d{4})(\d{4})/) || data.match(/^B(\d{3})(\d{3})(\d{3})(\d{3})/); // b: 4-digit fields, B: 3-digit
       if (lm) upPush(m, { k: "rect" }, P, u(+lm[1]), u(+lm[2]), 0, 0, 0);
       else if (bm) { const W = u(+bm[1]), H = u(+bm[2]), tb = u(+bm[3]) || 1, ts = u(+bm[4]) || 1;
         upPush(m, { k: "rect" }, P, W, tb, 0, 0, 0); upPush(m, { k: "rect" }, [P[0], P[1] + H - tb], W, tb, 0, 0, 0);
         upPush(m, { k: "rect" }, P, ts, H, 0, 0, 0); upPush(m, { k: "rect" }, [P[0] + W - ts, P[1]], ts, H, 0, 0, 0); }
       else m.warn.push("DPL graphic record not previewed");
-    } else if (id === "Y") m.warn.push("DPL stored image (Y) not previewed");
+    } else if (id === "Y") { const g = imgs[data.trim()];
+      if (g) upPush(m, { k: "bmp", wb: g.wb, h: g.h, bits: g.bits }, P, g.wb * 8 * b36(cm), g.h * b36(dm), 0, 0, 0);
+      else m.warn.push(`Image ${data.trim()} is stored in the printer, not in this file: it is not shown.`); }
     else {
       const bcid = DPL_BC[id.toUpperCase()]; if (!bcid) { m.warn.push("DPL barcode type " + id + " not previewed"); continue; }
       const narrow = Math.max(1, b36(dm)), bh = u(+eee) || u(50);
+      if (id.toUpperCase() === "E" && /^[ABC]/.test(data)) data = data.slice(1); // Code 128 data starts with its start subset
       const b = barItem(bcid === "upca" ? "ean13" : bcid, bcid === "upca" ? "0" + data : data, bh, narrow, id === id.toUpperCase());
       if (!b) { m.warn.push("DPL barcode data invalid: " + data); continue; }
       upPush(m, b.it, P, b.w, bh, 0, 0, deg);
     }
   }
   if (!m.h && state.sizeHint) { m.h = state.sizeHint[1] * ldDpmm(dpi); m.w = state.sizeHint[0] * ldDpmm(dpi); }
-  upFinish(m); return m;
+  upFinish(m);
+  if (!m.w) { // DPL has no label width: frames and pictures give it, with the same margin on the right as on the left
+    const r = m.items.filter(i => i.k === "rect" || i.k === "bmp").map(i => [i.x, i.x + (i.k === "bmp" ? i.wb * 8 : i.w)]);
+    if (r.length) { const l = Math.min(...r.map(v => v[0])), rr = Math.max(...r.map(v => v[1])); m.w = rr + Math.max(0, l); }
+  }
+  return m;
 }
 
 /* ---- Fingerprint / Direct Protocol (Honeywell, Intermec) ---- */
