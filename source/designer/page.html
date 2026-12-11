@@ -2625,7 +2625,8 @@ function dzExtBarcode(e, data, lang, c) {
 const pglPageIn = hmm => Math.max(0.3, hmm / 25.4);
 // !PTX_SETUP: page width and length for this job, in 1/1000 inch, then no 180° turn at the printer
 const pglSetup = (wmm, hmm) => `!PTX_SETUP\r\nENGINE-WIDTH;${Math.round(wmm / 25.4 * 1000)}:LENGTH;${Math.round(hmm / 25.4 * 1000)}:MIRROR;0.\r\nPTX_END\r\n~PAPER;ROTATE 0\r\n`;
-// Forms and pictures a job leaves in the printer, deleted at the start of the next job to that printer (by then printed)
+// (not used: deleting names the printer no longer holds, after it was switched off, prints error 071 and the printer then
+// skipped the job's own picture: error 055. Forms and pictures stay in the printer's memory until it is switched off.)
 function pglLeftovers(printer, prn) {
   const key = "ld-pgl-left:" + (printer || ""), prev = (store.get(key) || "").split(",").filter(Boolean);
   const forms = [...prn.matchAll(/~CREATE;([^;\s]+)/g)].map(m => "F" + m[1]), logos = [...prn.matchAll(/~LOGO;([^;\s]+);/g)].map(m => "L" + m[1]);
@@ -2733,8 +2734,8 @@ function layoutPGL(L, dpi) {
   // label would start there instead of at the next gap).
   const o = [...defs, `~CREATE;${job};${pglFL(L.h)}`, `SCALE;DOT;${dpi};${dpi}`, "FONT;FACE 92250"]; // CG Triumvirate Bold Condensed: closest to LabelDesk's bold condensed type
   for (const [k, rows] of [["HORZ", horz], ["VERT", vert], ["BOX", box], ["LOGO", logos], ["ALPHA", alpha]]) if (rows.length) o.push(k, ...rows, "STOP");
-  // no ~DELETE here: the printer draws copies a few labels ahead of printing them, and deleting the form at the end of
-  // the job spoilt every label after the 6th-8th (T6204e). pglLeftovers deletes them at the start of the next job.
+  // no ~DELETE: the printer draws copies a few labels ahead of printing them, and deleting the form at the end of the
+  // job spoilt every label after the 6th-8th (T6204e). Each job's names are new; the printer's memory clears at power off.
   o.push(...bars, "END", `~EXECUTE;${job};1`, "", "~NORMAL");
   return { prn: o.join("\n") + "\n", warn };
 }
@@ -7834,7 +7835,7 @@ async function ldPrintRun(test, to, keepOpen) {
         if (!test && labels.length > 2000 && !await ldConfirm({ title: `Print ${labels.length} labels on ${name}?`, verb: "Print labels" })) return;
         pglTurn = lang === "PGL" && !ldRot180(); let v; try { v = ldVarPRN(labels, lang, dpi); } finally { pglTurn = false; } q = { prn: v.prn, done: true }; if (!test) printed = labels; toast(`${labels.filter(l => !l.blank).length} label(s) prepared`);
       } else { pglTurn = lang === "PGL" && !ldRot180(); try { const { prn } = layoutPRN(dzLayoutFor(lang), lang, dpi); q = ldWithQty(prn, lang, rows); } finally { pglTurn = false; } }
-      q.prn = (lang === "PGL" ? pglSetup(D.paper, D.h) + (to === "file" ? "" : pglLeftovers(name, q.prn)) : "") + ldQualityCmd(lang) + ldRotApply(ldPosApply(ldAfterApply(q.prn, lang), lang, dpi), lang);
+      q.prn = (lang === "PGL" ? pglSetup(D.paper, D.h) : "") + ldQualityCmd(lang) + ldRotApply(ldPosApply(ldAfterApply(q.prn, lang), lang, dpi), lang);
       if (to === "file") { const a = document.createElement("a"); a.href = URL.createObjectURL(prnBytes(q.prn)); a.download = `labels_${lang}_${dpi}dpi.prn`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); if (printed) ldSerialSave(printed); toast("Printer file downloaded"); return; }
       const data = [{ type: "raw", format: "command", flavor: "base64", data: await ldB64(prnBytes(q.prn)) }];
       await qz.print(qz.configs.create(name, { copies: q.done ? 1 : rows }), data);
@@ -7844,7 +7845,7 @@ async function ldPrintRun(test, to, keepOpen) {
       if (name) store.set("ld-pr:" + name, JSON.stringify({ dpi, lang }));
       let labels = ldLabels(test ? 1 : qty); if (test) labels = labels.filter(l => !l.blank).slice(0, D.across); if (!labels.length) throw new Error("Nothing to print: the file has no rows, or every qty is 0.");
       if (!test && labels.length > 2000 && !await ldConfirm({ title: `Print ${labels.length} labels on ${name}?`, verb: "Print labels" })) return;
-      const body = ldAfterApply(ldPicPRN(labels, lang, dpi), lang), prn = (lang === "PGL" ? pglSetup(D.paper, D.h) + (to === "file" ? "" : pglLeftovers(name, body)) : "") + ldQualityCmd(lang) + body;
+      const body = ldAfterApply(ldPicPRN(labels, lang, dpi), lang), prn = (lang === "PGL" ? pglSetup(D.paper, D.h) : "") + ldQualityCmd(lang) + body;
       if (to === "file") { const a = document.createElement("a"); a.href = URL.createObjectURL(prnBytes(prn)); a.download = `labels_${lang}_${dpi}dpi.prn`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); return true; }
       await qz.print(qz.configs.create(name, { copies: 1 }), [{ type: "raw", format: "command", flavor: "base64", data: await ldB64(prnBytes(prn)) }]);
       if (!test) printed = labels.filter(l => !l.blank); if (printed) ldSerialSave(printed);
