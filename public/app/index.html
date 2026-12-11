@@ -10189,11 +10189,9 @@ function ldAutoRoute(name) {
   if (LDQ.native || (d && d.network)) return "raw";
   // label printers: the whole label as one picture in the printer's own commands. The printer places it by its gap
   // sensor, at its own resolution, so nothing depends on the driver's page size (which label drivers often ignore).
-  // Printronix (PGL): printed as BarTender does it, which holds its place on long runs where a whole-label picture
-  // slipped after 4-8 labels (T6204e): text, barcodes and frames as printer commands, only what the printer can't draw
-  // (Hindi, Thai, Japanese, chosen fonts, images) as small pictures; the label's size first (pglSetup).
+  // Printronix (PGL) too: the label looks exactly as designed. (Runs that went wrong after 6-8 labels came from
+  // deleting the form at the end of the job, not from the picture: see pglLeftovers.)
   const gl = ldGuessPrinter(name).lang;
-  if (LD_LABEL_PRN.test(`${name} ${d && d.driver || ""}`) && gl === "PGL") return "raw";
   if (LD_LABEL_PRN.test(`${name} ${d && d.driver || ""}`) && LD_PQ_LANGS.includes(gl)) return "pic";
   return "image";
 }
