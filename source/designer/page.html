@@ -10192,7 +10192,7 @@ function ldAutoRoute(name) {
   // Printronix (PGL) too: the label looks exactly as designed. (Runs that went wrong after 6-8 labels came from
   // deleting the form at the end of the job, not from the picture: see pglLeftovers.)
   const gl = ldGuessPrinter(name).lang;
-  if (LD_LABEL_PRN.test(`${name} ${d && d.driver || ""}`) && LD_PQ_LANGS.includes(gl)) return "pic";
+  if (LD_LABEL_PRN.test(`${name} ${d && d.driver || ""}`) && (LD_PQ_LANGS.includes(gl) || gl === "PGL")) return "pic";
   return "image";
 }
 const ldRot180 = () => !!(document.getElementById("ldRot180") || {}).checked;
@@ -10229,7 +10229,9 @@ function ldPicPRN(labels, lang, dpi) {
   return chunks.map(c => { const q = ldWithQty(c.prn, lang, c.n); return q.done ? q.prn : c.prn.repeat(c.n); }).join("");
 }
 // Darkness (1 lighter - 15 darker) and speed (inches per second), per printer, sent in its own language just before the label
-const LD_PQ_LANGS = ["TSPL", "ZPL", "EPL2", "PGL"];
+// Printronix is left out: ~PAPER;INTENSITY / SPEED change the printer's own saved settings (its Media > Image menu
+// kept the value after the job), so darkness and speed are set on the printer for PGL.
+const LD_PQ_LANGS = ["TSPL", "ZPL", "EPL2"];
 function ldPqLoad(name) {
   const g = id => document.getElementById(id); if (!g("ldPqOwn")) return; if (g("ldRot180")) g("ldRot180").checked = store.get("ld-rot:" + name) === "1"; let v = null; try { v = JSON.parse(store.get("ld-pq:" + name) || "null"); } catch (e) {}
   g("ldPqOwn").checked = !v || v.own !== false; g("ldPqDark").value = v && v.d || 8; g("ldPqSpeed").value = v && v.s || 4; ldPqSync();
@@ -10249,7 +10251,6 @@ function ldQualityCmd(lang) {
   if (lang === "TSPL") return `DENSITY ${d}\r\nSPEED ${s}\r\n`;
   if (lang === "ZPL") return `~SD${String(d * 2).padStart(2, "0")}\r\n^XA^PR${s}^XZ\r\n`; // ~SD 00-30, ^PR inches per second
   if (lang === "EPL2") return `\r\nD${d}\r\nS${Math.min(6, Math.max(1, s - 1))}\r\n`;
-  if (lang === "PGL") return `~PAPER;INTENSITY ${Math.max(-15, Math.min(15, (d - 8) * 2))};SPEED IPS ${s}\r\n`; // IGP/PGL Paper command
   return "";
 }
 // Settings sent before a picture job: darkness and speed, and tear / peel / cut after every label
