@@ -56,7 +56,12 @@ h2{font-size:clamp(26px,3vw,34px);line-height:1.2;margin:0 0 10px;letter-spacing
 html.js .hrv{opacity:0;transform:translateY(14px)}
 html.js .hrv.in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
 .hl{background:linear-gradient(var(--ac),var(--ac)) no-repeat 0 94%/100% .09em;padding-bottom:.02em}
-.d3-wall .hl{background-image:linear-gradient(#7fb6ff,#7fb6ff)}
+.d3-wall{background:var(--wall-bg);color:var(--wall-fg)}
+.d3-wall .d3-wallsub{color:var(--wall-sub)}.d3-wall .d3-wallnote{color:var(--wall-note)}
+.d3-wall .hl{background-image:linear-gradient(var(--wall-hl),var(--wall-hl))}
+:root{--wall-bg:linear-gradient(180deg,#eef5ff 0%,#dbe9ff 100%);--wall-fg:#1d1d1f;--wall-sub:#424245;--wall-note:#0066cc;--wall-hl:#0071e3}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--wall-bg:linear-gradient(180deg,#0f1c33 0%,#0b2a55 100%);--wall-fg:#f5f5f7;--wall-sub:#b8c4d8;--wall-note:#8cc1ff;--wall-hl:#4ea1ff}}
+:root[data-theme=dark]{--wall-bg:linear-gradient(180deg,#0f1c33 0%,#0b2a55 100%);--wall-fg:#f5f5f7;--wall-sub:#b8c4d8;--wall-note:#8cc1ff;--wall-hl:#4ea1ff}
 html.js .hrv .hl{background-size:0% .09em;transition:background-size .9s cubic-bezier(.6,0,.2,1) .35s}
 html.js .hrv.in .hl{background-size:100% .09em}
 /* Printer brands: endless strip */
@@ -151,7 +156,7 @@ html.js .d3-steps .d3-in{animation-play-state:paused}html.js .d3-steps.go .d3-in
 @media (max-width:900px){.d3-stage{height:480px}.d3-stage .d3-tilt{transform:scale(.8)!important;transform-origin:top center}.d3-steps{grid-template-columns:1fr!important}.d3-steps .d3-step{transform:none!important}}
 @media (max-width:600px){.d3-hero h1{font-size:44px}.d3-kick{font-size:22px}.d3-lead{font-size:16px}.d3-stage{height:400px;margin:0 -20px}.d3-stage .d3-tilt{transform:scale(.66)!important}
  .d3-chip,.d3-note,.d3-float>div:first-child{display:none}.d3-stage{height:300px!important;margin-top:-28px!important}.d3-stage .d3-printer{left:50%!important;margin-left:-172px!important}.d3-ctas>a{flex:1 1 100%;justify-content:center}
- .d3-stepsec h2,.d3-wall h2{font-size:32px!important}.d3-wallbox{height:360px!important;margin:0 -20px}.d3-belt{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+ .d3-stepsec h2,.d3-wall h2{font-size:32px!important}.d3-wallbox{height:360px!important;margin:-56px -20px 0}.d3-wall>div>div:first-child{padding-bottom:0!important}.d3-belt{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
 <!-- seo -->
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
@@ -303,12 +308,12 @@ html.js .d3-steps .d3-in{animation-play-state:paused}html.js .d3-steps.go .d3-in
       <div class="d3-step d3-in" style="--ry: -14deg; animation-delay: .7s; transform: rotateY(-14deg) rotateX(6deg); background: #0071e3; color: #ffffff; border-radius: 16px; padding: 26px; box-shadow: 0 20px 40px -30px rgba(0,113,227,.8)"><div aria-hidden="true" style="height: 72px; border-radius: 10px; background: rgba(255,255,255,.14); margin-bottom: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; overflow: hidden"><div class="d3-drop" style="width: 56px; height: 34px; border-radius: 5px; background: #ffffff; box-shadow: 0 6px 12px -6px rgba(0,0,0,.4)"></div><div class="d3-drop" style="animation-delay: .25s; width: 56px; height: 34px; border-radius: 5px; background: #ffffff; box-shadow: 0 6px 12px -6px rgba(0,0,0,.4)"></div><div class="d3-drop" style="animation-delay: .5s; width: 56px; height: 34px; border-radius: 5px; background: #ffffff; box-shadow: 0 6px 12px -6px rgba(0,0,0,.4)"></div><span style="font-size: 13px; font-weight: 800; color: #ffffff">× 20</span></div><div style="font-size: 56px; font-weight: 800; letter-spacing: -0.04em; color: #4d9bff; line-height: 1; margin-bottom: 12px">03</div><h3 style="margin: 0 0 6px; font-size: 20px">Test, then the batch</h3><p style="margin: 0; color: #dbe9ff; font-size: 16px; line-height: 1.5">Print one, nudge if needed, then every record you picked.</p></div>
     </div>
   </section></div>
-<section class="d3-wall" style="background: #14161a; color: #f5f2ec; padding: 72px 0 0">
+<section class="d3-wall" style="padding: 72px 0 0">
   <div style="max-width: 1120px; margin: 0 auto; padding: 0 20px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
     <div style="flex: 1 1 360px; min-width: 0; padding-bottom: 48px">
         <h2 style="font-size: 44px; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 16px">Every label your <span class="hl">shop floor</span> prints</h2>
-        <p style="font-size: 18px; line-height: 1.6; color: #b8bcc6; margin: 0 0 18px">Asset tags, rice bags, medicine strips with GS1 DataMatrix, FSSAI food packs, Flipkart parcels, hospital wristbands. Start from one, or from a photo of the label you use today.</p>
-        <p style="font-family: 'Caveat', cursive; font-size: 26px; color: #7fb6ff; margin: 0; transform: rotate(-2deg)">60+ barcodes, worked out for you</p>
+        <p class="d3-wallsub" style="font-size: 18px; line-height: 1.6; margin: 0 0 18px">Asset tags, rice bags, medicine strips with GS1 DataMatrix, FSSAI food packs, Flipkart parcels, hospital wristbands. Start from one, or from a photo of the label you use today.</p>
+        <p class="d3-wallnote" style="font-family: 'Caveat', cursive; font-size: 26px; margin: 0; transform: rotate(-2deg)">60+ barcodes, worked out for you</p>
       </div>
       <div class="d3-wallbox" aria-hidden="true" style="flex: 1 1 560px; min-width: 0; height: 460px; overflow: hidden; perspective: 1100px; -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent)">
         <div style="transform: rotateX(32deg) rotateZ(-10deg) translateY(-40px); transform-style: preserve-3d">
