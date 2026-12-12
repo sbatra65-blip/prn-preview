@@ -55,6 +55,32 @@ h2{font-size:clamp(26px,3vw,34px);line-height:1.2;margin:0 0 10px;letter-spacing
 .card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;color:var(--w-mu2);font-size:15.5px}
 .ic{width:40px;height:40px;border-radius:10px;background:var(--w-soft2);color:var(--ac);display:grid;place-items:center;margin-bottom:12px;font-weight:700}
 
+
+/* Headings: rise in, key word underline draws */
+html.js .hrv{opacity:0;transform:translateY(14px)}
+html.js .hrv.in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.hl{background:linear-gradient(var(--ac),var(--ac)) no-repeat 0 94%/100% .09em;padding-bottom:.02em}
+.d3-wall .hl{background-image:linear-gradient(#7fb6ff,#7fb6ff)}
+html.js .hrv .hl{background-size:0% .09em;transition:background-size .9s cubic-bezier(.6,0,.2,1) .35s}
+html.js .hrv.in .hl{background-size:100% .09em}
+/* Printer brands: endless strip */
+.split>*{min-width:0}
+.brands.mq{display:block;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);padding:4px 0}
+.brands.mq .mqt{display:flex;gap:10px;width:max-content;animation:mq 28s linear infinite}
+.brands.mq:hover .mqt{animation-play-state:paused}
+.brands.mq span{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 14px;color:var(--fg,inherit);white-space:nowrap}
+@keyframes mq{to{transform:translateX(-50%)}}
+.langs span{display:inline-block;font-weight:600;color:var(--ac)}
+html.js .langs span{opacity:0;transform:translateY(6px)}
+html.js .langs.in span{opacity:1;transform:none;transition:opacity .35s,transform .35s;transition-delay:calc(var(--i)*.12s)}
+.langs.in span.on{color:#fff;background:var(--ac);border-radius:5px;padding:0 4px;margin:0 -4px}
+/* Pricing: shine once over Pro */
+.price .card.pro{position:relative;overflow:hidden}
+.price .card.pro::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+.price .card.pro.in::after{animation:shine 1.4s ease .9s 1 both}
+@keyframes shine{to{transform:translateX(120%)}}
+.amt{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){html.js .hrv,html.js .langs span{opacity:1;transform:none}html.js .hrv .hl{background-size:100% .09em;transition:none}.brands.mq .mqt{animation:none;flex-wrap:wrap;width:auto}.brands.mq{-webkit-mask-image:none;mask-image:none}.price .card.pro::after{display:none}}
 /* Card motion: rise in on scroll, lift on hover, icon pop */
 .card{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
 .ic{transition:transform .35s cubic-bezier(.3,1.6,.5,1),background .25s,color .25s}
@@ -255,7 +281,7 @@ html.js .d3-steps .d3-in{animation-play-state:paused}html.js .d3-steps.go .d3-in
   </div>
 </div></section>
 <div class="d3-stepsec"><section style="max-width: 1120px; margin: 0 auto; padding: 24px 20px 80px">
-    <h2 style="font-size: 44px; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 8px">Blank to printed, in three moves</h2>
+    <h2 style="font-size: 44px; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 8px">Blank to printed, in <span class="hl">three moves</span></h2>
     <p class="sub" style="margin: 0 0 36px; color: inherit; opacity: .75">No training needed. Step-by-step help is inside the app.</p>
     <div class="d3-steps" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; perspective: 1200px">
       <div class="d3-step d3-in" style="--ry: 14deg; animation-delay: .3s; transform: rotateY(14deg) rotateX(6deg); background: #ffffff; border-radius: 16px; padding: 26px; box-shadow: 0 20px 40px -30px rgba(17,24,39,.5)"><div aria-hidden="true" style="height: 72px; border-radius: 10px; background: #f5f2ec; margin-bottom: 16px; display: flex; align-items: center; padding: 0 14px; gap: 10px"><span style="font-size: 12px; color: #4a4d55; font-weight: 600">Printer</span><div style="flex: 1 1 auto; height: 34px; border-radius: 8px; background: #ffffff; box-shadow: inset 0 0 0 1px #d8d3c8; display: flex; align-items: center; padding: 0 10px; font-size: 13px; font-weight: 700"><div style="height: 24px; overflow: hidden; flex: 1 1 auto"><div class="d3-tick" style="line-height: 24px"><div style="height: 24px">TSC TE244</div><div style="height: 24px">Zebra ZD421</div><div style="height: 24px">Honeywell PC42t</div><div style="height: 24px">TSC TE244</div></div></div></div><span style="font-size: 11px; color: #0071e3; font-weight: 700">203 dpi</span></div><div style="font-size: 56px; font-weight: 800; letter-spacing: -0.04em; color: #e4e0d8; line-height: 1; margin-bottom: 12px">01</div><h3 style="margin: 0 0 6px; font-size: 20px">Pick your printer</h3><p style="margin: 0; color: #4a4d55; font-size: 16px; line-height: 1.5">Choose the model and roll. Language and resolution fill in for you.</p></div>
@@ -266,7 +292,7 @@ html.js .d3-steps .d3-in{animation-play-state:paused}html.js .d3-steps.go .d3-in
 <section class="d3-wall" style="background: #14161a; color: #f5f2ec; padding: 72px 0 0">
   <div style="max-width: 1120px; margin: 0 auto; padding: 0 20px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
     <div style="flex: 1 1 360px; min-width: 0; padding-bottom: 48px">
-        <h2 style="font-size: 44px; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 16px">Every label your shop floor prints</h2>
+        <h2 style="font-size: 44px; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 16px">Every label your <span class="hl">shop floor</span> prints</h2>
         <p style="font-size: 18px; line-height: 1.6; color: #b8bcc6; margin: 0 0 18px">Asset tags, rice bags, medicine strips with GS1 DataMatrix, FSSAI food packs, Flipkart parcels, hospital wristbands. Start from one, or from a photo of the label you use today.</p>
         <p style="font-family: 'Caveat', cursive; font-size: 26px; color: #7fb6ff; margin: 0; transform: rotate(-2deg)">60+ barcodes, worked out for you</p>
       </div>
@@ -285,7 +311,7 @@ html.js .d3-steps .d3-in{animation-play-state:paused}html.js .d3-steps.go .d3-in
   </div>
 </section>
 <section id="features"><div class="wrap">
-  <h2>Everything a label printer needs</h2>
+  <h2><span class="hl">Everything</span> a label printer needs</h2>
   <p class="sub">Made by Infinite Solutions, New Delhi: TSC, Honeywell and Printronix dealers who set up label printing every day.</p>
   <div class="grid3">
     <div class="card"><div class="ic" aria-hidden="true">▥</div><h3>60+ barcodes</h3><p>EAN-13, Code 128, GS1-128, QR, DataMatrix, PDF417 and more, with check digits worked out for you.</p></div>
@@ -304,7 +330,7 @@ html.js .d3-steps .d3-in{animation-play-state:paused}html.js .d3-steps.go .d3-in
 </div></section>
 
 <section class="alt" id="ways"><div class="wrap">
-  <h2>Use it in the browser, or install the app</h2>
+  <h2>Use it in the <span class="hl">browser</span>, or install the app</h2>
   <p class="sub">The same LabelDesk everywhere. Your designs and company account follow you.</p>
   <div class="grid3 ways">
     <div class="card"><span class="tag">No install</span><h3>In your browser</h3><ul><li>Chrome, Edge, Safari or Firefox on any computer, tablet or phone</li><li>Always the latest version</li><li>For direct printing, add the free LabelDesk Connect for <a href="/download/LabelDesk-Connect.exe" download>Windows</a> or <a href="/download/LabelDesk-Connect-Mac.zip" download>Mac</a></li><li>Flipkart sellers: <a href="/flipkart">print shipping labels free</a></li></ul><a class="btn p" href="/app/">Open LabelDesk</a></div>
@@ -315,10 +341,10 @@ html.js .d3-steps .d3-in{animation-play-state:paused}html.js .d3-steps.go .d3-in
 
 <section class="alt"><div class="wrap split">
   <div>
-    <h2>Works with the printers you already have</h2>
+    <h2>Works with the printers <span class="hl">you already have</span></h2>
     <p class="sub" style="margin-bottom:16px">LabelDesk speaks each printer's own language, so text and barcodes print as sharp as the printer allows.</p>
     <div class="brands" aria-label="Printer brands"><span>TSC</span><span>Zebra</span><span>Honeywell</span><span>Printronix</span><span>Datamax</span><span>SATO</span><span>Citizen</span><span>Godex</span><span>Intermec</span><span>Primera</span></div>
-    <p class="small">TSPL · ZPL · EPL2 · DPL · Fingerprint · SBPL · CPCL, colour labels on Primera printers, or PDF and image for any office printer.</p>
+    <p class="small langs"><span>TSPL</span> · <span>ZPL</span> · <span>EPL2</span> · <span>DPL</span> · <span>Fingerprint</span> · <span>SBPL</span> · <span>CPCL</span>, colour labels on Primera printers, or PDF and image for any office printer.</p>
   </div>
   <img class="shot" src="/img/phone.jpg" width="390" height="560" alt="LabelDesk on a phone, editing the same rice label" style="max-width:300px;justify-self:center">
 </div></section>
@@ -336,11 +362,11 @@ html.js .d3-steps .d3-in{animation-play-state:paused}html.js .d3-steps.go .d3-in
 </div></section>
 
 <section><div class="wrap">
-  <h2>Simple pricing</h2>
+  <h2><span class="hl">Simple</span> pricing</h2>
   <p class="sub">Start free. Upgrade when your team prints every day.</p>
   <div class="price">
     <div class="card"><h3>Free</h3><p class="amt">₹0</p><p>Designer, barcodes, PRN files, printing, data from Excel, CSV and Google Sheets, 3 cloud designs and 10 AI labels a month for one user.</p></div>
-    <div class="card" style="border:2px solid var(--ac)"><h3>Pro</h3><p class="amt">₹6,999 <small>+ GST per user per year</small></p><p>Zoho, Airtable, FileMaker and ERP data, GS1 Sunrise, wristbands, print station, unlimited cloud designs, 200 AI labels a month per user, GST invoice.</p></div>
+    <div class="card pro" style="border:2px solid var(--ac)"><h3>Pro</h3><p class="amt">₹6,999 <small>+ GST per user per year</small></p><p>Zoho, Airtable, FileMaker and ERP data, GS1 Sunrise, wristbands, print station, unlimited cloud designs, 200 AI labels a month per user, GST invoice.</p></div>
     <div class="card"><h3>ERP add-on</h3><p class="amt">₹49,999 <small>+ GST per ERP system per year</small></p><p>SAP, Oracle, Business Central, Odoo and other ERPs, on top of Pro. Setup by our team: ₹25,000 + GST once.</p></div>
   </div>
   <p style="margin-top:18px"><a class="btn" href="/pricing">See full pricing and the free trial</a></p>
@@ -400,6 +426,29 @@ html.js .d3-steps .d3-in{animation-play-state:paused}html.js .d3-steps.go .d3-in
       });
     }, { threshold: .15, rootMargin: "0px 0px -40px 0px" });
     cards.forEach(function (c) { io.observe(c); });
+  })();
+
+  (function () {
+    var rm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var io = ("IntersectionObserver" in window) && !rm;
+    function seen(el, fn, th) { if (!io) { fn(el); return; } var o = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { fn(e.target); o.unobserve(e.target); } }); }, { threshold: th || .3 }); o.observe(el); }
+    // headings
+    [].forEach.call(document.querySelectorAll("section h2"), function (h) { if (io) h.classList.add("hrv"); seen(h, function (x) { x.classList.add("in"); }, .6); });
+    // brands strip
+    var br = document.querySelector(".brands");
+    if (br && !rm) { var t = document.createElement("div"); t.className = "mqt"; t.innerHTML = br.innerHTML + br.innerHTML; [].forEach.call(t.children, function (c, i) { if (i >= br.children.length) c.setAttribute("aria-hidden", "true"); }); br.innerHTML = ""; br.appendChild(t); br.classList.add("mq"); }
+    // printer languages
+    var lg = document.querySelector(".langs");
+    if (lg) { var ls = lg.querySelectorAll("span"); [].forEach.call(ls, function (x, i) { x.style.setProperty("--i", i); });
+      seen(lg, function (x) { x.classList.add("in"); if (rm) return; var k = 0; setTimeout(function () { setInterval(function () { [].forEach.call(ls, function (y) { y.classList.remove("on"); }); ls[k++ % ls.length].classList.add("on"); }, 1400); }, ls.length * 120 + 400); }, .6); }
+    // prices count up
+    [].forEach.call(document.querySelectorAll(".price .amt"), function (a) {
+      var n = a.firstChild; if (!n || n.nodeType !== 3) return; var m = n.nodeValue.match(/₹([\d,]+)/); if (!m) return;
+      var to = +m[1].replace(/,/g, ""), rest = n.nodeValue.slice(m.index + m[0].length);
+      if (!to || rm) return;
+      seen(a, function () { var t0 = null; n.nodeValue = "₹0" + rest; function step(ts) { if (!t0) t0 = ts; var p = Math.min(1, (ts - t0) / 1200), e = 1 - Math.pow(1 - p, 3); n.nodeValue = "₹" + Math.round(to * e).toLocaleString("en-IN") + rest; if (p < 1) requestAnimationFrame(step); } requestAnimationFrame(step); }, .6);
+    });
+    var pro = document.querySelector(".price .card.pro"); if (pro) seen(pro, function (x) { x.classList.add("in"); }, .5);
   })();
   if (steps) { if (!("IntersectionObserver" in window)) steps.classList.add("go"); else new IntersectionObserver(function (es, o) { es.forEach(function (e) { if (e.isIntersecting) { steps.classList.add("go"); o.disconnect(); } }); }, { threshold: .25 }).observe(steps); }
 })();
