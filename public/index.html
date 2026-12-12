@@ -17,6 +17,7 @@
 <meta name="google-site-verification" content="rAEiE4M978bIBCk6h8AYdIMzfJM5bWsjt2GoSG9HvqQ" />
 <title>LabelDesk: barcode label software for TSC, Zebra, Honeywell printers · in your browser or as an app</title>
 <link rel="stylesheet" href="/theme.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap">
 <script src="/theme.js"></script>
 <meta name="description" content="Design and print barcode labels in your browser or with the LabelDesk app for Windows, Mac, Android and iPhone. Excel, Tally and Zoho data, FSSAI food labels, LMPC, GS1 Sunrise 2027, PRN files, AI from a photo. Free to start.">
 <link rel="canonical" href="https://labeldesk.app/">
@@ -68,6 +69,54 @@ footer{border-top:1px solid var(--line);padding:28px 0 calc(28px + env(safe-area
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 /* One button size (Apple HIG): 44 high, same minimum width */
 .btn{height:auto;min-height:44px;min-width:220px;max-width:100%;padding:10px 20px;box-sizing:border-box;line-height:1.25;white-space:normal;text-align:center}header .btn,nav .btn{min-width:0}.cta{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:max-content;max-width:100%;gap:12px}.card .btn{width:100%}@media(max-width:600px){.cta{grid-auto-flow:row;width:100%}.cta .btn,.hero .btn{width:100%}header .btn{width:auto}}
+
+@keyframes drift{0%,100%{transform:rotateY(-4deg) translateY(0)}50%{transform:rotateY(4deg) translateY(-8px)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-10px) rotate(var(--r,0deg))}}
+@keyframes feed3{0%{transform:translateY(-62%)}30%,100%{transform:translateY(0)}}
+@keyframes ink{0%,30%{clip-path:inset(0 100% 0 0)}48%,100%{clip-path:inset(0 0 0 0)}}
+@keyframes ink2{0%,44%{clip-path:inset(0 100% 0 0)}62%,100%{clip-path:inset(0 0 0 0)}}
+@keyframes belt{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@keyframes belt2{from{transform:translateY(-118px)}to{transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes cardIn{from{opacity:0;transform:translateZ(-240px) rotateX(30deg) rotateY(var(--ry,0deg))}}
+@keyframes tick{0%,28%{transform:translateY(0)}33%,61%{transform:translateY(-24px)}66%,94%{transform:translateY(-48px)}to{transform:translateY(-72px)}}
+@keyframes rowhi{0%,28%{transform:translateY(0)}33%,61%{transform:translateY(18px)}66%,94%{transform:translateY(36px)}to{transform:translateY(0)}}
+@keyframes drop{0%{transform:translateY(-34px);opacity:0}25%,85%{transform:translateY(0);opacity:1}to{transform:translateY(0);opacity:0}}
+.d3-in{animation:cardIn .9s cubic-bezier(.2,.8,.2,1) backwards}.d3-tick{animation:tick 6s cubic-bezier(.6,0,.2,1) infinite}.d3-row{animation:rowhi 6s cubic-bezier(.6,0,.2,1) infinite}.d3-drop{animation:drop 2.4s ease-out infinite}
+@keyframes shine{0%,72%{transform:translateX(-120%) skewX(-20deg)}88%,100%{transform:translateX(320%) skewX(-20deg)}}
+.d3-cta{position:relative;overflow:hidden;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background .2s}.d3-cta::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 5s ease-in-out 1.2s infinite;pointer-events:none}
+.d3-cta:hover{transform:translateY(-2px);box-shadow:0 16px 28px -14px rgba(0,113,227,.9)}.d3-cta:active,.d3-ghost:active{transform:scale(.97)}.d3-cta .d3-arr{display:inline-block;margin-left:8px;transition:transform .2s}.d3-cta:hover .d3-arr{transform:translateX(4px)}
+.d3-ghost{background-image:linear-gradient(#14161a,#14161a);background-repeat:no-repeat;background-size:0% 100%;transition:background-size .3s cubic-bezier(.2,.8,.2,1),color .3s,transform .2s}.d3-ghost:hover{background-size:100% 100%;color:#fff!important}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.d3-float{animation:drift 9s ease-in-out infinite}.d3-bob{animation:bob 6s ease-in-out infinite}
+.d3-feed{animation:feed3 4.5s cubic-bezier(.3,.7,.2,1) infinite}.d3-ink{animation:ink 4.5s steps(18,end) infinite}.d3-ink2{animation:ink2 4.5s linear infinite}
+.d3-belt{animation:belt 46s linear infinite}.d3-belt2{animation:belt2 1.6s linear infinite}.d3-spin{animation:spin 6s linear infinite}.d3-led{animation:blink 1.6s ease-in-out infinite}
+.d3-step{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}.d3-steps .d3-step:hover{transform:rotateY(0deg) rotateX(0deg) translateZ(30px);box-shadow:0 30px 50px -28px rgba(17,24,39,.55)}
+.d3-btn:hover{background:#0058b9}
+@media (prefers-reduced-motion:reduce){.d3-float,.d3-bob,.d3-feed,.d3-ink,.d3-ink2,.d3-belt,.d3-belt2,.d3-spin,.d3-led,.d3-in,.d3-tick,.d3-row,.d3-drop,.d3-cta::after{animation:none;clip-path:none}}
+
+/* 3D home page (design: LabelDesk website animations, version 2) */
+.d3-hero{background:#f5f2ec;color:#14161a;overflow:hidden}
+.d3-wrap{max-width:1120px;margin:0 auto;padding:24px 20px 40px;display:flex;flex-wrap:wrap;gap:24px;align-items:center}
+.d3-copy{flex:1 1 440px;min-width:0}.d3-stage{flex:1 1 520px;min-width:0;height:600px;position:relative;perspective:1600px}
+.d3-kick{font-family:Caveat,cursive;font-size:26px;color:#0071e3;margin:0 0 6px;transform:rotate(-2deg);transform-origin:left}
+.d3-hero h1{font-size:64px;line-height:1.02;letter-spacing:-.035em;margin:0 0 20px;font-weight:800}.d3-hero h1 span{color:#0071e3}
+.d3-lead{font-size:19px;line-height:1.55;color:#4a4d55;margin:0 0 28px;max-width:30em}
+.d3-ctas{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.d3-cta,.d3-ghost{min-height:48px;padding:0 24px;border-radius:10px;font-weight:600;font-size:17px;display:inline-flex;align-items:center;text-decoration:none}
+.d3-cta{background:#0071e3;color:#fff!important;box-shadow:0 10px 24px -12px rgba(0,113,227,.8)}.d3-ghost{color:#14161a!important;border:1.5px solid #14161a;padding:0 18px}
+.d3-free{font-size:14px;color:#4a4d55;margin:14px 0 0}
+.d3-stepsec{background:#f5f2ec;color:#14161a}
+.d3-tagrow>.d3-bob,.d3-chip .d3-bob,.d3-steps .d3-step{color:#14161a}.d3-stepsec>section{margin-top:0}
+html[data-theme="dark"] .d3-hero,html[data-theme="dark"] .d3-stepsec{background:#111113;color:#f5f5f7}
+html[data-theme="dark"] .d3-lead,html[data-theme="dark"] .d3-free,html[data-theme="dark"] .d3-note{color:#c7c7cc!important}
+html[data-theme="dark"] .d3-note path{stroke:#c7c7cc}html[data-theme="dark"] .d3-ghost{color:#f5f5f7!important;border-color:#f5f5f7}
+html[data-theme="dark"] .d3-ghost:hover{color:#14161a!important;background-image:linear-gradient(#f5f5f7,#f5f5f7)}
+html.js .d3-steps .d3-in{animation-play-state:paused}html.js .d3-steps.go .d3-in{animation-play-state:running}
+@media (max-width:900px){.d3-stage{height:480px}.d3-stage .d3-tilt{transform:scale(.8)!important;transform-origin:top center}.d3-steps{grid-template-columns:1fr!important}.d3-steps .d3-step{transform:none!important}}
+@media (max-width:600px){.d3-hero h1{font-size:44px}.d3-kick{font-size:22px}.d3-lead{font-size:16px}.d3-stage{height:400px;margin:0 -20px}.d3-stage .d3-tilt{transform:scale(.66)!important}
+ .d3-chip,.d3-note,.d3-float>div:first-child{display:none}.d3-stage{height:300px!important;margin-top:-28px!important}.d3-stage .d3-printer{left:50%!important;margin-left:-172px!important}.d3-ctas>a{flex:1 1 100%;justify-content:center}
+ .d3-stepsec h2,.d3-wall h2{font-size:32px!important}.d3-wallbox{height:360px!important;margin:0 -20px}.d3-belt{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
 </head>
 <body>
@@ -77,16 +126,151 @@ footer{border-top:1px solid var(--line);padding:28px 0 calc(28px + env(safe-area
 </div></header>
 
 <main>
-<section class="hero"><div class="wrap">
-  <div>
-    <h1>Barcode labels for your printer, ready in minutes</h1>
-    <p class="lead">Design and print labels for TSC, Zebra, Honeywell, Printronix and other label printers. Use it in your browser with nothing to install, or as an app on Windows, Mac, Android and iPhone.</p>
-    <div class="cta"><a class="btn p" href="/app/">Open LabelDesk in your browser</a><a class="btn" href="/download/">Download the app</a></div>
-    <p class="small">Free to start. Every new company gets 14 days of Pro for up to 5 users.</p>
+<section class="d3-hero"><div class="d3-wrap">
+  <div class="d3-copy">
+    <p class="d3-kick">Proudly Made in India</p>
+    <h1>Your printer.<br>Your labels.<br><span>Out in minutes.</span></h1>
+    <p class="d3-lead">Design barcode labels in your browser and print them on TSC, Zebra, Honeywell, Printronix and other label printers, in the printer's own language. Or use the app on Windows, Mac, Android and iPhone.</p>
+    <div class="d3-ctas"><a class="d3-cta" href="/app/">Open LabelDesk, it's free<span class="d3-arr" aria-hidden="true">→</span></a><a class="d3-ghost" href="/download/">Download the app</a></div>
+    <p class="d3-free">Free to start. Every new company gets 14 days of Pro for up to 5 users.</p>
+    <div class="d3-tagrow" style="margin-top: 36px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; perspective: 900px">
+        <div class="d3-bob" style="--r: -3deg; width: 300px; max-width: 100%; background: #ffffff; border-radius: 10px; border-top: 8px solid #0071e3; padding: 12px 14px; box-sizing: border-box; box-shadow: 0 26px 40px -24px rgba(17,24,39,.55); transform: rotateY(12deg)">
+          <div style="font-size: 9px; letter-spacing: 0.14em; color: #4a4d55; font-weight: 600">PROPERTY OF</div>
+          <div style="font-size: 17px; font-weight: 800; letter-spacing: -0.01em">Infinite Solutions</div>
+          <div style="font-size: 11.5px; line-height: 1.35; color: #3d3d42; margin: 2px 0 8px">312, Plot No. 4, Vishwadeep Building, Janakpuri District Centre, New Delhi 110058, India</div>
+          <div style="display: flex; align-items: flex-end; gap: 10px">
+            <div style="flex: 1 1 auto; min-width: 0"><div style="height: 32px; background: repeating-linear-gradient(90deg, #14161a 0 2px, transparent 2px 4px, #14161a 4px 5px, transparent 5px 8px, #14161a 8px 11px, transparent 11px 13px)"></div><div style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; margin-top: 3px">ASSET IS-IT-00101</div></div>
+            <svg width="44" height="44" viewBox="0 0 21 21" aria-hidden="true"><path fill="#14161a" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"></path><path fill="#ffffff" d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"></path><path fill="#14161a" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM9 1h2v2H9zM8 4h3v2H8zM9 8h4v2H9zM14 9h3v2h-3zM18 9h3v3h-3zM9 12h2v3H9zM12 13h3v2h-3zM16 14h2v4h-2zM9 17h3v4H9zM13 18h2v3h-2zM19 17h2v4h-2zM1 9h2v3H1zM4 9h3v2H4z"></path></svg>
+          </div>
+        </div>
+        <p style="margin: 0; font-family: 'Caveat', cursive; font-size: 24px; line-height: 1.1; color: #0071e3; transform: rotate(-4deg)">fresh off<br>the printer ↗</p>
+      </div>
   </div>
-  <img class="shot" src="/img/designer.jpg" width="1440" height="860" alt="The LabelDesk designer with a 100 × 50 mm rice label: product name, MRP, batch, expiry, EAN-13 barcode and GS1 QR code">
-</div></section>
+  <div class="d3-stage" role="img" aria-label="An industrial label printer printing asset tags for Infinite Solutions, Janakpuri, New Delhi, its screen counting the job">
+    <div class="d3-tilt" style="position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2,.8,.2,1)">
+        <div class="d3-float" style="position: absolute; inset: 0; transform-style: preserve-3d">
+          <div style="position: absolute; left: 60%; bottom: 70px; width: 420px; height: 80px; margin-left: -200px; border-radius: 50%; background: radial-gradient(closest-side, rgba(20,22,26,.35), transparent); transform: translateY(20px) rotateX(80deg)"></div>
+          <div class="d3-printer" style="position: absolute; left: 60%; top: 40px; width: 330px; height: 380px; margin-left: -150px; transform-style: preserve-3d; transform: scale(.8) rotateX(-12deg) rotateY(-30deg)">
+            <div style="position: absolute; left: 0; top: -20px; width: 330px; height: 420px; border-radius: 16px; background: linear-gradient(90deg, #d9dce0, #b9bdc3 60%, #cfd2d6); transform: rotateX(90deg) translateZ(190px)">
+              <div style="position: absolute; left: 0; right: 0; top: 168px; height: 2px; background: #9ea3aa"></div>
+            </div>
+            <div style="position: absolute; left: -45px; top: 0; width: 420px; height: 380px; border-radius: 16px; background: linear-gradient(180deg, #a9adb3, #8b9097); transform: rotateY(90deg) translateZ(165px); overflow: hidden">
+              <div style="position: absolute; left: 34px; top: 26px; width: 300px; height: 215px; border-radius: 10px; background: linear-gradient(160deg, rgba(40,44,52,.92), rgba(20,22,26,.96)); box-shadow: inset 0 0 0 3px #6b7078">
+                <div class="d3-spin" style="position: absolute; left: 70px; top: 28px; width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle, #2b2f36 0 9px, transparent 10px), repeating-conic-gradient(from 0deg, #8a8f97 0 10deg, #5d636c 10deg 20deg) center / 40px 40px no-repeat, radial-gradient(circle, transparent 0 20px, #d9d2c2 21px 52px, #efe9dc 53px 78px, transparent 79px), repeating-conic-gradient(rgba(120,110,90,.18) 0 2deg, transparent 2deg 30deg)"></div>
+                <div style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 10px; background: linear-gradient(115deg, rgba(255,255,255,.14) 0 30%, transparent 31%)"></div>
+              </div>
+              <div style="position: absolute; left: 0; right: 0; bottom: 24px; height: 3px; background: #7b8088"></div>
+            </div>
+            <div style="position: absolute; left: 0; top: 0; width: 330px; height: 380px; border-radius: 16px; background: linear-gradient(180deg, #d4d7db, #b4b8be 55%, #a3a8af); transform: translateZ(210px); box-shadow: inset 0 2px 0 rgba(255,255,255,.7)">
+              <div style="position: absolute; left: 12px; top: 40px; width: 98px; height: 250px; border-radius: 14px; background: #141619; box-shadow: inset 0 0 0 2px #2b2e34">
+                <div style="position: absolute; left: 12px; top: 10px; display: flex; gap: 14px"><span style="width: 12px; height: 4px; border-radius: 2px; background: #7ee36b"></span><span class="d3-led" style="width: 12px; height: 4px; border-radius: 2px; background: #7ee36b"></span><span style="width: 12px; height: 4px; border-radius: 2px; background: #3a3d43"></span></div>
+                <div style="position: absolute; left: 11px; top: 24px; width: 76px; height: 104px; border-radius: 4px; background: linear-gradient(180deg, #f4f8ff, #dfe9f7); padding: 7px 6px; box-sizing: border-box; font: 600 8px/1.3 -apple-system, system-ui, sans-serif; color: #14161a">
+                  <div style="color: #0071e3; font-size: 10px; font-weight: 800">LabelDesk</div>
+                  <div style="margin-top: 6px">Printing</div>
+                  <div style="font-size: 15px; font-weight: 800; letter-spacing: -0.02em"><span class="d3-n">1</span> / 20</div>
+                  <div style="margin-top: 6px; height: 5px; border-radius: 3px; background: #c9d6ea"><div class="d3-pct" style="height: 5px; border-radius: 3px; background: #0071e3; width: 5%"></div></div>
+                  <div style="margin-top: 7px; color: #4a4d55; font-weight: 500">Asset tags · TSPL</div>
+                </div>
+                <div style="position: absolute; left: 9px; top: 140px; width: 80px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+                  <span style="height: 22px; border-radius: 6px; background: #2b2e34; color: #c9ccd1; font: 600 7px/22px system-ui, sans-serif; text-align: center">PAUSE</span><span style="height: 22px; border-radius: 6px; background: #2b2e34; color: #c9ccd1; font: 600 7px/22px system-ui, sans-serif; text-align: center">▲ UP</span>
+                  <span style="height: 22px; border-radius: 11px; background: #e9ebee; color: #14161a; font: 700 7px/22px system-ui, sans-serif; text-align: center">MENU</span><span style="height: 22px; border-radius: 6px; background: #e9ebee; color: #14161a; font: 700 7px/22px system-ui, sans-serif; text-align: center">SELECT</span>
+                  <span style="height: 22px; border-radius: 6px; background: #2b2e34; color: #c9ccd1; font: 600 7px/22px system-ui, sans-serif; text-align: center">FEED</span><span style="height: 22px; border-radius: 6px; background: #2b2e34; color: #c9ccd1; font: 600 7px/22px system-ui, sans-serif; text-align: center">▼ DOWN</span>
+                </div>
+              </div>
+              <div style="position: absolute; left: 118px; top: 26px; width: 200px; height: 176px; border-radius: 10px 10px 4px 4px; background: linear-gradient(170deg, #26292f, #111316 60%); box-shadow: inset 0 1px 0 rgba(255,255,255,.12)"></div>
+              <div style="position: absolute; left: 124px; top: 204px; width: 188px; height: 16px; border-radius: 3px; background: linear-gradient(180deg, #e3e5e8, #8d9198); box-shadow: inset 0 -6px 0 #0b0c0e"></div>
+              <div style="position: absolute; left: 18px; bottom: 22px; display: flex; gap: 8px"><span style="width: 12px; height: 20px; border-radius: 2px; background: #2b2e34"></span><span style="width: 12px; height: 20px; border-radius: 2px; background: #2b2e34"></span></div>
+            </div>
+            <div style="position: absolute; left: 138px; top: 214px; width: 162px; height: 250px; overflow: hidden; transform: translateZ(213px)">
+              <div class="d3-belt2" style="background: #ebe5d8; padding: 0 5px; display: flex; flex-direction: column; gap: 6px">
+                
+                  <div style="background: #ffffff; border-radius: 5px; height: 112px; padding: 7px 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 1px; font: 600 6.5px/1.25 -apple-system, system-ui, sans-serif; color: #14161a; border-top: 5px solid #0071e3">
+                    <div style="font-size: 5.5px; letter-spacing: 0.12em; color: #4a4d55">PROPERTY OF</div>
+                    <div style="font-size: 9.5px; font-weight: 800">Infinite Solutions</div>
+                    <div style="font-weight: 500">312, Plot No. 4, Vishwadeep Building, Janakpuri District Centre, New Delhi 110058, India</div>
+                    <div style="display: flex; align-items: flex-end; gap: 6px; margin-top: auto">
+                      <div style="flex: 1 1 auto; min-width: 0"><div style="height: 20px; background: repeating-linear-gradient(90deg, #14161a 0 2px, transparent 2px 3px, #14161a 3px 4px, transparent 4px 6px, #14161a 6px 9px, transparent 9px 10px)"></div><div style="font-size: 7px; font-weight: 800; letter-spacing: 0.04em; margin-top: 1px">ASSET IS-IT-00104</div></div>
+                      <div style="width: 26px; height: 26px; flex: none; background: repeating-conic-gradient(#14161a 0 25%, #ffffff 0 50%) 0 0 / 6px 6px; box-shadow: inset 0 0 0 3px #14161a"></div>
+                    </div>
+                  </div>
+                
+                  <div style="background: #ffffff; border-radius: 5px; height: 112px; padding: 7px 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 1px; font: 600 6.5px/1.25 -apple-system, system-ui, sans-serif; color: #14161a; border-top: 5px solid #0071e3">
+                    <div style="font-size: 5.5px; letter-spacing: 0.12em; color: #4a4d55">PROPERTY OF</div>
+                    <div style="font-size: 9.5px; font-weight: 800">Infinite Solutions</div>
+                    <div style="font-weight: 500">312, Plot No. 4, Vishwadeep Building, Janakpuri District Centre, New Delhi 110058, India</div>
+                    <div style="display: flex; align-items: flex-end; gap: 6px; margin-top: auto">
+                      <div style="flex: 1 1 auto; min-width: 0"><div style="height: 20px; background: repeating-linear-gradient(90deg, #14161a 0 2px, transparent 2px 3px, #14161a 3px 4px, transparent 4px 6px, #14161a 6px 9px, transparent 9px 10px)"></div><div style="font-size: 7px; font-weight: 800; letter-spacing: 0.04em; margin-top: 1px">ASSET IS-IT-00103</div></div>
+                      <div style="width: 26px; height: 26px; flex: none; background: repeating-conic-gradient(#14161a 0 25%, #ffffff 0 50%) 0 0 / 6px 6px; box-shadow: inset 0 0 0 3px #14161a"></div>
+                    </div>
+                  </div>
+                
+                  <div style="background: #ffffff; border-radius: 5px; height: 112px; padding: 7px 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 1px; font: 600 6.5px/1.25 -apple-system, system-ui, sans-serif; color: #14161a; border-top: 5px solid #0071e3">
+                    <div style="font-size: 5.5px; letter-spacing: 0.12em; color: #4a4d55">PROPERTY OF</div>
+                    <div style="font-size: 9.5px; font-weight: 800">Infinite Solutions</div>
+                    <div style="font-weight: 500">312, Plot No. 4, Vishwadeep Building, Janakpuri District Centre, New Delhi 110058, India</div>
+                    <div style="display: flex; align-items: flex-end; gap: 6px; margin-top: auto">
+                      <div style="flex: 1 1 auto; min-width: 0"><div style="height: 20px; background: repeating-linear-gradient(90deg, #14161a 0 2px, transparent 2px 3px, #14161a 3px 4px, transparent 4px 6px, #14161a 6px 9px, transparent 9px 10px)"></div><div style="font-size: 7px; font-weight: 800; letter-spacing: 0.04em; margin-top: 1px">ASSET IS-IT-00102</div></div>
+                      <div style="width: 26px; height: 26px; flex: none; background: repeating-conic-gradient(#14161a 0 25%, #ffffff 0 50%) 0 0 / 6px 6px; box-shadow: inset 0 0 0 3px #14161a"></div>
+                    </div>
+                  </div>
+                
+                  <div style="background: #ffffff; border-radius: 5px; height: 112px; padding: 7px 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 1px; font: 600 6.5px/1.25 -apple-system, system-ui, sans-serif; color: #14161a; border-top: 5px solid #0071e3">
+                    <div style="font-size: 5.5px; letter-spacing: 0.12em; color: #4a4d55">PROPERTY OF</div>
+                    <div style="font-size: 9.5px; font-weight: 800">Infinite Solutions</div>
+                    <div style="font-weight: 500">312, Plot No. 4, Vishwadeep Building, Janakpuri District Centre, New Delhi 110058, India</div>
+                    <div style="display: flex; align-items: flex-end; gap: 6px; margin-top: auto">
+                      <div style="flex: 1 1 auto; min-width: 0"><div style="height: 20px; background: repeating-linear-gradient(90deg, #14161a 0 2px, transparent 2px 3px, #14161a 3px 4px, transparent 4px 6px, #14161a 6px 9px, transparent 9px 10px)"></div><div style="font-size: 7px; font-weight: 800; letter-spacing: 0.04em; margin-top: 1px">ASSET IS-IT-00101</div></div>
+                      <div style="width: 26px; height: 26px; flex: none; background: repeating-conic-gradient(#14161a 0 25%, #ffffff 0 50%) 0 0 / 6px 6px; box-shadow: inset 0 0 0 3px #14161a"></div>
+                    </div>
+                  </div>
+                
+              </div>
+            </div>
+          </div>
 
+          <div class="d3-chip" style="position: absolute; left: 0; top: 330px; transform: translateZ(30px)"><div class="d3-bob" style="--r: -6deg; background: #ffffff; border-radius: 12px; padding: 10px; box-shadow: 0 24px 40px -20px rgba(17,24,39,.45)">
+            <svg width="58" height="58" viewBox="0 0 21 21" aria-hidden="true"><path fill="#14161a" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"></path><path fill="#ffffff" d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"></path><path fill="#14161a" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM9 1h2v2H9zM8 4h3v2H8zM9 8h4v2H9zM14 9h3v2h-3zM18 9h3v3h-3zM9 12h2v3H9zM12 13h3v2h-3zM16 14h2v4h-2zM9 17h3v4H9zM13 18h2v3h-2zM19 17h2v4h-2zM1 9h2v3H1zM4 9h3v2H4z"></path></svg>
+          </div></div>
+          <div class="d3-chip" style="position: absolute; left: 0; top: 44px; transform: translateZ(0px)"><div class="d3-bob" style="--r: -3deg; animation-delay: -2s; background: #14161a; color: #d7e7ff; border-radius: 12px; padding: 12px 14px; font: 12px/1.5 ui-monospace, 'SF Mono', Menlo, monospace; box-shadow: 0 24px 40px -20px rgba(17,24,39,.55)">SIZE 100 mm, 50 mm<br>BARCODE 30,40,"128"…<br><span style="color: #7ee2a8">PRINT 20,1</span></div></div>
+          <div class="d3-chip" style="position: absolute; right: 0; top: 530px; transform: translateZ(20px)"><div class="d3-bob" style="--r: 2deg; animation-delay: -4s; background: #ffffff; border-radius: 12px; padding: 10px 14px; box-shadow: 0 24px 40px -20px rgba(17,24,39,.45); display: flex; gap: 12px; font-size: 13px"><b>A2</b><span>IS-IT-00101</span><span style="color: #0071e3">Dell laptop</span><span>Accounts</span></div></div>
+        </div>
+      </div>
+      <p class="d3-note" aria-hidden="true" style="position: absolute; left: 0; top: 150px; width: 120px; margin: 0; font-family: 'Caveat', cursive; font-size: 22px; line-height: 1.1; color: #4a4d55; transform: rotate(-6deg)">the job, on the printer's own screen</p>
+      <svg class="d3-note" aria-hidden="true" width="90" height="50" viewBox="0 0 90 50" style="position: absolute; left: 70px; top: 228px; transform: scale(.7); transform-origin: left top"><path d="M4 6 C 30 40, 60 44, 84 30" fill="none" stroke="#4a4d55" stroke-width="2" stroke-linecap="round"></path><path d="M74 24 L84 30 L74 36" fill="none" stroke="#4a4d55" stroke-width="2" stroke-linecap="round"></path></svg>
+      <p class="d3-note" aria-hidden="true" style="position: absolute; right: 0; bottom: -30px; margin: 0; font-family: 'Caveat', cursive; font-size: 24px; color: #0071e3; transform: rotate(4deg)">← one row of your asset list, one tag</p>
+
+  </div>
+</div></section>
+<div class="d3-stepsec"><section style="max-width: 1120px; margin: 0 auto; padding: 24px 20px 80px">
+    <h2 style="font-size: 44px; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 8px">Blank to printed, in three moves</h2>
+    <p class="sub" style="margin: 0 0 36px; color: inherit; opacity: .75">No training needed. Step-by-step help is inside the app.</p>
+    <div class="d3-steps" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; perspective: 1200px">
+      <div class="d3-step d3-in" style="--ry: 14deg; animation-delay: .3s; transform: rotateY(14deg) rotateX(6deg); background: #ffffff; border-radius: 16px; padding: 26px; box-shadow: 0 20px 40px -30px rgba(17,24,39,.5)"><div aria-hidden="true" style="height: 72px; border-radius: 10px; background: #f5f2ec; margin-bottom: 16px; display: flex; align-items: center; padding: 0 14px; gap: 10px"><span style="font-size: 12px; color: #4a4d55; font-weight: 600">Printer</span><div style="flex: 1 1 auto; height: 34px; border-radius: 8px; background: #ffffff; box-shadow: inset 0 0 0 1px #d8d3c8; display: flex; align-items: center; padding: 0 10px; font-size: 13px; font-weight: 700"><div style="height: 24px; overflow: hidden; flex: 1 1 auto"><div class="d3-tick" style="line-height: 24px"><div style="height: 24px">TSC TE244</div><div style="height: 24px">Zebra ZD421</div><div style="height: 24px">Honeywell PC42t</div><div style="height: 24px">TSC TE244</div></div></div></div><span style="font-size: 11px; color: #0071e3; font-weight: 700">203 dpi</span></div><div style="font-size: 56px; font-weight: 800; letter-spacing: -0.04em; color: #e4e0d8; line-height: 1; margin-bottom: 12px">01</div><h3 style="margin: 0 0 6px; font-size: 20px">Pick your printer</h3><p style="margin: 0; color: #4a4d55; font-size: 16px; line-height: 1.5">Choose the model and roll. Language and resolution fill in for you.</p></div>
+      <div class="d3-step d3-in" style="--ry: 0deg; animation-delay: .5s; transform: rotateY(0deg) rotateX(6deg) translateZ(-20px); background: #ffffff; border-radius: 16px; padding: 26px; box-shadow: 0 20px 40px -30px rgba(17,24,39,.5)"><div aria-hidden="true" style="height: 72px; border-radius: 10px; background: #f5f2ec; margin-bottom: 16px; display: flex; align-items: center; padding: 0 12px; gap: 10px"><div style="position: relative; flex: 1 1 auto; font: 600 10.5px/18px ui-monospace, Menlo, monospace; color: #3d3d42"><div class="d3-row" style="position: absolute; left: -4px; right: -4px; top: 0; height: 18px; border-radius: 4px; background: rgba(0,113,227,.16)"></div><div style="position: relative">IS-IT-00101 · Laptop</div><div style="position: relative">IS-IT-00102 · Printer</div><div style="position: relative">IS-IT-00103 · Chair</div></div><span style="color: #0071e3; font-weight: 800">→</span><div style="width: 92px; height: 50px; border-radius: 6px; background: #ffffff; box-shadow: 0 6px 12px -8px rgba(17,24,39,.5); padding: 5px 7px; box-sizing: border-box; overflow: hidden"><div style="height: 18px; overflow: hidden; font-size: 9px; font-weight: 800"><div class="d3-tick" style="line-height: 18px"><div style="height: 24px">IS-IT-00101</div><div style="height: 24px">IS-IT-00102</div><div style="height: 24px">IS-IT-00103</div><div style="height: 24px">IS-IT-00101</div></div></div><div style="height: 16px; margin-top: 3px; background: repeating-linear-gradient(90deg, #14161a 0 2px, transparent 2px 3px, #14161a 3px 4px, transparent 4px 6px)"></div></div></div><div style="font-size: 56px; font-weight: 800; letter-spacing: -0.04em; color: #e4e0d8; line-height: 1; margin-bottom: 12px">02</div><h3 style="margin: 0 0 6px; font-size: 20px">Design or bring data</h3><p style="margin: 0; color: #4a4d55; font-size: 16px; line-height: 1.5">Pick a template or a row of your asset list, Excel, Tally or Zoho items.</p></div>
+      <div class="d3-step d3-in" style="--ry: -14deg; animation-delay: .7s; transform: rotateY(-14deg) rotateX(6deg); background: #0071e3; color: #ffffff; border-radius: 16px; padding: 26px; box-shadow: 0 20px 40px -30px rgba(0,113,227,.8)"><div aria-hidden="true" style="height: 72px; border-radius: 10px; background: rgba(255,255,255,.14); margin-bottom: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; overflow: hidden"><div class="d3-drop" style="width: 56px; height: 34px; border-radius: 5px; background: #ffffff; box-shadow: 0 6px 12px -6px rgba(0,0,0,.4)"></div><div class="d3-drop" style="animation-delay: .25s; width: 56px; height: 34px; border-radius: 5px; background: #ffffff; box-shadow: 0 6px 12px -6px rgba(0,0,0,.4)"></div><div class="d3-drop" style="animation-delay: .5s; width: 56px; height: 34px; border-radius: 5px; background: #ffffff; box-shadow: 0 6px 12px -6px rgba(0,0,0,.4)"></div><span style="font-size: 13px; font-weight: 800; color: #ffffff">× 20</span></div><div style="font-size: 56px; font-weight: 800; letter-spacing: -0.04em; color: #4d9bff; line-height: 1; margin-bottom: 12px">03</div><h3 style="margin: 0 0 6px; font-size: 20px">Test, then the batch</h3><p style="margin: 0; color: #dbe9ff; font-size: 16px; line-height: 1.5">Print one, nudge if needed, then every record you picked.</p></div>
+    </div>
+  </section></div>
+<section class="d3-wall" style="background: #14161a; color: #f5f2ec; padding: 72px 0 0">
+  <div style="max-width: 1120px; margin: 0 auto; padding: 0 20px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+    <div style="flex: 1 1 360px; min-width: 0; padding-bottom: 48px">
+        <h2 style="font-size: 44px; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 16px">Every label your shop floor prints</h2>
+        <p style="font-size: 18px; line-height: 1.6; color: #b8bcc6; margin: 0 0 18px">Asset tags, rice bags, medicine strips with GS1 DataMatrix, FSSAI food packs, Flipkart parcels, hospital wristbands. Start from one, or from a photo of the label you use today.</p>
+        <p style="font-family: 'Caveat', cursive; font-size: 26px; color: #7fb6ff; margin: 0; transform: rotate(-2deg)">60+ barcodes, worked out for you</p>
+      </div>
+      <div class="d3-wallbox" aria-hidden="true" style="flex: 1 1 560px; min-width: 0; height: 460px; overflow: hidden; perspective: 1100px; -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent)">
+        <div style="transform: rotateX(32deg) rotateZ(-10deg) translateY(-40px); transform-style: preserve-3d">
+          <div class="d3-belt" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+            <template id="d3Card">
+              <div style="background: #ffffff; color: #14161a; border-radius: 10px; padding: 12px 14px; height: 118px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 18px 30px -18px rgba(0,0,0,.8)">
+                <div style="font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"></div>
+                <div style="font-size: 11px; color: #4a4d55; white-space: nowrap"></div>
+                <div style="margin-top: auto; height: 34px; "></div>
+              </div>
+            </template></div>
+        </div>
+      </div>
+  </div>
+</section>
 <section id="features"><div class="wrap">
   <h2>Everything a label printer needs</h2>
   <p class="sub">Made by Infinite Solutions, New Delhi: TSC, Honeywell and Printronix dealers who set up label printing every day.</p>
@@ -113,16 +297,6 @@ footer{border-top:1px solid var(--line);padding:28px 0 calc(28px + env(safe-area
     <div class="card"><span class="tag">No install</span><h3>In your browser</h3><ul><li>Chrome, Edge, Safari or Firefox on any computer, tablet or phone</li><li>Always the latest version</li><li>For direct printing, add the free LabelDesk Connect for <a href="/download/LabelDesk-Connect.exe" download>Windows</a> or <a href="/download/LabelDesk-Connect-Mac.zip" download>Mac</a></li><li>Flipkart sellers: <a href="/flipkart">print shipping labels free</a></li></ul><a class="btn p" href="/app/">Open LabelDesk</a></div>
     <div class="card"><span class="tag">Best for daily printing</span><h3>Windows app</h3><ul><li>Its own window and Start-menu icon</li><li>LabelDesk Connect built in: prints straight to installed and network printers</li><li>12 MB, no admin rights needed</li></ul><a class="btn" href="/download/">Download for Windows</a></div>
     <div class="card"><span class="tag soon">Coming to the stores</span><h3>Android and iPhone</h3><ul><li>Print straight to Wi-Fi label printers, no computer</li><li>Camera for Picture to label</li><li>Works offline for designing and printing</li></ul><a class="btn" href="/download/">See phone options</a></div>
-  </div>
-</div></section>
-
-<section><div class="wrap">
-  <h2>From blank to printed in three steps</h2>
-  <p class="sub">No training needed. Step-by-step help is inside the app.</p>
-  <div class="steps">
-    <div class="card"><h3>Pick your printer and label</h3><p>Choose your printer model and roll size. Language and resolution fill in for you.</p></div>
-    <div class="card"><h3>Design or bring your data</h3><p>Add text, barcodes and dates, start from the library or a photo, or connect your Excel, Tally or Zoho items.</p></div>
-    <div class="card"><h3>Print a test, then the batch</h3><p>Print one test label, nudge if needed, then print every record you picked.</p></div>
   </div>
 </div></section>
 
@@ -176,5 +350,30 @@ footer{border-top:1px solid var(--line);padding:28px 0 calc(28px + env(safe-area
   <span>© Infinite Solutions, New Delhi</span>
   <a href="/app/">Open LabelDesk</a><a href="/download/">Download</a><a href="/download/LabelDesk-Connect.exe" download>LabelDesk Connect for Windows</a><a href="/download/LabelDesk-Connect-Mac.zip" download>LabelDesk Connect for Mac</a><a href="/pricing">Pricing</a><a href="/redeem">Redeem a code</a><a href="/prn-file-viewer">PRN file viewer</a><a href="/tally-barcode-labels">Labels from Tally</a><a href="/gs1-sunrise-2027">GS1 Sunrise 2027</a><a href="/labeldesk-vs-bartender">LabelDesk or BarTender</a><a href="/gs1.html">GS1 guide</a><a href="/privacy">Privacy</a><a href="/delete-account">Delete account</a>
 </div></footer>
+<script>
+/* 3D home page: printer tilt, job counter on the printer's screen, the wall of labels, steps when they come into view */
+(function () {
+  document.documentElement.classList.add("js");
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var stage = document.querySelector(".d3-stage"), tilt = stage && stage.querySelector(".d3-tilt");
+  if (stage && tilt && !still && matchMedia("(hover: hover)").matches) {
+    stage.addEventListener("mousemove", function (e) { var r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      tilt.style.transform = "rotateX(" + Math.round(-y * 12) + "deg) rotateY(" + Math.round(x * 18) + "deg)"; });
+    stage.addEventListener("mouseleave", function () { tilt.style.transform = ""; });
+  }
+  var n = 1, num = document.querySelector(".d3-n"), bar = document.querySelector(".d3-pct");
+  if (num && !still) setInterval(function () { n = n % 20 + 1; num.textContent = n; bar.style.width = n * 5 + "%"; }, 1600);
+  var tpl = document.getElementById("d3Card"), belt = document.querySelector(".d3-belt");
+  if (tpl && belt) {
+    var bars = "repeating-linear-gradient(90deg, #14161a 0 3px, transparent 3px 5px, #14161a 5px 6px, transparent 6px 9px, #14161a 9px 12px, transparent 12px 14px)",
+      dm = "repeating-conic-gradient(#14161a 0 25%, transparent 0 50%) 0 0 / 8px 8px";
+    var L = [["Asset IS-IT-00101", "Infinite Solutions · Janakpuri, New Delhi", bars], ["Basmati Rice 1 kg", "MRP ₹120.00 · Best before 06/2027", bars], ["Paracetamol 500 mg", "Batch PX2291 · Exp 11/2027", dm],
+      ["Whole Wheat Atta 5 kg", "FSSAI 10020011000123 · Veg", bars], ["Ship to: R. Sharma", "Pune 411001 · AWB 7738 2290 11", bars], ["Patient: Bed 14", "MRN MR0012345 · Blood O+", dm], ["Cotton Kurta · M", "Style KT-204 · ₹1,299", bars]];
+    for (var k = 0; k < 4; k++) L.forEach(function (l) { var c = tpl.content.firstElementChild.cloneNode(true), d = c.children; d[0].textContent = l[0]; d[1].textContent = l[1]; d[2].style.background = l[2]; if (l[2] === dm) d[2].style.maxWidth = "34px"; belt.appendChild(c); });
+  }
+  var steps = document.querySelector(".d3-steps");
+  if (steps) { if (!("IntersectionObserver" in window)) steps.classList.add("go"); else new IntersectionObserver(function (es, o) { es.forEach(function (e) { if (e.isIntersecting) { steps.classList.add("go"); o.disconnect(); } }); }, { threshold: .25 }).observe(steps); }
+})();
+</script>
 </body>
 </html>
