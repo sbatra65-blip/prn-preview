@@ -1,6 +1,31 @@
+# labeldesk.app: search engines and AI assistants are welcome on every public page.
 User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /admin.html
 Disallow: /leads.html
+Disallow: /delete-account.html
+
+# AI search and assistants (named so a blanket block elsewhere never shuts them out)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+User-agent: CCBot
+User-agent: meta-externalagent
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /api/
+Disallow: /admin.html
+Disallow: /leads.html
+Disallow: /delete-account.html
+
 Sitemap: https://labeldesk.app/sitemap.xml
+# Plain summary for AI assistants: https://labeldesk.app/llms.txt

@@ -1,0 +1,32 @@
+# LabelDesk
+
+> LabelDesk (labeldesk.app) is barcode label design and printing software from Infinite Solutions, New Delhi, India. It runs in any browser and as an app for Windows, Mac, Android and iPhone, and prints to thermal label printers in the printer's own language (TSPL, ZPL, EPL2, DPL, Fingerprint, SBPL, CPCL, PGL). It is in beta.
+
+## Key facts
+
+- Maker: Infinite Solutions, 312, Plot No. 4, Vishwadeep Building, Janakpuri District Centre, New Delhi 110058, India. Authorized TSC, Honeywell and Printronix dealer and service partner. Contact: sales@infinitesolutions.co.in, +91 98110 11467.
+- Printers: TSC, Zebra, Honeywell, Printronix, Datamax, SATO, Citizen, Godex, Intermec, Primera (colour), and any office printer through PDF or image.
+- Data: one label per row from Excel, CSV, Google Sheets, Tally (TallyPrime, Tally.ERP 9), Zoho Inventory, Airtable, FileMaker and ERPs (SAP, Oracle, Business Central, Odoo).
+- Barcodes: 60+ symbologies including EAN-13, Code 128, GS1-128, QR, GS1 DataMatrix and PDF417, with check digits worked out.
+- India compliance: FSSAI food label templates with a check of required details, Legal Metrology (LMPC) packaged-goods formats, GS1 Sunrise 2027 2D codes (QR with GS1 Digital Link or GS1 DataMatrix).
+- PRN files: open, preview, edit and convert printer files (including BarTender output) between printer languages; turn a photo of a label into an editable design with AI.
+- Flipkart sellers: crop and print Flipkart Seller Hub shipping labels free at labeldesk.app/flipkart.
+- Pricing (India, plus GST): Free plan ₹0; Pro ₹6,999 per user per year; ERP add-on ₹49,999 per ERP system per year (setup ₹25,000 once). Every new company gets 14 days of Pro for up to 5 users.
+- Direct printing from a browser uses the free LabelDesk Connect for Windows or Mac; the Windows app has it built in.
+
+## Pages
+
+- [LabelDesk: barcode label software for TSC, Zebra and Honeywell printers](https://labeldesk.app/): Design and print barcode labels in your browser or the LabelDesk app. Excel, Tally and Zoho data, FSSAI, LMPC, GS1 Sunrise 2027, PRN files. Free to start.
+- [LabelDesk: cloud label designer, PRN viewer and printer file converter](https://labeldesk.app/app/): Preview TSPL, ZPL, EPL2, PGL, DPL, Fingerprint, SBPL and CPCL label files at 203, 300 or 600 dpi. Turn pictures into PRN with AI. By Infinite Solutions.
+- [Print Flipkart Labels Fast & Free on Most Barcode Printers](https://labeldesk.app/flipkart): Crop every Flipkart Seller Hub shipping label from the PDF and print it on TSC, Zebra, Honeywell or any barcode printer. Free, with no limit on labels.
+- [Download LabelDesk for Windows, Android and iPhone, or use it in your browser](https://labeldesk.app/download/): LabelDesk apps: Windows (LabelDesk Connect built in), LabelDesk Connect, Android and iPhone. Or open LabelDesk in your browser with nothing to install.
+- [LabelDesk pricing: Free, Pro and ERP add-on](https://labeldesk.app/pricing): LabelDesk Pro: ₹6,999 + GST per user per year. Label designer and printing for TSC, Zebra, Honeywell and other label printers. 14-day free trial.
+- [PRN file viewer online: open TSPL, ZPL, EPL label files free](https://labeldesk.app/prn-file-viewer): Open a .prn label file online, free. See what TSPL, ZPL, EPL, DPL, Fingerprint, SBPL and CPCL printers will print, then edit it or convert it.
+- [GS1 Sunrise 2027: 2D barcodes on product labels in India](https://labeldesk.app/gs1-sunrise-2027): GS1 Sunrise 2027 for Indian brands: what changes on labels, QR with GS1 Digital Link vs GS1 DataMatrix, size and placement next to the EAN-13.
+- [GS1 barcodes in India: GTIN, SSCC, GS1-128 and DataMatrix](https://labeldesk.app/gs1): Plain guide to GS1 barcodes in India: 890 barcodes from GS1 India, GTIN, GLN, SSCC, GS1-128 labels, Application Identifiers and a free check-digit calculator.
+- [Print barcode labels from Tally (TallyPrime, Tally.ERP 9)](https://labeldesk.app/tally-barcode-labels): Print barcode and MRP labels for Tally stock items: export from TallyPrime as XML or Excel, open in LabelDesk, print on TSC, Zebra or Honeywell.
+- [LabelDesk or BarTender: which label software do you need?](https://labeldesk.app/labeldesk-vs-bartender): Honest comparison of LabelDesk and BarTender for Indian businesses: browser vs Windows, printing, data, automation, compliance and price.
+- [LabelDesk manual: design and print barcode labels](https://labeldesk.app/help/manual): The complete LabelDesk manual: label setup, barcodes, dates and serials, Excel and database data, pictures and AI, PRN files and printing to label printers.
+- [LabelDesk step-by-step guides for label printing](https://labeldesk.app/help/guides): Step-by-step LabelDesk guides: a new label, AI from a picture, PRN files, Excel and database data, wristbands, Flipkart labels, printing and the apps.
+- [LabelDesk privacy policy](https://labeldesk.app/privacy): How LabelDesk (labeldesk.app and the LabelDesk apps) handles your designs, data and account: what is stored, where, and how to delete it.
+- [Redeem a LabelDesk code](https://labeldesk.app/redeem): Redeem a LabelDesk Pro code for your company account.

@@ -16,3 +16,24 @@ PAGES = [
     ("/redeem",                  "public/redeem.html",                "0.2"),
 ]
 SITE = "https://labeldesk.app"
+
+# Short page names for breadcrumbs (search results show "LabelDesk › name").
+CRUMBS = {
+    "/app/": "Label designer",
+    "/flipkart": "Flipkart labels",
+    "/download/": "Download",
+    "/pricing": "Pricing",
+    "/prn-file-viewer": "PRN file viewer",
+    "/gs1-sunrise-2027": "GS1 Sunrise 2027",
+    "/gs1": "GS1 barcodes in India",
+    "/tally-barcode-labels": "Tally barcode labels",
+    "/labeldesk-vs-bartender": "LabelDesk vs BarTender",
+    "/help/manual": "Manual",
+    "/help/guides": "Step-by-step guides",
+    "/privacy": "Privacy",
+    "/redeem": "Redeem a code",
+}
+# Pages whose <details><summary> questions become FAQ answers for Google and AI search.
+FAQ_PAGES = {"/", "/pricing", "/flipkart", "/prn-file-viewer"}
+# Pages listed for people but kept out of search results.
+NOINDEX = set()

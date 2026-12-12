@@ -16,8 +16,9 @@
 - The designer and viewer source is `source/designer/page.html`. Build with `python3 source/designer/build.py` (writes `public/app/index.html`); commit both.
 - `docs/REBUILD.md` is the complete rebuild method; keep it current when adding a secret, binding, migration or build step. `scripts/backup/` backs the code up to the owner's laptop at sign-in.
 
-## Search engines
-- New or renamed public page: add it to `scripts/seo/pages.py`, give it a canonical link and a description, then run `python3 scripts/seo/make_sitemap.py`. IndexNow (`.github/workflows/indexnow.yml`) announces changed pages on every push.
+## Search engines and AI search (standing rule)
+- Every website and page is kept ready for Google and AI search (ChatGPT, Claude, Perplexity, Gemini, Apple), following Google Search Central and Apple guidelines: one h1, unique title and description, canonical, sitemap entry, structured data that matches what the page shows (no made-up ratings or reviews), image alt text, mobile-friendly and fast. The sitemap and llms.txt are refreshed with every page change.
+- New or renamed public page: add it to `scripts/seo/pages.py` (with a breadcrumb name in `CRUMBS`), give it a title under 70 characters, a canonical link and a description under 160, then run `python3 scripts/seo/make_sitemap.py`. That refreshes each page's sharing tags and structured data (`seo_tags.py`), `public/sitemap.xml` and `public/llms.txt` (AI summary; facts in `scripts/seo/llms_intro.md`). Rebuild the designer if `/app/` changed. IndexNow (`.github/workflows/indexnow.yml`) announces changed pages on every push.
 
 ## Docs
 - Don't update `docs/LabelDesk-Manual.md` or `docs/LabelDesk-Step-by-Step-Guides.md` with each change. The owner says when to update them (section, version, change-log row, then sync both to the claude.ai Project docs).
