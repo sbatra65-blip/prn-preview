@@ -54,6 +54,19 @@ h2{font-size:clamp(26px,3vw,34px);line-height:1.2;margin:0 0 10px;letter-spacing
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
 .card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;color:var(--w-mu2);font-size:15.5px}
 .ic{width:40px;height:40px;border-radius:10px;background:var(--w-soft2);color:var(--ac);display:grid;place-items:center;margin-bottom:12px;font-weight:700}
+
+/* Card motion: rise in on scroll, lift on hover, icon pop */
+.card{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
+.ic{transition:transform .35s cubic-bezier(.3,1.6,.5,1),background .25s,color .25s}
+@media (hover:hover){
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(0,0,0,.09);border-color:color-mix(in srgb,var(--ac) 35%,var(--line))}
+.card:hover .ic{transform:scale(1.12) rotate(-6deg);background:var(--ac);color:#fff}}
+html.js .rv{opacity:0;transform:translateY(22px) scale(.98)}
+html.js .rv.in{opacity:1;transform:none;transition:opacity .6s ease var(--d,0s),transform .6s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
+html.js .rv.in.done{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
+html.js #features .rv.in .ic{animation:icpop .7s cubic-bezier(.3,1.6,.5,1) calc(var(--d,0s) + .25s) both}
+@keyframes icpop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){html.js .rv{opacity:1;transform:none}.card,.card:hover,.card:hover .ic{transform:none;transition:none}html.js #features .rv.in .ic{animation:none}}
 .ways .card{display:flex;flex-direction:column}.ways .card .btn{margin-top:auto}.ways ul{margin:10px 0 16px;padding-left:20px;font-size:15.5px;color:var(--w-mu2)}
 .tag{display:inline-block;align-self:flex-start;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--w-goodsoft);color:var(--w-good);margin-bottom:8px}
 .tag.soon{background:var(--w-fill);color:var(--w-mu2)}
@@ -372,6 +385,22 @@ html.js .d3-steps .d3-in{animation-play-state:paused}html.js .d3-steps.go .d3-in
     for (var k = 0; k < 4; k++) L.forEach(function (l) { var c = tpl.content.firstElementChild.cloneNode(true), d = c.children; d[0].textContent = l[0]; d[1].textContent = l[1]; d[2].style.background = l[2]; if (l[2] === dm) d[2].style.maxWidth = "34px"; belt.appendChild(c); });
   }
   var steps = document.querySelector(".d3-steps");
+
+  (function () {
+    var cards = [].slice.call(document.querySelectorAll("section .wrap .card"));
+    var rm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (rm || !("IntersectionObserver" in window)) return;
+    cards.forEach(function (c) { c.classList.add("rv"); });
+    var io = new IntersectionObserver(function (es) {
+      var k = 0;
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var c = e.target; c.style.setProperty("--d", (k++ * 0.08) + "s"); c.classList.add("in"); io.unobserve(c);
+        setTimeout(function () { c.classList.add("done"); }, 900 + k * 80);
+      });
+    }, { threshold: .15, rootMargin: "0px 0px -40px 0px" });
+    cards.forEach(function (c) { io.observe(c); });
+  })();
   if (steps) { if (!("IntersectionObserver" in window)) steps.classList.add("go"); else new IntersectionObserver(function (es, o) { es.forEach(function (e) { if (e.isIntersecting) { steps.classList.add("go"); o.disconnect(); } }); }, { threshold: .25 }).observe(steps); }
 })();
 </script>
