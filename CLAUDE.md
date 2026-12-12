@@ -14,6 +14,7 @@
 
 ## Source and build
 - The designer and viewer source is `source/designer/page.html`. Build with `python3 source/designer/build.py` (writes `public/app/index.html`); commit both.
+- Every change must be easy to roll back: one change per commit, and big changes get a row in `docs/ROLLBACK.md`. Before publishing a Shopify theme change, copy the live theme as a backup.
 - `docs/REBUILD.md` is the complete rebuild method; keep it current when adding a secret, binding, migration or build step. `scripts/backup/` backs the code up to the owner's laptop at sign-in.
 
 ## Search engines and AI search (standing rule)
